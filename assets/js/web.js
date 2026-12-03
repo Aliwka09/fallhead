@@ -1,0 +1,56 @@
+/* ===== FALL HEAD — веб-версия (сайт): приглашение по ссылке, iPhone, быстрая загрузка =====
+ В APK этот файл почти ничего не делает: работает только когда игра открыта как сайт. */
+(function(){
+const IS_WEB=/^https?:$/.test(location.protocol)&&!/appassets\.androidplatform\.net/.test(location.host)&&!window.AndroidBridge;
+window.FH_WEB=IS_WEB;
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+
+/* ---- ссылка-приглашение ---- */
+const SITE='https://aliwka09.github.io/fallhead/';
+function inviteUrl(code){return (IS_WEB?location.origin+location.pathname:SITE)+'?join='+code;}
+window.FH_invite=async function(code){SFX.click();const url=inviteUrl(code),text='Го в FALL HEAD! Заходи в мою игру, код '+code+':';
+ try{if(navigator.share){await navigator.share({title:'FALL HEAD',text,url});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+ try{await navigator.clipboard.writeText(text+' '+url);toast('Ссылка скопирована — отправь другу 📋');}
+ catch(e){prompt('Скопируй ссылку и отправь другу:',url);}};
+// кнопка «Пригласить друга» в окне хозяина
+if(typeof wifiHost==='function'){const _wh=wifiHost;wifiHost=async function(){const r=_wh.apply(this,arguments);try{addInvite();}catch(e){}return r;};
+ $('wHost')&&($('wHost').onclick=wifiHost);}
+function addInvite(){const box=$('wCode');if(!box||$('wInv'))return;const b=document.createElement('button');b.id='wInv';b.className='pxbtn grn2';b.style.cssText='padding:9px 26px;font-size:18px;margin:2px auto 6px;display:block';
+ b.innerHTML='📨 Пригласить друга';b.onclick=()=>FH_invite(NET.code);box.after(b);
+ if(IS_WEB){const l=$('wLan');if(l)l.remove();const h=[...document.querySelectorAll('#popgIn .wsub.small')].pop();if(h)h.innerHTML='Нажми «Пригласить друга» и отправь ссылку в WhatsApp/Telegram — друг откроет её и сразу попадёт к тебе. Или скажи ему код <b>'+NET.code+'</b>.';}}
+// openWifi пересоздаёт кнопки — привязываем заново
+if(typeof openWifi==='function'){const _ow=openWifi;openWifi=function(){_ow.apply(this,arguments);const h=$('wHost');if(h)h.onclick=wifiHost;};}
+
+/* ---- вход по ссылке ?join=1234 ---- */
+const J=(new URLSearchParams(location.search).get('join')||'').replace(/\D/g,'');
+if(J.length===4){const go=()=>{const boot=document.getElementById('boot');if(boot&&boot.parentNode){setTimeout(go,400);return;}
+  try{history.replaceState(null,'',location.pathname);}catch(e){}
+  try{SAVE.tut=SAVE.tut||9;}catch(e){}
+  openWifi();setTimeout(()=>{try{$('wJoin').click();setTimeout(()=>{const i=$('wCodeIn');if(i){i.value=J;}joinCode(J);},300);}catch(e){}},250);};
+ setTimeout(go,600);}
+
+/* ---- iPhone / сайт на весь экран ---- */
+if(IS_WEB){
+ const st=document.createElement('style');st.textContent=`
+#fhRot{position:fixed;inset:0;z-index:99999;background:#14141f;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;font:900 22px FHInter,system-ui,sans-serif;text-align:center;padding:20px}
+#fhRot .ph{width:54px;height:92px;border:5px solid #ffd23f;border-radius:12px;animation:fhRot 1.6s ease-in-out infinite}
+@keyframes fhRot{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(90deg)}100%{transform:rotate(90deg)}}
+@media (orientation:portrait) and (max-width:900px){#fhRot{display:flex}}
+#fhAdd{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:9000;background:#1b1d2cee;border:3px solid #ffd23f;border-radius:12px;padding:8px 14px;font:700 14px FHInter,system-ui,sans-serif;color:#fff;max-width:92vw;text-align:center}
+#fhAdd b{color:#ffd23f}#fhAdd button{margin-left:8px;background:#ffd23f;border:0;border-radius:8px;font-weight:900;padding:4px 10px}`;
+ document.head.appendChild(st);
+ const rot=document.createElement('div');rot.id='fhRot';rot.innerHTML='<div class="ph"></div>Поверни телефон горизонтально';document.body.appendChild(rot);
+ // iPhone: подсказка «добавь на экран Домой» — тогда игра открывается на весь экран, как приложение
+ if(IOS&&!STANDALONE){let seen=0;try{seen=+localStorage.getItem('fh_a2hs')||0;}catch(e){}
+  if(seen<3){setTimeout(()=>{const d=document.createElement('div');d.id='fhAdd';d.innerHTML='Для игры на весь экран: <b>Поделиться ⬆︎</b> → <b>На экран «Домой»</b><button>OK</button>';document.body.appendChild(d);d.querySelector('button').onclick=()=>d.remove();setTimeout(()=>d.remove(),12000);try{localStorage.setItem('fh_a2hs',seen+1);}catch(e){}},9000);}}
+ // звук в Safari включается только после касания — будим его при первом касании
+ const wake=()=>{try{audio();}catch(e){}removeEventListener('touchend',wake,true);removeEventListener('click',wake,true);};
+ addEventListener('touchend',wake,true);addEventListener('click',wake,true);
+ // запрет масштабирования двойным тапом / щипком в Safari
+ document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+ let lastT=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastT<300&&e.target&&e.target.tagName!=='INPUT')e.preventDefault();lastT=n;},{passive:false});
+ // офлайн-кэш: второй запуск — мгновенно, без повторной загрузки 20+ МБ
+ if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
+}
+})();
