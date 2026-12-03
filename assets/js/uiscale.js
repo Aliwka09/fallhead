@@ -14,13 +14,13 @@
  }
  function SAVE_UI(){try{const s=JSON.parse(localStorage.getItem('fh_ui')||'null');return s;}catch(e){return null;}}
  function apply(){const k=calcK();window.UK=k;window.UIW=innerWidth/k;window.UIH=innerHeight/k;
-  root.style.setProperty('--uk',k);root.classList.toggle('short',innerHeight/k<700);root.style.setProperty('--vw',(innerWidth/k/100)+'px');root.style.setProperty('--vh',(innerHeight/k/100)+'px');}
- apply();addEventListener('resize',apply);
+  root.style.setProperty('--uk',k);root.style.setProperty('--sw',innerWidth+'px');root.style.setProperty('--sh',innerHeight+'px'); /* реальная видимая высота (Safari: без панелей браузера) */root.classList.toggle('short',innerHeight/k<700);root.style.setProperty('--vw',(innerWidth/k/100)+'px');root.style.setProperty('--vh',(innerHeight/k/100)+'px');}
+ apply();addEventListener('resize',apply);addEventListener('orientationchange',()=>setTimeout(()=>{apply();try{resize();}catch(e){}},350));
  if(window.visualViewport)visualViewport.addEventListener('resize',apply);
  window.FH_uiApply=apply;
  // зум на все экраны меню
  const st=document.createElement('style');st.id='uiscale';
- st.textContent='@font-face{font-family:FHInter;font-weight:400;font-display:block;src:url(assets/fonts/inter-Regular.woff) format("woff")}@font-face{font-family:FHInter;font-weight:500 600;font-display:block;src:url(assets/fonts/inter-SemiBold.woff) format("woff")}@font-face{font-family:FHInter;font-weight:700;font-display:block;src:url(assets/fonts/inter-Bold.woff) format("woff")}@font-face{font-family:FHInter;font-weight:800;font-display:block;src:url(assets/fonts/inter-ExtraBold.woff) format("woff")}@font-face{font-family:FHInter;font-weight:900;font-display:block;src:url(assets/fonts/inter-Black.woff) format("woff")}*{font-family:FHInter,system-ui,"Segoe UI Emoji","Noto Color Emoji",sans-serif!important;-webkit-text-size-adjust:none;text-size-adjust:none}.scr,.pop,.ov,#boot,#ctrlbar,.toast{zoom:var(--uk,1)}#c{width:100vw!important;height:100vh!important}';
+ st.textContent='@font-face{font-family:FHInter;font-weight:400;font-display:block;src:url(assets/fonts/inter-Regular.woff) format("woff")}@font-face{font-family:FHInter;font-weight:500 600;font-display:block;src:url(assets/fonts/inter-SemiBold.woff) format("woff")}@font-face{font-family:FHInter;font-weight:700;font-display:block;src:url(assets/fonts/inter-Bold.woff) format("woff")}@font-face{font-family:FHInter;font-weight:800;font-display:block;src:url(assets/fonts/inter-ExtraBold.woff) format("woff")}@font-face{font-family:FHInter;font-weight:900;font-display:block;src:url(assets/fonts/inter-Black.woff) format("woff")}*{font-family:FHInter,system-ui,"Segoe UI Emoji","Noto Color Emoji",sans-serif!important;-webkit-text-size-adjust:none;text-size-adjust:none}.scr,.pop,.ov,#boot,#ctrlbar,.toast{zoom:var(--uk,1)}#c{width:var(--sw,100vw)!important;height:var(--sh,100vh)!important}html,body{height:var(--sh,100%);overflow:hidden}';
  document.head.appendChild(st);
  try{['400','700','800','900'].forEach(w=>document.fonts.load(w+' 20px FHInter'));}catch(e){}
  // vw/vh → доли реального экрана
