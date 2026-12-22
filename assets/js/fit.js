@@ -56,7 +56,7 @@ window.FH_fitStage=fitStage;
  const st=document.createElement('style');st.textContent=`.fseg{display:flex;gap:4px;flex:0 0 auto}.fseg button{font:inherit;font-weight:900;font-size:13px;color:#fff;padding:7px 10px;border-radius:8px;border:3px solid #0d0e18;background:#2b2f6a;box-shadow:inset 0 -3px 0 #0006;cursor:pointer}.fseg button.on{background:#ffc83a;color:#1b1d2c}
 #settings .popin.setx{width:min(1040px,calc(96*var(--vw)))!important;max-height:calc(100*var(--vh) - 12px);overflow-y:auto;display:grid!important;grid-template-columns:1fr 1fr;column-gap:12px;align-content:start}
 #settings .setx>.ribbon{grid-column:1/-1;justify-self:center}#settings .setx>.sdone{grid-column:1/-1;justify-self:center}
-#settings .setx .srow{min-width:0}
+#settings .setx .srow{min-width:0}#settings .popin.setx{grid-auto-flow:row dense}#settings .setx .srow:has(.fseg){grid-column:1/-1}#settings .setx .srow:has(.fseg) .fseg{flex:0 1 auto}html.short #mpWifi small{display:none}
 html.short #settings .setx .srow{margin:4px 0!important;padding:2px 10px!important}html.short #settings .setx .srow small{display:none}html.short #settings .setx{padding-top:8px!important;padding-bottom:10px!important}html.short #settings .setx .sdone{margin-top:4px!important;padding-top:6px!important;padding-bottom:6px!important}#settings .setx .fseg button{padding:6px 7px;font-size:12px}`;document.head.appendChild(st);})();
 addEventListener('resize',()=>{const g=document.getElementById('garage');if(g&&!g.classList.contains('hide'))fitStage();});
 })();

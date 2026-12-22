@@ -16,7 +16,9 @@
   // маленький экран (телефон) — опорная высота меньше, чтобы кнопки были крупнее под палец
   const refH=h<480?600:h<700?680:720, refW=h<480?1120:1200; // чуть мельче — всё влезает на любой экран
   let k=Math.min(1,h/refH,w/refW);
-  if(SAVE_UI()!=null)k*=SAVE_UI();
+  if(SAVE_UI()!=null){const u=+SAVE_UI()||1;
+   // «Крупнее» не должно выталкивать меню за экран: увеличиваем только пока раскладка помещается (опорный размер)
+   k=u>1?Math.min(k*u,Math.max(k,Math.min(h/(refH*0.97),w/(refW*0.97)))):k*u;}
   return Math.max(0.4,Math.min(1.25,k));
  }
  function SAVE_UI(){try{const s=JSON.parse(localStorage.getItem('fh_ui')||'null');return s;}catch(e){return null;}}

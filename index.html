@@ -1449,12 +1449,12 @@ function hzStep(dt){G.hz.t+=dt;mapFx(dt);const f=HAZ[G.A.shape];if(f&&f.step)f.s
   if(gone){burst(o.x,o.y,16,o.col||'#aaa',360,7,0.5);burst(o.x,o.y,8,'#ffffff',240,4,0.35);G.dyn.splice(i,1);}}
 }
 function kinCollide(car){
- for(const k of G.kin){for(const c of car.circles){for(const s2 of k.segs){
-  const cs=Math.cos(car.a),sn=Math.sin(car.a);const wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs;
+ for(const k of G.kin){for(const c of car.circles){let cs=Math.cos(car.a),sn=Math.sin(car.a),wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs; // позиция круга считается 1 раз, а не на каждый отрезок
+  for(const s2 of k.segs){
   if(wx+c.r<s2.minx||wx-c.r>s2.maxx||wy+c.r<s2.miny||wy-c.r>s2.maxy)continue;
   const [qx,qy]=closest(wx,wy,s2);const dx=wx-qx,dy=wy-qy,dd=Math.hypot(dx,dy);if(dd>=c.r)continue;
   const nx=dd<1e-4?s2.nx:dx/dd,ny=dd<1e-4?s2.ny:dy/dd;
-  car.vx-=k.vx;car.vy-=k.vy;staticContact(car,c,wx,wy,nx,ny,c.r-dd);car.vx+=k.vx;car.vy+=k.vy;k.hit=true;k.hitBy=car;
+  car.vx-=k.vx;car.vy-=k.vy;staticContact(car,c,wx,wy,nx,ny,c.r-dd);car.vx+=k.vx;car.vy+=k.vy;k.hit=true;k.hitBy=car;cs=Math.cos(car.a);sn=Math.sin(car.a);wx=car.x+c.lx*cs-c.ly*sn;wy=car.y+c.lx*sn+c.ly*cs;
   if(k.crush&&c.t==='head'&&k.vy>50)hit(car);}}}
  for(const o of G.kc){for(const c of car.circles){const cs=Math.cos(car.a),sn=Math.sin(car.a);const wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs;
   const dx=wx-o.x,dy=wy-o.y,d=Math.hypot(dx,dy);if(d>=c.r+o.r||d<1e-4)continue;const nx=dx/d,ny=dy/d,pen=c.r+o.r-d;
@@ -1951,7 +1951,12 @@ function drawHeadBase(c,x,y,r,col,dead){
   line(c,[[x+r*0.22,y+r*0.02],[x+r*0.52,y+r*0.08]],INK,2.2);line(c,[[x+r*0.72,y+r*0.08],[x+r*1.0,y+r*0.02]],INK,2.2);
   c.beginPath();c.arc(x+r*0.64,y+r*0.62,r*0.2,0.15,Math.PI-0.15);c.strokeStyle=INK;c.lineWidth=2;c.stroke();}
 }
-function groundY(x,above){let best=null;for(const s of G.arena.segs){if(s.ny>-0.3||x<s.minx||x>s.maxx)continue;const t=(x-s.ax)/((s.bx-s.ax)||1e-6);const y=s.ay+(s.by-s.ay)*t;if(y>=above-10&&(best===null||y<best))best=y;}return best;}
+// быстрый поиск земли: отрезки «пол» разложены по корзинам по 64px (раньше перебирались все отрезки на каждый вызов)
+function gyIndex(ar){const S=ar.segs;let I=ar.__gy;if(I&&I.n===S.length)return I;I={n:S.length,b:new Map(),dyn:[]};
+ for(const s of S){if(s.bar!=null){I.dyn.push(s);continue;}if(!(s.ny<=-0.3))continue;const k0=Math.floor(s.minx/64),k1=Math.floor(s.maxx/64);for(let k=k0;k<=k1;k++){let L=I.b.get(k);if(!L)I.b.set(k,L=[]);L.push(s);}}
+ ar.__gy=I;return I;}
+function gyTest(list,x,above,best){for(const s of list){if(s.ny>-0.3||x<s.minx||x>s.maxx)continue;const t=(x-s.ax)/((s.bx-s.ax)||1e-6);const y=s.ay+(s.by-s.ay)*t;if(y>=above-10&&(best===null||y<best))best=y;}return best;}
+function groundY(x,above){const I=gyIndex(G.arena);let best=null;const L=I.b.get(Math.floor(x/64));if(L)best=gyTest(L,x,above,best);if(I.dyn.length)best=gyTest(I.dyn,x,above,best);return best;}
 function softShadow(c,x,y,rx,ry,al){if(rx<2||ry<0.5||al<0.01)return;c.save();c.translate(x,y);c.scale(1,ry/rx);const g=c.createRadialGradient(0,0,0,0,0,rx);g.addColorStop(0,`rgba(0,0,0,${al})`);g.addColorStop(0.55,`rgba(0,0,0,${al*0.7})`);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,rx,0,7);c.fill();c.restore();}
 function drawShadow(c,car){
  if(!G||!G.arena)return;const gy=groundY(car.x,car.y);if(gy===null)return;const h=gy-car.y;const k=clamp(1-h/520,0.12,1);
@@ -2305,7 +2310,7 @@ function drawArena(c){
  if(A.pads)A.pads.forEach(([px,pw])=>{const gy=groundY(px,500);if(gy===null)return;const t=performance.now()/1000,sq=Math.sin(t*6)*2;rrect(c,px-pw/2,gy-16+sq,pw,14,5,'#ff4fd8',3);c.fillStyle='#59d7ff';c.fillRect(px-pw/2+6,gy-13+sq,pw-12,4);c.fillStyle='#2a2d36';c.fillRect(px-pw/2+8,gy-4,8,6);c.fillRect(px+pw/2-16,gy-4,8,6);});
  if(G.arena.solids)G.arena.solids.forEach(pl=>{if(pl.plat){drawPlat(c,pl,A);return;}pathPoly(c,pl);c.fillStyle=lgrad(c,790,822,[[0,shade(A.top,-0.1)],[1,shade(A.ground,-0.2)]]);c.fill();c.lineWidth=4;c.strokeStyle=INK;c.stroke();c.fillStyle='rgba(255,255,255,.35)';c.fillRect(pl[1][0]+4,pl[2][1]+3,14,3);});
 }
-function ambStep(dt){const A=G.A,key=Object.keys(ARENAS).find(k=>ARENAS[k]===A)||'',vx0=cam.x-W/(2*cam.z)-60,vx1=cam.x+W/(2*cam.z)+60,vy0=cam.y-H/(2*cam.z)-60,vy1=cam.y+H/(2*cam.z)+60;
+function ambStep(dt){const A=G.A,key=A.__key!==undefined?A.__key:(A.__key=Object.keys(ARENAS).find(k=>ARENAS[k]===A)||''),vx0=cam.x-W/(2*cam.z)-60,vx1=cam.x+W/(2*cam.z)+60,vy0=cam.y-H/(2*cam.z)-60,vy1=cam.y+H/(2*cam.z)+60;
  const snow=A.deco==='iceworld'||A.snow;
  if(snow){while(G.flakes.length<170)G.flakes.push({x:rnd(vx0,vx1),y:rnd(vy0,vy1),vx:rnd(-20,20),vy:rnd(50,110),s:Math.random()<0.25?6:4,ph:rnd(0,6)});
   for(const f of G.flakes){f.ph+=dt;f.x+=(f.vx+Math.sin(f.ph*1.3)*25)*dt;f.y+=f.vy*dt;let gone=f.y>vy1||f.x<vx0-80||f.x>vx1+80;

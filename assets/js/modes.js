@@ -89,6 +89,10 @@ SFX.whistle=function(){try{tone(2700,0.35,'sine',0.07,2500);tone(2720,0.35,'squa
 function ballStep(dt){const b=G.ball;if(!b)return;const g=G.A.g*(G.gmul||1);
  if(G.state==='count'){b.vx=b.vy=0;return;}
  b.vy+=g*0.9*dt;b.vx*=1-0.12*dt;b.vy*=1-0.05*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.w*dt;
+ // мяч застрял на крыше ворот (или где-то лежит без движения) — через 1.5 с (6 с в поле) сам скатывается к центру, как в Drive Ahead
+ {const WW=G.A.w,gs=window.FH_goalSize||(()=>({d:GD,h:GH})),onRoof=(b.x<WW/2?b.y<GYF-gs(0).h-10&&b.x<40+gs(0).d+40:b.y<GYF-gs(1).h-10&&b.x>WW-40-gs(1).d-40),slow=Math.abs(b.vx)<40&&Math.abs(b.vy)<60;
+  b.restT=slow&&G.state==='play'?(b.restT||0)+dt:0;
+  if(b.restT>(onRoof?1.5:6)){b.restT=0;const dir=b.x<WW/2?1:-1;b.vx=dir*(onRoof?420:260);b.vy=onRoof?-320:-520;b.w=dir*6;}}
  for(const s of segsNear(b.x-b.r-4,b.x+b.r+4)){if(b.x<s.minx-b.r||b.x>s.maxx+b.r||b.y<s.miny-b.r||b.y>s.maxy+b.r)continue;const [qx,qy]=closest(b.x,b.y,s);const dx=b.x-qx,dy=b.y-qy,d=Math.hypot(dx,dy);if(d<b.r){
   const nx=d>1e-4?dx/d:s.nx,ny=d>1e-4?dy/d:s.ny;const vn=b.vx*nx+b.vy*ny;if(vn<0){if(s.solid&&vn<-450&&!(G.oohT>0)&&G.state==='play'){G.oohT=2;SFX.ooh();G.cheer=Math.max(G.cheer||0,0.45);G.texts.push({x:b.x,y:b.y-70,s:'ШТАНГА!',col:'#ffffff',life:1});}const e=Math.abs(vn)>140?0.68:0;b.vx-=(1+e)*vn*nx;b.vy-=(1+e)*vn*ny;if(Math.abs(vn)>500)SFX.kick(Math.min(0.6,Math.abs(vn)/3000));
    const tx=-ny,ty=nx,vt=b.vx*tx+b.vy*ty;b.w+=(vt/b.r-b.w)*0.35;b.vx-=tx*vt*0.02;b.vy-=ty*vt*0.02;}b.x=qx+nx*b.r;b.y=qy+ny*b.r;}}
