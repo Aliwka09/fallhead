@@ -64,8 +64,10 @@ addEventListener('resize',()=>{const g=document.getElementById('garage');if(g&&!
 (function(){
  function fitOne(pop){const p=pop.querySelector(':scope>.popin');if(!p||pop.classList.contains('hide'))return;
   p.style.zoom='';const mh=p.style.maxHeight,ov=p.style.overflow;p.style.maxHeight='none';p.style.overflow='visible';
-  const r=p.getBoundingClientRect();const avH=innerHeight-10,avW=innerWidth-10;
-  let f=Math.min(1,avH/Math.max(1,r.height),avW/Math.max(1,r.width));
+  const r=p.getBoundingClientRect();const S=window.FH_SAFE||{l:0,r:0,t:0,b:0};const avH=innerHeight-S.t-S.b-10,avW=innerWidth-S.l-S.r-10;
+  // содержимое может вылезать за саму плашку (сетка шире окна) — учитываем и это
+  const k=r.width/Math.max(1,p.offsetWidth),cw=Math.max(r.width,p.scrollWidth*k),ch=Math.max(r.height,p.scrollHeight*k);
+  let f=Math.min(1,avH/Math.max(1,ch),avW/Math.max(1,cw));
   p.style.maxHeight=mh;p.style.overflow=ov;
   if(f<0.999){p.style.zoom=f.toFixed(3);p.style.maxHeight='none';p.style.overflow='visible';}}
  function fitAll(){document.querySelectorAll('.pop').forEach(fitOne);}
