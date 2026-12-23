@@ -27,7 +27,7 @@ const J=(new URLSearchParams(location.search).get('join')||'').replace(/\D/g,'')
 if(J.length===4){const go=()=>{const boot=document.getElementById('boot');if(boot&&boot.parentNode){setTimeout(go,400);return;}
   try{history.replaceState(null,'',location.pathname);}catch(e){}
   try{SAVE.tut=SAVE.tut||9;}catch(e){}
-  openWifi();setTimeout(()=>{try{$('wJoin').click();setTimeout(()=>{const i=$('wCodeIn');if(i){i.value=J;}joinCode(J);},300);}catch(e){}},250);};
+  openWifi();setTimeout(()=>{try{$('wJoin').click();setTimeout(()=>{const i=$('wCodeIn');if(i){i.value=J;}joinCode(J,{wait:60});},300);}catch(e){}},250);};
  setTimeout(go,600);}
 
 /* ---- iPhone / сайт на весь экран ---- */

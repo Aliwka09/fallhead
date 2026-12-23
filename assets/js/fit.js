@@ -63,6 +63,7 @@ addEventListener('resize',()=>{const g=document.getElementById('garage');if(g&&!
 /* ---------- любое окно целиком помещается на экран — без прокрутки ---------- */
 (function(){
  function fitOne(pop){const p=pop.querySelector(':scope>.popin');if(!p||pop.classList.contains('hide'))return;
+  if(window.FH_popAnim&&FH_popAnim(p)){setTimeout(soon,120);return;} // окно ещё «выпрыгивает» — размеры ненастоящие
   p.style.zoom='';const mh=p.style.maxHeight,ov=p.style.overflow;p.style.maxHeight='none';p.style.overflow='visible';
   const r=p.getBoundingClientRect();const S=window.FH_SAFE||{l:0,r:0,t:0,b:0};const avH=innerHeight-S.t-S.b-10,avW=innerWidth-S.l-S.r-10;
   // содержимое может вылезать за саму плашку (сетка шире окна) — учитываем и это
@@ -72,7 +73,7 @@ addEventListener('resize',()=>{const g=document.getElementById('garage');if(g&&!
   if(f<0.999){p.style.zoom=f.toFixed(3);p.style.maxHeight='none';p.style.overflow='visible';}}
  function fitAll(){document.querySelectorAll('.pop').forEach(fitOne);}
  let q=0;function soon(){if(q)return;q=requestAnimationFrame(()=>{q=0;fitAll();setTimeout(fitAll,120);setTimeout(fitAll,450);});}
- window.FH_fitPops=soon;
+ window.FH_fitPops=soon;window.FH_fitPopsNow=fitAll;
  new MutationObserver(soon).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
  addEventListener('resize',soon);document.addEventListener('load',e=>{if(e.target&&e.target.tagName==='IMG')soon();},true);
 })();

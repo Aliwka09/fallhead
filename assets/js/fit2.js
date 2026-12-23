@@ -9,7 +9,7 @@ function over(e){ // не влезает ли текст по ширине; зн
  const old=abs.map(c=>c.style.display);abs.forEach(c=>c.style.display='none');
  const w=e.scrollWidth-e.clientWidth,h=e.scrollHeight-e.clientHeight;abs.forEach((c,i)=>c.style.display=old[i]);const multi=e.querySelector('br')||getComputedStyle(e).whiteSpace!=='nowrap';return Math.max(w>1?w:0,multi&&h>Math.max(4,e.clientHeight*0.22)?h:0);} // по высоте тоже: текст в 2 строки, нижняя обрезана
 function fit(e){
- if(!e.offsetParent||e.clientWidth<8||e.matches('.edb,.marr,.marrow'))return; // кнопки-значки (стрелки, 📍) не ужимаем
+ if(!e.offsetParent||e.clientWidth<8||e.classList.contains('nofit')||e.matches('.edb,.marr,.marrow'))return; // кнопки-значки (стрелки, 📍) не ужимаем
  // текстовые кусочки внутри (span/b/small без детей) — уменьшаем их, сохраняя значки
  if(e.__fs){e.style.fontSize=e.__fs.base;e.querySelectorAll('[data-fsb]').forEach(c=>{c.style.fontSize=c.dataset.fsb;});e.__fs.shrunk=false;}
  let ov=over(e);if(!ov)return;
@@ -34,7 +34,7 @@ function growAll(){if(window.FH_noGrow)return;{let u=1;try{u=+JSON.parse(localSt
  document.querySelectorAll('[data-fg]').forEach(t=>{t.style.fontSize=t.dataset.fg;delete t.dataset.fg;});
  const L=topLayer();if(!L)return;
  const lr=L.getBoundingClientRect(),k=lr.width/Math.max(1,L.offsetWidth);if(!(k>0)||k>0.9)return; // экран не уменьшен — всё и так читаемо
- const leafs=[];L.querySelectorAll('*').forEach(t=>{if(t.closest('.toast,canvas,svg,.badge'))return;
+ const leafs=[];L.querySelectorAll('*').forEach(t=>{if(t.closest('.toast,canvas,svg,.badge,.nofit'))return;
   if(![...t.childNodes].some(n=>n.nodeType===3&&n.textContent.trim().length>1))return;if(!t.offsetWidth)return;
   {let p=t;while(p&&p!==L){if(p.__fs&&p.__fs.shrunk)return;p=p.parentElement;}} // уже ужат под размер кнопки — не трогаем
   const tk=t.getBoundingClientRect().width/Math.max(1,t.offsetWidth)||k;const f=parseFloat(getComputedStyle(t).fontSize);if(f*tk<MINPX-0.3)leafs.push([t,f,tk]);});
@@ -63,8 +63,12 @@ function growAll(){if(window.FH_noGrow)return;{let u=1;try{u=+JSON.parse(localSt
 function fitAll(){try{document.querySelectorAll('[data-fg]').forEach(t=>{t.style.fontSize=t.dataset.fg;delete t.dataset.fg;});}catch(_){}
  document.querySelectorAll(SEL).forEach(e=>{try{fit(e);}catch(_){}});try{growAll();}catch(_){}try{window.FH_fitPops&&FH_fitPops();}catch(_){}}
 let q=0,last=0;function soon(){if(q)return;const wait=Math.max(0,400-(performance.now()-last)); // не чаще 2-3 раз в секунду — не грузит телефон
- q=setTimeout(()=>requestAnimationFrame(()=>{q=0;last=performance.now();fitAll();}),wait);}
+ q=setTimeout(()=>requestAnimationFrame(()=>{q=0;if(animNow()){soon();return;}last=performance.now();fitAll();}),wait);}
 window.FH_fitText=soon;
+// окно сразу показываем уже подогнанным: меряем БЕЗ анимации появления (в ней окно уменьшено), потом запускаем её
+window.FH_popAnim=p=>{try{return p.getAnimations().some(a=>a.animationName==='popIn'&&a.playState==='running');}catch(_){return false;}};
+const animNow=()=>[...document.querySelectorAll('.pop:not(.hide)>.popin')].some(FH_popAnim);
+if(typeof show==='function'){const _sh=show;show=function(id){const r=_sh.apply(this,arguments);try{const e=document.getElementById(id),p=e&&e.classList.contains('pop')&&e.querySelector(':scope>.popin');if(p){p.style.animation='none';last=performance.now();fitAll();window.FH_fitPopsNow&&FH_fitPopsNow();void p.offsetWidth;p.style.animation='';}}catch(_){}return r;};}
 new MutationObserver(ms=>{for(const m of ms){if(m.type==='attributes'&&m.attributeName==='style')continue;soon();return;}})
  .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});
 addEventListener('resize',()=>setTimeout(soon,60));
@@ -74,46 +78,77 @@ const st=document.createElement('style');
 st.textContent='.popin>.pxbtn{position:relative!important;top:auto!important;bottom:auto!important}.qlist2{grid-template-columns:repeat(2,minmax(0,1fr))!important}.qlist2>*,.qrow{min-width:0!important;box-sizing:border-box}.pxbtn,.bb,.mbtn,.tile,.ped .nmb,.scard .nm,.wgame span{white-space:nowrap;overflow:hidden;text-overflow:clip}.marr,.marrow,.edb{overflow:visible!important}html.short .edb{width:54px;height:54px;font-size:28px}.stc{white-space:normal!important}.scard>.pxbtn,.scard>.nm,.scard>.stars{flex-shrink:0}.scard>canvas{min-height:0;flex-shrink:1;object-fit:contain}.stc span{display:block;line-height:1.05}html.short .stc span{font-size:26px}html.short .stc canvas{height:40px!important;width:77px!important}.marr{position:relative;z-index:4}';
 document.head.appendChild(st);
 
-/* ---------- 2. игровые кнопки: целиком на экране и НИКОГДА не налезают друг на друга ---------- */
+/* ---------- 2. игровые кнопки: ровная сетка, один размер, всегда целиком на экране ----------
+ Стандартная раскладка — сетка от нижнего угла безопасной зоны: одинаковые кнопки, равные зазоры, общая нижняя линия со стрелками.
+ Если игрок сам двигал кнопки в редакторе — его места сохраняются, кнопки только расталкиваются. */
 if(typeof buttons==='function'){
- const _b=buttons;
- const labH=b=>(b.perkB||(b.id&&/[APF]/.test(b.id[1])))?16:0; // место под подписью («Сальто» и т.п.)
- function bounds(b,S){const e=b.r*(b.tur?1:1.12)+5;return[S.l+e,CW-S.r-e,S.t+e+CH*0.13,CH-S.b-e-labH(b)];}
- function clampB(b,S){const[x0,x1,y0,y1]=bounds(b,S);if(x1>x0)b.x=Math.min(x1,Math.max(x0,b.x));else b.x=CW/2;if(y1>y0)b.y=Math.min(y1,Math.max(y0,b.y));else b.y=CH/2;}
- function overlap(a,b){const g=Math.max(6,Math.min(a.r,b.r)*0.18); // зазор между кнопками
-  const dx=b.x-a.x,dy=(b.y+labH(b)/2)-(a.y+labH(a)/2),d=Math.hypot(dx,dy),need=(a.r+b.r)*((a.tur||b.tur)?1.05:1.13)+g+(labH(a)+labH(b))*0.6;return{dx,dy,d,need};}
- const minR=b=>Math.max(b.tur||b.pw?21:23,Math.min(CW,CH)*0.06); // не меньше подушечки пальца (~44pt)
+ const _b=buttons,EDGE=6,ARR=1.14; // стрелки чуть крупнее — на них палец лежит постоянно
+ const isArr=b=>!!b.d,isSq=b=>isArr(b)||b.boost,foot=b=>b.dep;
+ const layKey=()=>editMode?editMode.layout:(G&&(G.mode==='bot'||G.net))?'bot':'pvp';
+ const DEF=defLayout();
+ function isDef(key){const L=SAVE.layout[key],D=DEF[key];return L.b.length===D.b.length&&D.b.every(d=>{const x=L.b.find(q=>q.id===d.id);return x&&Math.abs(x.fx-d.fx)<1e-4&&Math.abs(x.fy-d.fy)<1e-4;});}
+ // место кнопки в сетке: [столбец от края, ряд снизу]
+ const CELL={bot:{F:[0,0],B:[0,1],P:[1,0],J:[1,0],A:[1,1],W0:[1,1],T:[2,0],W1:[2,0]},
+             pvp:{F:[0,0],B:[0,1],P:[1,1],J:[1,0],A:[2,1],W0:[1,1],T:[1,0],W1:[2,1]}};
+ const slotOf=b=>b.id[1]==='W'?b.id.slice(1):b.id[1];
+ const minR=()=>Math.max(23,Math.min(Math.min(CW,CH)*0.06,CW*0.032)); // не меньше подушечки пальца (~44pt)
+ const pauseZone=()=>(typeof pauseBtn==='function'&&G&&!G.demo&&!editMode)?pauseBtn():null;
+ function size(a,r){const dep=Math.max(5,r*0.18);for(const b of a){b.r=isArr(b)?r*ARR:r;b.dep=dep;}return dep;}
+ function baseR(key){return Math.max(minR(),Math.min(CH*0.105,clamp(Math.min(CW,CH)*0.074,30,64)*SAVE.layout[key].s));}
+ let FR=8;
+ function place(a,key,S,r){
+  const frame=G&&G.mode==='pvp'?FR:0; // цветная рамка снаружи кнопки
+  const dep=size(a,r),g=Math.max(8,r*0.34)+frame,ra=r*ARR,L=S.l+EDGE,R=CW-S.r-EDGE,bot=CH-S.b-EDGE; // bot — общая нижняя линия всех «ножек»
+  const px=2*r+g,py=2*r+dep+g,ap=2*ra+g,used=new Set(); // занятая ячейка — берём ближайшую свободную
+  for(const b of a){const pl=+b.id[0],right=key==='bot'?true:pl===1;
+   if(isArr(b)){b.y=bot-dep-ra;
+    if(key==='bot'||!right)b.x=L+ra+(b.d>0?ap:0);else b.x=R-ra-(b.d<0?ap:0);continue;}
+   let c=CELL[key][slotOf(b)]||[2,1];if(used.has(pl+':'+c))c=[[1,0],[1,1],[2,0],[2,1],[3,0],[3,1]].find(q=>!used.has(pl+':'+q))||c;used.add(pl+':'+c);
+   // «вдвоём»: действия стоят рядом со стрелками, ближе к центру; ряд 0 — на одной линии со стрелками
+   const off=key==='bot'?0:2*ap;b.y=bot-dep-r-c[1]*py;
+   b.x=right?R-off-r-c[0]*px:L+off+r+c[0]*px;}}
+ function gridOk(a,key,S){
+  const PB=pauseZone();
+  for(const b of a){if(b.y-b.r<S.t+CH*0.13)return false;
+   if(key==='pvp'&&!isArr(b)&&(b.id[0]==='0'?b.x>CW/2-b.r-8:b.x<CW/2+b.r+8))return false;
+   if(PB&&Math.hypot(b.x-PB.x,b.y-PB.y)<PB.r*1.6+b.r+6)return false;}
+  const ls=a.filter(b=>isArr(b)&&b.id[0]==='0'),rs=a.filter(b=>key==='bot'?!isArr(b):b.id[0]==='1');
+  if(ls.length&&rs.length&&Math.max(...ls.map(b=>b.x+b.r))+10>Math.min(...rs.map(b=>b.x-b.r)))return false;
+  return true;}
+ function grid(a,key,S){const m=minR();for(FR of [8,5,2,0]){let r=baseR(key);for(let i=0;i<30;i++){place(a,key,S,r);if(gridOk(a,key,S))return true;if(r<=m)break;r=Math.max(m,r*0.96);}}
+  return gridOk(a,key,S);} // совсем тесный экран — запас под рамку меньше, но сетка остаётся ровной
+ /* --- своя раскладка игрока: только расталкиваем --- */
+ function bounds(b,S){const e=b.r+EDGE;return[S.l+e,CW-S.r-e,S.t+e+CH*0.13,CH-S.b-e-foot(b)];}
+ function clampB(b,S){const[x0,x1,y0,y1]=bounds(b,S);b.x=x1>x0?Math.min(x1,Math.max(x0,b.x)):CW/2;b.y=y1>y0?Math.min(y1,Math.max(y0,b.y)):CH/2;}
+ const ext=(b,ux,uy)=>isSq(b)?b.r*Math.min(1.36,1/Math.max(Math.abs(ux),Math.abs(uy),0.01)):b.r;
+ function overlap(a,b){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),ux=d<0.5?1:dx/d,uy=d<0.5?0:dy/d;
+  return{dx,dy,d,need:ext(a,ux,uy)+ext(b,ux,uy)+foot(a)*Math.min(1,Math.abs(uy)*1.5)+Math.max(7,Math.min(a.r,b.r)*0.2)};}
  function solve(a,S){
-  for(const b of a)if(b.r<minR(b))b.r=minR(b);
-  for(let pass=0;pass<6;pass++){
-   for(const b of a)clampB(b,S);
-   let bad=false;const PB=(typeof pauseBtn==='function'&&G&&!G.demo)?pauseBtn():null;
-   for(let it=0;it<40;it++){let moved=false;
-    for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){const A=a[i],B=a[j];
-     if(A.p!==undefined&&B.p!==undefined&&A.p!==B.p&&Math.abs(A.x-B.x)>CW*0.3)continue;
-     const o=overlap(A,B);if(o.d>=o.need)continue;moved=true;
+  let r=Math.max(...a.map(b=>isArr(b)?b.r/ARR:b.r));const PB=pauseZone(),m=minR();
+  for(let pass=0;pass<7;pass++){
+   size(a,r);for(const b of a)clampB(b,S);
+   for(let it=0;it<200;it++){let moved=false;
+    for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){const A=a[i],B=a[j],o=overlap(A,B);if(o.d>=o.need)continue;moved=true;
      let ux,uy;if(o.d<0.5){ux=A.x<CW/2?1:-1;uy=0;}else{ux=o.dx/o.d;uy=o.dy/o.d;}
-     const push=(o.need-o.d)/2+0.5;
-     // толкаем сильнее по горизонтали — по вертикали на низком экране места мало
-     A.x-=ux*push*1.2;A.y-=uy*push*0.8;B.x+=ux*push*1.2;B.y+=uy*push*0.8;clampB(A,S);clampB(B,S);}
-    if(PB)for(const B of a){const dx=B.x-PB.x,dy=B.y-PB.y,d=Math.hypot(dx,dy),need=PB.r*1.6+B.r*1.12+4;
+     const push=(o.need-o.d)/2+0.5;A.x-=ux*push*1.2;A.y-=uy*push*0.8;B.x+=ux*push*1.2;B.y+=uy*push*0.8;clampB(A,S);clampB(B,S);}
+    if(PB)for(const B of a){const dx=B.x-PB.x,dy=B.y-PB.y,d=Math.hypot(dx,dy),need=PB.r*1.6+ext(B,d<0.5?1:dx/d,d<0.5?0:dy/d)+6;
      if(d<need){moved=true;const ux=d<0.5?-1:dx/d,uy=d<0.5?1:dy/d;B.x=PB.x+ux*need;B.y=PB.y+uy*need;clampB(B,S);}}
-    if(!moved)break;}
-   for(let i=0;i<a.length&&!bad;i++)for(let j=i+1;j<a.length;j++){const o=overlap(a[i],a[j]);if(o.d<o.need-1){bad=true;break;}}
-   if(PB&&!bad)for(const B of a)if(Math.hypot(B.x-PB.x,B.y-PB.y)<PB.r*1.6+B.r*1.12+3){bad=true;break;}
-   if(!bad)return;
-   for(const b of a)b.r=Math.max(minR(b),b.r*0.9); // не помещаются — все кнопки чуть меньше (но не мельче пальца) и ещё раз
-  }
+    if(!moved)return true;}
+   if(r<=m)return false;r=Math.max(m,r*0.9);}
  }
- window.FH_btnSolve=solve;let cS='',cR=[];
+ window.FH_btnSolve=solve;window.FH_btnIsDef=isDef;let cS='',cR=[];
  buttons=function(){const a=_b.apply(this,arguments);if(!a||!a.length)return a;
-  const S=window.FH_SAFE||{l:0,r:0,t:0,b:0};
-  const rMax=Math.max(24,CH*0.115);
-  for(const b of a)if(b.r>rMax)b.r=rMax;
-  if(typeof editMode!=='undefined'&&editMode){for(const b of a)clampB(b,S);return a;}
+  const S=window.FH_SAFE||{l:0,r:0,t:0,b:0},key=layKey(),def=isDef(key);
   // кэш: раскладка пересчитывается только когда меняются кнопки или размер экрана (без дрожания и лишней нагрузки)
-  const sig=CW+'x'+CH+'|'+S.l+','+S.r+','+S.t+','+S.b+'|'+a.map(b=>b.id+':'+(b.x|0)+','+(b.y|0)+','+(b.r|0)).join(';');
-  if(sig!==cS){solve(a,S);cS=sig;cR=a.map(b=>[b.x,b.y,b.r]);}else a.forEach((b,i)=>{b.x=cR[i][0];b.y=cR[i][1];b.r=cR[i][2];});
+  const sig=CW+'x'+CH+'|'+S.l+','+S.r+','+S.t+','+S.b+'|'+key+(def?'D':'C')+(editMode?'E':'')+SAVE.layout[key].s+'|'+a.map(b=>b.id+':'+(b.x|0)+','+(b.y|0)).join(';');
+  if(sig!==cS){
+   if(def&&!grid(a,key,S)&&!editMode){solve(a,S);}
+   else if(!def){size(a,baseR(key));if(editMode)for(const b of a)clampB(b,S);else if(!solve(a,S))grid(a,key,S);} // свои места физически не помещаются — ровная сетка
+   cS=sig;cR=a.map(b=>[b.x,b.y,b.r,b.dep]);}
+  else a.forEach((b,i)=>{[b.x,b.y,b.r,b.dep]=cR[i];});
   return a;};
+ // редактор: как только игрок берётся за кнопку, видимая сетка становится его собственной раскладкой (остальные кнопки не прыгают)
+ addEventListener('pointerdown',e=>{if(!editMode||e.target!==cv||!isDef(editMode.layout))return;
+  if(!buttons().some(b=>Math.hypot(e.clientX-b.x,e.clientY-b.y)<b.r*1.4))return;for(const b of buttons())if(b.ref){b.ref.fx=b.x/CW;b.ref.fy=b.y/CH;}},true);
 }
 })();
