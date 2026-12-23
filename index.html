@@ -900,6 +900,8 @@ function buildCrowd(A){
 /* ---------- пиксельный рендер: рисуем в маленький холст и растягиваем ---------- */
 const low=cv,lctx=ctx;let PX=1; // рисуем прямо в экранный холст — без лишнего копирования кадра
 const tv=document.createElement('canvas');tv.width=192;tv.height=108;const tctx=tv.getContext('2d');
+/* Safari сообщает настоящий размер экрана с опозданием (вырез, поворот, панели) — раз в 0,3 с сверяем и пересчитываем */
+{let w=0,h=0,sf='';setInterval(()=>{const S=window.FH_SAFE,k=S?[S.l,S.r,S.t,S.b].join():'';if(innerWidth!==w||innerHeight!==h||CW!==innerWidth||CH!==innerHeight||k!==sf){w=innerWidth;h=innerHeight;sf=k;try{window.FH_uiApply&&FH_uiApply();}catch(e){}if(CW!==innerWidth||CH!==innerHeight)resize();}else if(window.FH_uiSafe)FH_uiSafe();},300);}
 function resizeLow(){PX=1;}
 addEventListener('resize',resizeLow);resizeLow();
 
@@ -1249,11 +1251,13 @@ function turBtns(key,ME,R){if(editMode||!G||!G.cars)return [];const L=SAVE.layou
  const pb=L.b.find(b=>b.id===pl+'P'),ab=L.b.find(b=>b.id===pl+'A');const ref=pb||ab||{fx:0.8,fy:0.62};const dir=ref.fx>0.5?-1:1;out.push({id:pl+'T',x:clamp(ref.fx,0,1)*CW+dir*R*1.95,y:clamp(ref.fy,0,1)*CH,r:R*0.78,tur:true,p:(pl+ME)%2});}return out;}
 function pauseBtn(){const r=clamp(Math.min(CW,CH)*0.042,16,30);return{x:(OX+(1600-60)*SC)/DPR,y:(OY+150*SC)/DPR,r};}
 function btnAt(x,y){const bs=buttons();let best=null,bd=1e9;for(const b of bs){const d=Math.hypot(x-b.x,y-b.y);if(d<b.r*1.45&&d<bd){bd=d;best=b.id;}}return best;}
-cv.addEventListener('pointerdown',e=>{audio();e.preventDefault();
- if(editMode){let best=null,bd=1e9;for(const b of buttons()){const d=Math.hypot(e.clientX-b.x,e.clientY-b.y);if(d<b.r*1.4&&d<bd){bd=d;best=b;}}
-  if(best){editMode.drag={pid:e.pointerId,ref:best.ref,dx:best.x-e.clientX,dy:best.y-e.clientY};try{cv.setPointerCapture(e.pointerId);}catch(_){}}return;}const pb=pauseBtn();if(G&&!G.demo&&Math.hypot(e.clientX-pb.x,e.clientY-pb.y)<pb.r*1.6){togglePause();return;}pointers.set(e.pointerId,btnAt(e.clientX,e.clientY));});
-cv.addEventListener('pointermove',e=>{
- if(editMode&&editMode.drag&&editMode.drag.pid===e.pointerId){const D=editMode.drag;const [sx,sy]=snapBtn(clamp((e.clientX+D.dx)/CW,0.03,0.97),clamp((e.clientY+D.dy)/CH,0.05,0.97),D.ref);D.ref.fx=sx;D.ref.fy=sy;return;}if(pointers.has(e.pointerId))pointers.set(e.pointerId,btnAt(e.clientX,e.clientY));});
+/* точка касания в координатах игры: если холст растянут/сдвинут (Safari после поворота), кнопки всё равно срабатывают там, где нарисованы */
+function ptr(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*CW/Math.max(1,r.width),y:(e.clientY-r.top)*CH/Math.max(1,r.height)};}
+cv.addEventListener('pointerdown',e=>{audio();e.preventDefault();const P=ptr(e);
+ if(editMode){let best=null,bd=1e9;for(const b of buttons()){const d=Math.hypot(P.x-b.x,P.y-b.y);if(d<b.r*1.4&&d<bd){bd=d;best=b;}}
+  if(best){editMode.drag={pid:e.pointerId,ref:best.ref,dx:best.x-P.x,dy:best.y-P.y};try{cv.setPointerCapture(e.pointerId);}catch(_){}}return;}const pb=pauseBtn();if(G&&!G.demo&&Math.hypot(P.x-pb.x,P.y-pb.y)<pb.r*1.6){togglePause();return;}pointers.set(e.pointerId,btnAt(P.x,P.y));});
+cv.addEventListener('pointermove',e=>{const P=ptr(e);
+ if(editMode&&editMode.drag&&editMode.drag.pid===e.pointerId){const D=editMode.drag;const [sx,sy]=snapBtn(clamp((P.x+D.dx)/CW,0.03,0.97),clamp((P.y+D.dy)/CH,0.05,0.97),D.ref);D.ref.fx=sx;D.ref.fy=sy;return;}if(pointers.has(e.pointerId))pointers.set(e.pointerId,btnAt(P.x,P.y));});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>cv.addEventListener(ev,e=>{pointers.delete(e.pointerId);if(editMode&&editMode.drag&&editMode.drag.pid===e.pointerId){editMode.drag=null;save();}}));
 // привязка кнопок: к краям экрана (дорожка по периметру), к линиям других кнопок и к сетке
 const SNAP={L:0.075,R:0.925,T:0.14,B:0.86,band:0.1,grid:1/40,al:0.018};
@@ -2301,7 +2305,7 @@ function drawArena(c){
   if(y0<R.Y0){c.drawImage(o,0,0,cw,1,R.X0,y0,W0,R.Y0-y0+0.5);if(x0<R.X0)c.drawImage(o,0,0,1,1,x0,y0,R.X0-x0+0.5,R.Y0-y0+0.5);if(x1>R.X1)c.drawImage(o,cw-1,0,1,1,R.X1-0.5,y0,x1-R.X1+0.5,R.Y0-y0+0.5);}
   if(x0<R.X0)c.drawImage(o,0,0,1,ch,x0,R.Y0,R.X0-x0+0.5,H0);
   if(x1>R.X1)c.drawImage(o,cw-1,0,1,ch,R.X1-0.5,R.Y0,x1-R.X1+0.5,H0);
-  if(y1>R.Y1){c.fillStyle=R.bot;c.fillRect(x0,R.Y1-0.5,x1-x0,y1-R.Y1+1);}
+  if(y1>R.Y1-6){c.fillStyle=R.bot;c.fillRect(x0,R.Y1-6,x1-x0,y1-R.Y1+7);} // с запасом: без тёмной линии на стыке
  }else{drawArenaStatic(c);}
  const thick=A.deco==='indoor'?1.6:1;
  if(A.shape==='lava'){const lg=c.createLinearGradient(0,842,0,868);lg.addColorStop(0,'#ffe066');lg.addColorStop(0.35,'#ff8a1a');lg.addColorStop(1,'#c2290f');c.fillStyle=lg;c.fillRect(650,844,300,24);
@@ -2919,6 +2923,7 @@ Object.defineProperty(window,'__G',{get:()=>G});
 <script src="assets/js/dev.js"></script>
 <script src="assets/js/modes.js"></script>
 <script src="assets/js/ball2.js"></script>
+<script src="assets/js/relay.js"></script>
 <script src="assets/js/net.js"></script>
 <script src="assets/js/fx3.js"></script>
 <script src="assets/js/ui3.js"></script>
