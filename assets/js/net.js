@@ -49,21 +49,21 @@ document.addEventListener('visibilitychange',()=>{
  const was=NET.hidAt?performance.now()-NET.hidAt:0;NET.lastRx=performance.now();NET.hidAt=0;
  if(NET.on&&!NET.rc){netSend({t:'away',v:0});
   if(NET.mode==='rtc'&&was>8000){const pc=NET.pc,t0=NET.lastRx;setTimeout(()=>{if(NET.pc===pc&&NET.on&&!NET.rc&&NET.lastRx<=t0)rtcDown(pc);},2500);}}
- else if(NET.role==='host'&&!NET.on&&was>3000)hostRoom(1); // пока хозяин отправлял ссылку, Safari мог закрыть комнату — открываем заново с тем же кодом
+ else if(NET.role==='host'&&!NET.on&&was>3000){window.rlStop&&rlStop();hostRoom(1);} // пока хозяин отправлял ссылку, Safari мог закрыть комнату — открываем заново с тем же кодом
 });
 addEventListener('pagehide',e=>{if(NET.on&&!e.persisted)netSend({t:NET.role==='guest'&&NET.mode==='rtc'?'gone':'bye'});}); // гость закрыл/обновил страницу — хозяин держит комнату с тем же кодом
 
 /* соединение установлено (первым сработавшим способом) */
 function netUse(mode){if(NET.on)return;NET.mode=mode;NET.on=true;NET.lastRx=performance.now();
  if(mode==='lan'){pjClose();try{NET.pc&&NET.pc.close();}catch(e){}NET.pc=null;}
- else{try{AB()&&AB().lanStopHost();AB()&&AB().lanDiscover(false);}catch(e){}pjClose();}
+ else{try{AB()&&AB().lanStopHost();AB()&&AB().lanDiscover(false);}catch(e){}pjClose(NET.role==='host'&&!(NET.pc&&NET.pc.relay));} // комната остаётся, только чтобы ответить третьему «занято»
  netTimers();
  netSend(helloMsg());
  // поддержка связи: пустое сообщение раз в секунду, чтобы не считать друга пропавшим в меню
  let tick=performance.now();
  NET.tm.push(setInterval(()=>{if(!NET.on)return;const now=performance.now();if(now-tick>3000)NET.lastRx=Math.max(NET.lastRx,now-1000);tick=now; // телефон «спал» — это не обрыв
   netSend({t:'ping'});if(NET.rc)return;const q=now-NET.lastRx;
-  if(NET.away){if(q>120000)netLost();}else if(NET.mode==='rtc'){if(q>6000)rtcDown(NET.pc);}else if(q>16000)netLost();},1000));
+  if(NET.away&&!(window.rlOn&&rlOn())){if(q>120000)netLost();}else if(NET.mode==='rtc'){if(q>6000)rtcDown(NET.pc);}else if(q>16000)netLost();},1000));
  netConnected();}
 
 /* ---- обрыв интернет-соединения: мир замирает, комната с тем же кодом открывается снова, гость сам возвращается ---- */
@@ -117,7 +117,7 @@ function rtcMake(){try{NET.pc&&NET.pc.close();}catch(e){}const pc=NET.pc=new RTC
 function wifiPop(inner,noClose){popg('<div class="ribbon"><img class="uii" src="assets/ui/multi.png">ИГРА С ДРУГОМ</div>'+inner+(noClose?'':'<button class="pxbtn red2" style="padding:8px 22px;margin-top:8px" id="wClose">Закрыть</button>'));
  const c=$('wClose');if(c)c.onclick=()=>{netClose(true);closePop();};}
 function openWifi(){SFX.click();netClose(true);netShut();NET.role=null;
- wifiPop('<div class="wsub">Друг рядом — будьте в одной Wi-Fi сети или включи на одном телефоне <b>точку доступа</b> (интернет не нужен).<br>Друг далеко — просто включите интернет и введите код.</div>'+
+ wifiPop((window.FH_WEB?'<div class="wsub">Играйте откуда угодно: рядом или из разных городов.<br>Нужен интернет у обоих.</div>':'<div class="wsub">Друг рядом — будьте в одной Wi-Fi сети или включи на одном телефоне <b>точку доступа</b> (интернет не нужен).<br>Друг далеко — просто включите интернет и введите код.</div>')+
   '<div class="opt" style="gap:14px;margin-top:10px"><button class="pxbtn pur2 bb side" id="wHost"><span class="ti">🏠</span>Создать игру</button><button class="pxbtn navy bb side" id="wJoin"><span class="ti">🔗</span>Присоединиться</button></div>');
  $('wHost').onclick=wifiHost;$('wJoin').onclick=wifiJoin;}
 
@@ -164,7 +164,7 @@ function wifiJoin(){SFX.click();netShut();netReset();NET.role='guest';const B=AB
   upd();NET.tm.push(setInterval(upd,600));}
 }
 function joinStatus(t){const e=$('wJs');if(e)e.innerHTML=t;}
-function joinFail(msg,soft){if(NET.on||NET.role!=='guest')return;if(soft&&window.rlTrying&&rlTrying())return;try{NET.pc&&NET.pc.close();}catch(e){}NET.pc=null;pjClose();joinStatus('<b style="color:#ff8a8a">'+msg+'</b>');toast(msg);}
+function joinFail(msg,soft){if(NET.on||NET.role!=='guest')return;if(soft&&window.rlTrying&&rlTrying())return;NET.offN=(NET.offN||0)+1; /* поиск окончен: старые таймеры больше не меняют текст */try{NET.pc&&NET.pc.close();}catch(e){}NET.pc=null;pjClose();joinStatus('<b style="color:#ff8a8a">'+msg+'</b>');toast(msg);}
 function joinLan(g){SFX.click();NET.lanAddr={ip:g.ip,port:g.port|0};joinStatus('Подключаемся к '+(g.name||'другу')+'… ⏳');try{AB().lanJoin(g.ip,g.port|0);}catch(e){joinFail('Ошибка подключения');}}
 async function joinCode(v,opt){SFX.click();const B=AB();
  // IP-адрес вручную (запасной вариант)
@@ -185,12 +185,14 @@ async function guestOffer(rj){const code=NET.code,gen=NET.gen,my=NET.offN=(NET.o
   joinFail(msg);};
  pjClose();const tEnd=performance.now()+(rj?12000:18000);if(window.rlGuest){rlGuest(code,rj,alive);
   // общий срок: пока ищем через посредника, ошибки прямого соединения не показываем
-  NET.tm.push(setTimeout(()=>{if(alive())fail('Игра с кодом '+code+' не найдена. Проверь код и чтобы у друга было открыто окно с кодом',1);},tEnd-performance.now()));}
- let ws;try{if(window.FH_FORCE_RELAY)throw 'force';ws=await pjOpen('fhg-'+Math.random().toString(36).slice(2,10));}catch(e){fail(AB()?'Игра с таким кодом не найдена рядом, а интернета нет':'Нет интернета');return;}
+  NET.tm.push(setTimeout(()=>{if(alive())fail('Игра с кодом '+code+' не найдена. Проверь код и чтобы у друга было открыто окно с кодом',1);},tEnd-performance.now()));
+  // быстрые честные ответы: кода точно нет / нет интернета
+  if(!rj)NET.tm.push(setTimeout(()=>{if(!alive()||rlFound())return;const n=rlOpen(),P=NET.pc;if(n&&!(P&&P.remoteDescription))fail('Игра с кодом '+code+' не найдена. Проверь код',1);else if(!n&&NET.pjBad===my)fail('Нет связи с интернетом',1);},7200));}
+ let ws;try{if(window.FH_FORCE_RELAY)throw 'force';ws=await pjOpen('fhg-'+Math.random().toString(36).slice(2,10));}catch(e){NET.pjBad=my;fail(AB()?'Игра с таким кодом не найдена рядом, а интернета нет':'Нет интернета');return;}
  if(!alive()){try{ws.close();}catch(e){}return;}
  NET.ws=ws;if(!rj&&!NET.waited)joinStatus('Ищем друга… ⏳');
  const pc=rtcMake();await pc.setLocalDescription(await pc.createOffer());await waitIce(pc,3000);if(NET.pc!==pc||!alive())return;
- ws.onpj=async m=>{if(m.type==='ANSWER'&&NET.pc===pc){try{await pc.setRemoteDescription(m.payload.sdp);}catch(e){}}else if(m.type==='EXPIRE'||m.type==='ERROR')fail('Игра с кодом '+code+' не найдена');};
+ ws.onpj=async m=>{if(m.type==='ANSWER'&&NET.pc===pc){try{await pc.setRemoteDescription(m.payload.sdp);}catch(e){}}else if(m.type==='EXPIRE'||m.type==='ERROR'){NET.expd=my;fail('Игра с кодом '+code+' не найдена');}};
  const pl={sdp:pc.localDescription,type:'data',connectionId:'fh'+Date.now()};if(rj)pl.rj=NET.sid||'-';pjSend(ws,'OFFER',PJ.pre+code,pl);
  if(!window.rlGuest)NET.tm.push(setTimeout(()=>{if(NET.pc===pc)fail('Игра с кодом '+code+' не отвечает. Проверь код');},rj?8000:16000));}
 function guestRejoin(){if(NET.role==='guest'&&NET.rc&&NET.mode==='rtc')guestOffer(true);}

@@ -103,7 +103,7 @@ const _db=drawBtn3D;drawBtn3D=function(c,b,on,edit){
   if(edit){c.setLineDash([8,6]);c.lineWidth=3;c.strokeStyle='#fff';c.strokeRect(x-w-8,y-h-8,2*w+16,2*h+dep+16);c.setLineDash([]);txt(c,'И'+(b.p+1),x,y-h-22,16,col,'center',4);}c.restore();return;}
  if(b.flip&&ok(IC.flip)){const s=b.r,x=b.x,dep=btnDep(b),y=b.y+(on?dep*0.7:0);c.save();c.globalAlpha=edit?1:0.95;c.beginPath();c.arc(x,b.y+dep,s,0,7);c.fillStyle='#14151f';c.fill();c.lineWidth=4;c.strokeStyle=INK;c.stroke();c.beginPath();c.arc(x,y,s,0,7);c.fillStyle=on?'#464c64':'#262838';c.fill();c.stroke();c.lineWidth=Math.max(3,s*0.12);c.strokeStyle=G&&G.mode==='pvp'?PCOL[b.p]:'#e6e9f2';c.beginPath();c.arc(x,y,s-2-c.lineWidth/2,0,7);c.stroke();
   c.translate(x,y);if(on)c.rotate(performance.now()/180);const w=s*1.45,h=w*IC.flip.naturalHeight/IC.flip.naturalWidth;c.drawImage(IC.flip,-w/2,-h/2,w,h);c.restore();
-  if(edit){c.save();c.setLineDash([8,6]);c.lineWidth=3;c.strokeStyle='#fff';c.strokeRect(x-s-8,y-s-8,2*s+16,2*s+16);c.setLineDash([]);txt(c,'И'+(b.p+1)+' наклон',x,y-s-22,15,PCOL[b.p],'center',4);c.restore();}return;}
+  if(edit){c.save();c.setLineDash([8,6]);c.lineWidth=3;c.strokeStyle='#fff';c.strokeRect(x-s-8,y-s-8,2*s+16,2*s+16);c.setLineDash([]);edLab(c,b,'наклон');c.restore();}return;}
  return _db(c,b,on,edit);};
 /* иконки оружия на кнопке удара */
 const GI={hammer:'hammer',saw:'saw',cannon:'cannon',booster:'bolt',rocketl:'rlaunch',magnet:'magnet',tesla:'tesla',cryo:'cryo',flame:'flame',ram:'ram',wings:'wings',spring:'spring',drill:'drill',mines:'mines',laser:'laser',shotgun:'shotgun',harpoon:'harpoon',oil:'oil',sticky:'sticky',shieldgen:'shieldgen',glove:'glove',flail:'flail',emp:'bolt',rail:'laser',jet:'fire'};

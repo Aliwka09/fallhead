@@ -37,19 +37,19 @@ if(IS_WEB){
 #fhRot .ph{width:54px;height:92px;border:5px solid #ffd23f;border-radius:12px;animation:fhRot 1.6s ease-in-out infinite}
 @keyframes fhRot{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(90deg)}100%{transform:rotate(90deg)}}
 @media (orientation:portrait) and (max-width:900px){#fhRot{display:flex}}
-#fhAdd{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:9000;background:#1b1d2cee;border:3px solid #ffd23f;border-radius:12px;padding:8px 14px;font:700 14px FHInter,system-ui,sans-serif;color:#fff;max-width:92vw;text-align:center}
+#fhAdd{position:fixed;left:50%;top:6px;pointer-events:auto;transform:translateX(-50%);z-index:9000;background:#1b1d2cee;border:3px solid #ffd23f;border-radius:12px;padding:4px 8px;font:700 11.5px/1.3 FHInter,system-ui,sans-serif;color:#fff;width:max-content;max-width:46vw;text-align:center}
 #fhAdd b{color:#ffd23f}#fhAdd button{margin-left:8px;background:#ffd23f;border:0;border-radius:8px;font-weight:900;padding:4px 10px}`;
  document.head.appendChild(st);
  const rot=document.createElement('div');rot.id='fhRot';rot.innerHTML='<div class="ph"></div>Поверни телефон горизонтально';document.body.appendChild(rot);
  // iPhone: подсказка «добавь на экран Домой» — тогда игра открывается на весь экран, как приложение
  if(IOS&&!STANDALONE){let seen=0;try{seen=+localStorage.getItem('fh_a2hs')||0;}catch(e){}
-  if(seen<3){setTimeout(()=>{const d=document.createElement('div');d.id='fhAdd';d.innerHTML='Для игры на весь экран: <b>Поделиться ⬆︎</b> → <b>На экран «Домой»</b><button>OK</button>';document.body.appendChild(d);d.querySelector('button').onclick=()=>d.remove();setTimeout(()=>d.remove(),12000);try{localStorage.setItem('fh_a2hs',seen+1);}catch(e){}},9000);}}
+  if(seen<3){setTimeout(()=>{const mn=document.getElementById('menu');if(!mn||mn.classList.contains('hide')||document.querySelector('.pop:not(.hide)'))return;const d=document.createElement('div');d.id='fhAdd';d.innerHTML='Для игры на весь экран: <b>Поделиться ⬆︎</b> → <b>На экран «Домой»</b><button>OK</button>';document.body.appendChild(d);d.querySelector('button').onclick=()=>d.remove();setTimeout(()=>d.remove(),12000);const iv=setInterval(()=>{if(!d.isConnected||mn.classList.contains('hide')||document.querySelector('.pop:not(.hide)')){d.remove();clearInterval(iv);}},200);try{localStorage.setItem('fh_a2hs',seen+1);}catch(e){}},9000);}}
  // звук в Safari включается только после касания — будим его при первом касании
  const wake=()=>{try{audio();}catch(e){}removeEventListener('touchend',wake,true);removeEventListener('click',wake,true);};
  addEventListener('touchend',wake,true);addEventListener('click',wake,true);
  // запрет масштабирования двойным тапом / щипком в Safari
  document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
- let lastT=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastT<300&&e.target&&e.target.tagName!=='INPUT')e.preventDefault();lastT=n;},{passive:false});
+ let lastT=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastT<300&&e.target&&e.target.closest&&!e.target.closest('button,input,label,a,select,.pxbtn,canvas'))e.preventDefault();lastT=n;},{passive:false});
  // офлайн-кэш: второй запуск — мгновенно, без повторной загрузки 20+ МБ
  if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
 }

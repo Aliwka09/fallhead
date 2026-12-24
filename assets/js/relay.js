@@ -18,9 +18,9 @@ function mq(url,onup,onmsg,ondown){let ws,hb,dead=false,up=false,buf=new Uint8Ar
  const to=setTimeout(()=>{if(!up)down();},9000);
  try{ws=new WebSocket(url,'mqtt');}catch(e){setTimeout(down,0);return c;}
  ws.binaryType='arraybuffer';ws.onopen=()=>ws.send(pack(0x10,[...str('MQTT'),4,2,0,30,...str('fh'+rid())]));ws.onerror=ws.onclose=down;
- ws.onmessage=e=>{let d=new Uint8Array(e.data);if(buf.length){const j=new Uint8Array(buf.length+d.length);j.set(buf);j.set(d,buf.length);d=j;}
+ let miss=0;ws.onmessage=e=>{miss=0;let d=new Uint8Array(e.data);if(buf.length){const j=new Uint8Array(buf.length+d.length);j.set(buf);j.set(d,buf.length);d=j;}
   let p=0;while(p<d.length){let i=p+1,n=0,k=1,b,full=false;while(i<d.length){b=d[i++];n+=(b&127)*k;k*=128;if(!(b&128)){full=true;break;}}if(!full||i+n>d.length)break;
-   const t=d[p]>>4;if(t===2){if(d[i+1]!==0){down();return;}up=true;c.subs.forEach(s=>ws.send(pack(0x82,[c.pid>>8,c.pid++&255,...str(s),0])));hb=setInterval(()=>{try{ws.send(new Uint8Array([0xC0,0]));}catch(x){}},15000);onup&&onup(c);}
+   const t=d[p]>>4;if(t===2){if(d[i+1]!==0){down();return;}up=true;c.subs.forEach(s=>ws.send(pack(0x82,[c.pid>>8,c.pid++&255,...str(s),0])));hb=setInterval(()=>{if(++miss>2){down();return;}try{ws.send(new Uint8Array([0xC0,0]));}catch(x){}},10000);/* нет ответа на пинги — соединение мёртвое */onup&&onup(c);}
    else if(t===3){const tl=d[i]*256+d[i+1],topic=TD.decode(d.subarray(i+2,i+2+tl)),body=d.slice(i+2+tl,i+n);try{onmsg(c,topic,body);}catch(x){console.warn('relay',x);}}
    p=i+n;}
   buf=d.slice(p);};
@@ -55,7 +55,7 @@ window.rlHost=function(code){if(H&&H.code===code&&H.cs.length)return;stopH();con
  const say=()=>{const e=$('wNetS');if(e&&!NET.on)e.innerHTML='🌐 <b>Готово, ждём друга…</b>';};
  const open=url=>{if(h.stop)return;const c=mq(url,()=>{h.up=true;say();},(c,topic,b)=>{
    if(topic!==room){const l=c.link;if(l)l.rx(topic,b);return;}
-   const m=JSON.parse(TD.decode(b)),to=ROOT+code+'/'+m.g;if(c.link){if(m.k==='use'&&m.g===c.g)J(c,to+'/i',{k:'used'});else if(m.k==='knock'&&NET.pc===c.link&&!NET.rc)J(c,to+'/i',{k:'busy'});return;}if(h.stop)return;if(!/^[a-z0-9]{6,20}$/.test(m.g||''))return;
+   const m=JSON.parse(TD.decode(b)),to=ROOT+code+'/'+m.g;if(c.link){if(m.k==='use'&&m.g===c.g)J(c,to+'/i',{k:'used'});else if(NET.pc===c.link&&!NET.rc)J(c,to+'/i',{k:'busy'});return;}if(h.stop)return;if(!/^[a-z0-9]{6,20}$/.test(m.g||''))return;
    if(NET.role!=='host')return;const back=NET.on&&NET.rc;
    if(NET.on&&!NET.rc){J(c,to+'/i',{k:'busy'});return;}
    if(m.k==='knock'){J(c,to+'/i',{k:'ok',z:canZ});const e=$('wNetS');if(e)e.innerHTML='🌐 <b>Друг нашёлся, соединяемся…</b>';}
@@ -67,10 +67,10 @@ window.rlHost=function(code){if(H&&H.code===code&&H.cs.length)return;stopH();con
   c.sub(room);h.cs.push(c);};
  BR.forEach(open);};
 /* гость ищет хозяина; прямому соединению даём фору 3 с */
-window.rlGuest=function(code,rj,alive){stopQ();const g=rid(),me=ROOT+code+'/'+g,q=Q={cs:[],g};
+window.rlGuest=function(code,rj,alive){stopQ();const g=rid(),me=ROOT+code+'/'+g,q=Q={cs:[],g,n:0};
  const open=url=>{const c=mq(url,()=>knock(c),(c,topic,b)=>{
    if(c.link&&topic===me+'/a'){c.link.rx(topic,b);return;}if(topic!==me+'/i'||q.stop)return;const m=JSON.parse(TD.decode(b));
-   if(m.k==='busy'){if(!rj&&!q.at)joinFail('У друга уже идёт игра с кем-то');return;}
+   if(m.k==='busy'){if(!rj&&!c.link)joinFail('У друга уже идёт игра с кем-то');return;}
    if(m.k==='ok'&&!q.at){q.at=performance.now();q.c=c;q.z=canZ&&m.z;if(!rj)joinStatus('Друг найден ✔ соединяемся…');}
    if(m.k==='used'&&c===q.c&&!c.link){if(!alive())return;const l=c.link=link(c,me+'/b',me+'/a',q.z);stopQ(c);adopt(l);}},
   c=>{q.cs=q.cs.filter(x=>x!==c);if(c.link){if(NET.pc===c.link)rtcDown(c.link);return;}if(q.c===c){q.c=null;q.at=0;}if(!q.stop)setTimeout(()=>{if(!q.stop)open(url);},2000);});
@@ -78,9 +78,10 @@ window.rlGuest=function(code,rj,alive){stopQ();const g=rid(),me=ROOT+code+'/'+g,
  const knock=c=>J(c,ROOT+code+'/h',{k:'knock',g});
  q.iv=setInterval(()=>{if(q.stop)return;if(!alive()){stopQ();return;}
   if(!q.at)q.cs.forEach(c=>c.open&&knock(c));
-  else if(performance.now()-q.at>(force?0:3000)&&q.c)J(q.c,ROOT+code+'/h',{k:'use',g,rj:rj?NET.sid||'-':'',z:canZ});},700);
+  else if(performance.now()-q.at>(force?0:3000)&&q.c){if(++q.n>4){q.at=0;q.c=null;q.n=0;q.cs.forEach(c=>c.open&&knock(c));return;} // хозяин не ответил (занят другим или ушёл с этого сервера) — спрашиваем заново
+   J(q.c,ROOT+code+'/h',{k:'use',g,rj:rj?NET.sid||'-':'',z:canZ});}},700);
  BR.forEach(open);return q;};
-window.rlFound=()=>!!(Q&&Q.at);window.rlTrying=()=>!!Q;
+window.rlFound=()=>!!(Q&&Q.at);window.rlTrying=()=>!!Q;window.rlOpen=()=>Q?Q.cs.filter(c=>c.open).length:0;
 window.rlStop=()=>{const l=NET.pc&&NET.pc.relay?NET.pc.c:null;stopH(l);stopQ(l);};
 window.rlOn=()=>!!(NET.pc&&NET.pc.relay);
 })();

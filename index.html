@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-title" content="FALL HEAD">
 <link rel="apple-touch-icon" href="web/icon-180.png">
 <link rel="icon" href="web/icon-192.png">
-<script src="assets/js/uiscale.js?v=20261224110449"></script>
-<script src="assets/js/perf.js?v=20261224110449"></script>
+<script src="assets/js/uiscale.js?v=20261224121054"></script>
+<script src="assets/js/perf.js?v=20261224121054"></script>
 <meta name="theme-color" content="#14141f">
 <title>FALL HEAD</title>
 <style>
@@ -865,7 +865,7 @@ function buildArena(A){
  for(let i=0;i<pts.length-1;i++){const [ax,ay]=pts[i],[bx,by]=pts[i+1];const dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy);if(l<0.01)continue;
   segs.push({ax,ay,bx,by,nx:dy/l,ny:-dx/l,minx:Math.min(ax,bx),maxx:Math.max(ax,bx),miny:Math.min(ay,by),maxy:Math.max(ay,by)});}
  const path=new Path2D();path.moveTo(-4000,-3200);pts.forEach(p=>path.lineTo(p[0],p[1]));path.lineTo(5600,-3200);path.lineTo(5600,5000);path.lineTo(-4000,5000);path.closePath();
- const edge=new Path2D();edge.moveTo(pts[1][0],pts[1][1]-650);for(let i=1;i<pts.length-1;i++)edge.lineTo(pts[i][0],pts[i][1]);edge.lineTo(RX,GY-R-650);
+ const edge=new Path2D();edge.moveTo(pts[1][0],-3200);for(let i=1;i<pts.length-1;i++)edge.lineTo(pts[i][0],pts[i][1]);edge.lineTo(RX,-3200);
  // декор: звёзды/облака
  const deco={stars:[],clouds:[],craters:[]};
  for(let i=0;i<120;i++)deco.stars.push([rnd(-800,2400),rnd(-600,700),rnd(0.6,2.2)]);
@@ -2188,7 +2188,7 @@ function bgComposite(A){const key=A.bg;if(BGC.key===key&&BGC.cv)return BGC;const
 function drawImgBg(c,t,x0,y0,x1,y1){const A=G.A;
  const B=c.canvas===cv?bgComposite(A):null;
  if(B){const im=bgImg(A.bg),ww=B.ww,top=B.top,hh=B.hh,par=0.45,ox=cam.x*(1-par)-ww/2;
-  if(y0<B.YT){c.fillStyle=B.col;c.fillRect(x0,y0,x1-x0,B.YT-y0+2);}
+  if(y0<B.YT){c.fillStyle=B.col;c.fillRect(x0,y0,x1-x0,B.YT-y0+Math.max(2,2/Math.abs(c.getTransform().d||1)));}
   c.imageSmoothingEnabled=true;c.imageSmoothingQuality='low';
   const kA=Math.floor((x0-ox)/ww)-1,kB=Math.ceil((x1-ox)/ww)+1;
   for(let k=kA-((kA%2+2)%2);k<=kB;k+=2){const x=ox+k*ww;if(x>x1||x+ww*2<x0)continue;c.drawImage(B.cv,x-1,B.YT,ww*2+2,870-B.YT);}
@@ -2270,10 +2270,10 @@ function drawArenaStatic(c){
    let g=c.createLinearGradient(ex,0,ex+sd*700,0);g.addColorStop(0,'rgba(6,5,18,.45)');g.addColorStop(1,'rgba(6,5,18,.72)');c.fillStyle=g;c.fillRect(x0,-6000,8000,6000+FY);
    // стена и земля плавно переходят в фон ТЕМ ЖЕ цветом, что и сама стена (раньше у края была видна тёмная полоса)
    c.fillStyle=lgrad(c,500,900,[[0,shade(A.ground,0.12)],[1,shade(A.ground,-0.35)]]);
-   for(let i=0;i<26;i++){c.globalAlpha=1-i/26;c.fillRect(sd<0?ex-(i+1)*10:ex+i*10,-6000,10,6000+FY);}
-   for(let i=0;i<26;i++){c.globalAlpha=(i+1)/26;c.fillRect(x0,FY-260+i*10,8000,10);}c.globalAlpha=1;});}
+   const M=c.getTransform(),PX_=v=>(Math.round(v*M.a+M.e)-M.e)/M.a,PY_=v=>(Math.round(v*M.d+M.f)-M.f)/M.d;for(let i=0;i<26;i++){c.globalAlpha=1-i/26;const u=PX_(ex+sd*i*10)-(i?0:sd*3),v=PX_(ex+sd*(i+1)*10);c.fillRect(Math.min(u,v),-6000,Math.abs(v-u),6000+FY);} // края полосок — по целым пикселям, иначе мерцают
+   for(let i=0;i<26;i++){c.globalAlpha=(i+1)/26;const u=PY_(FY-260+i*10),v=PY_(FY-250+i*10);c.fillRect(x0,u,8000,v-u);}c.globalAlpha=1;});}
  c.save();c.clip(G.arena.path);
- for(let i=0;i<46;i++){const x=(i*173)%1600,y=845+(i*37)%55,w=26+(i*7)%18;rrect(c,x,y,w,9,4,A.ground2,0);c.fillStyle='rgba(255,255,255,.12)';c.fillRect(x+3,y+1,w-6,2);}
+ for(let i=0,n=Math.ceil(46*(A.w||1600)/1600);i<n;i++){const x=(i*173)%(A.w||1600),y=845+(i*37)%55,w=26+(i*7)%18;rrect(c,x,y,w,9,4,A.ground2,0);c.fillStyle='rgba(255,255,255,.12)';c.fillRect(x+3,y+1,w-6,2);}
  if(A.deco==='indoor'){c.strokeStyle='rgba(0,0,0,.28)';c.lineWidth=6;c.beginPath();for(let x=-400;x<2000;x+=90){c.moveTo(x,830);c.lineTo(x+45,900);c.lineTo(x+90,830);}c.stroke();
   c.fillStyle='rgba(255,255,255,.18)';for(let x=-400;x<2000;x+=45){c.fillRect(x,836,5,5);c.fillRect(x,890,5,5);}
   c.fillStyle='rgba(0,0,0,.35)';c.fillRect(-400,860,2400,4);}
@@ -2301,10 +2301,12 @@ function drawArena(c){
  const R=c.canvas===cv?arenaCache():null;
  if(R){const x0=cam.x+(-OX/SC-W/2)/cam.z-10,y0=cam.y+(-OY/SC-H/2)/cam.z-10,x1=cam.x+((cv.width-OX)/SC-W/2)/cam.z+10,y1=cam.y+((cv.height-OY)/SC-H/2)/cam.z+10;
   const o=R.cv,cw=o.width,ch=o.height,W0=R.X1-R.X0,H0=R.Y1-R.Y0;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='low';
-  c.drawImage(o,R.X0,R.Y0,W0,H0);
-  if(y0<R.Y0){c.drawImage(o,0,0,cw,1,R.X0,y0,W0,R.Y0-y0+0.5);if(x0<R.X0)c.drawImage(o,0,0,1,1,x0,y0,R.X0-x0+0.5,R.Y0-y0+0.5);if(x1>R.X1)c.drawImage(o,cw-1,0,1,1,R.X1-0.5,y0,x1-R.X1+0.5,R.Y0-y0+0.5);}
-  if(x0<R.X0)c.drawImage(o,0,0,1,ch,x0,R.Y0,R.X0-x0+0.5,H0);
-  if(x1>R.X1)c.drawImage(o,cw-1,0,1,ch,R.X1-0.5,R.Y0,x1-R.X1+0.5,H0);
+  // стыки — ровно по пикселям экрана: без нахлёста (тёмная линия) и без щели
+  const M=c.getTransform(),PX=v=>(Math.round(v*M.a+M.e)-M.e)/M.a,PY=v=>(Math.round(v*M.d+M.f)-M.f)/M.d,aX=PX(R.X0),bX=PX(R.X1),aY=PY(R.Y0),lX=PX(x0),rX=PX(x1),tY=PY(y0);
+  c.drawImage(o,aX,aY,bX-aX,R.Y1-aY);
+  if(y0<R.Y0){c.drawImage(o,0,0,cw,1,aX,tY,bX-aX,aY-tY);if(x0<R.X0)c.drawImage(o,0,0,1,1,lX,tY,aX-lX,aY-tY);if(x1>R.X1)c.drawImage(o,cw-1,0,1,1,bX,tY,rX-bX,aY-tY);}
+  if(x0<R.X0)c.drawImage(o,0,0,1,ch,lX,aY,aX-lX,R.Y1-aY);
+  if(x1>R.X1)c.drawImage(o,cw-1,0,1,ch,bX,aY,rX-bX,R.Y1-aY);
   if(y1>R.Y1-6){c.fillStyle=R.bot;c.fillRect(x0,R.Y1-6,x1-x0,y1-R.Y1+7);} // с запасом: без тёмной линии на стыке
  }else{drawArenaStatic(c);}
  const thick=A.deco==='indoor'?1.6:1;
@@ -2449,7 +2451,7 @@ function drawActBtn(c,b,on,edit){
  c.font=Math.round(s*0.95)+'px FHInter,system-ui,"Segoe UI Emoji","Noto Color Emoji",sans-serif';c.textAlign='center';c.textBaseline='middle';
  c.fillText(car&&car.gadget&&GADGETS[car.gadget]?GADGETS[car.gadget].icon:'⚡',x,top+2);
  if(ready&&!edit&&car){const k=(performance.now()/700)%1;c.globalAlpha=1-k;c.beginPath();c.arc(x,top,s+k*14,0,7);c.lineWidth=3;c.strokeStyle='#fff3b0';c.stroke();}
- if(edit){c.globalAlpha=1;c.setLineDash([8,6]);c.lineWidth=3;c.strokeStyle='#fff';c.strokeRect(x-s-8,y-s-8,2*s+16,2*s+dep+16);c.setLineDash([]);txt(c,'И'+(b.p+1)+' удар',x,y-s-22,15,PCOL[b.p],'center',4);}
+ if(edit){c.globalAlpha=1;c.setLineDash([8,6]);c.lineWidth=3;c.strokeStyle='#fff';c.strokeRect(x-s-8,y-s-8,2*s+16,2*s+dep+16);c.setLineDash([]);edLab(c,b,'удар');}
  c.restore();
 }
 // одинаковая 3D-«ножка» у всех кнопок боя
@@ -2470,13 +2472,13 @@ function drawFlipBtn(c,b,on,edit){
  c.beginPath();c.arc(x,y,s*0.72,-2.6,-1.2);c.stroke();c.beginPath();c.arc(x,y,s*0.72,0.55,1.95);c.stroke();
  poly(c,[[x+Math.cos(-1.2)*s*0.72+s*0.14,y+Math.sin(-1.2)*s*0.72],[x+Math.cos(-1.2)*s*0.72-s*0.12,y+Math.sin(-1.2)*s*0.72-s*0.16],[x+Math.cos(-1.2)*s*0.72-s*0.1,y+Math.sin(-1.2)*s*0.72+s*0.16]],'#ffffff',0);
  poly(c,[[x+Math.cos(1.95)*s*0.72-s*0.14,y+Math.sin(1.95)*s*0.72],[x+Math.cos(1.95)*s*0.72+s*0.12,y+Math.sin(1.95)*s*0.72+s*0.16],[x+Math.cos(1.95)*s*0.72+s*0.1,y+Math.sin(1.95)*s*0.72-s*0.16]],'#ffffff',0);
- if(edit){c.setLineDash([8,6]);c.lineWidth=3;c.strokeStyle='#fff';c.strokeRect(x-s-8,y-s-8,2*s+16,2*s+16);c.setLineDash([]);txt(c,'И'+(b.p+1)+' наклон',x,y-s-22,15,PCOL[b.p],'center',4);}
+ if(edit){c.setLineDash([8,6]);c.lineWidth=3;c.strokeStyle='#fff';c.strokeRect(x-s-8,y-s-8,2*s+16,2*s+16);c.setLineDash([]);edLab(c,b,'наклон');}
  c.restore();}
 function drawBoostBtn(c,b,on,edit){const s=b.r,x=b.x,y=b.y,car=G&&G.cars?G.cars[b.p]:null,n=car?car.nitro:1;
  c.save();const top=steelBox(c,x,y,s,s,s*0.3,on,btnDep(b),(G&&G.mode==='pvp')||edit?PCOL[b.p]:null);const cy=top+s;
  c.beginPath();c.arc(x,cy,s*0.78,-Math.PI/2,-Math.PI/2+Math.PI*2*n);c.lineWidth=Math.max(4,s*0.12);c.strokeStyle=n>0.3?'#59d7ff':'#ff5a4a';c.stroke();
  const k=s*0.42;if(IMG.ui_nitro){c.save();if(n<=0.03)c.filter='grayscale(1) brightness(.7)';const S2=s*1.05;c.drawImage(IMG.ui_nitro,x-S2/2,cy-S2/2,S2,S2);c.restore();}else poly(c,[[x-k*0.15,cy-k],[x+k*0.55,cy-k*0.1],[x+k*0.1,cy-k*0.05],[x+k*0.3,cy+k],[x-k*0.55,cy+k*0.05],[x-k*0.1,cy]],n>0.03?'#ffd23f':'#7a7a7a',3);
- if(edit){c.setLineDash([8,6]);c.lineWidth=3;c.strokeStyle='#fff';c.strokeRect(x-s-8,y-s-8,2*s+16,2*s+16);c.setLineDash([]);txt(c,'И'+(b.p+1)+' нитро',x,y-s-22,15,PCOL[b.p],'center',4);}
+ if(edit){c.setLineDash([8,6]);c.lineWidth=3;c.strokeStyle='#fff';c.strokeRect(x-s-8,y-s-8,2*s+16,2*s+16);c.setLineDash([]);edLab(c,b,'нитро');}
  c.restore();}
 function drawPerkBtn(c,b,on,edit){const s=b.r,x=b.x,y=b.y,car=G&&G.cars?G.cars[b.p]:null,dep=btnDep(b),off=on?dep*0.7:0,ready=!car||car.pcd<=0;
  c.save();c.beginPath();c.arc(x,y+dep,s,0,7);c.fillStyle='#3a1a6a';c.fill();c.lineWidth=4;c.strokeStyle=INK;c.stroke();const top=y+off;
@@ -2485,11 +2487,13 @@ function drawPerkBtn(c,b,on,edit){const s=b.r,x=b.x,y=b.y,car=G&&G.cars?G.cars[b
  c.font=Math.round(s*0.9)+'px FHInter,system-ui,"Segoe UI Emoji","Noto Color Emoji",sans-serif';c.textAlign='center';c.textBaseline='middle';const pim=car&&car.perk?IMG['ui_p_'+car.perk]:null;if(pim){const S2=s*1.25;if(!ready)c.globalAlpha=0.6;c.drawImage(pim,x-S2/2,top-S2/2,S2,S2);c.globalAlpha=1;}else c.fillText(car&&car.perk?PERKS[car.perk].icon:'✨',x,top+2);if(car&&car.perk&&!edit){const nm=PERKS[car.perk].name;let fs=Math.max(9,Math.round(s*0.36));c.font='900 '+fs+'px FHInter,system-ui,sans-serif';const tw=c.measureText(nm).width;if(tw>s*1.8)fs=Math.max(7,fs*s*1.8/tw);txt(c,nm,x,top+s*0.74,fs,'#fff','center',4);} // подпись внутри кнопки — не лезет на соседей
 
  if(car&&car.pT>0){c.beginPath();c.arc(x,top,s+5,0,7);c.lineWidth=4;c.strokeStyle='#e9d4ff';c.stroke();}
- if(edit){c.setLineDash([8,6]);c.lineWidth=3;c.strokeStyle='#fff';c.strokeRect(x-s-8,y-s-8,2*s+16,2*s+dep+16);c.setLineDash([]);txt(c,'И'+(b.p+1)+' перк',x,y-s-22,15,PCOL[b.p],'center',4);}
+ if(edit){c.setLineDash([8,6]);c.lineWidth=3;c.strokeStyle='#fff';c.strokeRect(x-s-8,y-s-8,2*s+16,2*s+dep+16);c.setLineDash([]);edLab(c,b,'перк');}
  c.restore();}
 function drawTurBtn(c,b,on){const car=G&&G.cars?G.cars[b.p]:null,s=b.r,ready=!car||car.turT<=0;const dep=btnDep(b);c.save();c.beginPath();c.arc(b.x,b.y+dep,s,0,7);c.fillStyle='#1a2a3a';c.fill();c.lineWidth=4;c.strokeStyle=INK;c.stroke();const top=b.y+(on?dep*0.7:0);c.beginPath();c.arc(b.x,top,s,0,7);c.fillStyle=lgrad(c,top-s,top+s,[[0,ready?'#9fd0ff':'#9a9aa8'],[1,ready?'#2f6fc0':'#585866']]);c.fill();c.lineWidth=4;c.strokeStyle=INK;c.stroke();
  if(car&&!ready){c.beginPath();c.moveTo(b.x,top);c.arc(b.x,top,s,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-car.turT/2.4));c.closePath();c.fillStyle='rgba(255,255,255,.25)';c.fill();}
  const im=IMG.w_turret;if(im){const w=s*1.3,h=w*im.height/im.width;c.drawImage(im,b.x-w/2,top-h/2,w,h);}c.restore();}
+/* подпись кнопки в редакторе: на низком экране не налезает на соседнюю кнопку */
+function edLab(c,b,t){const two=editMode&&editMode.layout==='pvp';if(CH<480){if(two)txt(c,'И'+(b.p+1),b.x,b.y-b.r*0.62,11,PCOL[b.p],'center',3);return;}txt(c,'И'+(b.p+1)+' '+t,b.x,b.y-b.r-22,15,PCOL[b.p],'center',4);}
 function drawBtn3D(c,b,on,edit){if(b.tur)return drawTurBtn(c,b,on);if(b.perkB)return drawPerkBtn(c,b,on,edit);if(b.boost)return drawBoostBtn(c,b,on,edit);if(b.act)return drawActBtn(c,b,on,edit);if(b.flip)return drawFlipBtn(c,b,on,edit);
  const s=b.r,x=b.x,y=b.y,col=PCOL[b.p],w=s,h=s,dep=btnDep(b),rad=s*0.3;
  c.save();c.globalAlpha=edit?1:(on?1:0.93);
@@ -2915,23 +2919,23 @@ requestAnimationFrame(frame);
 // для тестов: window.__G
 Object.defineProperty(window,'__G',{get:()=>G});
 </script>
-<script src="assets/js/sfx.js?v=20261224110449"></script>
-<script src="assets/js/audio2.js?v=20261224110449"></script>
-<script src="assets/js/weapons2.js?v=20261224110449"></script>
-<script src="assets/js/garage2.js?v=20261224110449"></script>
-<script src="assets/js/devkey.js?v=20261224110449"></script>
-<script src="assets/js/dev.js?v=20261224110449"></script>
-<script src="assets/js/modes.js?v=20261224110449"></script>
-<script src="assets/js/ball2.js?v=20261224110449"></script>
-<script src="assets/js/relay.js?v=20261224110449"></script>
-<script src="assets/js/net.js?v=20261224110449"></script>
-<script src="assets/js/fx3.js?v=20261224110449"></script>
-<script src="assets/js/ui3.js?v=20261224110449"></script>
-<script src="assets/js/garage3.js?v=20261224110449"></script>
-<script src="assets/js/fit.js?v=20261224110449"></script>
-<script src="assets/js/web.js?v=20261224110449"></script>
-<script src="assets/js/newyear.js?v=20261224110449"></script>
-<script src="assets/js/fit2.js?v=20261224110449"></script>
-<script src="assets/js/wpnplace.js?v=20261224110449"></script>
+<script src="assets/js/sfx.js?v=20261224121054"></script>
+<script src="assets/js/audio2.js?v=20261224121054"></script>
+<script src="assets/js/weapons2.js?v=20261224121054"></script>
+<script src="assets/js/garage2.js?v=20261224121054"></script>
+<script src="assets/js/devkey.js?v=20261224121054"></script>
+<script src="assets/js/dev.js?v=20261224121054"></script>
+<script src="assets/js/modes.js?v=20261224121054"></script>
+<script src="assets/js/ball2.js?v=20261224121054"></script>
+<script src="assets/js/relay.js?v=20261224121054"></script>
+<script src="assets/js/net.js?v=20261224121054"></script>
+<script src="assets/js/fx3.js?v=20261224121054"></script>
+<script src="assets/js/ui3.js?v=20261224121054"></script>
+<script src="assets/js/garage3.js?v=20261224121054"></script>
+<script src="assets/js/fit.js?v=20261224121054"></script>
+<script src="assets/js/web.js?v=20261224121054"></script>
+<script src="assets/js/newyear.js?v=20261224121054"></script>
+<script src="assets/js/fit2.js?v=20261224121054"></script>
+<script src="assets/js/wpnplace.js?v=20261224121054"></script>
 </body>
 </html>
