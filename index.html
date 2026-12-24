@@ -839,7 +839,7 @@ function midProfile(shape,A){const GY=820,p=[];const WW=(A&&A.w)||1600;
  if(shape==='canyon'){for(let x=330;x<WW-320;x+=20)p.push([x,GY-70*bump(x,820,200)-120*Math.min(1,bump(x,1400,300)*1.6)-70*bump(x,1980,200)]);return p;}
  if(shape==='city'){const st=[[320,0],[560,0],[620,-60],[900,-60],[960,0],[1180,0],[1240,-120],[1360,-120],[1420,0],[1640,0],[1700,-60],[1980,-60],[2040,0],[WW-320,0]];st.forEach(([x,y])=>p.push([x,GY+y]));return p;}
  if(shape==='valley'){for(let x=330;x<WW-320;x+=20)p.push([x,GY-90*bump(x,700,220)-90*bump(x,WW-700,220)+40*bump(x,WW/2,260)]);return p;}
- if(shape==='jungle'){for(let x=330;x<WW-320;x+=20)p.push([x,GY-50*Math.abs(Math.sin(x/170))-60*bump(x,WW/2,240)]);return p;}
+ if(shape==='jungle'){for(let x=330;x<WW-320;x+=20){const e=clamp(Math.min(x-330,WW-330-x)/170,0,1);p.push([x,GY-50*Math.abs(Math.sin(x/170))*e*e*(3-2*e)-60*bump(x,WW/2,240)]);}return p;} /* e — плавный край: раньше у стен была ступенька 47 px */
  if(shape==='waves'){for(let i=1;i<=47;i++){const u=i/48;p.push([320+960*u,GY-88*(1-Math.cos(4*Math.PI*u))/2]);}}
  else if(shape==='ramps'){p.push([470,GY],[600,GY-80],[640,GY-80],[700,GY],[900,GY],[960,GY-80],[1000,GY-80],[1130,GY]);}
  else if(shape==='mesa'){p.push([540,GY]);for(let i=1;i<=8;i++){const u=i/8;p.push([540+70*u,GY-95*(0.5-0.5*Math.cos(Math.PI*u))]);}p.push([990,GY-95]);for(let i=1;i<=8;i++){const u=i/8;p.push([990+70*u,GY-95*(0.5+0.5*Math.cos(Math.PI*u))]);}}
@@ -860,7 +860,8 @@ function buildArena(A){
  pts=pts.concat(arcPts(RX-R,GY-R,R,Math.PI/2,0,16));
  pts.push([RX,-3200]);}
  const segs=[];const solids=arenaSolids(A);
- solids.forEach(poly=>{for(let i=0;i<poly.length;i++){const [ax,ay]=poly[i],[bx,by]=poly[(i+1)%poly.length];const dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy);if(l<0.01)continue;segs.push({ax,ay,bx,by,nx:dy/l,ny:-dx/l,minx:Math.min(ax,bx),maxx:Math.max(ax,bx),miny:Math.min(ay,by),maxy:Math.max(ay,by),solid:true});}});
+ solids.forEach(poly=>{const n0=segs.length;for(let i=0;i<poly.length;i++){const [ax,ay]=poly[i],[bx,by]=poly[(i+1)%poly.length];const dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy);if(l<0.01)continue;segs.push({ax,ay,bx,by,nx:dy/l,ny:-dx/l,minx:Math.min(ax,bx),maxx:Math.max(ax,bx),miny:Math.min(ay,by),maxy:Math.max(ay,by),solid:true});}
+  if(poly.plat){poly.sg=segs.slice(n0);poly.sg.forEach(q=>q.P=poly);poly.x0=Math.min(...poly.map(p=>p[0]));poly.x1=Math.max(...poly.map(p=>p[0]));poly.y0=Math.min(...poly.map(p=>p[1]));poly.y1=Math.max(...poly.map(p=>p[1]));}});
  for(let i=0;i<pts.length-1;i++){const [ax,ay]=pts[i],[bx,by]=pts[i+1];const dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy);if(l<0.01)continue;
   segs.push({ax,ay,bx,by,nx:dy/l,ny:-dx/l,minx:Math.min(ax,bx),maxx:Math.max(ax,bx),miny:Math.min(ay,by),maxy:Math.max(ay,by)});}
  const path=new Path2D();path.moveTo(-4000,-3200);pts.forEach(p=>path.lineTo(p[0],p[1]));path.lineTo(5600,-3200);path.lineTo(5600,5000);path.lineTo(-4000,5000);path.closePath();
@@ -1348,15 +1349,19 @@ function staticContact(car,c,wx,wy,nx,ny,pen){
   car.grounded++;if(ny<car.gny)car.gny=ny;
   if(car.inp){const sp=Math.hypot(car.vx,car.vy);if(sp>250){const df=Math.min(1,(sp-250)/700)*1100*STEP/Math.max(1,car.d.wheels.length);car.vx-=nx*df;car.vy-=ny*df;}} // прижимная сила: колёса держатся за стены и трамплины
   const d=car.inp;
-  if(d!==0){const R=Math.cos(car.a)*tx+Math.sin(car.a)*ty;const rv=d*car.f<0?0.72:1;const target=0.92*(G.A.slow||1)*d*car.d.speed*car.spd*hpF(car)*(car.nOn?1.3:1)*(car.frozenT>0?0.35:1)*R*rv;jt=-(vt-target)/kt;mx=Math.min(car.d.mu*car.grip*surfMu(cpx,car)*j*(Math.abs(vt)<550?3.0:2.6)*(car.frozenT>0?0.25:1),(car.d.acc||1.15)*2950*rv*(0.5+0.5*Math.min(1,Math.abs(vt)/650))*car.m*STEP*0.5*car.spd*(car.accU||1)*hpF(car));}
+  if(d!==0){const R=Math.cos(car.a)*tx+Math.sin(car.a)*ty;const rv=d*car.f<0?0.72:1;const target=0.92*(G.A.slow||1)*d*car.d.speed*car.spd*hpF(car)*(car.nOn?1.3:1)*(car.frozenT>0?0.35:1)*R*rv;jt=-(vt-target)/kt;mx=Math.min(car.d.mu*car.grip*surfMu(cpx,car)*j*(Math.abs(vt)<550?3.0:2.6)*(car.frozenT>0?0.25:1),(car.d.acc||1.15)*2950*rv*(0.5+0.5*Math.min(1,Math.abs(vt)/650))*car.m*STEP*0.5*car.spd*(car.accU||1)*hpF(car))*(1+1.5*(car.stA||0));}
   else{jt=-vt/kt;mx=0.06*j;}
- }else{jt=-vt/kt;mx=0.55*surfMu(cpx,car)*j;}
+ }else{jt=-vt/kt;mx=0.55*surfMu(cpx,car)*j*(1-0.85*(car.stA||0));}
  jt=clamp(jt,-mx,mx);
  car.vx+=jt*tx*car.invM;car.vy+=jt*ty*car.invM;car.w+=car.invI*rt*jt;
  if(pen>0.3){const p=(pen-0.3)*0.7;car.x+=nx*p;car.y+=ny*p;}
  if(c.t==='head')hit(car);
 }
 
+/* центр круга оказался ВНУТРИ твёрдой платформы: ближайшая грань со стороны самой машины → наружу (иначе грани держали её внутри) */
+function insideOut(car,segs,x,y){let best=null,bd=1e9;for(const s of segs){const o=(x-s.ax)*s.nx+(y-s.ay)*s.ny;if(o>=0)return null;const d=-o+((car.x-s.ax)*s.nx+(car.y-s.ay)*s.ny<0?1e4:0);if(d<bd){bd=d;best=s;}}
+ return best&&{s:best,d:-((x-best.ax)*best.nx+(y-best.ay)*best.ny)};}
+function pushOut(car,c,x,y,q){staticContact(car,c,x,y,q.s.nx,q.s.ny,Math.min(8,c.r+q.d));}
 /* быстрый поиск отрезков рядом (сетка по X) — физика в разы легче на телефоне */
 const SEGQ=[];let __segSt=1;
 function segsNear(x0,x1){const S=G.arena.segs;let gd=S.__grid;
@@ -1368,8 +1373,9 @@ function worldCollide(car){
  car.grounded=0;car.touch=0;car.gny=0;
  const cs=Math.cos(car.a),sn=Math.sin(car.a),NS=segsNear(car.x-260,car.x+260).slice();
  for(const c of car.circles){
-  const wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs;
-  for(const s of NS){
+  const wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs;let inP=null;
+  for(const P of G.arena.solids)if(P.sg&&wx>P.x0&&wx<P.x1&&wy>P.y0&&wy<P.y1&&(inP=insideOut(car,P.sg,wx,wy))){inP.P=P;pushOut(car,c,wx,wy,inP);break;}
+  for(const s of NS){if(inP&&s.P===inP.P)continue;
    if(wx+c.r<s.minx||wx-c.r>s.maxx||wy+c.r<s.miny||wy-c.r>s.maxy)continue;
    const [qx,qy,inside]=closest(wx,wy,s);let dx=wx-qx,dy=wy-qy;const dd=Math.hypot(dx,dy);
    let nx,ny,pen;
@@ -1402,7 +1408,7 @@ function carCar(A,B){
    const bx=B.x+cj.lx*cb-cj.ly*sb,by=B.y+cj.lx*sb+cj.ly*cb;
    const dx=bx-ax,dy=by-ay,rr=ci.r+cj.r,d2=dx*dx+dy*dy;if(d2>=rr*rr)continue;
    const d=Math.sqrt(d2)||1e-4,nx=dx/d,ny=dy/d,pen=rr-d;
-   const px=ax+nx*ci.r,py=ay+ny*ci.r;
+   const px=ax+nx*ci.r,py=ay+ny*ci.r;A.ctc=B.ctc=0.3;
    const rax=px-A.x,ray=py-A.y,rbx=px-B.x,rby=py-B.y;
    let vx=(B.vx-B.w*rby)-(A.vx-A.w*ray),vy=(B.vy+B.w*rbx)-(A.vy+A.w*rax);
    const vn=vx*nx+vy*ny;
@@ -1468,6 +1474,8 @@ function hzStep(dt){G.hz.t+=dt;mapFx(dt);const f=HAZ[G.A.shape];if(f&&f.step)f.s
 }
 function kinCollide(car){
  for(const k of G.kin){for(const c of car.circles){let cs=Math.cos(car.a),sn=Math.sin(car.a),wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs; // позиция круга считается 1 раз, а не на каждый отрезок
+  const inK=wx>k.segs[0].minx&&wx<k.segs[0].maxx&&wy>k.segs[0].miny&&wy<k.segs[2].miny?insideOut(car,k.segs,wx,wy):null;
+  if(inK){car.vx-=k.vx;car.vy-=k.vy;pushOut(car,c,wx,wy,inK);car.vx+=k.vx;car.vy+=k.vy;k.hit=true;k.hitBy=car;if(k.crush&&c.t==='head'&&k.vy>50)hit(car);continue;}
   for(const s2 of k.segs){
   if(wx+c.r<s2.minx||wx-c.r>s2.maxx||wy+c.r<s2.miny||wy-c.r>s2.maxy)continue;
   const [qx,qy]=closest(wx,wy,s2);const dx=wx-qx,dy=wy-qy,dd=Math.hypot(dx,dy);if(dd>=c.r)continue;
@@ -1494,7 +1502,7 @@ HAZ.ice={
  build(h){plBuild(h.floe);h.plat.forEach(pl=>{if(pl.gone<=0)G.kin.push({segs:rectSegs(pl.x-pl.w/2,pl.y,pl.x+pl.w/2,pl.y+14),vx:0,vy:0,ref:pl});});},
  step(h,dt){for(const k of G.kin)if(k.ref&&k.hit)k.ref.touched=true;plStep(h.floe,dt,G.time,GY_ICE+60);
   if(Math.random()<dt*2)G.parts.push({x:rnd(680,920),y:GY_ICE+62,vx:0,vy:rnd(-30,-10),life:0.8,max:0.8,col:'rgba(220,245,255,.8)',size:rnd(3,6),grav:0});
-  h.plat.forEach(pl=>{if(pl.gone>0){pl.gone-=dt;if(pl.gone<=0){pl.crack=0;pl.touched=false;burst(pl.x,pl.y,10,'#dff4ff',150,5,0.4);}return;}
+  h.plat.forEach(pl=>{if(pl.gone>0){pl.gone-=dt;if(pl.gone<=0&&carIn(pl.x-pl.w/2,pl.x+pl.w/2,pl.y-2,pl.y+16))pl.gone=0.05;if(pl.gone<=0){pl.crack=0;pl.touched=false;burst(pl.x,pl.y,10,'#dff4ff',150,5,0.4);}return;}
    if(pl.touched){pl.crack+=dt;if(pl.crack>1.0){pl.gone=8;for(let i=0;i<5;i++)burst(pl.x-60+i*30,pl.y+6,6,'#cdeeff',300,7,0.7);SFX.ice();}}});
   h.slots.forEach(sl=>{if(sl.regrow>0)sl.regrow-=dt;if(sl.shake>0){sl.shake-=dt;if(sl.shake<=0){sl.regrow=6;
    G.dyn.push({x:sl.x,y:128,vx:0,vy:60,r:13,kill:true,m:1.2,life:4,col:'#dff4ff',draw:(c)=>{poly(c,[[-13,-18],[13,-18],[0,30]],lgrad(c,-18,30,[[0,'#ffffff'],[1,'#8fd0ff']]),3);}});}}});
@@ -1517,12 +1525,13 @@ HAZ.ice={
 /* ===== ВУЛКАН ===== */
 // ломающиеся доски/льдины: {x0,x1,y,h,crackT,respawn,kind}
 function plMake(x0,x1,y,o){return Object.assign({x0,x1,y,h:14,off:0,st:'up',crack:0,t:0,vy:0,touched:false,crackT:0.75,respawn:6,kind:'wood'},o||{});}
+function carIn(x0,x1,y0,y1){return G.cars.some(c=>{const cs=Math.cos(c.a),sn=Math.sin(c.a);return c.circles.some(q=>{const x=c.x+q.lx*cs-q.ly*sn,y=c.y+q.lx*sn+q.ly*cs;return x+q.r>x0&&x-q.r<x1&&y+q.r>y0&&y-q.r<y1;});});} // место занято машиной — ломаная доска подождёт
 function plBuild(arr){arr.forEach(b=>{if(b.st!=='gone')G.kin.push({segs:rectSegs(b.x0+1,b.y+b.off+(b.bob||0),b.x1-1,b.y+b.h+b.off+(b.bob||0)),vx:0,vy:b.vy,ref:b});});}
 function plStep(arr,dt,t,sinkY){arr.forEach((b,i)=>{b.vy=0;if(b.kind==='ice'&&b.st==='up')b.bob=Math.sin(t*2+i*1.7)*2;
   const cx=(b.x0+b.x1)/2,col=b.kind==='ice'?'#dff4ff':'#8a5a3a';
   if(b.st==='up'){if(b.touched){b.crack+=dt;if(Math.random()<0.25)burst(rnd(b.x0,b.x1),b.y+b.h,1,col,120,4,0.4);if(b.crack>b.crackT){b.st='fall';burst(cx,b.y+8,12,col,260,6,0.5);if(b.kind==='ice')SFX.ice();else SFX.wood();}}b.touched=false;}
   else if(b.st==='fall'){const sp=b.kind==='ice'?160:520;b.vy=sp;b.off+=sp*dt;if(b.off>=(b.kind==='ice'?60:130)){b.st='gone';b.t=b.respawn;burst(cx,sinkY,14,b.kind==='ice'?'#9fe2ff':'#ff9a2b',300,6,0.5);}}
-  else if(b.st==='gone'){b.t-=dt;if(b.t<=0){b.st='up';b.off=0;b.crack=0;burst(cx,b.y,8,b.kind==='ice'?'#ffffff':'#ffd23f',160,5,0.4);}}});}
+  else if(b.st==='gone'){b.t-=dt;if(b.t<=0&&!carIn(b.x0,b.x1,b.y-2,b.y+b.h+2)){b.st='up';b.off=0;b.crack=0;burst(cx,b.y,8,b.kind==='ice'?'#ffffff':'#ffd23f',160,5,0.4);}}});}
 function plDraw(c,arr,t){arr.forEach(b=>{if(b.st==='gone')return;const y=b.y+b.off+(b.bob||0),sh=b.crack>0&&b.st==='up'?Math.sin(t*70)*2*b.crack:0,w=b.x1-b.x0-2;c.save();c.translate(sh,0);
   if(b.st==='fall')c.globalAlpha=Math.max(0,1-b.off/(b.kind==='ice'?60:130));
   if(b.kind==='ice'){rrect(c,b.x0+1,y,w,b.h,5,lgrad(c,y,y+b.h,[[0,'#ffffff'],[0.4,'#c8ecff'],[1,'#7cc4f0']]),3);c.fillStyle='rgba(255,255,255,.7)';c.fillRect(b.x0+10,y+3,w*0.4,3);}
@@ -1644,6 +1653,13 @@ function fire(car){
  burst(px,py,6,'#ffb347',200,5,0.25,0);SFX.cannon();
 }
 
+/* упёрлась и буксует (кнопка нажата, а машина стоит): плавно добавляем сцепление, бампер скользит вверх; через 2 с — маленький подскок. Соперника так не продавить */
+function stallStep(car,inp,dt){if(car.ctc>0)car.ctc-=dt;
+ const on=inp&&G.state==='play'&&G.gm!=='ball'&&!car.sink&&!(car.frozenT>0)&&!(car.ctc>0);
+ if(!on||inp!==car.stI||car.stX===undefined||Math.hypot(car.x-car.stX,car.y-car.stY)>25){car.stX=car.x;car.stY=car.y;car.stT=0;car.stI=inp;}
+ else if(car.touch>0)car.stT+=dt;
+ car.stA=on?clamp((car.stA||0)+(car.stT>0.5?1.25:-1.5)*dt,0,1):0;
+ if(car.stT>2&&Math.abs(normA(car.a))<1.75){car.stT=0;car.vy=Math.min(car.vy,-330);car.vx+=inp*150;car.w-=normA(car.a)*2.5;}}
 function step(dt){
  const g=G.A.g*(G.gmul||1),active=G.state==='play'||G.state==='ko';
  if(G.state==='play'){G.time+=dt;G.mtime-=dt;}
@@ -1658,6 +1674,7 @@ function step(dt){
     for(const P of (G.A.plats||[])){const py=P[2]-40,D=car.vy*car.vy-2*ge*(car.y-py);if(D<=0||car.y<py)continue;const t=(-car.vy+Math.sqrt(D))/ge,px=(P[0]+P[1])/2,dx=Math.abs(px-car.x);const need=(px-car.x)/t;if(dx<bd&&dx<800&&Math.abs(need)<400&&Math.sign(px-car.x)===Math.sign(WWc-car.x)){bd=dx;tvx=need;}}
     car.vx=tvx;car.floatT=1.0;car.wallT=0;if(G.state==='play')SFX.whoosh();}
    car.prevG=car.grounded;if(car.floatT>0){car.floatT-=dt;if(car.grounded>0)car.floatT=0;}}
+  stallStep(car,inp,dt);
   car.vy+=g*dt*(car.gadget==='wings'&&car.grounded===0?0.55:1)*(car.floatT>0?0.7:car.grounded===0?0.93:1);
   {const pt=-normA(car.a)*car.f,fw=inp*car.f>0; // как в Drive Ahead: газ вперёд приподнимает нос, назад — опускает нос / поднимает корму
    if(car.grounded>0&&car.gny<-0.5&&inp&&!car.flip){const tg=0.24;
@@ -1733,7 +1750,7 @@ function step(dt){
   if(car.su){for(let i=0;i<car.su.length;i++){car.sv[i]+=(-900*car.su[i]-26*car.sv[i])*dt;car.su[i]=clamp(car.su[i]+car.sv[i]*dt,-5,9);}}
  }
  hzStep(dt);ambStep(dt);if(window.W2step)W2step(dt);if(window.MODEstep)MODEstep(dt);
- for(const car of G.cars){worldCollide(car);kinCollide(car);}
+ for(const car of G.cars){const x0=car.x,y0=car.y;worldCollide(car);kinCollide(car);const dx=car.x-x0,dy=car.y-y0,d=Math.hypot(dx,dy);if(d>14){car.x=x0+dx*14/d;car.y=y0+dy*14/d;}} // пила появилась в земле — выталкиваем плавно, а не рывком на 50 px
  for(const car of G.cars){if(car.touch===0)car.airRot=(car.airRot||0)+car.w*dt;else{const n=Math.floor(Math.abs(car.airRot||0)/5.6);
   if(n>0&&!car.dead&&!car.bot&&!G.demo&&G.state==='play'){stat('flips',n);const cc=n;earn(cc);G.texts.push({x:car.x,y:car.y-100,s:'САЛЬТО'+(n>1?' x'+n:'')+'! +'+cc+'🪙',col:'#ffd23f',life:1.3});SFX.pick();}
   car.airRot=0;}}
@@ -1809,6 +1826,7 @@ function burst(x,y,n,col,spd=300,size=5,life=0.6,grav=700){if(!G)return;for(let 
 
 /* ---------- ИГРОВОЙ ЦИКЛ ---------- */
 let last=performance.now(),acc=0;
+function flyers(){return [G.ball?[G.ball]:[],G.proj,G.dyn,G.heads,G.loose,G.shards||[],(G.hz&&G.hz.balls)||[]];} // мяч, снаряды, обломки: их тоже рисуем с G.alpha
 function update(rdt){
  for(const car of G.cars){
   if(car.bot){car.bot.t-=rdt;if(car.bot.t<=0){car.bot.t=DIFF[G.diff].react;car.bot.cur=botThink(car,G.cars[1-car.idx]);}car.inp=car.bot.cur;}
@@ -1829,7 +1847,7 @@ function update(rdt){
  if(G.state==='play'&&G.mtime<=0&&!G.ot){if(G.score[0]!==G.score[1]){matchEnd();return;}G.ot=true;G.otT=1.8;SFX.count(true);}
  if(G.otT>0)G.otT-=rdt;
  if(G.state==='play'){G.crateT-=rdt;if(G.crateT<=0&&G.crates.length<1){G.crateT=rnd(9,14);spawnPickup();}}
- let sdt=rdt*G.timeScale;if(G.hitStop>0){G.hitStop-=rdt;sdt*=0.08;}acc+=sdt;let n=0;while(acc>=STEP&&n<14){for(const c of G.cars){c.px=c.x;c.py=c.y;c.pa=c.a;}step(STEP);acc-=STEP;n++;}if(n>=14)acc=0;G.alpha=clamp(acc/STEP,0,1);
+ let sdt=rdt*G.timeScale;if(G.hitStop>0){G.hitStop-=rdt;sdt*=0.08;}acc+=sdt;let n=0;while(acc>=STEP&&n<14){for(const c of G.cars){c.px=c.x;c.py=c.y;c.pa=c.a;}for(const L of flyers())for(const o of L){o.px=o.x;o.py=o.y;}step(STEP);acc-=STEP;n++;}if(n>=14)acc=0;G.alpha=clamp(acc/STEP,0,1);
  for(let i=G.parts.length-1;i>=0;i--){const p=G.parts[i];p.vy+=p.grav*sdt;p.x+=p.vx*sdt;p.y+=p.vy*sdt;p.life-=sdt;if(p.life<=0)G.parts.splice(i,1);}
  for(let i=G.texts.length-1;i>=0;i--){const t=G.texts[i];t.y-=50*rdt;t.life-=rdt;if(t.life<=0)G.texts.splice(i,1);}
  G.shake*=Math.pow(0.004,rdt);
@@ -2531,7 +2549,8 @@ function drawButtons(c){
  if(CH>CW){c.fillStyle='rgba(0,0,0,.6)';c.fillRect(0,CH/2-30,CW,60);c.font='700 18px FHInter,system-ui';c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText('Поверни устройство горизонтально ↻',CW/2,CH/2);}
 }
 function render(){
- const IP=[];if(G&&G.cars&&!(G.net&&G.net.role==='guest')&&G.state!=='end'){const al=G.alpha==null?1:G.alpha;for(const c of G.cars){if(c.px==null||Math.abs(c.x-c.px)>200||Math.abs(c.y-c.py)>200)continue;IP.push([c,c.x,c.y,c.a]);c.x=c.px+(c.x-c.px)*al;c.y=c.py+(c.y-c.py)*al;c.a=c.pa+normA(c.a-c.pa)*al;}}
+ const IP=[];if(G&&G.cars&&!(G.net&&G.net.role==='guest')&&G.state!=='end'){const al=G.alpha==null?1:G.alpha;for(const c of G.cars){if(c.px==null||Math.abs(c.x-c.px)>200||Math.abs(c.y-c.py)>200)continue;IP.push([c,c.x,c.y,c.a]);c.x=c.px+(c.x-c.px)*al;c.y=c.py+(c.y-c.py)*al;c.a=c.pa+normA(c.a-c.pa)*al;}
+  for(const L of flyers())for(const o of L){if(o.px==null||Math.abs(o.x-o.px)>60||Math.abs(o.y-o.py)>60)continue;IP.push([o,o.x,o.y,o.a]);o.x=o.px+(o.x-o.px)*al;o.y=o.py+(o.y-o.py)*al;}}
  try{render0();}finally{for(const [c,x,y,a] of IP){c.x=x;c.y=y;c.a=a;}}
 }
 function render0(){
