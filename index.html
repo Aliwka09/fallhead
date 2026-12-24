@@ -1105,7 +1105,7 @@ function sinkStep(car,dt){if(!car.sink)return;car.sinkT+=dt;const k=car.sink==='
 function drawSinkOverlay(c,car){if(!car.sink)return;const y=car.sinkY,lava=car.sink==='lava';const fl=groundY((car.sx0+car.sx1)/2,y+2),hh=Math.max(10,Math.min(300,(fl!=null?fl:y+300)-y+2));c.save();c.beginPath();c.rect(car.sx0,y,car.sx1-car.sx0,hh);c.clip();
  {const lg=c.createLinearGradient(0,y,0,y+hh);lg.addColorStop(0,lava?'rgba(255,170,40,.92)':'rgba(90,180,240,.6)');lg.addColorStop(1,lava?'rgba(200,40,10,.95)':'rgba(20,90,170,.75)');c.fillStyle=lg;}c.fillRect(car.sx0,y,car.sx1-car.sx0,hh);c.fillStyle=lava?'#ffd23f':'rgba(255,255,255,.7)';c.fillRect(car.sx0,y,car.sx1-car.sx0,3+Math.sin(G.time*6)*1.5);c.restore();}
 function turretStep(car,dt){if(!car.turret||!car.wp||!car.wp.tur||G.state!=='play')return;if(car.turF>0)car.turF-=dt;car.turT-=dt;const o=G.cars[1-car.idx];if(o.dead)return;
- const [ox,oy]=toDef(car,o.x,o.y),[tx,ty]=car.wp.tur;
+ const FT=window.FHW&&car.d.sprite?FHW.muzDef(car,'#turret'):null,[ox,oy]=toDef(car,o.x,o.y),[tx,ty]=FT?[FT[0]-20,FT[1]+8]:car.wp.tur;
  if(car.turB>0){car.turI-=dt;if(car.turI<=0){car.turI=0.09;car.turB--;car.turF=0.05;SFX.mg(car.x);const ang=clamp(Math.atan2(oy-ty,Math.max(20,ox-tx)),-0.6,0.5);const [px,py]=defToWorld(car,tx+20,ty-8);
    const la=car.a+(car.f>0?ang:Math.PI-ang);G.proj.push({kind:'bullet',x:px,y:py,vx:Math.cos(la)*1400+car.vx*0.3,vy:Math.sin(la)*1400+car.vy*0.3,r:5,owner:car.idx,life:0.8});tone(260+Math.random()*60,0.04,'square',0.04,110);}}
  else if(car.turT<=0){if(car.bot||G.demo){if(ox>tx&&ox-tx<720&&Math.abs(oy-ty)<260){car.turB=6;car.turI=0;car.turT=3.4;}}else if(car.turReq){car.turB=8;car.turI=0;car.turT=2.4;}}car.turReq=false;}
@@ -1119,7 +1119,7 @@ function perkStep(car,dt){if(car.pcd>0)car.pcd-=dt;if(car.frozenT>0){car.frozenT
    o.vx+=((gx-o.x)*14-o.vx*0.9)*dt*6;o.vy+=((gy-o.y)*14-o.vy*0.9)*dt*6;o.w*=0.9;car.pinchT-=dt;
    if(car.pinchT<=0){car.pinchT=0.22;damage(o,0.05,gx,gy,'dent');burst(gx,gy,8,'#ffd23f',260,4,0.3);G.shake=Math.max(G.shake,5);tone(160,0.06,'sawtooth',0.06,60);}
    if(car.pT<=dt*1.5){const dx=Math.cos(car.a)*car.f;o.vx=dx*520;o.vy=-620;o.w+=rnd(-8,8);burst(gx,gy,18,'#ff6a4a',380,6,0.5);}}}
- if(k==='minigun'){car.mgT-=dt;if(car.mgT<=0){car.mgT=0.075;const hx=car.d.head[0],hy=car.d.head[1];const [px,py]=defToWorld(car,hx+46,hy+8);const dx=Math.cos(car.a)*car.f,dy=Math.sin(car.a)*car.f;
+ if(k==='minigun'){car.mgT-=dt;if(car.mgT<=0){car.mgT=0.075;const hx=car.d.head[0],hy=car.d.head[1];const [px,py]=window.FHW&&car.d.sprite?FHW.muz(car,'#mini'):defToWorld(car,hx+46,hy+8);const dx=Math.cos(car.a)*car.f,dy=Math.sin(car.a)*car.f;
    G.proj.push({kind:'bullet',dm:car.bot?0.025:[0.025,0.025,0.045,0.07][Math.min(3,(SAVE.turLvl||1))],x:px,y:py,vx:dx*1500+car.vx*0.3+rnd(-40,40),vy:dy*1500+car.vy*0.3+rnd(-40,40),r:5,owner:car.idx,life:0.9});SFX.mg(px);car.vx-=dx*14;car.vy-=dy*14;
    G.parts.push({x:px,y:py,vx:dx*120,vy:dy*120,life:0.08,max:0.08,col:'#fff2a8',size:9,grav:0});tone(220+Math.random()*80,0.04,'square',0.05,90);}}
  if(k==='water'){const [nx,ny]=defToWorld(car,car.d.mount?car.d.mount[0]:60,-10);const fx=Math.cos(car.a)*car.f,fy=Math.sin(car.a)*car.f;for(let i=0;i<3;i++)G.parts.push({x:nx,y:ny,vx:fx*rnd(700,1000)+rnd(-40,40),vy:fy*rnd(700,1000)+rnd(-80,20),life:0.45,max:0.45,col:pickR(['#7fd3ff','#d8f4ff','#3aa8ff']),size:rnd(5,9),grav:600});
@@ -1159,9 +1159,9 @@ function equipCar(car,g,up){
  return car;
 }
 function hoodY(d,x){let y=1e9;d.body.forEach(b=>{if(Math.abs(b[0]-x)<b[2]+6)y=Math.min(y,b[1]-b[2]);});if(y>1e8)y=Math.min(...d.body.map(b=>b[1]-b[2]));return y;}
-function setHammer(car){const W0=WART.hammer,s0=W0.s,hx=(W0.head[0]-W0.joint[0])*s0,hy=(W0.head[1]-W0.joint[1])*s0,c0=Math.cos(car.hamTh),s1=Math.sin(car.hamTh);
+function setHammer(car){const W0=WART.hammer,s0=W0.s*(car.wSc||1),hx=(W0.head[0]-W0.joint[0])*s0,hy=(W0.head[1]-W0.joint[1])*s0,hA=car.hamTh+(car.wRot||0),c0=Math.cos(hA),s1=Math.sin(hA);
  const x=car.hamJ[0]+hx*c0-hy*s1,y=car.hamJ[1]+hx*s1+hy*c0;car.hamHead=[x,y];car.hamC.lx=car.f*x-car.cx;car.hamC.ly=y-car.cy;}
-function setSaw(car){const W0=WART.saw,x=car.sawA.ax+car.sawExt+(W0.disc[0]-W0.anchor[0])*W0.s,y=car.sawA.ay;car.sawCen=[x,y];car.sawC.lx=car.f*x-car.cx;car.sawC.ly=y-car.cy;}
+function setSaw(car){const W0=WART.saw,sR=car.sawExt+(W0.disc[0]-W0.anchor[0])*W0.s*(car.wSc||1),x=car.sawA.ax+sR*Math.cos(car.wRot||0),y=car.sawA.ay+sR*Math.sin(car.wRot||0);car.sawCen=[x,y];car.sawC.lx=car.f*x-car.cx;car.sawC.ly=y-car.cy;}
 function playerLoadout(type,p=0){const g=SAVE.equip[type],lk=SAVE.look[p]||{};return{g:(g&&SAVE.owned[g]&&GADGETS[g])?g:null,up:{ug:Object.assign({},SAVE.ug),lvl:(SAVE.cars[type]||{lvl:1}).lvl,drv:SAVE.drv[lk.d]?lk.d:'h_racer',skin:carStk(type),acc:((SAVE.acc||{})[lk.a]&&ACCS[lk.a])?lk.a:'none'}};}
 function botLoadout(diff){const cheap=GKEYS.filter(k=>GADGETS[k].price<=900&&k!=='laser');
  const g=diff===0?(Math.random()<0.3?pickR(cheap):null):diff===1?(Math.random()<0.7?pickR(cheap):null):pickR(GKEYS);
@@ -1180,9 +1180,9 @@ function useGadget(car){
  else if(g==='booster')car.boostT=0.7;
  else if(g==='spring'){const ux=Math.sin(car.a),uy=-Math.cos(car.a);car.vx+=ux*780;car.vy+=uy*780;car.springT=0.3;const [bx,by]=defToWorld(car,0,30);burst(bx,by,10,'#ffe28a',260,5,0.4);SFX.boing();}
 }
-function laserOrigin(car){const [hx,hy]=car.d.head;const wp=car.wp?car.wp.hood:[hx+20,hy];return defToWorld(car,wp[0]+30,wp[1]-14);}
+function laserOrigin(car){if(window.FHW&&car.d.sprite)return FHW.muz(car,'laser');const [hx,hy]=car.d.head;const wp=car.wp?car.wp.hood:[hx+20,hy];return defToWorld(car,wp[0]+30,wp[1]-14);}
 function fireLaser(car){
- const foe=G.cars[1-car.idx];const [sx,sy]=laserOrigin(car);const dx=Math.cos(car.a)*car.f,dy=Math.sin(car.a)*car.f;
+ const foe=G.cars[1-car.idx];const [sx,sy]=laserOrigin(car);const [dx,dy]=window.FHW&&car.d.sprite?FHW.aim(car,'laser'):[Math.cos(car.a)*car.f,Math.sin(car.a)*car.f];
  let best=1100,bc=null;
  if(!foe.dead){const cs=Math.cos(foe.a),sn=Math.sin(foe.a);for(const c of foe.circles){const wx=foe.x+c.lx*cs-c.ly*sn,wy=foe.y+c.lx*sn+c.ly*cs;const t=(wx-sx)*dx+(wy-sy)*dy;if(t<0||t>best)continue;if(Math.hypot(wx-(sx+dx*t),wy-(sy+dy*t))<c.r+5){best=t;bc=c;}}}
  car.lzB=0.2;car.lzLen=best;const ex=sx+dx*best,ey=sy+dy*best;
@@ -1192,11 +1192,11 @@ function fireLaser(car){
  if(bc){if(bc.t==='head')hit(foe);burnCar(foe,0.3);damage(foe,0.12,ex,ey,'cut');foe.vx+=dx*420*foe.invM;foe.vy+=dy*420*foe.invM-160;burst(ex,ey,16,'#ff4b4b',380,6,0.4);G.shake=Math.max(G.shake,9);}
  SFX.laser();
 }
-function fireRocket(car){const [hx,hy]=car.d.head;const wp=car.wp?car.wp.deck:[hx-36,hy];const [px,py]=defToWorld(car,wp[0]+10,wp[1]-24);const dx=Math.cos(car.a)*car.f,dy=Math.sin(car.a)*car.f;
+function fireRocket(car){const [hx,hy]=car.d.head;const wp=car.wp?car.wp.deck:[hx-36,hy];const [px,py]=window.FHW&&car.d.sprite?FHW.muz(car,'rocketl'):defToWorld(car,wp[0]+10,wp[1]-24);const dx=Math.cos(car.a)*car.f,dy=Math.sin(car.a)*car.f;
  G.proj.push({kind:'rocket',x:px,y:py,vx:dx*320,vy:dy*320-380,r:9,owner:car.idx,life:3.2});SFX.rocket();}
 function explode(x,y,owner,power){const tgt=G.cars[1-owner];if(!tgt.dead){const d=Math.hypot(tgt.x-x,tgt.y-y)||1;if(d<190){const k=(1-d/190)*power;damage(tgt,(1-d/190)*power/1800,x,y,'dent');burnCar(tgt,(1-d/190)*0.15);tgt.vx+=(tgt.x-x)/d*k;tgt.vy+=(tgt.y-y)/d*k-k*0.6;tgt.w+=rnd(-4,4)*(k/500);}}
  burst(x,y,22,'#ffb347',480,8,0.55);burst(x,y,10,'#fff3b0',300,6,0.4);G.shake=Math.max(G.shake,12);SFX.boom();}
-function dropMine(car){SFX.click2();const rear=Math.min(...car.d.body.map(b=>b[0]-b[2]));const [x,y]=defToWorld(car,rear-12,-4);G.mines.push({x,y,vy:-100,owner:car.idx,arm:0.8,life:14,landed:false});}
+function dropMine(car){SFX.click2();const rear=Math.min(...car.d.body.map(b=>b[0]-b[2]));const [x,y]=defToWorld(car,rear-12,window.FHW&&car.d.sprite&&car.gadget==='mines'?FHW.muzDef(car,'mines')[1]:-4);G.mines.push({x,y,vy:-100,owner:car.idx,arm:0.8,life:14,landed:false});}
 let G=null,paused=false;
 const cam={x:800,y:450,z:1};
 function updateCam(dt,snap){
@@ -1632,14 +1632,14 @@ function hit(car){if(G.state!=='play'||car.dead)return;if(window.MODEhit&&MODEhi
 /* ---------- ОРУЖИЕ ---------- */
 function giveWeapon(car,type){
  dropWeapon(car);car.weapon=type;car.wT=WEAPONS[type].time;car.fireT=0.2;
- if(type==='saw'){const d=car.d,[fx,sy]=frontOf(d),W0=WART.saw,A0=d.mount?{ax:d.mount[0]-6,ay:d.mount[1]+4}:{ax:fx-10,ay:sy-8};
+ if(type==='saw'){const d=car.d,[fx,sy]=frontOf(d),W0=WART.saw,A0=window.FHW&&d.sprite?(a=>({ax:a[0],ay:a[1]}))(FHW.muzDef(car,'#saw',W0.anchor[0],W0.anchor[1])):d.mount?{ax:d.mount[0]-6,ay:d.mount[1]+4}:{ax:fx-10,ay:sy-8};
   car.sawDefA=A0;car.sawDef=[A0.ax+(W0.disc[0]-W0.anchor[0])*W0.s,A0.ay];car.circles.push({lx:car.f*car.sawDef[0]-car.cx,ly:car.sawDef[1]-car.cy,r:W0.R*W0.s*0.92,t:'saw',tmp:true});}
  SFX.pick();
 }
 function dropWeapon(car){car.circles=car.circles.filter(c=>!c.tmp);car.weapon=null;}
 function fire(car){
- const [hx,hy]=car.d.head;const wp=car.wp?car.wp.hood:[hx+40,hy];const [px,py]=defToWorld(car,wp[0]+34,wp[1]-14);
- const dx=Math.cos(car.a)*car.f,dy=Math.sin(car.a)*car.f;
+ const [hx,hy]=car.d.head;const wp=car.wp?car.wp.hood:[hx+40,hy];const [px,py]=window.FHW&&car.d.sprite?FHW.muz(car,car.gadget==='cannon'?'cannon':'#cannon'):defToWorld(car,wp[0]+34,wp[1]-14);
+ const [dx,dy]=window.FHW&&car.d.sprite?FHW.aim(car,car.gadget==='cannon'?'cannon':'#cannon'):[Math.cos(car.a)*car.f,Math.sin(car.a)*car.f];
  G.proj.push({x:px,y:py,vx:dx*1150+car.vx*0.4,vy:dy*1150+car.vy*0.4-80,r:10,owner:car.idx,life:2.4});
  car.vx-=dx*40*car.invM;car.vy-=dy*40*car.invM;
  burst(px,py,6,'#ffb347',200,5,0.25,0);SFX.cannon();
@@ -1677,7 +1677,7 @@ function step(dt){
   if(car.weapon){
    car.wT-=dt;
    if(car.weapon==='rocket'){car.vx+=Math.cos(car.a)*car.f*1700*dt;car.vy+=Math.sin(car.a)*car.f*1700*dt;car.flame+=dt;
-    if(car.flame>0.02){car.flame=0;const rear=Math.min(...car.d.body.map(b=>b[0]-b[2]));const [fx,fy]=defToWorld(car,rear-14,2);
+    if(car.flame>0.02){car.flame=0;const rear=Math.min(...car.d.body.map(b=>b[0]-b[2]));const [fx,fy]=window.FHW&&car.d.sprite?FHW.muz(car,car.gadget==='booster'?'booster':'#rocket'):defToWorld(car,rear-14,2);
      G.parts.push({x:fx,y:fy,vx:-Math.cos(car.a)*car.f*rnd(200,400)+rnd(-40,40),vy:-Math.sin(car.a)*car.f*rnd(200,400)+rnd(-40,40),life:0.35,max:0.35,col:Math.random()<0.5?'#ffd23f':'#ff6a2b',size:rnd(6,11),grav:-200});}}
    if(car.weapon==='cannon'&&active&&!car.dead){car.fireT-=dt;if(car.fireT<=0){car.fireT=0.5;fire(car);}}
    if(car.wT<=0)dropWeapon(car);
@@ -1726,7 +1726,7 @@ function step(dt){
    if(on&&Math.random()<0.15){const [wx,wy]=defToWorld(car,car.sawCen[0],car.sawCen[1]+24);G.parts.push({x:wx,y:wy,vx:rnd(-80,80),vy:rnd(-160,-40),life:0.25,max:0.25,col:'#ffe28a',size:2.5,grav:600});}}
   if(car.springT>0)car.springT-=dt;
   if(car.boostT>0){car.boostT-=dt;car.vx+=Math.cos(car.a)*car.f*1500*dt;car.vy+=Math.sin(car.a)*car.f*1500*dt;car.flame+=dt;
-   if(car.flame>0.02){car.flame=0;const rear=Math.min(...car.d.body.map(b=>b[0]-b[2]));const [fx,fy]=defToWorld(car,rear-14,2);
+   if(car.flame>0.02){car.flame=0;const rear=Math.min(...car.d.body.map(b=>b[0]-b[2]));const [fx,fy]=window.FHW&&car.d.sprite&&car.gadget==='booster'?FHW.muz(car,'booster'):defToWorld(car,rear-14,2);
     G.parts.push({x:fx,y:fy,vx:-Math.cos(car.a)*car.f*rnd(200,400)+rnd(-40,40),vy:-Math.sin(car.a)*car.f*rnd(200,400)+rnd(-40,40),life:0.35,max:0.35,col:Math.random()<0.5?'#ffd23f':'#ff6a2b',size:rnd(6,11),grav:-200});}}
   car.w=clamp(car.w*(1-0.35*dt),-16,16);car.vx*=(1-0.03*dt);car.vy*=(1-0.03*dt);
   car.x+=car.vx*dt;car.y+=car.vy*dt;car.a=normA(car.a+car.w*dt);
@@ -2026,7 +2026,9 @@ function drawCar(c,car,t){
  if(!d.sprite)d.wheels.forEach(w=>{c.beginPath();c.arc(w[0]+dp*0.55,w[1]-dp,d.wheelR,0,7);c.fillStyle='#0d0d12';c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();});
  if(d.sprite)drawSpriteWheels(c,car);
  if(car.drv!=='none')drawDriver(c,hx,hy,car.color);
-if(car.gadget==='wings'&&IMG.w_wings&&car.wp){const fl=car.grounded?0:Math.sin(t*14)*0.06;wimg(c,'wings',car.wp.rear[0]+30,car.wp.rear[1]+4,60,0.5,1,fl);}
+const FW=!!(window.FHW&&d.sprite); // посадка по контуру — assets/js/wpnfit.js; ниже старый способ для машин без спрайта
+ if(FW)FHW.draw(c,car,t,'under');else{
+ if(car.gadget==='wings'&&IMG.w_wings&&car.wp){const fl=car.grounded?0:Math.sin(t*14)*0.06;wimg(c,'wings',car.wp.rear[0]+30,car.wp.rear[1]+4,60,0.5,1,fl);}
  else if(car.gadget==='wings'){const top=Math.min(...d.body.map(b=>b[1]-b[2]));const fl=car.grounded?0:Math.sin(t*14)*5;
   poly(c,[[-14,top+6],[-66,top-30+fl],[-98,top-24+fl],[-48,top+8]],'#eef1f8',3);poly(c,[[-26,top+6],[-72,top-16+fl],[-58,top+8]],'#c6ccdb',2.5);}
  if(car.gadget==='mines'&&IMG.w_mine&&car.wp){wimg(c,'mine',car.wp.rear[0]+16,car.wp.rear[1]+4,30,0.5,1);}
@@ -2036,15 +2038,16 @@ if(car.gadget==='wings'&&IMG.w_wings&&car.wp){const fl=car.grounded?0:Math.sin(t
   c.beginPath();c.moveTo(-8,by);for(let i=1;i<=6;i++)c.lineTo(i%2?8:-8,by+ext*i/6);c.lineWidth=5;c.strokeStyle=INK;c.stroke();c.lineWidth=3;c.strokeStyle='#ffd23f';c.stroke();
   rrect(c,-16,by+ext,32,7,3,'#666',3);}
  if((car.weapon==='rocket'||car.gadget==='booster')&&!(IMG.w_booster&&car.wp)){const rear=Math.min(...d.body.map(b=>b[0]-b[2]));body3D(c,[[rear-14,-10],[rear+30,-10],[rear+34,-1],[rear+30,8],[rear-14,8]],'#e6e8ef',4);pathPoly(c,[[rear-14,-10],[rear-26,-1],[rear-14,8]]);c.fillStyle='#ff6a2b';c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();}
- const _bg=drawCarBackGear(c,car,t);
+ drawCarBackGear(c,car,t);}
  if(car.mirror&&car.mirrorT>0){car.mirrorT-=1/60;c.save();c.globalAlpha=car.mirrorT*1.6;c.fillStyle='rgba(180,235,255,.6)';c.beginPath();c.ellipse(hx,hy+20,90,55,0,0,7);c.fill();c.restore();}
- if(d.sprite){drawSpriteBody(c,car);drawSnowCap(c,car);if(window.W2car)W2car(c,car,t);}else{SKIN=car.skin&&car.skin!=='std'?{k:car.skin,col:car.color}:null;d.draw(c,car.color,car);SKIN=null;}
+ if(d.sprite){drawSpriteBody(c,car);drawSnowCap(c,car);if(FW)FHW.draw(c,car,t,'mid');if(window.W2car)W2car(c,car,t);}else{SKIN=car.skin&&car.skin!=='std'?{k:car.skin,col:car.color}:null;d.draw(c,car.color,car);SKIN=null;}
  if(!d.sprite)d.wheels.forEach(w=>drawWheel(c,w[0],w[1],d.wheelR,car.wheelRot*car.f,d.rim));
- if((car.weapon==='cannon'||car.gadget==='cannon')&&!(IMG.w_cannon&&car.wp)){pipe(c,[[hx+28,hy+10],[hx+28,hy+30]],5);body3D(c,[[hx+16,hy-2],[hx+68,hy-2],[hx+68,hy+11],[hx+16,hy+11]],'#4a4f5c',4);circ(c,hx+20,hy+4,9,'#2a2d36',3);circ(c,hx+17,hy+1,2.5,'rgba(255,255,255,.5)',0);}
+ if(!FW&&(car.weapon==='cannon'||car.gadget==='cannon')&&!(IMG.w_cannon&&car.wp)){pipe(c,[[hx+28,hy+10],[hx+28,hy+30]],5);body3D(c,[[hx+16,hy-2],[hx+68,hy-2],[hx+68,hy+11],[hx+16,hy+11]],'#4a4f5c',4);circ(c,hx+20,hy+4,9,'#2a2d36',3);circ(c,hx+17,hy+1,2.5,'rgba(255,255,255,.5)',0);}
  if(!car.dead&&car.drv!=='none'){drawHead(c,hx,hy,hr,car.color,false,car.drv,car.acc);
   if(false){c.beginPath();c.arc(hx,hy,hr+2.5,Math.PI*1.02,Math.PI*1.98);c.lineWidth=9;c.strokeStyle=INK;c.stroke();c.lineWidth=5.5;c.strokeStyle='#cfd5df';c.stroke();
    for(let i=0;i<3;i++){const a=Math.PI*(1.2+i*0.3);circ(c,hx+Math.cos(a)*(hr+2.5),hy+Math.sin(a)*(hr+2.5),1.8,'#6b7280',0);}}}
  if(car.gadget==='roof'){line(c,[[hx-16,hy+16],[hx-16,hy-hr-10]],'#555',5);line(c,[[hx+16,hy+16],[hx+16,hy-hr-10]],'#555',5);metal(c,[[hx-28,hy-hr-22],[hx+28,hy-hr-22],[hx+24,hy-hr-8],[hx-24,hy-hr-8]],4);c.fillStyle='#ffd23f';for(let x=-22;x<20;x+=12)c.fillRect(hx+x,hy-hr-18,6,6);}
+ if(FW)FHW.draw(c,car,t,'over');else{
  if(car.gadget==='magnet'&&!(IMG.w_magnet&&car.wp)){const mx=hx+62,hy0=hoodY(car.d,mx-10),my=hy0-20;pipe(c,[[mx-10,my],[mx-10,hy0+4]],5);c.beginPath();c.arc(mx,my,12,Math.PI/2,Math.PI*1.5);c.lineWidth=13;c.strokeStyle=INK;c.stroke();c.lineWidth=8;c.strokeStyle='#e63946';c.stroke();
   rrect(c,mx-2,my-17,10,9,2,'#d9dce4',2.5);rrect(c,mx-2,my+8,10,9,2,'#d9dce4',2.5);}
  if(car.gadget==='rocketl'&&!(IMG.w_rocketl&&car.wp)){pipe(c,[[hx-30,hy+20],[hx-30,hy]],5);body3D(c,[[hx-56,hy-16],[hx-18,hy-24],[hx-15,hy-10],[hx-53,hy-2]],'#5b7a3a',4);circ(c,hx-17,hy-20,4,'#ff4b4b',2);circ(c,hx-16,hy-12,4,'#ff4b4b',2);}
@@ -2071,7 +2074,7 @@ if(car.gadget==='wings'&&IMG.w_wings&&car.wp){const fl=car.grounded?0:Math.sin(t
   c.drawImage(IMG.saw_mount,-W0.anchor[0]*s0,-W0.anchor[1]*s0,W0.mount[0]*s0,W0.mount[1]*s0);c.restore();}
  else if(car.weapon==='saw'&&car.sawDef&&!car.sawDefA){const [sx,sy]=car.sawDef;pipe(c,[[sx-30,sy],[sx,sy]],6);c.save();c.translate(sx,sy);c.rotate(t*20);
   c.beginPath();for(let i=0;i<24;i++){const a=i*Math.PI/12,rr=i%2?20:27;c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}c.closePath();
-  const sg=c.createRadialGradient(-6,-6,2,0,0,27);sg.addColorStop(0,'#ffffff');sg.addColorStop(1,'#8d939e');c.fillStyle=sg;c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();circ(c,0,0,6,'#666',2);c.restore();}
+  const sg=c.createRadialGradient(-6,-6,2,0,0,27);sg.addColorStop(0,'#ffffff');sg.addColorStop(1,'#8d939e');c.fillStyle=sg;c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();circ(c,0,0,6,'#666',2);c.restore();}}
  c.restore();
  if(car.weapon==='shield'&&!car.dead){const [wx,wy]=defToWorld(car,hx,hy);const R=30+Math.sin(t*8)*2;const g=c.createRadialGradient(wx-8,wy-10,2,wx,wy,R);g.addColorStop(0,'rgba(255,255,255,.5)');g.addColorStop(1,'rgba(90,200,255,.25)');c.beginPath();c.arc(wx,wy,R,0,Math.PI*2);c.fillStyle=g;c.fill();c.lineWidth=3;c.strokeStyle='rgba(160,240,255,.95)';c.stroke();}
 }
@@ -2376,7 +2379,7 @@ function drawFX(c,t){
  function drawMine1(c,m,t){if(IMG.w_mine){const bl=m.fuse!=null?(Math.floor(m.fuse*12)%2):(m.arm<=0&&Math.floor(t*3)%2);c.save();if(bl)c.filter='brightness(1.6)';c.drawImage(IMG.w_mine,m.x-18,m.y-14,36,21);c.restore();return;}c.beginPath();c.arc(m.x,m.y+2,12,Math.PI,0);c.closePath();c.fillStyle='#2a2d36';c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();rrect(c,m.x-15,m.y+1,30,7,3,'#4a4f5c',2.5);circ(c,m.x,m.y-9,3.5,(m.arm<=0&&Math.floor(t*6)%2)?'#ff3b30':'#661010',2);};
  G.cars.forEach(car=>{
   if(G.lzBack&&G.lzBack.t>0&&car.idx===0){const L=G.lzBack;L.t-=1/60;c.save();c.strokeStyle='rgba(160,230,255,.9)';c.lineWidth=10;c.lineCap='round';c.beginPath();c.moveTo(L.x0,L.y0);c.lineTo(L.x1,L.y1);c.stroke();c.strokeStyle='#fff';c.lineWidth=3;c.stroke();c.restore();}
-  if(car.lzC>0||car.lzB>0){const [sx,sy]=laserOrigin(car);const dx=Math.cos(car.a)*car.f,dy=Math.sin(car.a)*car.f;
+  if(car.lzC>0||car.lzB>0){const [sx,sy]=laserOrigin(car);const [dx,dy]=window.FHW&&car.d.sprite?FHW.aim(car,'laser'):[Math.cos(car.a)*car.f,Math.sin(car.a)*car.f];
    if(car.lzC>0){c.save();c.globalAlpha=Math.floor(t*20)%2?0.9:0.35;c.setLineDash([12,8]);line(c,[[sx,sy],[sx+dx*1100,sy+dy*1100]],'#ff4b4b',3);c.restore();}
    if(car.lzB>0){const L=car.lzLen||1100;c.save();c.globalCompositeOperation='lighter';line(c,[[sx,sy],[sx+dx*L,sy+dy*L]],'rgba(255,60,60,.55)',20);line(c,[[sx,sy],[sx+dx*L,sy+dy*L]],'#ffffff',6);c.restore();}}
   if(car.magOn&&!car.dead){const foe=G.cars[1-car.idx];c.save();for(let i=0;i<3;i++){const k=((t*1.6+i/3)%1);c.globalAlpha=0.6*(1-k);c.beginPath();c.arc(foe.x+(car.x-foe.x)*k,foe.y+(car.y-foe.y)*k,32*(1-k)+8,0,7);c.lineWidth=4;c.strokeStyle='#ff6fae';c.stroke();}c.restore();}
@@ -2847,14 +2850,15 @@ function openPlaceEd(what,typeArg){const type=typeArg||SEL.cars[0],d=CARS[type],
  $('plR').onclick=()=>{delete SAVE[SK][type];PLC.P={u:what==='mirror'?0.62:0.3,v:0.3};plFix();drawPlaceEd();};
  $('plOk').onclick=()=>{SAVE[SK][type]=PLC.P;save();hide('popg');buySnd();toast(what==='mirror'?'Отражатель установлен!':'Турель установлена!');};
  drawPlaceEd();}
-// ограничитель: предмет стоит только на верхней поверхности кузова, за машину не выходит
-function plSurf(m,x){let t=null;for(const [cx,cy,r] of m.body){const dx=x-cx;if(Math.abs(dx)<r){const y=cy-Math.sqrt(r*r-dx*dx);if(t===null||y<t)t=y;}}return t;}
-function plFix(){const m=PLC.m,P=PLC.P;const xs=m.body.map(b=>[b[0]-b[2]*0.7,b[0]+b[2]*0.7]);const x0=Math.min(...xs.map(a=>a[0])),x1=Math.max(...xs.map(a=>a[1]));
- P.u=clamp(P.u,x0/m.w,x1/m.w);const top=plSurf(m,P.u*m.w);if(top!==null)P.v=clamp(P.v,(top+2)/m.h,(top+34)/m.h);}
-function drawPlaceEd(){const cv=$('plCv');if(!cv||!PLC)return;const c=cv.getContext('2d'),{m,type}=PLC,d=CARS[type],im=IMG['car_'+d.sprite],wi=IMG['wheel_'+d.sprite];
- const kk=Math.min(cv.width*0.9/m.w,cv.height*0.85/m.h);PLC.k=kk;PLC.ox=(cv.width-m.w*kk)/2;PLC.oy=(cv.height-m.h*kk)/2+12;c.clearRect(0,0,cv.width,cv.height);c.save();c.translate(PLC.ox,PLC.oy);c.scale(kk,kk);
- const ti=IMG.w_turret,tw=38/d.spr.sc,tx=PLC.P.u*m.w,ty=PLC.P.v*m.h;if(PLC.what==='mirror'){c.save();c.translate(tx,ty);c.scale(1/d.spr.sc,1/d.spr.sc);rrect(c,-4,-30,10,30,3,'#5a6070',2.5);c.beginPath();c.moveTo(-12,-58);c.lineTo(12,-62);c.lineTo(14,-28);c.lineTo(-10,-26);c.closePath();c.fillStyle='#8fd8ff';c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();c.restore();}else if(ti){const th=tw*ti.height/ti.width;c.drawImage(ti,tx-tw/2,ty+12/d.spr.sc-th,tw,th);}
- if(wi)m.wheels.forEach(([wx,wy,wr])=>c.drawImage(wi,wx-wr,wy-wr,wr*2,wr*2));c.drawImage(im,0,0);c.setLineDash([8,6]);c.lineWidth=4;c.strokeStyle='#ffd23f';c.strokeRect(tx-tw/2-6,ty-tw*0.7,tw+12,tw);c.restore();}
+// ограничитель: предмет стоит только на верхней кромке кузова, за машину не выходит
+function plFix(){const m=PLC.m,P=PLC.P,d=CARS[PLC.type],pf=FHW.prof(PLC.type);const x=clamp((P.u*m.w-d.spr.ox)*d.spr.sc,pf.xl+8,pf.xr-8);P.u=x/d.spr.sc/m.w+d.spr.ox/m.w;const t=pf.T(x,true);if(!isNaN(t))P.v=(t/d.spr.sc+d.spr.oy)/m.h;}
+function drawPlaceEd(){const cv=$('plCv');if(!cv||!PLC)return;const {type}=PLC,k=PLC.what==='mirror'?'#mirror':'#turret',old=SAVE[PLC.SK][type],c=cv.getContext('2d');
+ // показываем ровно то, что будет в бою: та же drawCar с пробным местом
+ SAVE[PLC.SK][type]=PLC.P;try{const lo=lookUp(type,0),up=Object.assign({},lo.up);up.ug=Object.assign({},up.ug);up.ug[PLC.what==='mirror'?'mirror':'turret']=1;const car=makeCar(type,1,0,0,0);equipCar(car,lo.g,up);car.shot=1;const S=car.d.spr,bw=S.w*S.sc,bh=S.h*S.sc;
+  const kk=Math.min(cv.width*0.72/bw,cv.height*(PLC.what==='mirror'||up.ug.mirror?0.5:0.62)/bh),tx=cv.width/2-(S.w/2-S.ox)*S.sc*kk+car.cx*kk,ty=cv.height*0.93-FHW.prof(type).ground*kk+car.cy*kk;PLC.k=kk*S.sc;PLC.ox=tx-car.cx*kk-S.ox*S.sc*kk;PLC.oy=ty-car.cy*kk-S.oy*S.sc*kk;
+  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.setTransform(kk,0,0,kk,tx,ty);drawCar(c,car,0);
+  const b=FHW.mount(car,k).box;c.translate(-car.cx,-car.cy);c.setLineDash([5,4]);c.lineWidth=2;c.strokeStyle='#ffd23f';c.strokeRect(b[0]-3,b[1]-3,b[2]-b[0]+6,b[3]-b[1]+6);c.setLineDash([]);c.setTransform(1,0,0,1,0,0);}
+ finally{if(old)SAVE[PLC.SK][type]=old;else delete SAVE[PLC.SK][type];}}
 /* ----- РЕДАКТОР НАКЛЕЙКИ ----- */
 let STK=null;
 function openStkEd(k,typeArg){const type=typeArg||stkCarOf(k)||SEL.cars[0],d=CARS[type],m=GEN_META[d.sprite.slice(4)];if(!m||!IMG['car_'+d.sprite]){toast('Подожди, машина загружается');return;}
@@ -2954,6 +2958,7 @@ Object.defineProperty(window,'__G',{get:()=>G});
 <script src="assets/js/web.js?v=20261224135844"></script>
 <script src="assets/js/newyear.js?v=20261224135844"></script>
 <script src="assets/js/fit2.js?v=20261224135844"></script>
+<script src="assets/js/wpnfit.js?v=20261224135844"></script>
 <script src="assets/js/wpnplace.js?v=20261224135844"></script>
 </body>
 </html>
