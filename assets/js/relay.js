@@ -3,7 +3,10 @@
  а роутер может запрещать устройствам видеть друг друга. Тогда игра идёт через бесплатный сервер-посредник (MQTT).
  Для остального кода это такой же канал: NET.ctl / NET.st / NET.pc. Прямое соединение, если есть, всегда важнее — оно быстрее. */
 (function(){
-const BR=window.FH_BROKERS||['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'],ROOT='fallhead/v3/';
+// свой сервер комнат (server/worker.js на Cloudflare); чужой бесплатный — только запасной
+const OWN_HOST='fallhead.abumukenoff.workers.dev',same=/\.workers\.dev$/.test(location.hostname)||location.port==='8787';
+const OWN=same?location.origin.replace(/^http/,'ws')+'/room/':'wss://'+OWN_HOST+'/room/';
+const brokers=code=>window.FH_BROKERS||[OWN+code,'wss://broker.hivemq.com:8884/mqtt'],ROOT='fallhead/v3/';
 const TE=new TextEncoder(),TD=new TextDecoder(),rid=()=>Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,6);
 const force=/[?&]relay=1/.test(location.search);window.FH_FORCE_RELAY=force; // только для проверки
 /* --- маленький MQTT 3.1.1 поверх WebSocket --- */
@@ -65,7 +68,7 @@ window.rlHost=function(code){if(H&&H.code===code&&H.cs.length)return;stopH();con
     c.g=m.g;stopH(c);adopt(l);}},
   c=>{h.cs=h.cs.filter(x=>x!==c);if(c.link){const l=c.link;if(NET.pc===l)rtcDown(l);return;}if(!h.stop)setTimeout(()=>{if(!h.stop)open(url);},2500);});
   c.sub(room);h.cs.push(c);};
- BR.forEach(open);};
+ brokers(code).forEach(open);};
 /* гость ищет хозяина; прямому соединению даём фору 3 с */
 window.rlGuest=function(code,rj,alive){stopQ();const g=rid(),me=ROOT+code+'/'+g,q=Q={cs:[],g,n:0};
  const open=url=>{const c=mq(url,()=>knock(c),(c,topic,b)=>{
@@ -80,7 +83,9 @@ window.rlGuest=function(code,rj,alive){stopQ();const g=rid(),me=ROOT+code+'/'+g,
   if(!q.at)q.cs.forEach(c=>c.open&&knock(c));
   else if(performance.now()-q.at>(force?0:3000)&&q.c){if(++q.n>4){q.at=0;q.c=null;q.n=0;q.cs.forEach(c=>c.open&&knock(c));return;} // хозяин не ответил (занят другим или ушёл с этого сервера) — спрашиваем заново
    J(q.c,ROOT+code+'/h',{k:'use',g,rj:rj?NET.sid||'-':'',z:canZ});}},700);
- BR.forEach(open);return q;};
+ // сначала свой сервер; запасной подключаем, только если свой не ответил за 3,5 с
+ const B=brokers(code);if(window.FH_BROKERS)B.forEach(open);else{open(B[0]);setTimeout(()=>{if(!q.stop&&!q.at)B.slice(1).forEach(open);},3500);}
+ return q;};
 window.rlFound=()=>!!(Q&&Q.at);window.rlTrying=()=>!!Q;window.rlOpen=()=>Q?Q.cs.filter(c=>c.open).length:0;
 window.rlStop=()=>{const l=NET.pc&&NET.pc.relay?NET.pc.c:null;stopH(l);stopQ(l);};
 window.rlOn=()=>!!(NET.pc&&NET.pc.relay);
