@@ -86,6 +86,15 @@ SFX.tick=function(hi){try{if(!(window.uiSnd&&uiSnd('ui_tick',hi?0.6:0.4)))tone(h
 SFX.whistle=function(){try{tone(2700,0.35,'sine',0.07,2500);tone(2720,0.35,'square',0.015,2520);}catch(e){}};
 
 /* ---------- физика мяча, холм, испытания ---------- */
+/* машина вдавила мяч: он не уходит за стены и пол и не продавливается сквозь крышу ворот (раньше это давало ложный гол); если зажат — отодвигаем машину */
+function ballHold(b){const x0=40+b.r,x1=G.A.w-40-b.r,y1=GYF-b.r;
+ if(b.x<x0){b.x=x0;if(b.vx<0)b.vx=0;}else if(b.x>x1){b.x=x1;if(b.vx>0)b.vx=0;}if(b.y>y1){b.y=y1;if(b.vy>0)b.vy=0;}
+ const S=b.bs||(b.bs=[0,0]),Q=G.arena.segs;for(let i=0;i<2;i++){let a=1e9,z=-1e9,t=1e9,u=-1e9;for(const s of Q)if(s.bar===i){a=Math.min(a,s.minx);z=Math.max(z,s.maxx);t=Math.min(t,s.miny);u=Math.max(u,s.maxy);}
+  if(b.x<a||b.x>z){S[i]=0;continue;}if(!S[i])S[i]=b.y<(t+u)/2?-1:1; // с какой стороны перекладины был мяч
+  if(S[i]<0&&b.y>t-b.r){b.y=t-b.r;if(b.vy>0)b.vy=0;}else if(S[i]>0&&b.y<u+b.r){b.y=u+b.r;if(b.vy<0)b.vy=0;}}
+ for(const car of G.cars){if(car.dead||Math.abs(car.x-b.x)>300||Math.abs(car.y-b.y)>300)continue;const cs=Math.cos(car.a),sn=Math.sin(car.a);let bp=1,bx=0,by=0;
+  for(const c of car.circles){const dx=b.x-(car.x+c.lx*cs-c.ly*sn),dy=b.y-(car.y+c.lx*sn+c.ly*cs),d=Math.hypot(dx,dy)||1e-3,p=b.r+c.r-d;if(p>bp){bp=p;bx=dx/d;by=dy/d;}}
+  if(bp>1){const m=Math.min(8,bp);car.x-=bx*m;car.y-=by*m;const v=car.vx*bx+car.vy*by;if(v>0){car.vx-=bx*v*0.5;car.vy-=by*v*0.5;}}}}
 function ballStep(dt){const b=G.ball;if(!b)return;const g=G.A.g*(G.gmul||1);
  if(G.state==='count'){b.vx=b.vy=0;return;}
  b.vy+=g*0.9*dt;b.vx*=1-0.12*dt;b.vy*=1-0.05*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.w*dt;
@@ -110,6 +119,7 @@ function ballStep(dt){const b=G.ball;if(!b)return;const g=G.A.g*(G.gmul||1);
     car.vx-=nx*imp*0.09*car.invM;car.vy-=ny*imp*0.09*car.invM;
     if(imp>260)SFX.kick(Math.min(1,imp/1600));
     if(trick&&k<=0&&imp>500){G.kick[car.idx]=0.7;G.texts.push({x:b.x,y:b.y-70,s:trick,col:trick[0]==='С'?'#ffd23f':trick[0]==='У'?'#7ee35a':'#59d7ff',life:1.1});burst(b.x,b.y,16,'#fff3b0',420,6,0.45);G.shake=Math.max(G.shake,8);SFX.pick&&SFX.pick();}}}}
+ ballHold(b);
  if(G.oohT>0)G.oohT-=dt;G.kick[0]=Math.max(0,(G.kick[0]||0)-dt);G.kick[1]=Math.max(0,(G.kick[1]||0)-dt);
  // выстрелы по мячу
  for(let i=G.proj.length-1;i>=0;i--){const p=G.proj[i];if(Math.hypot(p.x-b.x,p.y-b.y)<p.r+b.r){

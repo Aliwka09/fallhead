@@ -56,10 +56,14 @@ window.FH_goalSize=function(side){const big=G&&G.gbig&&G.gbig[side]>0;return {d:
 function usePower(i,slot){if(!G||G.gm!=='ball'||G.state!=='play')return;const k=(G.pw[i]||[])[slot];if(!k||G.pwUsed[i][k])return;const me=G.cars[i],foe=G.cars[1-i];if(!me||me.dead)return;
  G.pwUsed[i][k]=true;const P=PW[k];G.texts.push({x:me.x,y:me.y-130,s:P.n.toUpperCase()+'!',col:P.c,life:1.3});SFX.power(k);G.shake=Math.max(G.shake,6);
  if(k==='freeze'){G.ice[1-i]=2.5;foe.iceA=foe.a;burst(foe.x,foe.y,30,'#bfefff',420,7,0.7);}
- if(k==='biggoal'){G.gbig[1-i]=10;setBars();const gx=(1-i)===0?140:G.A.w-140;burst(gx,GYF-200,30,'#ffd23f',500,7,0.8);}
+ if(k==='biggoal'){G.gbig[1-i]=10;setBars();liftRoof(1-i);const gx=(1-i)===0?140:G.A.w-140;burst(gx,GYF-200,30,'#ffd23f',500,7,0.8);}
  if(k==='fire'){G.fire[i]=8;}
  if(k==='magnet'){G.mag[i]=4;}
  if(k==='wall'){G.wallT[i]=6;}}
+/* ворота выросли на 110 px: кто был на крыше (или над ней) — остаётся сверху, а не оказывается внутри ворот (мяч давал мгновенный гол) */
+function liftRoof(side){const t0=GYF-GH-16,x0=side===0?40:G.A.w-40-GD-104,x1=side===0?40+GD+104:G.A.w-40,t1=t0-110,b=G.ball;
+ if(b&&b.x>x0&&b.x<x1&&b.y<t0+16){(b.bs||(b.bs=[0,0]))[side]=-1;b.y=Math.min(b.y,t1-b.r);if(b.vy>0)b.vy=0;b.px=null;}
+ for(const c of G.cars)if(c.x>x0-60&&c.x<x1+60&&c.y<t0+10&&c.y>t1-60){c.y-=110;if(c.vy>0)c.vy=0;c.px=null;}}
 window.FH_usePower=usePower;
 function wallX(side){return side===0?40+GD+34:G.A.w-40-GD-34;}
 SFX.power=function(k){try{if(k==='freeze'){sPlay('icecrack',0.5,1.3);tone(1800,0.25,'sine',0.05,600);}else if(k==='fire'){sPlay('flame',0.4);tone(220,0.4,'sawtooth',0.05,880);}else{uiSnd('ui_reward',0.45);}}catch(e){}};
