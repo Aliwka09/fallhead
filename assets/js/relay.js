@@ -58,7 +58,10 @@ window.rlHost=function(code){if(H&&H.code===code&&H.cs.length)return;stopH();con
  const say=()=>{const e=$('wNetS');if(e&&!NET.on)e.innerHTML='🌐 <b>Готово, ждём друга…</b>';};
  const open=url=>{if(h.stop)return;const c=mq(url,()=>{h.up=true;say();},(c,topic,b)=>{
    if(topic!==room){const l=c.link;if(l)l.rx(topic,b);return;}
-   const m=JSON.parse(TD.decode(b)),to=ROOT+code+'/'+m.g;if(c.link){if(m.k==='use'&&m.g===c.g)J(c,to+'/i',{k:'used'});else if(NET.pc===c.link&&!NET.rc)J(c,to+'/i',{k:'busy'});return;}if(h.stop)return;if(!/^[a-z0-9]{6,20}$/.test(m.g||''))return;
+   const m=JSON.parse(TD.decode(b)),to=ROOT+code+'/'+m.g;if(c.link){
+    // это стучится НАШ друг: у него связь оборвалась раньше, чем мы заметили, — сразу открываем комнату заново, не ждём
+    if(m.rj&&m.rj===NET.sid&&m.g!==c.g&&NET.pc===c.link&&NET.on&&!NET.rc){rtcDown(c.link);return;}
+   if(m.k==='use'&&m.g===c.g)J(c,to+'/i',{k:'used'});else if(NET.pc===c.link&&!NET.rc)J(c,to+'/i',{k:'busy'});return;}if(h.stop)return;if(!/^[a-z0-9]{6,20}$/.test(m.g||''))return;
    if(NET.role!=='host')return;const back=NET.on&&NET.rc;
    if(NET.on&&!NET.rc){J(c,to+'/i',{k:'busy'});return;}
    if(m.k==='knock'){J(c,to+'/i',{k:'ok',z:canZ});const e=$('wNetS');if(e)e.innerHTML='🌐 <b>Друг нашёлся, соединяемся…</b>';}
@@ -78,10 +81,10 @@ window.rlGuest=function(code,rj,alive){stopQ();const g=rid(),me=ROOT+code+'/'+g,
    if(m.k==='used'&&c===q.c&&!c.link){if(!alive())return;const l=c.link=link(c,me+'/b',me+'/a',q.z);stopQ(c);adopt(l);}},
   c=>{q.cs=q.cs.filter(x=>x!==c);if(c.link){if(NET.pc===c.link)rtcDown(c.link);return;}if(q.c===c){q.c=null;q.at=0;}if(!q.stop)setTimeout(()=>{if(!q.stop)open(url);},2000);});
   c.sub(me+'/i');c.sub(me+'/a');q.cs.push(c);};
- const knock=c=>J(c,ROOT+code+'/h',{k:'knock',g});
+ const knock=c=>J(c,ROOT+code+'/h',{k:'knock',g,rj:rj?NET.sid||'':''});
  q.iv=setInterval(()=>{if(q.stop)return;if(!alive()){stopQ();return;}
   if(!q.at)q.cs.forEach(c=>c.open&&knock(c));
-  else if(performance.now()-q.at>(force?0:3000)&&q.c){if(++q.n>4){q.at=0;q.c=null;q.n=0;q.cs.forEach(c=>c.open&&knock(c));return;} // хозяин не ответил (занят другим или ушёл с этого сервера) — спрашиваем заново
+  else if(performance.now()-q.at>(force||rj?0:3000)&&q.c){if(++q.n>4){q.at=0;q.c=null;q.n=0;q.cs.forEach(c=>c.open&&knock(c));return;} // хозяин не ответил (занят другим или ушёл с этого сервера) — спрашиваем заново
    J(q.c,ROOT+code+'/h',{k:'use',g,rj:rj?NET.sid||'-':'',z:canZ});}},700);
  // сначала свой сервер; запасной подключаем, только если свой не ответил за 3,5 с
  const B=brokers(code);if(window.FH_BROKERS)B.forEach(open);else{open(B[0]);setTimeout(()=>{if(!q.stop&&!q.at)B.slice(1).forEach(open);},3500);}

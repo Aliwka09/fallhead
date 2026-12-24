@@ -41,7 +41,7 @@ window.netPump=netPump;
 /* автопереподключение по Wi-Fi: гость сам стучится к тому же другу, хозяин ждёт; 15 с — потом выход */
 function netRejoin(){if(NET.role!=='guest'||!NET.lanAddr)return;clearTimeout(NET.rjT);NET.rjT=setTimeout(()=>{if(NET.on&&NET.rc&&AB()){try{AB().lanJoin(NET.lanAddr.ip,NET.lanAddr.port|0);}catch(e){}}},900);}
 setInterval(()=>{if(!NET.on||!NET.rc)return;const lim=NET.away?120000:NET.mode==='lan'?15000:45000,left=Math.ceil((lim-(performance.now()-NET.rc))/1000);
- if(left<=0){NET.rc=0;netLost();}else if(NET.mode==='rtc'&&G&&G.net)netBan(left);},1000);
+ if(left<=0){NET.rc=0;netLost();}else if(NET.mode==='rtc'&&G&&G.net&&performance.now()-NET.rc>1500)netBan(left);},500);
 setInterval(()=>{try{netPump();}catch(e){}},60); // сообщения забираем и когда игра на паузе/в меню
 /* игру свернули (звонок, ответ в WhatsApp): ставим паузу обоим и ждём друга до 2 минут, а не выкидываем */
 document.addEventListener('visibilitychange',()=>{
@@ -63,7 +63,7 @@ function netUse(mode){if(NET.on)return;NET.mode=mode;NET.on=true;NET.lastRx=perf
  let tick=performance.now();
  NET.tm.push(setInterval(()=>{if(!NET.on)return;const now=performance.now();if(now-tick>3000)NET.lastRx=Math.max(NET.lastRx,now-1000);tick=now; // телефон «спал» — это не обрыв
   netSend({t:'ping'});if(NET.rc)return;const q=now-NET.lastRx;
-  if(NET.away&&!(window.rlOn&&rlOn())){if(q>120000)netLost();}else if(NET.mode==='rtc'){if(q>6000)rtcDown(NET.pc);}else if(q>16000)netLost();},1000));
+  if(NET.away&&!(window.rlOn&&rlOn())){if(q>120000)netLost();}else if(NET.mode==='rtc'){if(q>4500)rtcDown(NET.pc);}else if(q>16000)netLost();},1000));
  netConnected();}
 
 /* ---- обрыв интернет-соединения: мир замирает, комната с тем же кодом открывается снова, гость сам возвращается ---- */
@@ -76,7 +76,7 @@ function netGone(){if($('wGone'))return;wifiPop('<div class="wbig" id="wGone" st
 function rtcDown(pc){if(!NET.on||NET.mode!=='rtc'||NET.rc||NET.pc!==pc)return;
  NET.rc=performance.now();NET.rin=null;NET.rcP=paused;if(G&&G.net)paused=true;
  NET.pc=null;NET.ctl=null;NET.st=null;try{pc&&pc.close();}catch(e){}
- if(G&&G.net)netBan(45);else netGone();
+ if(!(G&&G.net))netGone(); // в бою окно «друг отключился» показываем, только если связь не вернулась за 1,5 с
  if(NET.role==='host')hostRoom(1);else guestRejoin();}
 function rtcBack(){NET.rc=0;NET.away=false;NET.lastRx=performance.now();NET.ack=0;NET.snapN=0;netBan('');pjClose();if(G&&G.net)paused=NET.rcP;
  netSend(helloMsg());toast('Связь восстановлена ✔');
