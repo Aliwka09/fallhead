@@ -117,7 +117,7 @@ function rtcMake(){try{NET.pc&&NET.pc.close();}catch(e){}const pc=NET.pc=new RTC
  return pc;}
 
 /* ---- окно ---- */
-function wifiPop(inner,noClose){popg('<div class="ribbon"><img class="uii" src="assets/ui/multi.png">ИГРА С ДРУГОМ</div>'+inner+(noClose?'':'<button class="pxbtn red2" style="padding:8px 22px;margin-top:8px" id="wClose">Закрыть</button>'));
+function wifiPop(inner,noClose){popg('<div class="ribbon"><img class="uii" src="assets/ui/multi.png">ИГРА ПО СЕТИ</div>'+inner+(noClose?'':'<button class="pxbtn red2" style="padding:8px 22px;margin-top:8px" id="wClose">Закрыть</button>'));
  const c=$('wClose');if(c)c.onclick=()=>{netClose(true);closePop();};}
 function openWifi(){SFX.click();netClose(true);netShut();NET.role=null;
  wifiPop((window.FH_WEB?'<div class="wsub">Играйте откуда угодно: рядом или из разных городов.<br>Нужен интернет у обоих.</div>':'<div class="wsub">Друг рядом — будьте в одной Wi-Fi сети или включи на одном телефоне <b>точку доступа</b> (интернет не нужен).<br>Друг далеко — просто включите интернет и введите код.</div>')+
@@ -128,7 +128,7 @@ function openWifi(){SFX.click();netClose(true);netShut();NET.role=null;
 function newCode(){return String(1000+Math.floor(Math.random()*9000));}
 async function wifiHost(){SFX.click();netShut();netReset();NET.role='host';const code=NET.code=newCode();const B=AB();
  wifiPop('<div class="wsub">Твой код игры:</div><div class="wcodeBig" id="wCode">'+code.split('').map(d=>'<i>'+d+'</i>').join('')+'</div>'+
-  '<div class="wstat" id="wLan">'+(B?'📶 Wi-Fi / точка доступа: <b>ждём друга…</b>':'📶 Wi-Fi напрямую — только в приложении на телефоне')+'</div>'+
+  '<div class="wstat" id="wLan">'+(B?'📶 Wi-Fi / точка доступа: <b>ждём друга…</b>':'')+'</div>'+
   '<div class="wstat" id="wNetS">🌐 Интернет: <b>подключаемся…</b></div>'+
   '<div class="wsub small">Друг жмёт «Присоединиться» — игра появится у него в списке. Или пусть введёт код <b>'+code+'</b>.</div>');
  if(B){try{const r=JSON.parse(B.lanHost(code,myName()));if(r.ok){const e=$('wLan');if(e&&r.ip)e.innerHTML+='<small> (адрес: '+r.ip.split(',')[0]+')</small>';}else{const e=$('wLan');if(e)e.innerHTML='📶 Wi-Fi: <b>не включён</b> — включи Wi-Fi или точку доступа';}}catch(e){}}

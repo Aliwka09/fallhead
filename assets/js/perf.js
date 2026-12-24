@@ -5,17 +5,19 @@
 (function(){
  const phone=Math.min(screen.width,screen.height)<500;
  const LV=[3.7e6,2.5e6,1.5e6,1.05e6,phone?0.85e6:0.6e6]; // сколько точек рисуем на экране
- const NAMES=['Высокая','Средняя','Низкая','Минимум','Экономия'];
+ // на телефоне уровень — это прежде всего чёткость: 3x (родная у iPhone 13/15 и новых), 2.5x, 2x, 1.6x, 1.3x
+ const PX=phone?[3,2.5,2,1.6,1.3]:[3,3,2,1.6,1.25],FX=[0,0,1,2,2]; // эффекты: 0 — все, 1 — меньше искр и снега, фон без движения, 2 — только главное
+ const NAMES=['Высокая','Высокая−','Средняя','Низкая+','Низкая'];
  const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
  const touch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const mem=navigator.deviceMemory||4,cores=navigator.hardwareConcurrency||4;
  window.FH_lowMem=!ios&&mem<=2;
- const guess=!touch?0:ios?1:(mem>=8&&cores>=8)?0:(mem>=4&&cores>=6)?1:2,KEY='fh_qauto2'; // новый ключ: старая версия могла запомнить мыльную картинку зря
+ const guess=!touch?0:ios?0:(mem>=8&&cores>=8)?0:(mem>=4&&cores>=6)?1:2,KEY='fh_qauto3'; // новый ключ: старая версия могла запомнить мыльную картинку зря
  let mode=ls('fh_qmode')||'auto';                 // auto | 0..3
  let lvl=mode==='auto'?(ls(KEY)!=null?+ls(KEY):guess):+mode;
  if(!(lvl>=0&&lvl<=4))lvl=guess;
- function applyLvl(){window.FH_pixBudget=LV[lvl];window.FH_lowFx=lvl>=2;try{if(typeof resize==='function'){resize();if(typeof resizeLow==='function')resizeLow();}}catch(e){}}
+ function applyLvl(){window.FH_pixBudget=LV[lvl];window.FH_maxDpr=PX[lvl];window.FH_fx=FX[lvl];window.FH_lowFx=lvl>=2;try{if(typeof resize==='function'){resize();if(typeof resizeLow==='function')resizeLow();}}catch(e){}}
  applyLvl();
  // замер плавности только во время самой игры
  let n=0,sum=0,good=0,bad=0,cool=0,probe=null,noDrop=false,top=0;

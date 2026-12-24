@@ -49,9 +49,9 @@ window.FH_fitStage=fitStage;
  r0.after(a);a.after(b);
  const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){}};
  function sync(){const q=window.FH_quality;document.querySelectorAll('#setGfx button').forEach(x=>x.classList.toggle('on',x.dataset.v===String(q?q.mode:'auto')));
-  const t=document.getElementById('gfxT');if(t&&q)t.textContent=q.mode==='auto'?'Авто — сейчас: '+q.names[q.lvl]:'Плавнее всего — «Низкая»';
+  const t=document.getElementById('gfxT');if(t&&q)t.textContent=(q.mode==='auto'?'Авто, сейчас: '+q.names[q.lvl]:({0:'Максимум чёткости, все эффекты',2:'Чуть мягче, меньше эффектов',4:'Самая плавная, без лишних эффектов'})[q.lvl]||'')+' · '+cv.width+'×'+cv.height;
   const u=ls('fh_ui')||'1';document.querySelectorAll('#setUi button').forEach(x=>x.classList.toggle('on',x.dataset.v===u));}
- document.querySelectorAll('#setGfx button').forEach(x=>x.onclick=()=>{SFX.click();window.FH_quality&&FH_quality.set(x.dataset.v);sync();});
+ document.querySelectorAll('#setGfx button').forEach(x=>x.onclick=()=>{SFX.click();window.FH_quality&&FH_quality.set(x.dataset.v);sync();toast('Графика: '+x.textContent+' · '+cv.width+'×'+cv.height);});
  document.querySelectorAll('#setUi button').forEach(x=>x.onclick=()=>{SFX.click();ls('fh_ui',x.dataset.v);window.FH_uiApply&&FH_uiApply();sync();});
  const _os=openSettings;openSettings=function(){_os.apply(this,arguments);sync();};const o2=document.getElementById('openSet2');if(o2)o2.onclick=openSettings;sync();
  const st=document.createElement('style');st.textContent=`.fseg{display:flex;gap:4px;flex:0 0 auto}.fseg button{font:inherit;font-weight:900;font-size:13px;color:#fff;padding:7px 10px;border-radius:8px;border:3px solid #0d0e18;background:#2b2f6a;box-shadow:inset 0 -3px 0 #0006;cursor:pointer}.fseg button.on{background:#ffc83a;color:#1b1d2c}

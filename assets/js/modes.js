@@ -22,11 +22,11 @@ const _ba=buildArena;buildArena=function(A){const r=_ba(A);if(A.shape!=='soccer'
 
 /* ---------- описание режимов ---------- */
 const MODES=[
- {k:'classic',n:'КЛАССИКА',car:'o_hotrod',ic:'',col:'#ffb21f',tag:'Бот · Вдвоём · Wi-Fi',d:'Бей соперника по голове. Кто первым возьмёт 3 короны — тот и победил.',f:['3 короны','Все карты','Оружие с неба'],vs:['bot','pvp','net']},
- {k:'ball',n:'ФУТБОЛ',ic:'assets/modes/ball.png',col:'#3fcf5a',tag:'Бот · Вдвоём · Wi-Fi',d:'Машины без оружия, огромный мяч и ворота. Забей 5 голов! Бонусы висят в воздухе — прыгай за ними.',f:['Кнопка ПРЫЖОК','Суперсилы','Сальто-удар ×1.8','Удар крышей','Стреляй по мячу'],vs:['bot','pvp','net']},
- {k:'koth',n:'ЦАРЬ ГОРЫ',ic:'assets/modes/flag.png',col:'#ff5a4a',tag:'Бот · Вдвоём · Wi-Fi',d:'Займи вершину холма и держи флаг. Каждая секунда — очко. Набери 15 — и ты царь горы!',f:['+1 очко каждую секунду','Удар по голове +3','Сталкивай с холма'],vs:['bot','pvp','net']},
- {k:'time',n:'НА ВРЕМЯ',ic:'assets/modes/hourglass.png',col:'#4fc3ff',tag:'Бот · Вдвоём · Wi-Fi',d:'90 секунд безумия. Каждый удар по голове — очко, а удар в полёте — сразу два!',f:['Быстрый респаун','Удар в полёте ×2','Больше оружия'],vs:['bot','pvp','net']},
- {k:'chal',n:'ИСПЫТАНИЯ',ic:'assets/ui/p_shock.png',col:'#b46bff',tag:'Бот · Вдвоём · Wi-Fi',d:'Особые правила, которые меняют всю игру. Выбери испытание ниже.',f:['6 испытаний','Награда ×1.5'],vs:['bot','pvp','net'],chal:true},
+ {k:'classic',n:'КЛАССИКА',car:'o_hotrod',ic:'',col:'#ffb21f',tag:'Бот · По сети',d:'Бей соперника по голове. Кто первым возьмёт 3 короны — тот и победил.',f:['3 короны','Все карты','Оружие с неба'],vs:['bot','net']},
+ {k:'ball',n:'ФУТБОЛ',ic:'assets/modes/ball.png',col:'#3fcf5a',tag:'Бот · По сети',d:'Машины без оружия, огромный мяч и ворота. Забей 5 голов! Бонусы висят в воздухе — прыгай за ними.',f:['Кнопка ПРЫЖОК','Суперсилы','Сальто-удар ×1.8','Удар крышей','Стреляй по мячу'],vs:['bot','net']},
+ {k:'koth',n:'ЦАРЬ ГОРЫ',ic:'assets/modes/flag.png',col:'#ff5a4a',tag:'Бот · По сети',d:'Займи вершину холма и держи флаг. Каждая секунда — очко. Набери 15 — и ты царь горы!',f:['+1 очко каждую секунду','Удар по голове +3','Сталкивай с холма'],vs:['bot','net']},
+ {k:'time',n:'НА ВРЕМЯ',ic:'assets/modes/hourglass.png',col:'#4fc3ff',tag:'Бот · По сети',d:'90 секунд безумия. Каждый удар по голове — очко, а удар в полёте — сразу два!',f:['Быстрый респаун','Удар в полёте ×2','Больше оружия'],vs:['bot','net']},
+ {k:'chal',n:'ИСПЫТАНИЯ',ic:'assets/ui/p_shock.png',col:'#b46bff',tag:'Бот · По сети',d:'Особые правила, которые меняют всю игру. Выбери испытание ниже.',f:['6 испытаний','Награда ×1.5'],vs:['bot','net'],chal:true},
  {k:'survival',n:'ВЫЖИВАНИЕ',ic:'assets/modes/skull.png',col:'#ff7a2b',tag:'Только соло',d:'Боты идут волнами и становятся всё злее. У тебя 3 жизни — сколько волн продержишься?',f:['3 жизни','Боты сильнее с каждой волной','Рекорд волн'],vs:['solo']},
  {k:'tour',n:'ТУРНИР',ic:'assets/modes/cup.png',col:'#ffd23f',tag:'Только соло',d:'8 соперников подряд, в финале — БОСС. В финале — огромный БОСС с бронёй.',f:['8 боёв подряд','Бои до 2 побед','Кубок и 30 💎'],vs:['solo']}
 ];
@@ -271,7 +271,7 @@ function lay(){const cs=[...document.querySelectorAll('#modes .mcard')];const W=
  const m=MODES[cur];const ch=$('moChal');ch.classList.toggle('hide',!m.chal);if(m.chal)ch.innerHTML=CHALS.map(x=>'<button data-k="'+x.k+'" class="'+(SEL.chal===x.k?'on':'')+'" title="'+x.d+'">'+x.n+'</button>').join('');
  ch.querySelectorAll('button').forEach(b=>b.onclick=()=>{SEL.chal=b.dataset.k;try{uiSnd('ui_toggle',0.4);}catch(e){}lay();});
  const F=$('moFoot');let h='';if(m.vs.includes('solo'))h='<button class="pxbtn yel2" data-v="solo">▶ '+(m.k==='tour'?((MS.tour&&MS.tour.stage)?'ПРОДОЛЖИТЬ ТУРНИР':'НАЧАТЬ ТУРНИР'):'НАЧАТЬ')+'</button>';
- else h=(m.k==='ball'?'<button class="pxbtn org2 pur2" data-v="pw">⚡ СУПЕРСИЛЫ</button>':'')+'<button class="pxbtn yel2" data-v="bot">🤖 С БОТОМ</button><button class="pxbtn blu2" data-v="pvp">👥 ВДВОЁМ</button><button class="pxbtn pur2" data-v="net">📶 ПО WI-FI</button>';
+ else h=(m.k==='ball'?'<button class="pxbtn org2 pur2" data-v="pw">⚡ СУПЕРСИЛЫ</button>':'')+'<button class="pxbtn yel2" data-v="bot">🤖 С БОТОМ</button><button class="pxbtn pur2" data-v="net">🌐 ПО СЕТИ</button>';
  if(m.k==='tour'&&MS.tour&&MS.tour.stage)h+='<button class="pxbtn red2" data-v="reset" style="font-size:14px;padding:8px 12px">Заново</button>';
  F.innerHTML=h;F.querySelectorAll('button').forEach(b=>b.onclick=()=>go(m,b.dataset.v));}
 function go(m,v){MS.last=m.k;save();SEL.gm=m.k;
