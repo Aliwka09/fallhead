@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-title" content="FALL HEAD">
 <link rel="apple-touch-icon" href="web/icon-180.png">
 <link rel="icon" href="web/icon-192.png">
-<script src="assets/js/uiscale.js?v=20261224130438"></script>
-<script src="assets/js/perf.js?v=20261224130438"></script>
+<script src="assets/js/uiscale.js?v=20261224135844"></script>
+<script src="assets/js/perf.js?v=20261224135844"></script>
 <meta name="theme-color" content="#14141f">
 <title>FALL HEAD</title>
 <style>
@@ -1259,10 +1259,20 @@ function btnAt(x,y){const bs=buttons();let best=null,bd=1e9;for(const b of bs){c
 function ptr(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*CW/Math.max(1,r.width),y:(e.clientY-r.top)*CH/Math.max(1,r.height)};}
 cv.addEventListener('pointerdown',e=>{audio();e.preventDefault();const P=ptr(e);
  if(editMode){let best=null,bd=1e9;for(const b of buttons()){const d=Math.hypot(P.x-b.x,P.y-b.y);if(d<b.r*1.4&&d<bd){bd=d;best=b;}}
-  if(best){editMode.drag={pid:e.pointerId,ref:best.ref,dx:best.x-P.x,dy:best.y-P.y};try{cv.setPointerCapture(e.pointerId);}catch(_){}}return;}const pb=pauseBtn();if(G&&!G.demo&&Math.hypot(P.x-pb.x,P.y-pb.y)<pb.r*1.6){togglePause();return;}pointers.set(e.pointerId,btnAt(P.x,P.y));});
+  if(best){editMode.drag={pid:e.pointerId,ref:best.ref,dx:best.x-P.x,dy:best.y-P.y};try{cv.setPointerCapture(e.pointerId);}catch(_){}}return;}const pb=pauseBtn();if(G&&!G.demo&&Math.hypot(P.x-pb.x,P.y-pb.y)<pb.r*1.6){togglePause();return;}if(e.pointerType==='touch'&&FH_TE)return;pointers.set(e.pointerId,btnAt(P.x,P.y));});
 cv.addEventListener('pointermove',e=>{const P=ptr(e);
  if(editMode&&editMode.drag&&editMode.drag.pid===e.pointerId){const D=editMode.drag;const [sx,sy]=snapBtn(clamp((P.x+D.dx)/CW,0.03,0.97),clamp((P.y+D.dy)/CH,0.05,0.97),D.ref);D.ref.fx=sx;D.ref.fy=sy;return;}if(pointers.has(e.pointerId))pointers.set(e.pointerId,btnAt(P.x,P.y));});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>cv.addEventListener(ev,e=>{pointers.delete(e.pointerId);if(editMode&&editMode.drag&&editMode.drag.pid===e.pointerId){editMode.drag=null;save();}}));
+/* пальцы: на каждое касание берём у браузера ПОЛНЫЙ список пальцев на экране. Если Safari «потерял» отпускание
+ (жест от края, шторка, второй палец), кнопка не залипает: пальца нет в списке — кнопка отпущена */
+const FH_TE='ontouchstart' in window;
+function touchSync(e){for(const k of [...pointers.keys()])if(typeof k==='string')pointers.delete(k);if(editMode)return;
+ for(const t of e.touches)if(t.target===cv){const P=ptr(t);pointers.set('t'+t.identifier,btnAt(P.x,P.y));}btnStamp();}
+if(FH_TE)['touchstart','touchmove','touchend','touchcancel'].forEach(ev=>addEventListener(ev,touchSync,{passive:true,capture:true}));
+function inputClear(){pointers.clear();for(const k in keys)keys[k]=false;}
+addEventListener('blur',inputClear);addEventListener('pagehide',inputClear);document.addEventListener('visibilitychange',()=>{if(document.hidden)inputClear();});
+/* нажаты обе стрелки — едем туда, куда нажали позже (раньше машина просто вставала) */
+const btnT={};let btnN=0;function btnStamp(){const now=new Set(pointers.values());for(const k in btnT)if(!now.has(k))delete btnT[k];now.forEach(k=>{if(k&&!btnT[k])btnT[k]=++btnN;});}
 // привязка кнопок: к краям экрана (дорожка по периметру), к линиям других кнопок и к сетке
 const SNAP={L:0.075,R:0.925,T:0.14,B:0.86,band:0.1,grid:1/40,al:0.018};
 function snapBtn(fx,fy,ref){editMode.guides=[];
@@ -1287,6 +1297,7 @@ function playerInput(p){
  let L=pressed(p+'L'),R=pressed(p+'R');
  if(p===0){L=L||keys.KeyA;R=R||keys.KeyD;if(G.mode==='bot'||G.net){L=L||keys.ArrowLeft;R=R||keys.ArrowRight;}}
  else{L=L||keys.ArrowLeft;R=R||keys.ArrowRight;}
+ if(L&&R){btnStamp();const l=btnT[p+'L']||0,r=btnT[p+'R']||0;return l===r?0:r>l?1:-1;}
  return (R?1:0)-(L?1:0);
 }
 
@@ -1859,12 +1870,12 @@ function frame(now){
 function frameBody(now){
  {const ri=now-__rawL;__rawL=now;if(ri>0&&ri<60)__rawA+=(ri-__rawA)*0.05;} // частота экрана
  if(FH_CAP60&&__rawA<9.6){__skipT=!__skipT;if(__skipT)return;} // 120 Гц → рисуем через кадр (60); 60/90 Гц — каждый кадр
- const rdt=Math.min(0.05,(now-last)/1000);last=now;
+ const raw=(now-last)/1000,rdt=Math.min(0.05,raw);last=now;
  if(window.netPump)netPump();
  if((G&&G.net&&G.net.role==='guest')||(window.NET&&NET.role==='guest'&&NET.on&&NET.snap)){netGuestFrame(rdt);}
  else if(G&&!paused&&G.state!=='end')update(rdt);
  if(G&&G.net&&G.net.role==='host')netHostSend();
- if(window.FH_perfTick)FH_perfTick(rdt,!!(G&&!G.demo&&!paused&&G.state!=='end'));
+ if(window.FH_perfTick)FH_perfTick(raw,!!(G&&!G.demo&&!paused&&G.state!=='end'));
  if(G){const cov=G.demo&&uiCover();if(cov!==2&&(cov!==1||(fcount++&3)===0))render();}
 }
 
@@ -2188,14 +2199,17 @@ function bgComposite(A){const key=A.bg;if(BGC.key===key&&BGC.cv)return BGC;const
  {const g=x.createLinearGradient(0,imTop,0,imTop+hh*0.35*s);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.18)');x.fillStyle=g;x.fillRect(0,imTop,W2,Hpx-imTop);}
  // цвет самого верха — им заливаем всё, что ещё выше
  let d=[20,16,40];try{const one=document.createElement('canvas');one.width=1;one.height=1;const ox=one.getContext('2d');ox.drawImage(cv,0,0,W2,4,0,0,1,1);d=ox.getImageData(0,0,1,1).data;}catch(e){}
- delete FADES[key];for(const k in BGP)delete BGP[k];BGC.key=key;BGC.cv=cv;BGC.YT=YT;BGC.top=top;BGC.hh=hh;BGC.ww=im.width/s;BGC.col='rgb('+d[0]+','+d[1]+','+d[2]+')';return BGC;}
+ delete FADES[key];for(const k in BGP)delete BGP[k];BGC.key=key;BGC.cv=cv;BGC.hi=null;BGC.hiY=imTop;BGC.YT=YT;BGC.top=top;BGC.hh=hh;BGC.ww=im.width/s;BGC.col='rgb('+d[0]+','+d[1]+','+d[2]+')';return BGC;}
+/* пиксельный фон увеличиваем ровно вдвое БЕЗ размытия — на крупных экранах пиксели остаются чёткими, а не мыльными */
+function bgHi(B){if(B.hi!==null)return B.hi;if(window.FH_lowMem)return B.hi=false;try{const h=B.cv.height-B.hiY,o=document.createElement('canvas');o.width=B.cv.width*2;o.height=h*2;const x=o.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(B.cv,0,B.hiY,B.cv.width,h,0,0,o.width,o.height);return B.hi=o;}catch(e){return B.hi=false;}}
 function drawImgBg(c,t,x0,y0,x1,y1){const A=G.A;
  const B=c.canvas===cv?bgComposite(A):null;
  if(B){const im=bgImg(A.bg),ww=B.ww,top=B.top,hh=B.hh,par=0.45,ox=cam.x*(1-par)-ww/2;
   if(y0<B.YT){c.fillStyle=B.col;c.fillRect(x0,y0,x1-x0,B.YT-y0+Math.max(2,2/Math.abs(c.getTransform().d||1)));}
   c.imageSmoothingEnabled=true;c.imageSmoothingQuality='low';
   const kA=Math.floor((x0-ox)/ww)-1,kB=Math.ceil((x1-ox)/ww)+1;
-  for(let k=kA-((kA%2+2)%2);k<=kB;k+=2){const x=ox+k*ww;if(x>x1||x+ww*2<x0)continue;c.drawImage(B.cv,x-1,B.YT,ww*2+2,870-B.YT);}
+  for(let k=kA-((kA%2+2)%2);k<=kB;k+=2){const x=ox+k*ww;if(x>x1||x+ww*2<x0)continue;const hi=bgHi(B);if(!hi){c.drawImage(B.cv,x-1,B.YT,ww*2+2,870-B.YT);continue;}
+   const k1=(870-B.YT)/B.cv.height,ym=B.YT+B.hiY*k1;if(y0<ym)c.drawImage(B.cv,0,0,B.cv.width,B.hiY+2,x-1,B.YT,ww*2+2,(B.hiY+2)*k1);c.drawImage(hi,x-1,ym,ww*2+2,870-ym);}
   if(!window.FH_lowFx||!FH_lowFx){for(let k=kA;k<=kB;k++){const x=ox+k*ww;if(x>x1||x+ww<x0)continue;const fl=((k%2)+2)%2;c.save();c.translate(fl?x+ww:x,0);if(fl)c.scale(-1,1);bgAnim(c,A.bg,im,ww,hh,top,t);c.restore();}}
   if(y0<top){c.fillStyle='rgba(255,255,255,.7)';for(let i=0;i<140;i++){const sx=((i*397)%4000)-800,sy=top-120-((i*733)%3300);if(sy<y0||sy>top||sx<x0||sx>x1)continue;const a=Math.min(1,(top-sy)/900);c.globalAlpha=a*(0.5+0.5*Math.sin(t*2+i));c.fillRect(sx,sy,3,3);}c.globalAlpha=1;}
   if(A.shape==='volcano'&&G.hz&&G.hz.glow>0){c.fillStyle='rgba(255,120,30,'+(0.25*G.hz.glow/1.8)+')';c.fillRect(x0,y0,x1-x0,y1-y0);}
@@ -2294,9 +2308,9 @@ function drawArenaStatic(c){
 }
 /* ===== земля/стены арены рисуются один раз в картинку (кэш); за кадр — пара копирований вместо десятков линий ===== */
 const ARC={arena:null,cv:null,s:0};
-function arenaCache(){const A=G.A,WW=A.w||1600,want=Math.min(1.45,Math.max(0.7,SC*1.15));
+function arenaCache(){const A=G.A,WW=A.w||1600,want=Math.min(1.6,Math.max(0.7,SC*1.5)),AM=window.FH_lowMem?6e6:9.5e6;
  if(ARC.arena===G.arena&&ARC.cv&&Math.abs(ARC.s-want)/want<0.3)return ARC;
- const X0=-870,X1=WW+870,Y0=-160,Y1=1000;let s=want;const area=(X1-X0)*(Y1-Y0);if(area*s*s>6e6)s=Math.sqrt(6e6/area);
+ const X0=-870,X1=WW+870,Y0=-160,Y1=1000;let s=want;const area=(X1-X0)*(Y1-Y0);if(area*s*s>AM)s=Math.sqrt(AM/area);
  const o=ARC.cv&&ARC.arena===G.arena?ARC.cv:document.createElement('canvas');o.width=Math.ceil((X1-X0)*s);o.height=Math.ceil((Y1-Y0)*s);const x=o.getContext('2d');x.clearRect(0,0,o.width,o.height);x.setTransform(s,0,0,s,-X0*s,-Y0*s);
  try{drawArenaStatic(x);}catch(e){ARC.cv=null;return null;}
  ARC.arena=G.arena;ARC.cv=o;ARC.s=s;ARC.X0=X0;ARC.X1=X1;ARC.Y0=Y0;ARC.Y1=Y1;ARC.bot=shade(A.ground,-0.35);return ARC;}
@@ -2481,7 +2495,7 @@ function drawFlipBtn(c,b,on,edit){
 function drawBoostBtn(c,b,on,edit){const s=b.r,x=b.x,y=b.y,car=G&&G.cars?G.cars[b.p]:null,n=car?car.nitro:1;
  c.save();const top=steelBox(c,x,y,s,s,s*0.3,on,btnDep(b),(G&&G.mode==='pvp')||edit?PCOL[b.p]:null);const cy=top+s;
  c.beginPath();c.arc(x,cy,s*0.78,-Math.PI/2,-Math.PI/2+Math.PI*2*n);c.lineWidth=Math.max(4,s*0.12);c.strokeStyle=n>0.3?'#59d7ff':'#ff5a4a';c.stroke();
- const k=s*0.42;if(IMG.ui_nitro){c.save();if(n<=0.03)c.filter='grayscale(1) brightness(.7)';const S2=s*1.05;c.drawImage(IMG.ui_nitro,x-S2/2,cy-S2/2,S2,S2);c.restore();}else poly(c,[[x-k*0.15,cy-k],[x+k*0.55,cy-k*0.1],[x+k*0.1,cy-k*0.05],[x+k*0.3,cy+k],[x-k*0.55,cy+k*0.05],[x-k*0.1,cy]],n>0.03?'#ffd23f':'#7a7a7a',3);
+ const k=s*0.42;if(IMG.ui_nitro){c.save();if(n<=0.03)c.filter='grayscale(1) brightness(.7)';const ni=IMG.ui_nitro,nr=(ni.naturalHeight||1)/(ni.naturalWidth||1),nw=Math.min(s*1.36,s*1.05/nr),nh=nw*nr;c.drawImage(ni,x-nw/2,cy-nh/2,nw,nh);c.restore();}else poly(c,[[x-k*0.15,cy-k],[x+k*0.55,cy-k*0.1],[x+k*0.1,cy-k*0.05],[x+k*0.3,cy+k],[x-k*0.55,cy+k*0.05],[x-k*0.1,cy]],n>0.03?'#ffd23f':'#7a7a7a',3);
  if(edit){c.setLineDash([8,6]);c.lineWidth=3;c.strokeStyle='#fff';c.strokeRect(x-s-8,y-s-8,2*s+16,2*s+16);c.setLineDash([]);edLab(c,b,'нитро');}
  c.restore();}
 function drawPerkBtn(c,b,on,edit){const s=b.r,x=b.x,y=b.y,car=G&&G.cars?G.cars[b.p]:null,dep=btnDep(b),off=on?dep*0.7:0,ready=!car||car.pcd<=0;
@@ -2923,23 +2937,23 @@ requestAnimationFrame(frame);
 // для тестов: window.__G
 Object.defineProperty(window,'__G',{get:()=>G});
 </script>
-<script src="assets/js/sfx.js?v=20261224130438"></script>
-<script src="assets/js/audio2.js?v=20261224130438"></script>
-<script src="assets/js/weapons2.js?v=20261224130438"></script>
-<script src="assets/js/garage2.js?v=20261224130438"></script>
-<script src="assets/js/devkey.js?v=20261224130438"></script>
-<script src="assets/js/dev.js?v=20261224130438"></script>
-<script src="assets/js/modes.js?v=20261224130438"></script>
-<script src="assets/js/ball2.js?v=20261224130438"></script>
-<script src="assets/js/relay.js?v=20261224130438"></script>
-<script src="assets/js/net.js?v=20261224130438"></script>
-<script src="assets/js/fx3.js?v=20261224130438"></script>
-<script src="assets/js/ui3.js?v=20261224130438"></script>
-<script src="assets/js/garage3.js?v=20261224130438"></script>
-<script src="assets/js/fit.js?v=20261224130438"></script>
-<script src="assets/js/web.js?v=20261224130438"></script>
-<script src="assets/js/newyear.js?v=20261224130438"></script>
-<script src="assets/js/fit2.js?v=20261224130438"></script>
-<script src="assets/js/wpnplace.js?v=20261224130438"></script>
+<script src="assets/js/sfx.js?v=20261224135844"></script>
+<script src="assets/js/audio2.js?v=20261224135844"></script>
+<script src="assets/js/weapons2.js?v=20261224135844"></script>
+<script src="assets/js/garage2.js?v=20261224135844"></script>
+<script src="assets/js/devkey.js?v=20261224135844"></script>
+<script src="assets/js/dev.js?v=20261224135844"></script>
+<script src="assets/js/modes.js?v=20261224135844"></script>
+<script src="assets/js/ball2.js?v=20261224135844"></script>
+<script src="assets/js/relay.js?v=20261224135844"></script>
+<script src="assets/js/net.js?v=20261224135844"></script>
+<script src="assets/js/fx3.js?v=20261224135844"></script>
+<script src="assets/js/ui3.js?v=20261224135844"></script>
+<script src="assets/js/garage3.js?v=20261224135844"></script>
+<script src="assets/js/fit.js?v=20261224135844"></script>
+<script src="assets/js/web.js?v=20261224135844"></script>
+<script src="assets/js/newyear.js?v=20261224135844"></script>
+<script src="assets/js/fit2.js?v=20261224135844"></script>
+<script src="assets/js/wpnplace.js?v=20261224135844"></script>
 </body>
 </html>

@@ -73,13 +73,23 @@ const _ms=window.MODEstep;window.MODEstep=function(dt){_ms&&_ms(dt);if(!G||G.dem
   if(G.gbig[i]>0){G.gbig[i]-=dt;if(G.gbig[i]<=0)setBars();}
   if(G.fire[i]>0)G.fire[i]-=dt;if(G.wallT[i]>0)G.wallT[i]-=dt;
   if(G.mag[i]>0&&b&&!car.dead){G.mag[i]-=dt;const [fx,fy]=defToWorld(car,car.d.head[0]+60,car.d.head[1]+20),dx=fx-b.x,dy=fy-b.y,d=Math.hypot(dx,dy)||1;if(d<900){b.vx+=dx/d*2200*dt;b.vy+=dy/d*2200*dt;b.vx*=1-1.5*dt;b.vy*=1-1.5*dt;}}
-  fireWeapons(car,dt);}
+  fireWeapons(car,dt);unstick(car,i,dt);}
  // стена у ворот — только для мяча
  if(b)for(let side=0;side<2;side++){if(!(G.wallT[side]>0))continue;const x=wallX(side),top=GYF-GH-10;if(b.y>top-b.r&&Math.abs(b.x-x)<b.r+16){const sgn=side===0?1:-1;if((b.x-x)*sgn<b.r+16){b.x=x+sgn*(b.r+16);if(b.vx*sgn<0)b.vx=-b.vx*0.7;SFX.kick(0.7);}}}
  for(let i=G.iceSh.length-1;i>=0;i--){const s=G.iceSh[i];s.vy+=1500*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.a+=s.w*dt;if(s.y>GYF-8){s.y=GYF-8;s.vy*=-0.25;s.vx*=0.6;s.w*=0.5;s.melt+=dt;}s.life-=dt;if(s.life<=0)G.iceSh.splice(i,1);}
  if(G.state==='play'){G.skyCrT-=dt;if(G.skyCrT<=0){G.skyCrT=rnd(8,12);if(G.crates.length<1)skyCrate();}G.crateT=99;
   G.botPwT-=dt;if(G.botPwT<=0){G.botPwT=rnd(5,9);for(const car of G.cars){if(!car.bot)continue;const i=car.idx,list=(G.pw[i]||[]).filter(k=>!G.pwUsed[i][k]);if(!list.length)continue;const own=i===1?G.A.w-300:300,near=b&&Math.abs(b.x-own)<500;
    const k=list.find(k=>(k==='wall'&&near)||(k==='freeze'&&b&&Math.abs(G.cars[1-i].x-b.x)<300)||(k==='biggoal'&&!near)||(k==='fire'&&b&&Math.abs(car.x-b.x)<400)||(k==='magnet'&&b&&Math.abs(car.x-b.x)<500));if(k&&Math.random()<[0.4,0.6,0.85][G.diff])usePower(i,G.pw[i].indexOf(k));}}}};
+/* машина не застревает: лежит на крыше или встала на стенку ворот и не едет — сама подпрыгивает, встаёт на колёса и едет, куда жмут */
+function unstick(car,i,dt){const a=Math.abs(normA(car.a));if(G.state!=='play'||car.dead||(G.ice&&G.ice[i]>0)){car.unT=0;car.unA=0;return;}
+ if(car.unA>0){car.unA-=dt;const na=normA(car.a);if(Math.abs(na)<0.18&&car.unA<0.45){car.unA=0;car.w*=0.3;return;}
+  car.w+=(clamp(-na*8,-10,10)-car.w)*Math.min(1,dt*16);if(car.inp)car.vx+=car.inp*900*dt;return;}
+ if(car.unX===undefined||Math.hypot(car.x-car.unX,car.y-car.unY)>45){car.unX=car.x;car.unY=car.y;car.unT=0;return;}
+ const roof=a>1.75,wall=a>0.8&&!car.flip,flat=car.touch>0||car.grounded>0;
+ if(!((roof||(wall&&car.inp))&&flat)){car.unT=Math.max(0,(car.unT||0)-dt);return;}
+ car.unT=(car.unT||0)+dt;if(car.unT<(car.inp||car.jw?0.22:0.8))return;
+ car.unT=0;car.unX=undefined;car.unA=0.6;car.vy=Math.min(car.vy,-430);const mid=Math.sign(G.A.w/2-car.x)||1,edge=car.x<170||car.x>G.A.w-170;car.vx+=car.inp?car.inp*260:edge?mid*200:0;
+ const [bx,by]=defToWorld(car,0,-10);burst(bx,by,8,'#d9c9a8',200,5,0.35);}
 /* огненный удар: перехватываем изменение скорости мяча после касания */
 const _ms2=window.MODEstep;window.MODEstep=function(dt){const b=G&&G.ball;const pv=b?[b.vx,b.vy]:null;_ms2(dt);if(!b||!G.fire)return;
  for(let i=0;i<2;i++){if(!(G.fire[i]>0))continue;const car=G.cars[i];if(!car)continue;const d=Math.hypot(car.x-b.x,car.y-b.y);const dv=Math.hypot(b.vx-pv[0],b.vy-pv[1]);if(d<220&&dv>250){b.vx*=2.1;b.vy=Math.min(b.vy*1.4,-200);G.fire[i]=0;G.fireBall=1.6;burst(b.x,b.y,30,'#ff8a2b',520,8,0.6);G.texts.push({x:b.x,y:b.y-80,s:'ОГНЕННЫЙ УДАР!',col:'#ff8a2b',life:1.2});SFX.power('fire');}}

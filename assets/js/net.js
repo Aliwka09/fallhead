@@ -221,7 +221,7 @@ function netOnMsg(m){NET.lastRx=performance.now();
   case 'leave':if(NET.role==='host'&&G&&G.net){netToMenu();toast('Друг вышел в меню');netLobby();}break;
   case 'lobby':if(NET.role==='guest'){if(G&&G.net){paused=false;hide('pause');hide('over');show('menu');try{refreshMain();}catch(e){}startMatch(true);}netGuestWait();}break;
   case 'in':if(m.n&&NET.inN&&m.n<NET.inN)break;NET.inN=m.n||0;NET.rin=m;if(m.k>0)NET.ack=m.k;break;
-  case 's':if(NET.role==='guest'){if(m.m!==NET.gm||m.q<=NET.lastSeq)return;NET.lastSeq=m.q;NET.snap=m;}break;
+  case 's':if(NET.role==='guest'){if(m.m!==NET.gm||m.q<=NET.lastSeq)return;NET.lastSeq=m.q;NET.snap=m;niPush(m);}break;
   case 'start':if(NET.role==='guest')netGuestStart(m);break;
   case 'pause':if(document.hidden&&!m.v){netSend({t:'pause',v:true});break;}if(G&&G.net&&paused!==m.v)togglePause(true);break; // свёрнутую игру нельзя «продолжить» с другого телефона
   case 'again':if(NET.role==='host'&&G&&G.state==='end')netAgain();break;
@@ -255,7 +255,7 @@ function netHostSend(){
  NET.lastSend=now;NET.snapN=(NET.snapN||0)+1;
  let s;try{s=JSON.stringify(G,snapRep);}catch(e){return;}
  const sfx=NET.sfx.length?JSON.stringify(NET.sfx):'[]';NET.sfx=[];
- const msg='{"t":"s","m":'+NET.m+',"q":'+(++NET.seq)+',"x":'+sfx+',"g":'+s+'}';
+ const msg='{"t":"s","m":'+NET.m+',"T":'+Math.round(now)+',"q":'+(++NET.seq)+',"x":'+sfx+',"g":'+s+'}';
  netSendRaw(msg);
 }
 
@@ -265,23 +265,30 @@ function netGuestStart(m){
  NET.gm=m.m;NET.lastSeq=-1;NET.snap=null;NET.ended=false;NET.pendStart=m;
  paused=false;audio();goFull();['menu','popg','maps','over','pause','garage','shop','settings','modes'].forEach(i=>{if($(i))hide(i);});
 }
-/* плавность: гость рисует движение между двумя последними снимками, а не прыжками 30 раз в секунду */
-const NI={t0:0,dur:33,lastAt:0};
-function niKeep(o,p){if(!o)return;o.__ix=p?p.__x0:o.x;o.__iy=p?p.__y0:o.y;o.__ia=p?p.__a0:o.a;o.__x0=o.x;o.__y0=o.y;o.__a0=o.a;}
-function niPrep(list,old){(list||[]).forEach((o,i)=>{const p=old&&old[i];if(p&&p.__x0!==undefined&&Math.hypot(o.x-p.__x0,o.y-p.__y0)<260){o.__ix=p.__x0;o.__iy=p.__y0;o.__ia=p.__a0;if(Math.abs(o.a-o.__ia)>2.5)o.__ia=o.a;}else{o.__ix=o.x;o.__iy=o.y;o.__ia=o.a;}o.__x0=o.x;o.__y0=o.y;o.__a0=o.a;});}
-function niStep(){const now=performance.now(),t=Math.min(1,(now-NI.t0)/NI.dur);const L=v=>{if(!v||v.__x0===undefined)return;v.x=v.__ix+(v.__x0-v.__ix)*t;v.y=v.__iy+(v.__y0-v.__iy)*t;v.a=v.__ia+(v.__a0-v.__ia)*t;};
- (G.cars||[]).forEach(L);(G.heads||[]).forEach(L);if(G.ball)L(G.ball);}
+/* плавность: у каждого снимка есть метка времени хозяина. Гость складывает снимки в очередь и показывает их ровно по часам
+ с небольшим запасом (запас сам подстраивается под связь). Снимок пришёл раньше или позже — движение всё равно ровное */
+const NI={buf:[],off:null,jit:0,iv:33,dl:45,pt:0,m:-1,la:0,rl:0};
+const niPose=o=>[o.x,o.y,o.a||0,o.vx||0,o.vy||0,o.w||0,o.grounded>0?1:0];
+function niPush(m){const g=m.g;if(!g||!g.cars)return;const now=performance.now();if(NI.m!==m.m||now-NI.la>1500){NI.buf=[];NI.off=null;NI.pt=0;NI.m=m.m;}NI.la=now;
+ const T=typeof m.T==='number'?m.T:now,d=now-T,L=NI.buf[NI.buf.length-1];if(L&&T<=L.T)return;
+ NI.off=NI.off===null?d:Math.min(NI.off+0.15,d);NI.jit=Math.max(NI.jit*0.985,Math.min(200,d-NI.off));if(L&&T-L.T<300)NI.iv+=(T-L.T-NI.iv)*0.15;
+ NI.buf.push({T,c:g.cars.map(niPose),h:(g.heads||[]).map(niPose),b:g.ball?[niPose(g.ball)]:[]});if(NI.buf.length>14)NI.buf.shift();}
+function niStep(){const B=NI.buf;if(!B.length||NI.off===null)return;const now=performance.now(),want=Math.min(230,NI.iv+NI.jit*0.85+6),fd=Math.min(100,now-(NI.rl||now));NI.rl=now;
+ NI.dl+=Math.max(-fd*0.06,Math.min(fd*0.12,want-NI.dl)); // запас меняем плавно — глазу незаметно
+ const pt=NI.pt=Math.max(NI.pt,now-NI.off-NI.dl);let k=B.length-1;while(k>0&&B[k].T>pt)k--;const A=B[k],C=B[k+1],go=!paused&&(G.state==='play'||G.state==='ko');
+ const q=C?Math.max(0,Math.min(1,(pt-A.T)/(C.T-A.T))):0,e=!C&&go?Math.max(0,Math.min(0.1,(pt-A.T)/1000))*(G.timeScale||1):0;
+ const S=(list,f)=>(list||[]).forEach((o,i)=>{const a=A[f][i],c=C&&C[f][i];if(!o||!a)return;
+  if(c){if(Math.hypot(c[0]-a[0],c[1]-a[1])>320){const z=q<0.5?a:c;o.x=z[0];o.y=z[1];o.a=z[2];return;}let da=c[2]-a[2];if(Math.abs(da)>2.5)da=Math.atan2(Math.sin(da),Math.cos(da));o.x=a[0]+(c[0]-a[0])*q;o.y=a[1]+(c[1]-a[1])*q;o.a=a[2]+da*q;}
+  else{o.x=a[0]+a[3]*e;o.y=a[1]+(a[6]?0:a[4]*e);o.a=a[2]+(a[6]||Math.abs(a[5])>12?0:a[5]*e);}});
+ S(G.cars,'c');S(G.heads,'h');if(G.ball)S([G.ball],'b');}
 function applySnap(sn){
  const s=sn.g;{const o=G&&G.net&&G.netM===sn.m&&G.cars||[];if(!s.cars||s.cars.some((c,i)=>!c.circles&&!(o[i]&&o[i].type===c.type&&o[i].circles)))return;} // без формы машин рисовать нечего — ждём следующий снимок
- const now=performance.now();if(NI.lastAt){const d=now-NI.lastAt;if(d>8&&d<300)NI.dur+=(Math.min(120,d)-NI.dur)*0.2;}NI.lastAt=now;NI.t0=now;
- const oldH=G&&G.heads,oldB=G&&G.ball;
  if(!G||!G.net||G.netM!==sn.m){const st=NET.pendStart||{};const A=ARENAS[st.arena]||ARENAS.stadium;
   G={net:{role:'guest'},netM:sn.m,names:st.names||['ДРУГ','Я'],A,arena:buildArena(A),demo:false,mode:'pvp',cars:[],parts:[],texts:[],amb:[],flakes:[],earned:0,kos:0,xpg:0};NET.ended=false;}
  const old=G.cars||[];
  const cars=s.cars.map((c,i)=>{c.d=CARS[c.type];const o=old[i];if(o&&o.type===c.type){if(o.dOC){c.dOC=o.dOC;c.dOCv=o.dOCv;}if(!c.circles&&o.circles)c.circles=o.circles;}return c;});
  for(const k in s)if(k!=='cars')G[k]=s[k];
  G.cars=cars;G.demo=false;
- niPrep(G.cars,old);niPrep(G.heads,oldH);if(G.ball)niPrep([G.ball],oldB?[oldB]:null);
  try{hzBuild();}catch(e){}
  if(!G.camInit){G.camInit=1;updateCam(0,true);}
  (sn.x||[]).forEach(([k,a])=>{try{SFX_RAW[k]&&SFX_RAW[k].apply(null,a);}catch(e){}});
