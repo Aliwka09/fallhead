@@ -5,7 +5,8 @@
 const st=document.createElement('style');st.textContent=`
 #garage:not(.hide){display:flex!important;flex-direction:column!important;overflow:hidden!important}
 #garage>.topbar{order:0;flex:0 0 auto;position:relative}
-#garage>#gTabs{order:1;position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:4;margin:0!important}
+#garage .gback{padding:8px 18px;font-size:18px;white-space:nowrap;flex:0 0 auto}html.short #garage .gback{padding:5px 14px;font-size:16px}
+.scr.full{overflow-x:clip!important}#garage:not(.hide){overflow:clip!important}
 #garage>.gpanel{order:2;flex:1 1 0!important;min-height:0!important;margin:0 auto!important;padding:2px 12px 2px!important;max-width:1500px!important;grid-template-rows:minmax(0,1fr)!important;height:auto!important}
 #garage>.hint{display:none!important}
 #garage>div:has(>#peds){order:3;flex:0 0 auto}

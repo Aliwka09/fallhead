@@ -136,14 +136,18 @@ const RS=$('resP'),OV=$('over');let fxOn=0;
 const menu=$('menu');
 if(NY){
  // логотип в снегу и в шапке
- const hat=pic('assets/acc/hm_santa.png');
+ const hat=pic(N+'hat_logo.png'); // шапка без «дна»: в неё входит сама буква
  const _ml=makeLogo;function snowLogo(cnv,big){_ml(cnv);const lines=[{t:'FALL',b:9,dx:-10},{t:'HEAD',b:11,dx:10}];const cells=l=>{let w=0;[...l.t].forEach((ch,i)=>{w+=GLYPH[ch][0].length+(i?1:0);});return w;};
   const src=document.createElement('canvas');src.width=cnv.width;src.height=cnv.height;src.getContext('2d').drawImage(cnv,0,0);const up=big?34:0;cnv.height=src.height+up;const c=cnv.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(src,0,up);
   let y=26+up,sd=7;const R=()=>{sd=(sd*9301+49297)%233280;return sd/233280;};
-  lines.forEach(l=>{const lw=cells(l)*l.b;let x=Math.round((src.width-lw)/2)+l.dx;[...l.t].forEach(ch=>{const g=GLYPH[ch],p=l.b/3;
+  lines.forEach((l,li)=>{const lw=cells(l)*l.b;let x=Math.round((src.width-lw)/2)+l.dx;[...l.t].forEach((ch,ci)=>{const g=GLYPH[ch],p=l.b/3;if(big&&hat.width&&!li&&!ci){x+=(g[0].length+1)*l.b;return;} // под шапкой снега нет
     for(let rx=0;rx<g[0].length;rx++){let ry=0;while(ry<7&&g[ry][rx]!=='1')ry++;const X=x+rx*l.b,Y=y+ry*l.b;if(ry>2)continue;for(let k=0;k<3;k++){const d=2+(R()*3.2|0),u=(k===1?2:1)+(R()*1.6|0);const xx=Math.round(X+k*p),ww=Math.ceil(p);c.fillStyle='#0d0e18';c.fillRect(xx,Math.round(Y-(u+1)*p),ww,Math.ceil(p));c.fillStyle='#ffffff';c.fillRect(xx,Math.round(Y-u*p),ww,Math.ceil(u*p+(d-1)*p*0.8));c.fillStyle='#a8ccf4';c.fillRect(xx,Math.round(Y+(d-1)*p*0.8),ww,Math.ceil(p*0.8));}}
     x+=(g[0].length+1)*l.b;});y+=7*l.b+10;});
-  if(big&&hat.width){const x0=Math.round((src.width-cells(lines[0])*9)/2)-10;c.save();c.translate(x0+17,26+up-6);c.rotate(-0.24);c.drawImage(hat,-60,-46,96,67);c.restore();}
+  if(big&&hat.width){ // шапка НАДЕТА на букву «F»: мех охватывает верх буквы, под ним — тень на букве
+   const b=9,g=GLYPH.F,w=g[0].length*b,x0=Math.round((src.width-cells(lines[0])*b)/2)-10,y0=26+up,sc=(w+17)/145,cx=x0+w/2,put=(dy,cc)=>{cc.save();cc.translate(cx,y0+b*1.15+dy);cc.rotate(-0.05);cc.drawImage(hat,-125*sc,-121*sc,200*sc,140*sc);cc.restore();};
+   const sh=document.createElement('canvas');sh.width=cnv.width;sh.height=cnv.height;const q=sh.getContext('2d');q.globalAlpha=0.5;put(9,q);q.globalAlpha=0.75;put(4.5,q);q.globalAlpha=1;q.globalCompositeOperation='source-in';q.fillStyle='#1a1440';q.fillRect(0,0,sh.width,sh.height);
+   c.save();c.beginPath();g.forEach((row,ry)=>[...row].forEach((v,rx)=>{if(v==='1')c.rect(x0+rx*b,y0+ry*b,b,b);}));c.clip();c.globalAlpha=0.62;c.drawImage(sh,0,0);c.restore();
+   put(0,c);}
   return cnv;}
  makeLogo=function(cnv){return snowLogo(cnv,cnv.id==='logo');};
  const redo=()=>{['logo','logo2'].forEach(i=>{const e=$(i);if(e)makeLogo(e);});};redo();hat.onload=redo;
@@ -262,7 +266,7 @@ html.short #modes .mart{grid-column:1;grid-row:1/4;height:100%;min-height:0;max-
 html.short #modes .mcard h2{grid-column:2;margin:0;font-size:36px}html.short #modes .mtag{grid-column:2;font-size:16px}html.short #modes .mdesc{grid-column:2;font-size:18px;margin:4px 0;line-height:1.2}
 html.short #modes .mfeat{grid-column:1/3;gap:5px;margin-top:4px}html.short #modes .mfeat i{font-size:15px;padding:1px 8px}html.short #modes .mbest{grid-column:1/3;font-size:17px;margin-top:4px}
 /* гирлянда на остальных экранах */
-html.ny .scr.full{overflow:visible}html.ny .scr.full .topbar{position:relative}html.ny .scr.full .topbar::before{content:'';position:absolute;left:-200px;right:-200px;top:-6px;height:38px;background:url(${N}garl0.png) 50% 0/184px 38px repeat-x;pointer-events:none;opacity:.95;z-index:-1}
+html.ny .scr.full{overflow:visible}html.ny .scr.full .topbar{position:relative}html.ny .scr.full .topbar::before{content:'';position:absolute;left:-60px;right:-60px;top:-6px;height:38px;background:url(${N}garl0.png) 50% 0/184px 38px repeat-x;pointer-events:none;opacity:.95;z-index:-1}
 html.ny .pzplate{border-width:46px 40px 42px;padding:4px 2px 0;border-image:url(${N}plate_ny.png) 72 62 66 62 fill/46px 40px 42px 40px stretch;image-rendering:auto}
 `;document.head.appendChild(st);
 })();

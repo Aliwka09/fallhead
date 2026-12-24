@@ -485,8 +485,7 @@ canvas{image-rendering:pixelated}
  </div>
 </div>
 <div id="garage" class="scr full hide">
- <div class="topbar"><button class="pxbtn navy sq" id="gBack">◀</button><div class="pxbtn navy stitle" style="cursor:default">🏠 ГАРАЖ</div><div class="sp"></div><div class="cur"><span class="ic"><img class="uii" src="assets/ui/coin.png"></span><b id="gcoins">0</b></div><div class="cur"><span class="ic"><img class="uii" src="assets/ui/gem.png"></span><b id="ggems">0</b></div></div>
- <div class="tabs" id="gTabs"><button class="pbtn" data-p="0">🔵 Игрок 1</button><button class="pbtn" data-p="1">🔴 Игрок 2</button></div>
+ <div class="topbar"><button class="pxbtn red2 gback" id="gBack">◀ Назад</button><div class="pxbtn navy stitle" style="cursor:default">🏠 ГАРАЖ</div><div class="sp"></div><div class="cur"><span class="ic"><img class="uii" src="assets/ui/coin.png"></span><b id="gcoins">0</b></div><div class="cur"><span class="ic"><img class="uii" src="assets/ui/gem.png"></span><b id="ggems">0</b></div></div>
  <div style="position:relative"><button class="pxbtn blu2" style="position:absolute;left:4px;top:50%;transform:translateY(-50%);z-index:3;width:46px;height:64px;padding:0;font-size:24px" onclick="$('peds').scrollBy({left:-420,behavior:'smooth'})">◀</button><div class="peds" id="peds" style="scroll-behavior:smooth;padding-left:60px;padding-right:60px"></div><button class="pxbtn blu2" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);z-index:3;width:46px;height:64px;padding:0;font-size:24px" onclick="$('peds').scrollBy({left:420,behavior:'smooth'})">▶</button></div><div class="hint" style="text-align:center;font-weight:800;font-size:13px;opacity:.8;margin-top:-4px">Здесь только твои машины. Новые — в 🛒 магазине.</div>
  <div class="gpanel">
   <div class="box" id="gInfo"></div>
@@ -2606,7 +2605,10 @@ function refreshMain(){
 }
 function timeLeft(ts){let d=Math.max(0,ts-Date.now())/1000|0;const h=d/3600|0,m=(d%3600)/60|0,s2=d%60;return h+':'+String(m).padStart(2,'0')+':'+String(s2).padStart(2,'0');}
 setInterval(()=>{if(!$('menu').classList.contains('hide'))refreshMain();},1000);
-function startGame(mode){audio();SEL.mode=mode;saveSel();goFull();hide('menu');hide('popg');hide('maps');paused=false;startMatch(false);}
+function startGame(mode){audio();SEL.mode=mode;
+ // «вдвоём на одном экране»: второму игроку достаётся случайная из твоих машин (отдельный гараж ему не нужен)
+ if(mode==='pvp'&&!(window.NET&&NET.on)){const own=CAR_ORDER.filter(k=>SAVE.cars[k]&&SAVE.cars[k].own&&k!==SEL.cars[0]);SEL.cars[1]=own.length?pickR(own):SEL.cars[0];}
+ saveSel();goFull();hide('menu');hide('popg');hide('maps');paused=false;startMatch(false);}
 const THUMBS={};
 function renderThumb(key){if(THUMBS[key])return THUMBS[key];const r=renderThumb0(key);for(const k in BGP)delete BGP[k];for(const k in FADES)delete FADES[k];return r;} // большие временные картинки фона сразу освобождаем — иначе память телефона забивается и игра вылетает
 function renderThumb0(key){if(THUMBS[key])return THUMBS[key];const cv2=document.createElement('canvas');cv2.width=320;cv2.height=180;const sG=G,sC={x:cam.x,y:cam.y,z:cam.z};const A=ARENAS[key];
@@ -2751,9 +2753,8 @@ function stars(n,newIdx){let h='';for(let i=0;i<5;i++)h+='<span class="st'+(i<n?
 function carStats(type){const d=CARS[type],L=SAVE.cars[type].lvl-1;if(d.sprite)return[['Полёт',d.air/22]];return[['Скорость',d.speed*(1+0.05*L)/860],['Сцепление',d.mu*(1+0.08*L)/1.65],['Масса',d.mass*(1+0.06*L)/2.6],['Полёт',d.air/14]];}
 function priceTxt(pr){return fmt(pr[0])+' '+curIcon(pr[1]);}
 function refreshGarage(){
- const p=SEL.gtab,cur=SEL.cars[p];if(!SEL.gview)SEL.gview=cur;const view=SEL.gview,sc=SAVE.cars[view],d=CARS[view];
+ SEL.gtab=0;$('garage').scrollLeft=0;const p=0,cur=SEL.cars[p];if(!SEL.gview)SEL.gview=cur;const view=SEL.gview,sc=SAVE.cars[view],d=CARS[view];
  $('gcoins').textContent=fmt(SAVE.coins);$('ggems').textContent=fmt(SAVE.gems);
- document.querySelectorAll('#gTabs .pbtn').forEach(b=>b.classList.toggle('gold',+b.dataset.p===p));
  const peds=$('peds');peds.innerHTML='';
  CAR_ORDER.filter(k=>SAVE.cars[k].own).forEach(k=>{const c=SAVE.cars[k];const el=document.createElement('div');el.className='ped'+(k===cur?' sel':'')+(k===view?' view':'')+(c.own?'':' lock');
   const ni=lastUp&&lastUp.k===k?lastUp.i:-1;
@@ -2795,7 +2796,7 @@ function openPicker(kind,type,p){
 $('wpClose').onclick=()=>hide('wpick');
 $('openGarage').onclick=()=>{SFX.click();SEL.gview=SEL.cars[SEL.gtab];hide('menu');show('garage');refreshGarage();};
 $('gBack').onclick=()=>{hide('garage');show('menu');refreshMain();};
-document.querySelectorAll('#gTabs .pbtn').forEach(b=>b.onclick=()=>{SEL.gtab=+b.dataset.p;SEL.gview=SEL.cars[SEL.gtab];refreshGarage();});
+SEL.gtab=0;
 /* ----- МАГАЗИН ----- */
 const SHOP_CATS=[['cars','<img class="uii" src="assets/ui/garage.png">','Машины'],['drivers','<img class="uii" src="assets/drivers/rookie.png">','Водители'],['skins','<img class="uii" src="assets/stk/s95.png">','Наклейки'],['acc','<img class="uii" src="assets/acc/hm_95.png">','Аксессуары'],['upgrades','<img class="uii" src="assets/ui/nitro.png">','Улучшения'],['weapons','<img class="uii" src="assets/ui/gear.png">','Оружие'],['gems','<img class="uii" src="assets/ui/gem.png">','Кристаллы'],['coins','<img class="uii" src="assets/ui/coin.png">','Монеты']];
 let shopCat='cars',shopPage=0;

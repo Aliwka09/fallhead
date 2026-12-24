@@ -59,7 +59,7 @@ const _rg=refreshGarage;refreshGarage=function(){_rg.apply(this,arguments);try{
  // большие картинки машин в карусели
  document.querySelectorAll('#peds .ped canvas').forEach((cv,i)=>{cv.dataset.hr='';cv.width=200;cv.height=100;cv.dataset.hr=1;});
  const own=CAR_ORDER.filter(k=>SAVE.cars[k].own);document.querySelectorAll('#peds .ped').forEach((el,i)=>{const k=own[i],cv=el.querySelector('canvas');if(k&&cv){cv.width=400;cv.height=200;cv.dataset.hr=1;try{drawCarTo(cv,k,lookUp(k,SEL.gtab||0),0.9,SEL.gtab||0);}catch(e){}}});
- const v=document.querySelector('#peds .ped.view');if(v)v.scrollIntoView({block:'nearest',inline:'center'});
+ const v=document.querySelector('#peds .ped.view');if(v){const P=v.parentNode;P.scrollLeft+=v.getBoundingClientRect().left-P.getBoundingClientRect().left-(P.clientWidth-v.offsetWidth)/2;} /* двигаем только ленту машин, а не весь экран */
 }catch(e){console.warn(e);}};
 addEventListener('resize',()=>{if(!$('garage').classList.contains('hide'))drawStage();});
 

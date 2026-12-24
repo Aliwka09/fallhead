@@ -91,7 +91,7 @@ window.uiSnd=uiSnd;
   if(!n){if(el.classList.contains('tog')||el.closest('.tog'))n='ui_toggle';else if(el.classList.contains('tab')||el.closest('.tabs'))n='ui_tab';else if(/close|back/i.test(el.id+' '+el.className))n='ui_back';}
   if(n){uiSnd(n,n==='ui_play'?0.5:0.4);skip=performance.now()+250;}},true);}
 /* ===== саундтрек меню ===== */
-const MUS=new Audio('assets/music/menu.ogg');MUS.loop=true;MUS.preload='auto';MUS.volume=0;let musOn=true;
+const MUS=new Audio('assets/music/menu2.m4a');MUS.loop=true;MUS.preload='metadata';MUS.volume=0;let musOn=true;
 MUS.addEventListener('ended',()=>{MUS.currentTime=0;if(musWant()>0)MUS.play().catch(()=>{});});
 function musWant(){if(typeof SAVE==='undefined'||SAVE.music===false||document.hidden||window.__appHidden)return 0;const inMenu=!G||G.demo;return inMenu?0.2*(SAVE.vol!=null?SAVE.vol:0.8):0;}
 setInterval(()=>{const w=musWant();const v=MUS.volume+(w-MUS.volume)*0.18;MUS.volume=Math.max(0,Math.min(1,Math.abs(w-v)<0.004?w:v));
