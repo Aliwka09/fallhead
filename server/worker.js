@@ -2,13 +2,16 @@
  Адрес: wss://<сайт>/room/1234 — у каждого кода своя комната (Durable Object). Сервер ничего не хранит:
  он только пересылает сообщения между игроками комнаты. Внутри — маленькая часть протокола MQTT 3.1.1,
  тот же, что понимает assets/js/relay.js. Всё остальное (страница, картинки, звуки) Cloudflare отдаёт как файлы. */
+const LOC=''; // регион комнаты; пусто — ближайший к тому, кто создал игру
 const MAX_PLAYERS=8,MAX_MSG=64*1024;
 const okOrigin=(o,host)=>{if(!o)return false;try{const h=new URL(o).hostname;return h===host||h==='aliwka09.github.io'||h==='appassets.androidplatform.net'||h==='localhost'||h==='127.0.0.1';}catch(e){return false;}};
 export default{async fetch(req,env){
  const u=new URL(req.url),m=u.pathname.match(/^\/room\/(\d{4})$/);
  if(m){if(req.headers.get('Upgrade')!=='websocket')return new Response('FALL HEAD room server',{status:426});
   if(!okOrigin(req.headers.get('Origin'),u.hostname))return new Response('forbidden',{status:403});
-  return env.ROOMS.get(env.ROOMS.idFromName(m[1])).fetch(req);}
+  // ?at=... — проверка, в каком регионе сервер отвечает быстрее (для игры не нужно)
+  const at=u.searchParams.get('at'),L=['weur','eeur','me','apac','apac-ne','apac-se','enam'].includes(at)?at:LOC;
+  return env.ROOMS.get(env.ROOMS.idFromName(L+'-'+m[1]),L?{locationHint:L}:{}).fetch(req);}
  if(u.pathname==='/health')return new Response('ok',{headers:{'access-control-allow-origin':'*','cache-control':'no-store'}});
  return env.ASSETS.fetch(req);}};
 
