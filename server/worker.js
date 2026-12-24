@@ -2,7 +2,7 @@
  Адрес: wss://<сайт>/room/1234 — у каждого кода своя комната (Durable Object). Сервер ничего не хранит:
  он только пересылает сообщения между игроками комнаты. Внутри — маленькая часть протокола MQTT 3.1.1,
  тот же, что понимает assets/js/relay.js. Всё остальное (страница, картинки, звуки) Cloudflare отдаёт как файлы. */
-const LOC=''; // регион комнаты; пусто — ближайший к тому, кто создал игру
+const LOC='me'; // регион комнат: Ближний Восток — для Казахстана быстрее всех (замер 24.12.2026: 109 мс, Европа 140, Азия 315+)
 const MAX_PLAYERS=8,MAX_MSG=64*1024;
 const okOrigin=(o,host)=>{if(!o)return false;try{const h=new URL(o).hostname;return h===host||h==='aliwka09.github.io'||h==='appassets.androidplatform.net'||h==='localhost'||h==='127.0.0.1';}catch(e){return false;}};
 export default{async fetch(req,env){

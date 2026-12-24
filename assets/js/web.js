@@ -7,7 +7,7 @@ const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='M
 const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 
 /* ---- ссылка-приглашение ---- */
-const SITE='https://aliwka09.github.io/fallhead/';
+const SITE='https://fallhead.abumukenoff.workers.dev/';
 function inviteUrl(code){return (IS_WEB?location.origin+location.pathname:SITE)+'?join='+code;}
 window.FH_invite=async function(code){SFX.click();const url=inviteUrl(code),text='Го в FALL HEAD! Заходи в мою игру, код '+code+':';
  try{if(navigator.share){await navigator.share({title:'FALL HEAD',text,url});return;}}catch(e){if(e&&e.name==='AbortError')return;}
