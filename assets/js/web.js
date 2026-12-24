@@ -22,6 +22,15 @@ function addInvite(){const box=$('wCode');if(!box||$('wInv'))return;const b=docu
 // openWifi пересоздаёт кнопки — привязываем заново
 if(typeof openWifi==='function'){const _ow=openWifi;openWifi=function(){_ow.apply(this,arguments);const h=$('wHost');if(h)h.onclick=wifiHost;};}
 
+/* ---- переезд: старый адрес предлагает перейти на новый вместе с прогрессом ---- */
+function moveUrl(){const b=new TextEncoder().encode(JSON.stringify(SAVE));let t='';b.forEach(x=>t+=String.fromCharCode(x));return SITE+'#mv='+btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+window.FH_moveUrl=moveUrl;
+{const ready=f=>{const b=document.getElementById('boot');if(b&&b.parentNode)setTimeout(()=>ready(f),400);else setTimeout(f,900);};
+ if(location.hostname==='aliwka09.github.io'&&!/[?&](join|relay)=/.test(location.search))ready(()=>{if($('menu').classList.contains('hide')||document.querySelector('.pop:not(.hide)'))return;
+  popg('<div class="ribbon">ИГРА ПЕРЕЕХАЛА</div><div class="wsub">Теперь у FALL HEAD свой сервер и новый адрес.<br>Твои монеты, машины и уровень переедут вместе с тобой.</div><div class="opt" style="gap:12px;margin-top:10px"><button class="pxbtn grn2" id="mvGo" style="padding:12px 24px;font-size:19px">Перейти с прогрессом</button><button class="pxbtn navy" id="mvNo" style="padding:12px 18px;font-size:16px">Позже</button></div>');
+  $('mvGo').onclick=()=>{try{save();}catch(e){}location.href=moveUrl();};$('mvNo').onclick=()=>closePop();});
+ if(window.FH_MOVED)ready(()=>toast('Прогресс перенесён ✔ Добавь новую ссылку в закладки'));}
+
 /* ---- вход по ссылке ?join=1234 ---- */
 const J=(new URLSearchParams(location.search).get('join')||'').replace(/\D/g,'');
 if(J.length===4){const go=()=>{const boot=document.getElementById('boot');if(boot&&boot.parentNode){setTimeout(go,400);return;}

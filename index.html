@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-title" content="FALL HEAD">
 <link rel="apple-touch-icon" href="web/icon-180.png">
 <link rel="icon" href="web/icon-192.png">
-<script src="assets/js/uiscale.js?v=20261224125654"></script>
-<script src="assets/js/perf.js?v=20261224125654"></script>
+<script src="assets/js/uiscale.js?v=20261224130438"></script>
+<script src="assets/js/perf.js?v=20261224130438"></script>
 <meta name="theme-color" content="#14141f">
 <title>FALL HEAD</title>
 <style>
@@ -997,6 +997,10 @@ function drawSticker(x,k,W,H,u,v,sz){x.save();x.globalCompositeOperation='source
  x.restore();}
 const LVL_PRICE=[0,300,600,1000,1500];
 let SAVE={coins:500,gems:50,owned:{},equip:{},up:{armor:0},layout:defLayout(),layoutV:2,cars:{},trophies:0,sel:null,sound:true,xp:0,lvl:1,stats:{},drv:{rookie:true},skn:{std:true},look:[{d:'rookie',s:'std'},{d:'rookie',s:'std'}],q:{},cal:{day:0,last:''},bonusLast:'',chestNext:0,tut:0};
+/* переезд со старого адреса: прогресс приходит в самой ссылке (#mv=…), на сервер он не отправляется */
+try{const h=location.hash.match(/^#mv=([\w-]+)$/);if(h){const t=new TextDecoder().decode(Uint8Array.from(atob(h[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))).replace(/[<>]/g,''),n=JSON.parse(t);let o=null;try{o=JSON.parse(localStorage.getItem(SAVE_KEY));}catch(e){}
+ if(n&&typeof n==='object'&&n.owned&&typeof n.coins==='number'){const pw=x=>x?(x.lvl||1)*1e6+(x.xp||0):0;if(!o||pw(n)>=pw(o)||confirm('Здесь уже есть прогресс (уровень '+(o.lvl||1)+'). Заменить его старым (уровень '+(n.lvl||1)+')?')){localStorage.setItem(SAVE_KEY,JSON.stringify(n));window.FH_MOVED=1;}}
+ history.replaceState(null,'',location.pathname+location.search);}}catch(e){}
 SAVE.ug={};try{const sv=JSON.parse(localStorage.getItem(SAVE_KEY));if(sv&&typeof sv==='object'){SAVE=Object.assign(SAVE,sv);SAVE.up=Object.assign({armor:0},sv.up||{});}}catch(e){}
 if(!SAVE.layout||!SAVE.layout.pvp||!SAVE.layout.bot)SAVE.layout=defLayout();
 ['bot','pvp'].forEach(k=>{const D=defLayout()[k];D.b.forEach(db=>{if(!SAVE.layout[k].b.find(x=>x.id===db.id))SAVE.layout[k].b.push(Object.assign({},db));});});
@@ -2919,23 +2923,23 @@ requestAnimationFrame(frame);
 // для тестов: window.__G
 Object.defineProperty(window,'__G',{get:()=>G});
 </script>
-<script src="assets/js/sfx.js?v=20261224125654"></script>
-<script src="assets/js/audio2.js?v=20261224125654"></script>
-<script src="assets/js/weapons2.js?v=20261224125654"></script>
-<script src="assets/js/garage2.js?v=20261224125654"></script>
-<script src="assets/js/devkey.js?v=20261224125654"></script>
-<script src="assets/js/dev.js?v=20261224125654"></script>
-<script src="assets/js/modes.js?v=20261224125654"></script>
-<script src="assets/js/ball2.js?v=20261224125654"></script>
-<script src="assets/js/relay.js?v=20261224125654"></script>
-<script src="assets/js/net.js?v=20261224125654"></script>
-<script src="assets/js/fx3.js?v=20261224125654"></script>
-<script src="assets/js/ui3.js?v=20261224125654"></script>
-<script src="assets/js/garage3.js?v=20261224125654"></script>
-<script src="assets/js/fit.js?v=20261224125654"></script>
-<script src="assets/js/web.js?v=20261224125654"></script>
-<script src="assets/js/newyear.js?v=20261224125654"></script>
-<script src="assets/js/fit2.js?v=20261224125654"></script>
-<script src="assets/js/wpnplace.js?v=20261224125654"></script>
+<script src="assets/js/sfx.js?v=20261224130438"></script>
+<script src="assets/js/audio2.js?v=20261224130438"></script>
+<script src="assets/js/weapons2.js?v=20261224130438"></script>
+<script src="assets/js/garage2.js?v=20261224130438"></script>
+<script src="assets/js/devkey.js?v=20261224130438"></script>
+<script src="assets/js/dev.js?v=20261224130438"></script>
+<script src="assets/js/modes.js?v=20261224130438"></script>
+<script src="assets/js/ball2.js?v=20261224130438"></script>
+<script src="assets/js/relay.js?v=20261224130438"></script>
+<script src="assets/js/net.js?v=20261224130438"></script>
+<script src="assets/js/fx3.js?v=20261224130438"></script>
+<script src="assets/js/ui3.js?v=20261224130438"></script>
+<script src="assets/js/garage3.js?v=20261224130438"></script>
+<script src="assets/js/fit.js?v=20261224130438"></script>
+<script src="assets/js/web.js?v=20261224130438"></script>
+<script src="assets/js/newyear.js?v=20261224130438"></script>
+<script src="assets/js/fit2.js?v=20261224130438"></script>
+<script src="assets/js/wpnplace.js?v=20261224130438"></script>
 </body>
 </html>
