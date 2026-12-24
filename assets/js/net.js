@@ -16,7 +16,7 @@ function netSend(o){const s=JSON.stringify(o);try{if(NET.mode==='lan'){AB()&&AB(
 function netSendFast(o){netSendRaw(JSON.stringify(o));}
 function netSendRaw(s){try{if(NET.mode==='lan'){AB()&&AB().lanSend(s,true);return;}const ch=NET.st&&NET.st.readyState==='open'?NET.st:null;if(ch&&ch.bufferedAmount<200000)ch.send(s);}catch(e){}}
 /* нажатия гостя: через посредника шлём сразу при изменении, иначе не чаще 12 раз в секунду */
-let inKey='',inAt=0;function netInput(o){if(window.rlOn&&rlOn()){const k=JSON.stringify(Object.assign({},o,{k:0})),n=performance.now();if(k===inKey&&n-inAt<80)return;inKey=k;inAt=n;}o.n=NET.outN=(NET.outN||0)+1;netSendFast(o);}
+let inKey='',inAt=0;function netInput(o){if(window.rlOn&&rlOn()){const k=JSON.stringify(Object.assign({},o,{k:0})),n=performance.now();if(k===inKey&&n-inAt<80)return;inKey=k;inAt=n;}o.n=NET.outN=(NET.outN||0)+1;o.c=Math.round(performance.now());/* время нажатия по часам гостя — хозяин вернёт его в снимке */netSendFast(o);}
 function myName(){return (SAVE.name||'ИГРОК').toUpperCase().slice(0,14);}
 
 /* ---- приём из локальной сети (Android) ---- */
@@ -84,7 +84,7 @@ function rtcBack(){NET.rc=0;NET.away=false;NET.lastRx=performance.now();NET.ack=
 function helloMsg(){const o={t:'hello',name:myName(),type:SEL.cars[0],lo:playerLoadout(SEL.cars[0],0)};if(NET.role==='host')o.sid=NET.sid;return o;}
 function startMsg(){return{t:'start',m:NET.m,arena:Object.keys(ARENAS).find(k=>ARENAS[k]===G.A),names:G.names};}
 
-function netReset(){NET.away=false;NET.inN=0;netBan('');NET.rc=0;NET.ack=0;NET.on=false;NET.peer=null;NET.rin=null;NET.snap=null;NET.lastSeq=-1;NET.gm=-1;NET.sfx=[];NET.ended=false;window.netPre=null;}
+function netReset(){IQ.q=[];IQ.base=null;IQ.dl=null;NET.away=false;NET.inN=0;netBan('');NET.rc=0;NET.ack=0;NET.on=false;NET.peer=null;NET.rin=null;NET.snap=null;NET.lastSeq=-1;NET.gm=-1;NET.sfx=[];NET.ended=false;window.netPre=null;}
 function netShut(){NET.gen=(NET.gen||0)+1;netTimers();pjClose();try{NET.pc&&NET.pc.close();}catch(e){}NET.pc=null;NET.ctl=null;NET.st=null;try{AB()&&AB().lanClose();}catch(e){}NET.mode=null;}
 function netLost(){if(!NET.role)return;const was=NET.on;const inGame=G&&G.net;NET.role=null;netShut();netReset();
  if(inGame){paused=false;hide('pause');hide('over');show('menu');refreshMain();startMatch(true);}
@@ -224,7 +224,7 @@ function netOnMsg(m){NET.lastRx=performance.now();
   case 'away':NET.away=!!m.v;toast(m.v?'Друг свернул игру — ждём его… 📱':'Друг вернулся ✔');break;
   case 'leave':if(NET.role==='host'&&G&&G.net){netToMenu();toast('Друг вышел в меню');netLobby();}break;
   case 'lobby':if(NET.role==='guest'){if(G&&G.net){paused=false;hide('pause');hide('over');show('menu');try{refreshMain();}catch(e){}startMatch(true);}netGuestWait();}break;
-  case 'in':if(m.n&&NET.inN&&m.n<NET.inN)break;NET.inN=m.n||0;NET.rin=m;if(m.k>0)NET.ack=m.k;break;
+  case 'in':if(m.n&&NET.inN&&m.n<NET.inN)break;NET.inN=m.n||0;if(typeof m.c==='number')inPush(m);else NET.rin=m;if(m.k>0)NET.ack=m.k;break;
   case 's':if(NET.role==='guest'){if(m.m!==NET.gm||m.q<=NET.lastSeq)return;NET.lastSeq=m.q;NET.snap=m;niPush(m);}break;
   case 'start':if(NET.role==='guest')netGuestStart(m);break;
   case 'pause':if(document.hidden&&!m.v){netSend({t:'pause',v:true});break;}if(G&&G.net&&paused!==m.v)togglePause(true);break; // свёрнутую игру нельзя «продолжить» с другого телефона
@@ -233,6 +233,15 @@ function netOnMsg(m){NET.lastRx=performance.now();
   case 'bye':NET.on=false;netLost();break;
  }
 }
+
+/* нажатия гостя применяем по ИХ часам: связь дрожит, но каждое нажатие действует ровно столько, сколько гость держал кнопку.
+ Поэтому предсказание на телефоне гостя совпадает с боем хозяина, и машину не дёргает */
+const IQ={q:[],base:null,jit:0,dl:null,at:0};
+function inPush(m){const n=performance.now(),d=n-m.c;if(IQ.base===null||Math.abs(d-IQ.base)>3000||n-IQ.last>4000){IQ.q=[];IQ.base=d;IQ.jit=15;IQ.dl=d+15;IQ.at=n;}
+ IQ.last=n;IQ.base=Math.min(IQ.base+0.05,d);IQ.jit=Math.max(IQ.jit*0.994,Math.min(130,d-IQ.base));IQ.q.push(m);if(IQ.q.length>80)IQ.q.shift();}
+function netRin(){const n=performance.now();if(IQ.dl===null)return NET.rin||{};const w=IQ.base+Math.min(130,IQ.jit*0.9+4),fd=Math.min(100,n-IQ.at);IQ.at=n;IQ.dl+=Math.max(-fd*0.03,Math.min(fd*0.08,w-IQ.dl));
+ while(IQ.q.length&&IQ.q[0].c+IQ.dl<=n)NET.rin=IQ.q.shift();return NET.rin||{};}
+window.netRin=netRin;
 
 /* ---- хозяин ---- */
 const SNAP_SKIP=new Set(['on','d','dOC','dOCv','A','arena','kin','kc','bot','loadout','net','names','amb','flakes','tut','xpg','earned']);
@@ -262,14 +271,14 @@ function netHostSend(){
  NET.lastSend=now;NET.snapN=(NET.snapN||0)+1;
  let s;try{s=JSON.stringify(G,snapRep);}catch(e){return;}
  const sfx=NET.sfx.length?JSON.stringify(NET.sfx):'[]';NET.sfx=[];
- const msg='{"t":"s","m":'+NET.m+',"T":'+Math.round(now)+',"q":'+(++NET.seq)+',"x":'+sfx+',"g":'+s+'}';
+ const msg='{"t":"s","m":'+NET.m+',"T":'+Math.round(now)+(IQ.dl!==null?',"c":'+Math.round(now-IQ.dl):'')+',"q":'+(++NET.seq)+',"x":'+sfx+',"g":'+s+'}';
  netSendRaw(msg);
 }
 
 /* ---- гость ---- */
 function netGuestStart(m){
  if(G&&G.net&&G.netM===m.m&&NET.gm===m.m){hide('popg');return;} // тот же матч после восстановления связи
- NET.gm=m.m;NET.lastSeq=-1;NET.snap=null;NET.ended=false;NET.pendStart=m;
+ if(window.FH_pred)FH_pred.reset();NET.gm=m.m;NET.lastSeq=-1;NET.snap=null;NET.ended=false;NET.pendStart=m;
  paused=false;audio();goFull();['menu','popg','maps','over','pause','garage','shop','settings','modes'].forEach(i=>{if($(i))hide(i);});
 }
 /* плавность: у каждого снимка есть метка времени хозяина. Гость складывает снимки в очередь и показывает их ровно по часам
@@ -301,12 +310,15 @@ function applySnap(sn){
  (sn.x||[]).forEach(([k,a])=>{try{SFX_RAW[k]&&SFX_RAW[k].apply(null,a);}catch(e){}});
 }
 function netGuestFrame(rdt){
- if(NET.snap){const sn=NET.snap;NET.snap=null;applySnap(sn);}
+ let sn=null;if(NET.snap){sn=NET.snap;NET.snap=null;applySnap(sn);if(!G||G.netM!==sn.m)sn=null;}
  if(!G||!G.cars||!G.cars.length)return;
- niStep();
  // ввод: короткие нажатия держим минимум 120 мс, чтобы не потерялись
  const now=performance.now(),a=actionInput(0),p=perkInput(0);if(a)NET.hold.a=now+120;if(p)NET.hold.p=now+120;
- if(pressed('0T'))NET.hold.t=now+120;netInput({t:'in',k:NET.lastSeq,q:!paused&&(pressed('0T')||now<(NET.hold.t||0)),i:paused?0:playerInput(0),a:!paused&&(a||now<NET.hold.a),p:!paused&&(p||now<NET.hold.p),f:!paused&&flipInput(0),j:!paused&&!!(window.jumpInput&&jumpInput(0)),w0:!paused&&!!(window.FH_pwInput&&G&&G.gm==='ball'&&FH_pwInput(0,0)),w1:!paused&&!!(window.FH_pwInput&&G&&G.gm==='ball'&&FH_pwInput(0,1)),b:!paused&&boostInput(0)});
+ if(pressed('0T'))NET.hold.t=now+120;const inp={t:'in',k:NET.lastSeq,q:!paused&&(pressed('0T')||now<(NET.hold.t||0)),i:paused?0:playerInput(0),a:!paused&&(a||now<NET.hold.a),p:!paused&&(p||now<NET.hold.p),f:!paused&&flipInput(0),j:!paused&&!!(window.jumpInput&&jumpInput(0)),w0:!paused&&!!(window.FH_pwInput&&G&&G.gm==='ball'&&FH_pwInput(0,0)),w1:!paused&&!!(window.FH_pwInput&&G&&G.gm==='ball'&&FH_pwInput(0,1)),b:!paused&&boostInput(0)};if(window.FH_predInput)FH_predInput({i:inp.i,a:inp.a,p:inp.p,f:inp.f,j:inp.j,b:inp.b,q:inp.q});netInput(inp);
+ if(window.FH_predFrame)FH_predFrame(sn,rdt);else niStep();
+ // искры и надписи живут сами между снимками
+ for(let i=G.parts.length-1;i>=0;i--){const p=G.parts[i];p.vy+=(p.grav||0)*rdt;p.x+=p.vx*rdt;p.y+=p.vy*rdt;p.life-=rdt;if(!(p.life>0))G.parts.splice(i,1);}
+ for(const t of G.texts)t.y-=50*rdt;
  if(G.state==='end'&&!NET.ended&&G.netM===NET.gm){ // только текущий матч: иначе после «Реванша» итоги выскакивали поверх новой игры
   NET.ended=true;try{matchEnd();}catch(e){}}
  try{ambStep(rdt);}catch(e){}

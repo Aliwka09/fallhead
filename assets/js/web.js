@@ -63,3 +63,14 @@ if(IS_WEB){
  if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
 }
 })();
+
+/* ---- нажатия в меню не теряются ----
+ Safari иногда не присылает «клик» после касания (кнопка вжимается, а окно не открывается), например когда под пальцем
+ обновились цифры или осталось «потерянное» касание после боя. Тогда нажимаем сами. */
+(function(){if(!('ontouchstart' in window))return;let S=null,ghost=null,gT=0;const pick=t=>t&&t.closest&&t.closest('button,.pxbtn,.tab,.ped,label.tog');
+ document.addEventListener('touchstart',e=>{const t=e.changedTouches[0],b=pick(t.target);S=b?{b,id:t.identifier,x:t.clientX,y:t.clientY,at:performance.now(),ok:false}:null;},{capture:true,passive:true});
+ document.addEventListener('click',e=>{const b=pick(e.target);if(!b)return;if(b===ghost&&e.isTrusted&&performance.now()-gT<900){e.stopImmediatePropagation();e.preventDefault();ghost=null;return;}if(S&&S.b===b)S.ok=true;},true);
+ document.addEventListener('touchend',e=>{const s=S,t=[...e.changedTouches].find(x=>s&&x.identifier===s.id);if(!s||!t)return;
+  if(performance.now()-s.at>900||Math.hypot(t.clientX-s.x,t.clientY-s.y)>12)return; // это было листание или долгое нажатие
+  setTimeout(()=>{if(s.ok||!s.b.isConnected||s.b.disabled)return;const r=s.b.getBoundingClientRect();if(r.width<2)return;const el=document.elementFromPoint(s.x,s.y);if(!el||!(el===s.b||s.b.contains(el)))return;ghost=s.b;gT=performance.now();s.ok=true;s.b.click();},140);},{capture:true,passive:true});
+})();

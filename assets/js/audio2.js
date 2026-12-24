@@ -7,7 +7,7 @@ function sndLoad(){if(sndInit||!AC||!window.SND_DATA)return;sndInit=true;
 {const _audio=audio;audio=function(){const r=_audio();try{sndLoad();}catch(e){}return r;};}
 function sBuf(n){if(SB[n])return SB[n];const v=[];for(let i=0;i<6;i++)if(SB[n+'_'+i])v.push(SB[n+'_'+i]);return v.length?v[Math.floor(Math.random()*v.length)]:null;}
 function panOf(x){if(typeof cam==='undefined'||!isFinite(x))return 0;return Math.max(-1,Math.min(1,(x-cam.x)/(W/2/cam.z)))*0.55;}
-function sMuted(){return window.__appHidden||!AC||!G||(typeof SAVE!=='undefined'&&SAVE.sound===false)||(G.demo&&document.hidden);}
+function sMuted(){return window.__appHidden||!AC||!G||G.pred||(typeof SAVE!=='undefined'&&SAVE.sound===false)||(G.demo&&document.hidden);}
 const DV=()=>G&&G.demo?0.32:1; // фоновое демо в меню — тише
 function sPlay(n,vol,rate,pan){if(sMuted())return;vol=(vol==null?0.3:vol)*DV();sndLoad();const b=sBuf(n);if(!b)return;
  const s=AC.createBufferSource();s.buffer=b;s.playbackRate.value=(rate||1)*(0.94+Math.random()*0.12);
@@ -94,7 +94,12 @@ window.uiSnd=uiSnd;
 const MUS=new Audio('assets/music/menu2.m4a');MUS.loop=true;MUS.preload='metadata';MUS.volume=0;let musOn=true;
 MUS.addEventListener('ended',()=>{MUS.currentTime=0;if(musWant()>0)MUS.play().catch(()=>{});});
 function musWant(){if(typeof SAVE==='undefined'||SAVE.music===false||document.hidden||window.__appHidden)return 0;const inMenu=!G||G.demo;return inMenu?0.2*(SAVE.vol!=null?SAVE.vol:0.8):0;}
-setInterval(()=>{const w=musWant();const v=MUS.volume+(w-MUS.volume)*0.18;MUS.volume=Math.max(0,Math.min(1,Math.abs(w-v)<0.004?w:v));
+/* на iPhone громкость <audio> кодом не меняется (всегда 100%), поэтому раньше музыка не стихала и играла в бою.
+ Там громкость ведём через Web Audio, а в бою просто ставим трек на паузу */
+const volOk=(()=>{try{const a=new Audio();a.volume=0.5;return Math.abs(a.volume-0.5)<0.01;}catch(e){return false;}})();let mG=null;
+function musRoute(){if(volOk||mG||!AC||AC.state!=='running')return;try{const s=AC.createMediaElementSource(MUS);mG=AC.createGain();mG.gain.value=0.16;s.connect(mG).connect(AC.destination);}catch(e){mG=null;}}
+setInterval(()=>{const w=musWant();if(!volOk){musRoute();if(w===0){if(!MUS.paused)MUS.pause();return;}if(mG)mG.gain.value=w;if(MUS.paused&&musOn)MUS.play().catch(()=>{});return;}
+ if(w===0&&G&&!G.demo&&!MUS.paused&&MUS.volume<0.05){MUS.volume=0;MUS.pause();return;}const v=MUS.volume+(w-MUS.volume)*0.18;MUS.volume=Math.max(0,Math.min(1,Math.abs(w-v)<0.004?w:v));
  if(w>0&&MUS.paused&&musOn)MUS.play().catch(()=>{});if(w===0&&MUS.volume<0.005&&!MUS.paused)MUS.pause();},100);
 const musStart=()=>{musOn=true;try{audio();}catch(e){}if(musWant()>0&&MUS.paused)MUS.play().catch(()=>{});};
 setTimeout(()=>{if(musWant()>0)MUS.play().catch(()=>{});try{if(window.AndroidBridge)audio();}catch(e){}},600);

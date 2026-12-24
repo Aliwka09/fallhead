@@ -926,7 +926,7 @@ function defToWorld(car,dx,dy){const lx=car.f*dx-car.cx,ly=dy-car.cy,c=Math.cos(
 let AC=null,noiseBuf=null;
 function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}if(AC&&AC.state==='suspended'&&!window.__appHidden)AC.resume();return AC;}
 let MASTER=null;function OUT(){if(!MASTER&&AC){MASTER=AC.createGain();MASTER.gain.value=(typeof SAVE!=='undefined'&&SAVE.vol!=null)?SAVE.vol:0.8;MASTER.connect(AC.destination);}return MASTER||AC.destination;}
-function muted(){return !AC||!G||G.demo||(typeof SAVE!=='undefined'&&SAVE.sound===false);}
+function muted(){return !AC||!G||G.demo||G.pred||(typeof SAVE!=='undefined'&&SAVE.sound===false);}
 function tone(f,d,type='square',v=0.12,f2=null,delay=0){if(muted())return;const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g).connect(OUT());o.start(t);o.stop(t+d+0.03);}
 function noise(d,v=0.2,freq=800){if(muted())return;if(!noiseBuf){noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const ch=noiseBuf.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;}const s=AC.createBufferSource();s.buffer=noiseBuf;const fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.value=freq;const g=AC.createGain(),t=AC.currentTime;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);s.connect(fl).connect(g).connect(OUT());s.start(t);s.stop(t+d+0.03);}
 let lastHitSnd=0;
@@ -1209,10 +1209,17 @@ function updateCam(dt,snap){
  // по высоте машины держим в полосе экрана между табло сверху и кнопками снизу
  const BT=TOUCH?0.13:0.1,BB=TOUCH?0.73:0.92,FB=BB-BT,CF=(BT+BB)/2;
  let w=Math.max(x1-x0+400/PZ,720/PZ)/AV;const WW=(G.A&&G.A.w)||1600;let z=Math.min(clamp(W/w,0.62,1.55*PZ),H*FB/(y1-y0+230/PZ));z=clamp(z,0.3,1.9);
+ // у каждого телефона своя камера: своя машина всегда крупно. Соперник далеко или ты высоко взлетел — камера НЕ отъезжает, а остаётся с тобой
+ const me=camMe(),F=me===null?null:G.cars[me];let zMin=0;if(F){zMin=clamp(W/(720/PZ/AV),0.62,1.55*PZ)*(G.gm==='ball'?0.62:0.74);z=Math.max(z,Math.min(zMin,1.9));}
  // на телефоне/планшете машины держим выше кнопок управления (кнопки занимают низ экрана)
- let cx=(x0+x1)/2+(1-AV)/2*W/z,cy=(y0+y1)/2-10+(0.5-CF)*H/z;const hw=W/(2*z),hh=H/(2*z);cx=hw*2>=WW+140?WW/2:clamp(cx,hw-70,WW+70-hw);cy=clamp(cy,-3300+hh,(TOUCH?1330:1010)-hh);
- const k=snap?1:1-Math.exp(-5*dt),kz=snap?1:1-Math.exp((z<cam.z?-9:-3)*dt);cam.x+=(cx-cam.x)*k;cam.y+=(cy-cam.y)*k;cam.z+=(z-cam.z)*kz;
+ let cx=(x0+x1)/2+(1-AV)/2*W/z,cy=(y0+y1)/2-10+(0.5-CF)*H/z;const hw=W/(2*z),hh=H/(2*z);
+ const up=(CF-BT)*H/z*0.3,dn=(BB-CF)*H/z*0.62,mid=(0.5-CF)*H/z; // своя машина не выходит из средней части экрана, остальное место — в сторону соперника
+ if(F){cx=clamp(cx,F.x-hw*0.5,F.x+hw*0.5);cy=clamp(cy,F.y+mid-dn,F.y+mid+up);}
+ cx=hw*2>=WW+140?WW/2:clamp(cx,hw-70,WW+70-hw);cy=clamp(cy,-3300+hh,(TOUCH?1330:1010)-hh);
+ const k=snap?1:1-Math.exp((F?-7:-5)*dt),kz=snap?1:1-Math.exp((z<cam.z?-9:-3)*dt);cam.x+=(cx-cam.x)*k;cam.y+=(cy-cam.y)*k;cam.z+=(z-cam.z)*kz;
+ if(F&&!snap){const Z=cam.z,w2=W/(2*Z),m2=(0.5-CF)*H/Z,cl=(v,a,b)=>clamp(v,a,b);cam.x=cl(cam.x,F.x-w2*0.72,F.x+w2*0.72);cam.y=cl(cam.y,F.y+m2-(BB-CF)*H/Z*0.9,F.y+m2+(CF-BT)*H/Z*0.62);} // на большой скорости машина не убегает из кадра
 }
+function camMe(){if(!G||G.demo||!G.cars||G.cars.length<2)return null;if(G.net)return G.net.role==='guest'?1:0;return G.mode==='pvp'?null:0;}
 const WEAPONS={
  cannon:{name:'ПУШКА!',icon:'💣',time:7},
  rocket:{name:'РАКЕТА!',icon:'🚀',time:5},
@@ -1828,20 +1835,23 @@ function burst(x,y,n,col,spd=300,size=5,life=0.6,grav=700){if(!G)return;for(let 
 /* ---------- ИГРОВОЙ ЦИКЛ ---------- */
 let last=performance.now(),acc=0;
 function flyers(){return [G.ball?[G.ball]:[],G.proj,G.dyn,G.heads,G.loose,G.shards||[],(G.hz&&G.hz.balls)||[]];} // мяч, снаряды, обломки: их тоже рисуем с G.alpha
+/* нажатия, пришедшие по сети, — одинаково у хозяина и в предсказании на телефоне гостя */
+function netIn(car,r){car.jw=!!r.j;car.inp=r.i||0;const a=!!r.a;if(a&&!car.actPrev)useGadget(car);car.actPrev=a;car.flip=!!r.f;car.boost=!!r.b;const pk=!!r.p;if(pk&&!car.pkPrev)usePerk(car);car.pkPrev=pk;const tq=!!r.q;if(tq&&!car.tqPrev)car.turReq=true;car.tqPrev=tq;}
+function ctlTail(car,rdt){if(window.W2ctl)W2ctl(car,rdt);
+  if(car.flip&&!car.flipPrev){car.flipEdge=true;car.flT=0;car.flG=car.grounded>0;}else if(car.flip)car.flT=(car.flT||0)+rdt;
+  // «Сальто»: отдельной кнопки нет — короткое нажатие переворота на земле, удержание — вилли, как раньше
+  if(!car.flip&&car.flipPrev&&car.perk==='spin'&&!car.bot&&car.flG&&car.flT<0.2&&G.state==='play'&&!car.dead){car.flG=false;usePerk(car);}
+  car.flipPrev=car.flip;}
 function update(rdt){
  for(const car of G.cars){
   if(car.bot){car.bot.t-=rdt;if(car.bot.t<=0){car.bot.t=DIFF[G.diff].react;car.bot.cur=botThink(car,G.cars[1-car.idx]);}car.inp=car.bot.cur;}
-  else if(G.net&&car.idx===1){const r=NET.rin||{};car.jw=!!r.j;car.inp=r.i||0;const a=!!r.a;if(a&&!car.actPrev)useGadget(car);car.actPrev=a;car.flip=!!r.f;car.boost=!!r.b;const pk=!!r.p;if(pk&&!car.pkPrev)usePerk(car);car.pkPrev=pk;const tq=!!r.q;if(tq&&!car.tqPrev)car.turReq=true;car.tqPrev=tq;}
+  else if(G.net&&car.idx===1)netIn(car,window.netRin?netRin():NET.rin||{});
   else{const tq=pressed(car.idx+'T')||(car.idx===0&&keys.KeyQ);if(tq&&!car.tqPrev)car.turReq=true;car.tqPrev=tq;car.inp=playerInput(car.idx);const a=actionInput(car.idx);if(a&&!car.actPrev)useGadget(car);car.actPrev=a;car.flip=flipInput(car.idx);car.boost=boostInput(car.idx);const pk=perkInput(car.idx);if(pk&&!car.pkPrev)usePerk(car);car.pkPrev=pk;}
   if(car.bot){const ang=normA(car.a),foe=G.cars[1-car.idx],fac=Math.sign(foe.x-car.x)===Math.sign(Math.cos(car.a)*car.f);car.flip=car.touch>0&&car.grounded===0&&Math.abs(ang)>1.5&&Math.random()<0.5;
    if(car.bot.bT===undefined)car.bot.bT=0;car.bot.bT-=rdt;if(car.bot.bT<=0){car.bot.bT=rnd(0.3,0.9);car.boost=fac&&car.grounded>0&&Math.abs(ang)<0.5&&car.nitro>0.4&&Math.random()<[0.2,0.4,0.6][G.diff];
     const P=car.perk,dd=Math.hypot(foe.x-car.x,foe.y-car.y);if(P&&car.pcd<=0&&!foe.dead&&Math.random()<[0.15,0.3,0.5][G.diff]){
      if((['shock','flame','magnet'].includes(P)&&dd<350)||(['bite','dash','cannon'].includes(P)&&fac&&dd<600)||(['antigrav','spin'].includes(P)&&car.grounded===0)||(['minigun','bomb','rocket'].includes(P)&&fac&&dd<700)||((P==='scoop'||P==='pinch')&&fac&&dd<230)||(P==='jump'&&dd<300)||(P==='shield'&&dd<250)||(P==='heavy'&&dd<200)||P==='nitrofill')usePerk(car);}}}
-  if(window.W2ctl)W2ctl(car,rdt);
-  if(car.flip&&!car.flipPrev){car.flipEdge=true;car.flT=0;car.flG=car.grounded>0;}else if(car.flip)car.flT=(car.flT||0)+rdt;
-  // «Сальто»: отдельной кнопки нет — короткое нажатие переворота на земле, удержание — вилли, как раньше
-  if(!car.flip&&car.flipPrev&&car.perk==='spin'&&!car.bot&&car.flG&&car.flT<0.2&&G.state==='play'&&!car.dead){car.flG=false;usePerk(car);}
-  car.flipPrev=car.flip;
+  ctlTail(car,rdt);
  }
  if(G.state==='count'){G.cT+=rdt*(G.tut&&G.round===1?0.55:1);const n=Math.floor(G.cT/0.7);if(n!==G.lastCnt&&n<3){G.lastCnt=n;SFX.count(false);}if(G.cT>=2.1){G.state='play';G.goT=0.8;SFX.count(true);}}
  if(G.goT>0)G.goT-=rdt;
@@ -2561,6 +2571,15 @@ function render(){
 const FH_errs=window.FH_errs={n:0,last:'',seen:{}};
 function drawErr(name,e,C){FH_errs.n++;FH_errs.last=name+': '+(e&&e.message||e);const k=FH_errs.last;if(!FH_errs.seen[k]){FH_errs.seen[k]=1;console.error('слой',name,e);}
  for(let i=0;i<64;i++)C.restore();C.globalAlpha=1;C.globalCompositeOperation='source-over';try{C.filter='none';}catch(x){}C.imageSmoothingEnabled=false;C.shadowBlur=0;}
+/* соперник или мяч за краем экрана — стрелка у края; высоко в воздухе — сколько до земли */
+function drawPointers(c,t){const me=camMe();if(me===null||G.state==='end'||editMode)return;const F=G.cars[me],O=G.cars[1-me],sf=window.FH_SAFE||{},R=clamp(Math.min(CW,CH)*0.05,17,30);
+ const X=x=>(OX+SC*(W/2+(x-cam.x)*cam.z))/DPR,Y=y=>(OY+SC*(H/2+(y-cam.y)*cam.z))/DPR,L=(sf.l||0)+R+8,Rt=CW-(sf.r||0)-R-8,T=CH*0.2+R,B=CH*0.7;
+ const mark=(o,col,pic)=>{const x=X(o.x),y=Y(o.y),m=R*0.6;if(x>-m&&x<CW+m&&y>-m&&y<CH+m)return;const px=clamp(x,L,Rt),py=clamp(y,T,B),a=Math.atan2(y-py,x-px),d=Math.round(Math.hypot(o.x-F.x,o.y-F.y)/45);
+  c.save();c.translate(px,py);c.save();c.rotate(a);c.beginPath();c.moveTo(R*1.5,0);c.lineTo(R*0.75,-R*0.66);c.lineTo(R*0.75,R*0.66);c.closePath();c.fillStyle=col;c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();c.restore();
+  c.beginPath();c.arc(0,0,R,0,7);c.fillStyle='#1b1d2cdd';c.fill();c.lineWidth=3;c.strokeStyle=col;c.stroke();pic(R);txt(c,d+' м',0,R+9,11,'#fff','center',4);c.restore();};
+ if(O&&!O.dead)mark(O,PCOL[1-me],r=>drawHead(c,0,2,r*0.62,PCOL[1-me],false,O.drv||'h_racer'));
+ if(G.ball&&G.gm==='ball')mark(G.ball,'#ffd23f',r=>{circ(c,0,0,r*0.6,'#fff',2);circ(c,0,0,r*0.22,'#1b1d2c',0);});
+ if(F&&!F.dead&&F.touch===0){const gy=groundY(F.x,F.y);if(gy!==null){const h=gy-F.y;if(Y(gy)>CH*0.82&&h>260){const x=clamp(X(F.x),CW*0.34,CW*0.66),y=CH-(sf.b||0)-30,q=Math.sin(t*8)*2;c.save();c.translate(x,y+q);c.beginPath();c.moveTo(-13,-6);c.lineTo(13,-6);c.lineTo(0,10);c.closePath();c.fillStyle='#ffd23f';c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();txt(c,'земля '+Math.round(h/45)+' м',0,-17,14,'#fff','center',5);c.restore();}}}}
 function render0(){
  const t=performance.now()/1000,sh=SAVE.shake===false?0:G.shake,k=1/PX,C=lctx;
  C.setTransform(1,0,0,1,0,0);C.fillStyle='#07050f';C.fillRect(0,0,low.width,low.height);
@@ -2585,6 +2604,7 @@ function render0(){
  LY('надписи',()=>{for(const tx of G.texts){C.globalAlpha=Math.min(1,tx.life*2);txt(C,tx.s,tx.x,tx.y,34,tx.col,'center',7);C.globalAlpha=1;}});
  if(G.A&&G.A.tvOn&&((window.__tvc=(window.__tvc||0)+1)%3)===0){tctx.imageSmoothingEnabled=true;tctx.drawImage(low,0,0,tv.width,tv.height);}
  C.setTransform(SC*k,0,0,SC*k,OX*k,OY*k);try{drawHUD(C,t);drawBanners(C,t);}catch(e){drawErr('табло',e,C);}
+ C.setTransform(DPR*k,0,0,DPR*k,0,0);try{drawPointers(C,t);}catch(e){drawErr('стрелки',e,C);}
  C.setTransform(DPR*k,0,0,DPR*k,0,0);try{drawButtons(C);}catch(e){drawErr('кнопки',e,C);}
  ctx.setTransform(1,0,0,1,0,0);
 }
@@ -2636,7 +2656,8 @@ function refreshMain(){
  drawAvatar();document.querySelector('.prof .nm').textContent=SAVE.name||'Игрок';
 }
 function timeLeft(ts){let d=Math.max(0,ts-Date.now())/1000|0;const h=d/3600|0,m=(d%3600)/60|0,s2=d%60;return h+':'+String(m).padStart(2,'0')+':'+String(s2).padStart(2,'0');}
-setInterval(()=>{if(!$('menu').classList.contains('hide'))refreshMain();},1000);
+let __touching=0;addEventListener('touchstart',()=>{__touching=performance.now();},{passive:true,capture:true});
+setInterval(()=>{if(!$('menu').classList.contains('hide')&&performance.now()-__touching>700)refreshMain();},1000); // не меняем меню под пальцем
 function startGame(mode){audio();SEL.mode=mode;
  // «вдвоём на одном экране»: второму игроку достаётся случайная из твоих машин (отдельный гараж ему не нужен)
  if(mode==='pvp'&&!(window.NET&&NET.on)){const own=CAR_ORDER.filter(k=>SAVE.cars[k]&&SAVE.cars[k].own&&k!==SEL.cars[0]);SEL.cars[1]=own.length?pickR(own):SEL.cars[0];}
@@ -2986,6 +3007,6 @@ Object.defineProperty(window,'__G',{get:()=>G});
 <script src="assets/js/newyear.js?v=20261224200136"></script>
 <script src="assets/js/fit2.js?v=20261224200136"></script>
 <script src="assets/js/wpnfit.js?v=20261224200136"></script>
-<script src="assets/js/wpnplace.js?v=20261224200136"></script><script src="assets/js/stats.js?v=20261224200136"></script><script src="assets/js/menubg.js?v=20261224200136"></script>
+<script src="assets/js/wpnplace.js?v=20261224200136"></script><script src="assets/js/stats.js?v=20261224200136"></script><script src="assets/js/menubg.js?v=20261224200136"></script><script src="assets/js/predict.js?v=20261224200136"></script>
 </body>
 </html>
