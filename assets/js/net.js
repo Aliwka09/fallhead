@@ -257,6 +257,8 @@ function netHostSend(){
  const RL=window.rlOn&&rlOn();if(now-NET.lastSend<(RL?62:NET.mode==='lan'?32:20))return; // через посредника — 15 снимков в секунду, плавность дорисовывает гость
  // гость не успевает (слабый телефон / сеть) — ждём, пока догонит; раз в 250 мс шлём всё равно
  if(NET.ack&&NET.seq-NET.ack>(NET.mode==="rtc"?12:6)&&now-NET.lastSend<250)return;
+ // связь просела и прошлые снимки ещё не ушли — новые не копим в очередь, иначе друг видит бой с нарастающим опозданием
+ if(NET.st&&NET.st.bufferedAmount>(RL?6000:40000)&&now-NET.lastSend<600)return;
  NET.lastSend=now;NET.snapN=(NET.snapN||0)+1;
  let s;try{s=JSON.stringify(G,snapRep);}catch(e){return;}
  const sfx=NET.sfx.length?JSON.stringify(NET.sfx):'[]';NET.sfx=[];
