@@ -123,7 +123,7 @@ const RS=$('resP'),OV=$('over');let fxOn=0;
   if(G.net){const me=G.net.role==='guest'?1:0,l=!draw&&sc[me]<sc[1-me];RS.classList.toggle('lose',l);OV.classList.toggle('lose',l);if(!draw&&(!G.gm||G.gm==='classic'))T.textContent=l?'ПОРАЖЕНИЕ':'ПОБЕДА!';B.innerHTML='<img src="assets/modes/'+(l?'skull':'cup')+'.png">';}
   title();const lose=RS.classList.contains('lose');s1.src=s2.src=N+(lose||draw?'star0':'star1')+'.png';RS.classList.toggle('solo',solo);
   const wi=draw?-1:sc[0]>sc[1]?0:1;[A,Z].forEach((d,i)=>{d.classList.toggle('win',i===wi);d.classList.toggle('los',wi>=0&&i!==wi);d.querySelector('b').textContent=pname(i);headOn(d.querySelector('.ovfr canvas'),G.cars&&G.cars[i],i);
-   try{const ct=G.carTypes[i],cc=d.querySelector('.ovcar canvas');cc.dataset.hr=1;const q=G.cars&&G.cars[i]||{},lo=(G.loadout&&G.loadout[i])||{g:q.gadget,up:{ug:{},skin:q.skin,drv:q.drv,acc:q.acc}};drawCarTo(cc,ct||q.type,lo,99,i);}catch(e){}});
+   try{const ct=G.carTypes[i],cc=d.querySelector('.ovcar canvas');cc.dataset.hr=1;const q=G.cars&&G.cars[i]||{},lo=(G.loadout&&G.loadout[i])||{g:q.gadget,up:{ug:{},skin:q.skin,drv:q.drv,acc:q.acc,wpl:q.wpl}};drawCarTo(cc,ct||q.type,lo,99,i);}catch(e){}});
   // повтор анимации
   RS.style.animation='none';RS.querySelectorAll('*').forEach(e=>{e.style.animation='none';});void RS.offsetWidth;RS.style.animation='';RS.querySelectorAll('*').forEach(e=>{e.style.animation='';});
   const zero=solo&&(G.wave||1)<=1;if(zero)s1.src=s2.src=N+'star0.png';confetti(lose||zero?'l':draw?'d':'w');}
