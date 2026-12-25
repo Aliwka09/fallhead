@@ -10,7 +10,8 @@ function part(k,x,y,vx,vy,s,l,c,g){const p=np<MAXP?PT[np++]:PT[(Math.random()*MA
 const SUIT={h_elf:['#2f9a3c','#c8303a','#f0b27c'],h_moroz:['#d0242f','#a01820','#ffffff'],h_snegur:['#3a8ee8','#e8f2ff','#ffffff'],h_snow:['#f4f8ff','#dfeaf8','#6a4426'],h_deer:['#8a5a30','#6a4220','#4a2c14'],h_bear:['#f0f4fa','#d8e2ee','#ffffff'],h_peng:['#26304e','#f4f6fa','#26304e'],h_cookie:['#b0692a','#8a4e1c','#c98238'],h_bot:['#9aa2b4','#5c6478','#d8dee8'],robot:['#9aa2b4','#5c6478','#d8dee8'],h_astro:['#eef1f6','#c8ccd8','#eef1f6'],astro:['#eef1f6','#c8ccd8','#eef1f6'],h_dark:[null,'#2c3040','#8a5434'],ninja:['#2a2a36','#1c1c26','#e8a878'],h_moto:[null,'#23262f','#2a2d36'],h_racer:[null,'#e8ecf4','#2a2d36'],cat:[null,'#d8782a','#f09a40']};
 /* голова чуть крупнее обычной — за водителем легко следить */
 const HS=1.35;
-function spawn(){dolls=[];cars=[];hats=[];np=0;age=0;acc=0;
+const freePc=()=>{for(const C of cars)for(const p of C.pc)if(p.cv){p.cv.width=p.cv.height=0;p.cv=null;}};
+function spawn(){freePc();dolls=[];cars=[];hats=[];np=0;age=0;acc=0;
  G.heads.slice(0,2).forEach((h,i)=>{const cr=G.cars.filter(c=>c.dead)[i]||G.cars.find(c=>c.dead)||G.cars[0],a=cr.a||0,ux=Math.sin(a),uy=-Math.cos(a),sd=Math.sign(h.vx)||1,su=SUIT[h.st]||[null,'#2c3348','#f0b27c'];
   const P=[],at=(d,o)=>P.push({x:h.x-ux*d+uy*o,y:h.y-uy*d-ux*o,ox:0,oy:0,r:d===0?14:5});
   at(0,0);at(20,0);at(44,0);at(26,13);at(32,24);at(26,-13);at(32,-24);at(56,8);at(70,11);at(56,-8);at(70,-11);
@@ -52,6 +53,7 @@ function breakCar(C,car){C.boom=true;C.x=car.x;C.y=car.y;const o=document.create
  const cs=Math.cos(car.a),sn=Math.sin(car.a),cut=[[-100,-24,'a'],[-24,26,'b'],[26,100,'c']];
  cut.forEach(([a,b],i)=>{const w=b-a,q=document.createElement('canvas');q.width=(w+16)*K;q.height=S*K;const z=q.getContext('2d');z.scale(K,K);z.beginPath();const zz=[0,38,66,92,112,140,200];zz.forEach((y,j)=>z.lineTo(8+(i?((j&1)?-7:6):-8),y));for(let j=zz.length-1;j>=0;j--)z.lineTo(8+w+(i<2?((j&1)?-7:6):8),zz[j]);z.closePath();z.clip();z.drawImage(o,(a+S/2-8)*K,0,(w+16)*K,S*K,0,0,w+16,S);
   const m=(a<-60?-50:b>60?50:0);C.pc.push({cv:q,cx:m-(a-8),x:car.x+m*cs,y:car.y+m*sn,vx:car.vx*.3+m*cs*7+R(-90,90),vy:-R(420,640)+m*sn*4,a:car.a,w:R(-5,5)+m*.05,r:19,h:S,w0:w+16});});
+ o.width=o.height=0;
  const f=car.d.sprite;(car.d.wheels||[]).forEach((w,i)=>{if(car.lostW[i])return;const [wx,wy]=defToWorld(car,w[0],w[1]);C.pc.push({im:'wheel_'+f,x:wx,y:wy,vx:car.vx*.3+(wx-car.x)*6+R(-80,80),vy:-R(380,720),a:0,w:R(-14,14),r:(w[2]||car.d.wheelR||20)});});
  const X=car.x,Y=car.y;part(9,X,Y,0,0,170,.14,'#fff');for(let i=0;i<20;i++){const b=R(0,TAU),s=R(40,330);part(5,X+Math.cos(b)*14,Y+Math.sin(b)*10,Math.cos(b)*s,Math.sin(b)*s-90,R(16,36),R(.35,.8),'',-120);}
  for(let i=0;i<12;i++){const b=R(0,TAU),s=R(30,150);part(3,X,Y,Math.cos(b)*s,Math.sin(b)*s-80,R(16,30),R(.8,1.5),i&1?'#3a3236':'#5a5054',-90);}
@@ -62,7 +64,7 @@ function tick(dt,g){for(const D of dolls)doll(D,g,dt);
  for(const h of hats){h.vy+=g*.8*dt;water(h,10,dt);h.x+=h.vx*dt;h.y+=h.vy*dt;h.a+=h.w*dt;h.hit=0;solid(h,h.r*.8,.45);if(h.hit)h.w*=.8;}
  for(const C of cars)for(const p of C.pc){stp(p,g,dt);water(p,p.r,dt);p.a+=p.w*dt;p.hit=0;solid(p,p.r,.35);if(p.hit)p.w*=.82;}}
 function frame(){const n=performance.now(),rd=Math.min(.05,(n-last)/1000);last=n;if(!G||!G.heads)return;
- if(!G.heads.length){if(key){key='';dolls=[];cars=[];hats=[];np=0;}}
+ if(!G.heads.length){if(key){freePc();key='';dolls=[];cars=[];hats=[];np=0;}}
  else{const k=(G.netM||0)+'|'+G.round+'|'+(G.kosN||0);if(k!==key&&(G.state==='ko'||G.state==='end')){key=k;spawn();}}
  if(!key||paused)return;const slow=age<.14?.12:age<.36?.5:1,dt=rd*slow;age+=rd;acc+=Math.min(dt,.05);const g=(G.A.g||1500)*(G.gmul||1);let q=0;while(acc>=1/120&&q<7){tick(1/120,g);acc-=1/120;q++;}if(q>=7)acc=0;
  for(const C of cars){const car=G.cars[C.i];if(!car)continue;if(!C.boom){C.sm-=dt;if(C.sm<0&&!car.sink){C.sm=.05;const [x,y]=defToWorld(car,R(-10,50),-14);part(3,x,y,R(-24,24),R(-130,-70),R(8,15),R(.6,1),Math.random()<.6?'#4a4448':'#77706e',-50);if(age>.35)part(5,x,y,R(-20,20),R(-60,-20),R(7,13),R(.2,.35),'',-120);}if(age>C.t)breakCar(C,car);}
