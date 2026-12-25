@@ -781,7 +781,7 @@ const GEN_CARS={
  o_dozer:{m:'dozer3',name:'Бульдозер',desc:'Ковш спереди, очень тяжёлый',mass:1.7,top:0.82,acc:0.9,grip:1.3,air:0.7,nitro:0.9},
  o_fire:{m:'fire',name:'Пожарная',desc:'Сбивает струёй воды',mass:1.3,top:0.95,acc:0.95,grip:1.1,air:0.9,nitro:1.0},
  o_beetle:{m:'beetle',name:'Жук',desc:'Крепкий панцирь',mass:1.3,top:0.95,acc:1.0,grip:1.15,air:0.9,nitro:1.0},
- o_ice:{m:'icecar',name:'Ледышка',desc:'Замораживает соперника',mass:1.1,top:1.05,acc:1.05,grip:1.0,air:1.0,nitro:1.05},
+ o_ice:{m:'icecar',name:'Ледышка',desc:'Быстрый разгон и мощное нитро',mass:1.1,top:1.05,acc:1.05,grip:1.0,air:1.0,nitro:1.05},
  o_dragon:{m:'dragon',name:'Дракон',desc:'Дышит огнём',mass:1.25,top:1.05,acc:1.05,grip:1.05,air:1.15,nitro:1.1},
  o_robot:{m:'robot',name:'Робо-кар',desc:'Робот с пулемётом',mass:1.15,top:1.0,acc:1.05,grip:1.1,air:1.0,nitro:1.1},
  o_pumpkin:{m:'pumpkin',name:'Тыква',desc:'Хэллоуинский бомбомёт',mass:1.05,top:1.0,acc:1.0,grip:1.05,air:1.2,nitro:1.0},
@@ -1052,16 +1052,15 @@ const PERKS={
  magnet:{name:'Клешня-магнит',icon:'🧲',cd:7,desc:'Притягивает соперника'},
  bite:{name:'Укус',icon:'🦈',cd:5,desc:'Бросок вперёд и укус'},
  water:{name:'Водомёт',icon:'💦',cd:6,desc:'Мощная струя сносит соперника и тушит тебя'},
- freeze:{name:'Заморозка',icon:'❄️',cd:9,desc:'Соперник 2,5 сек скользит и тормозит'},
  repair:{name:'Ремонт',icon:'🔧',cd:12,desc:'Чинит вмятины и тушит огонь'},
  nitrofill:{name:'Турбо-бак',icon:'⛽',cd:9,desc:'Полный бак нитро и усиленное нитро'}
 };
 const PERK_OF={c_buggy:'spin',c_muscle:'dash',c_desert:'jump',c_military:'minigun',c_armored:'heavy',c_monster:'jump',c_ice:'shield',c_fire:'flame',c_police:'shock',c_engineer:'magnet',c_racing:'nitrofill',c_cyber:'rocket',
  g_pickup:'bomb',g_buggy:'dash',g_rally:'spin',g_monster:'jump',g_tractor:'heavy',g_truck:'shock',
- o_ambulance:'repair',o_garbage:'bomb',o_starter:'spin',o_dozer:'scoop',o_fire:'water',o_beetle:'shield',o_ice:'freeze',o_dragon:'flame',o_robot:'minigun',o_pumpkin:'bomb',
+ o_ambulance:'repair',o_garbage:'bomb',o_starter:'spin',o_dozer:'scoop',o_fire:'water',o_beetle:'shield',o_ice:null,o_dragon:'flame',o_robot:'minigun',o_pumpkin:'bomb',
  o_monster:'jump',o_shark:'bite',o_racer:'nitrofill',o_crab:'pinch',o_rover:'antigrav',o_rocket:'rocket',o_tank3:'cannon',o_hotrod:'flame'};
 const MAP_PERK={};
-function perkOf(type){let p=PERK_OF[type]||'jump';if(p==='antigrav'&&!(typeof G!=='undefined'&&G&&G.A&&G.A.shape==='moon'))p='jump';return p;}
+function perkOf(type){if(type in PERK_OF&&!PERK_OF[type])return null;/* машина без приёма: кнопки нет */let p=PERK_OF[type]||'jump';if(p==='antigrav'&&!(typeof G!=='undefined'&&G&&G.A&&G.A.shape==='moon'))p='jump';return p;}
 function usePerk(car){const P=car.perk;if(!P||P==='spin'/* «Акробат» работает сам */||car.pcd>0||car.dead||!G||G.state!=='play'||car.empT>0)return;const D=PERKS[P];const cdk=car.chargeU||1;car.pcd=D.cd*cdk;car.pcdMax=D.cd*cdk;
  const foe=G.cars[1-car.idx],fx=Math.cos(car.a)*car.f,fy=Math.sin(car.a)*car.f,ux=Math.sin(car.a),uy=-Math.cos(car.a),dx=foe.x-car.x,dy=foe.y-car.y,dist=Math.hypot(dx,dy)||1;
  const [bx,by]=defToWorld(car,0,20);
@@ -1088,7 +1087,6 @@ function usePerk(car){const P=car.perk;if(!P||P==='spin'/* «Акробат» р
  else if(P==='magnet'){car.pT=2.4;car.pKind='magnet';tone(200,0.5,'sawtooth',0.06,400);}
  else if(P==='bite'){car.vx+=fx*900;car.vy+=fy*900-200;car.biteT=0.45;tone(140,0.15,'square',0.12,60);}
  else if(P==='water'){car.burn=0;car.dVer++;car.pT=1.0;car.pKind='water';}
- else if(P==='freeze'){if(!foe.dead&&dist<700){foe.frozenT=2.5;burst(foe.x,foe.y,30,'#bff3ff',380,6,0.6);}G.rings.push({x:car.x,y:car.y,r:20,life:0.45});tone(1200,0.4,'sine',0.08,300);}
  else if(P==='repair'){car.dmg=Math.max(0,car.dmg-0.6);car.burn=0;car.dents=[];car.cuts=[];car.dVer++;burst(car.x,car.y-20,24,'#7cf29a',300,6,0.6,-100);tone(700,0.3,'triangle',0.08,1400);}
  else if(P==='nitrofill'){car.nitro=1;car.pT=3;car.pKind='nitro';tone(500,0.3,'square',0.07,1500);}
 }
