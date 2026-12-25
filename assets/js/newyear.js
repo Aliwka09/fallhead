@@ -260,11 +260,6 @@ const st=document.createElement('style');st.textContent=`
 .nydone{display:flex;flex-direction:column;align-items:center;gap:12px}.nydone .nyits{grid-template-columns:repeat(4,1fr)}.nydone .nyit{display:flex}.nydone p{margin:0;font-weight:800;font-size:20px}
 #menu .plus{overflow:visible}#menu .plus::before{content:'';position:absolute;inset:-14px -8px;pointer-events:auto}
 #popg:not(.hide)~.toast,body:has(#popg:not(.hide)) .toast{top:auto!important;bottom:26px!important}
-/* режимы на низком экране: картинка слева, текст справа — помещается всё */
-html.short #modes .mtrk{height:calc(64*var(--vh))}html.short #modes .mart canvas{object-fit:contain;max-width:100%;scale:2}html.short #modes .mcard{width:600px;margin-left:-300px;display:grid;grid-template-columns:34% 1fr;grid-template-rows:auto auto 1fr auto auto;column-gap:14px;justify-items:center;align-items:center;padding:12px 18px}
-html.short #modes .mart{grid-column:1;grid-row:1/4;height:100%;min-height:0;max-height:190px}html.short #modes .mart img{max-width:100%;max-height:170px}
-html.short #modes .mcard h2{grid-column:2;margin:0;font-size:36px}html.short #modes .mtag{grid-column:2;font-size:16px}html.short #modes .mdesc{grid-column:2;font-size:18px;margin:4px 0;line-height:1.2}
-html.short #modes .mfeat{grid-column:1/3;gap:5px;margin-top:4px}html.short #modes .mfeat i{font-size:15px;padding:1px 8px}html.short #modes .mbest{grid-column:1/3;font-size:17px;margin-top:4px}
 /* гирлянда на остальных экранах */
 html.ny .scr.full{overflow:visible}html.ny .scr.full .topbar{position:relative}html.ny .scr.full .topbar::before{content:'';position:absolute;left:-60px;right:-60px;top:-6px;height:38px;background:url(${N}garl0.png) 50% 0/184px 38px repeat-x;pointer-events:none;opacity:.95;z-index:-1}
 html.ny .pzplate{border-width:46px 40px 42px;padding:4px 2px 0;border-image:url(${N}plate_ny.png) 72 62 66 62 fill/46px 40px 42px 40px stretch;image-rendering:auto}

@@ -91,18 +91,17 @@ window.uiSnd=uiSnd;
   if(!n){if(el.classList.contains('tog')||el.closest('.tog'))n='ui_toggle';else if(el.classList.contains('tab')||el.closest('.tabs'))n='ui_tab';else if(/close|back/i.test(el.id+' '+el.className))n='ui_back';}
   if(n){uiSnd(n,n==='ui_play'?0.5:0.4);skip=performance.now()+250;}},true);}
 /* ===== саундтрек меню ===== */
-const MUS=new Audio('assets/music/menu2.m4a');MUS.loop=true;MUS.preload='metadata';MUS.volume=0;let musOn=true;
+const MUS=new Audio('assets/music/menu2.m4a');MUS.loop=true;MUS.preload='metadata';let musOn=true;
+// iPhone не даёт менять громкость <audio> (volume всегда 1): из-за этого не работали «Музыка» и «Громкость». Там ведём музыку через WebAudio.
+let mv=0,mg=null;const hwVol=(()=>{try{MUS.volume=0.37;const ok=Math.abs(MUS.volume-0.37)<0.01;MUS.volume=0;return ok;}catch(e){return false;}})();
+function musVol(v){mv=v;if(hwVol){MUS.volume=v;return;}if(!mg&&AC){try{const q=AC.createMediaElementSource(MUS);mg=AC.createGain();q.connect(mg);mg.connect(AC.destination);}catch(e){mg=null;}}if(mg)mg.gain.value=v;}
+const musOk=()=>hwVol||!!mg;window.FH_mus=()=>({v:mv,hw:hwVol,wa:!!mg,paused:MUS.paused});
 MUS.addEventListener('ended',()=>{MUS.currentTime=0;if(musWant()>0)MUS.play().catch(()=>{});});
 function musWant(){if(typeof SAVE==='undefined'||SAVE.music===false||document.hidden||window.__appHidden)return 0;const inMenu=!G||G.demo;return inMenu?0.2*(SAVE.vol!=null?SAVE.vol:0.8):0;}
-/* на iPhone громкость <audio> кодом не меняется (всегда 100%), поэтому раньше музыка не стихала и играла в бою.
- Там громкость ведём через Web Audio, а в бою просто ставим трек на паузу */
-const volOk=(()=>{try{const a=new Audio();a.volume=0.5;return Math.abs(a.volume-0.5)<0.01;}catch(e){return false;}})();let mG=null;
-function musRoute(){if(volOk||mG||!AC||AC.state!=='running')return;try{const s=AC.createMediaElementSource(MUS);mG=AC.createGain();mG.gain.value=0.16;s.connect(mG).connect(AC.destination);}catch(e){mG=null;}}
-setInterval(()=>{const w=musWant();if(!volOk){musRoute();if(w===0){if(!MUS.paused)MUS.pause();return;}if(mG)mG.gain.value=w;if(MUS.paused&&musOn)MUS.play().catch(()=>{});return;}
- if(w===0&&G&&!G.demo&&!MUS.paused&&MUS.volume<0.05){MUS.volume=0;MUS.pause();return;}const v=MUS.volume+(w-MUS.volume)*0.18;MUS.volume=Math.max(0,Math.min(1,Math.abs(w-v)<0.004?w:v));
- if(w>0&&MUS.paused&&musOn)MUS.play().catch(()=>{});if(w===0&&MUS.volume<0.005&&!MUS.paused)MUS.pause();},100);
-const musStart=()=>{musOn=true;try{audio();}catch(e){}if(musWant()>0&&MUS.paused)MUS.play().catch(()=>{});};
-setTimeout(()=>{if(musWant()>0)MUS.play().catch(()=>{});try{if(window.AndroidBridge)audio();}catch(e){}},600);
+setInterval(()=>{const w=musWant();const v=mv+(w-mv)*0.18;musVol(Math.max(0,Math.min(1,Math.abs(w-v)<0.004?w:v)));
+ if(w>0&&MUS.paused&&musOn&&musOk())MUS.play().catch(()=>{});if(w===0&&mv<0.005&&!MUS.paused)MUS.pause();},100);
+const musStart=()=>{musOn=true;try{audio();}catch(e){}musVol(mv);if(musWant()>0&&MUS.paused&&musOk())MUS.play().catch(()=>{});};
+setTimeout(()=>{if(musWant()>0&&musOk())MUS.play().catch(()=>{});try{if(window.AndroidBridge)audio();}catch(e){}},600);
 ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,musStart,{passive:true}));
 /* ===== фон: игра свёрнута / экран погашен — полная тишина ===== */
 window.__appHidden=false;

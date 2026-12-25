@@ -17,8 +17,9 @@ function fit(e){
  const cs=parseFloat(getComputedStyle(e).fontSize)||16;let f=cs;
  const kids=[...e.querySelectorAll('span,b,small,i')].filter(c=>!c.children.length&&c.textContent.trim());
  kids.forEach(c=>{if(c.dataset.fsb===undefined)c.dataset.fsb=c.style.fontSize||'';});
- for(let i=0;i<14&&ov&&f>cs*0.55;i++){f*=0.92;e.style.fontSize=f.toFixed(1)+'px';
-  kids.forEach(c=>{const kf=parseFloat(getComputedStyle(c).fontSize);if(kf>7)c.style.fontSize=(kf*0.92).toFixed(1)+'px';});
+ const lim=Math.max(cs*0.55,11/(window.UK||1)); // мельче 11 точек на экране текст не делаем
+ for(let i=0;i<14&&ov&&f*0.92>=lim;i++){f*=0.92;e.style.fontSize=f.toFixed(1)+'px';
+  kids.forEach(c=>{const kf=parseFloat(getComputedStyle(c).fontSize);if(kf*0.92>=lim)c.style.fontSize=(kf*0.92).toFixed(1)+'px';});
   const nv=over(e);if(i===1&&nv>=ov-0.5){ // уменьшение не помогает (мешает не текст) — вернуть как было
    e.style.fontSize=base;kids.forEach(c=>{c.style.fontSize=c.dataset.fsb;});e.__fs.shrunk=false;return;}
   ov=nv;}
@@ -26,11 +27,11 @@ function fit(e){
 /* 1б. мелкий текст — крупнее (минимальный читаемый размер, как min size у Best Fit).
  На низких экранах (Safari с панелями) весь интерфейс уменьшается, и подписи 12px становятся 5–6px.
  Увеличиваем такие подписи до ~9px на экране, но только пока ни подпись, ни её кнопка/панель не переполняются. */
-let MINPX=9; // «Размер меню: Крупнее» на телефоне — делает крупнее подписи, где есть место
+let MINPX=11; // «Размер меню: Крупнее» на телефоне — делает крупнее подписи, где есть место
 function topLayer(){let t=null,z=-1e9;document.querySelectorAll('.scr,.pop,.ov,#ctrlbar').forEach(l=>{if(l.classList.contains('hide')||!l.offsetParent&&getComputedStyle(l).position!=='fixed')return;if(getComputedStyle(l).display==='none')return;const zz=+getComputedStyle(l).zIndex||0;if(zz>=z){z=zz;t=l;}});return t;}
 function boxes(t){const o=[];let p=t.parentElement;for(let i=0;i<4&&p&&p!==document.body;i++,p=p.parentElement){if(p.clientHeight>0)o.push(p);if(p.matches('.scr,.pop,.ov,.popin'))break;}return o;}
 function ovf(e){return e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1;}
-function growAll(){if(window.FH_noGrow)return;{let u=1;try{u=+JSON.parse(localStorage.getItem('fh_ui')||'1')||1;}catch(_){}MINPX=9*Math.max(1,u);}
+function growAll(){if(window.FH_noGrow)return;MINPX=11*Math.max(1,window.FH_uiM||1);
  document.querySelectorAll('[data-fg]').forEach(t=>{t.style.fontSize=t.dataset.fg;delete t.dataset.fg;});
  const L=topLayer();if(!L)return;
  const lr=L.getBoundingClientRect(),k=lr.width/Math.max(1,L.offsetWidth);if(!(k>0)||k>0.9)return; // экран не уменьшен — всё и так читаемо
