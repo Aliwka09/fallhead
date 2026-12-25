@@ -137,7 +137,7 @@ const SDW=2.6,SAWR=215,SDMAX=31;
 const away=k=>G.sdOn&&G.hz.sd===k?1-sm(G.sdT/2):1; // то, что мешало бы ловушке, втягивается
 const liqV=(u,wl)=>wl>GF+4?90:22+u*1.15; // скорость подъёма жидкости
 /* передний край левой пилы (правая — зеркально) и высота острия шипов: только от времени */
-function sawX(sT){const u=sT-SDW,w=G&&G.A&&G.A.sx||X0;if(u<0)return w-60;const a=sm(u/1.3)*(150+X0-w),v=Math.max(0,u-1.3);return Math.min(930,w-60+a+v*24+v*v*0.55);}
+function sawX(sT){const u=sT-SDW,w=G&&G.A&&G.A.sx||X0;if(u<0)return w-60;const d=150+X0-w,T=d/115.4,a=sm(u/T)*d,v=Math.max(0,u-T);return Math.min(930,w-60+a+v*24+v*v*0.55);}
 function ceilY(sT){const u=sT-SDW;if(u<0)return Y0-30+sm(sT/1.2)*14;const v=Math.max(0,u-1.2);return Math.min(758,Y0-16+sm(u/1.2)*52+v*17+v*v*0.6);}
 const FH_SD=window.FH_SD={W:SDW,R:SAWR,sawX,ceilY,sawY:A=>A.sawY||572,on:()=>!!(G&&G.A&&G.A.cap&&G.sdOn),act:()=>G.sdT>SDW};
 const snd=(k,a)=>{if(!G.pred&&SFX[k])SFX[k](a);};
