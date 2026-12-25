@@ -127,10 +127,10 @@ const bigSaw=()=>role('saw',Math.ceil((2*S.R+30)*SAWK),Math.ceil((2*S.R+30)*SAWK
  // запёкшаяся ржавчина и царапины
  x.globalAlpha=.35;x.strokeStyle='#ffffff';x.lineWidth=2;for(let i=0;i<14;i++){const a=hash(i)*TAU,r=R*(.45+.32*hash(i+40));x.beginPath();x.arc(0,0,r,a,a+.18+.3*hash(i+9));x.stroke();}});
 function saws(c,A,t){const f=S.sawX(vS),y=S.sawY(A),R=S.R,P=window.AV&&AV.pic,bs=P&&P('bigsaw'),o=bs||bigSaw(),D=bs?2*R+14:(2*R+30),u=vS-S.W,ar=G.arena;c.save();if(ar.hole)c.clip(ar.hole);
- for(const s of [-1,1]){const x=s<0?f-R:1600-f+R,w=s<0?120:1480,l=Math.min(w,x),L=Math.abs(x-w);
+ for(const s of [-1,1]){const x=s<0?f-R:1600-f+R,w=s<0?(A.sx||150)-30:1630-(A.sx||150),l=Math.min(w,x),L=Math.abs(x-w);
   // телескопическая штанга
   if((s<0?x>w:x<w)&&!(window.GEAR&&GEAR.girder(c,w,y,x,y,70))){c.fillStyle=INK;c.fillRect(l,y-31,L,62);c.fillStyle='#565e72';c.fillRect(l,y-25,L,50);c.fillStyle='#8b94a8';c.fillRect(l,y-25,L,15);c.fillStyle='rgba(255,255,255,.55)';c.fillRect(l,y-22,L,4);c.fillStyle='rgba(10,10,24,.35)';c.fillRect(l,y+12,L,13);for(let q=0;q<L;q+=74){const X=s<0?w+q:w-q;c.fillStyle=INK;c.fillRect(X-9,y-37,18,74);c.fillStyle='#ffd23f';c.fillRect(X-5,y-33,10,66);}}
-  c.save();c.translate(x+(u>0?Math.sin(t*90)*1.2:0),y);c.rotate(-s*t*(u>0?9.5:3));c.drawImage(o,-D/2,-D/2,D,D);c.restore();
+  c.save();c.translate(x,y);c.rotate(-s*t*(u>0?9.5:3));c.drawImage(o,-D/2,-D/2,D,D);c.restore();
   // вращающийся блик, чтобы читалась скорость
   c.save();c.translate(x,y);c.rotate(.9);c.globalAlpha=.17;c.fillStyle='#fff';for(let k=0;k<2;k++){c.rotate(Math.PI);c.beginPath();c.moveTo(0,0);c.arc(0,0,R-34,-.24,.24);c.closePath();c.fill();}c.restore();
   if(u>0){c.fillStyle='#ffd98a';for(const Y of [y-R+4,y+R-6]){const n=fxq()>1?4:9;for(let i=0;i<n;i++){const v=t*(2.4+hash(i)*2)+hash(i*7+(s+1)*3),j=Math.floor(v),g=v-j,X=x+(hash(i*5+j)-.5)*70-s*g*(120+hash(i+j)*150),yy=Y+(Y<y?1:-1)*(g*50-g*g*(Y<y?-120:40)),z=5*(1-g);c.fillStyle=i%3?'#ffc04a':'#fff6d0';c.fillRect(X-z,yy-z*.5,2*z,z);}}}}
@@ -142,7 +142,7 @@ const TW=192,ceilT=k=>role('ceil_'+k,TW*2,152*2,x=>{const [a,b,hi,md,tr]=CK[k]||
  x.fillStyle='rgba(8,8,24,.45)';for(let r=0;r<3;r++){x.fillRect(0,r*30+4,TW,3);for(let q=0;q<4;q++)x.fillRect(((q+(r&1)*.5)*48)%TW,r*30+4,3,30);}x.fillStyle='rgba(255,255,255,.16)';for(let r=0;r<3;r++)x.fillRect(0,r*30+8,TW,3);
  for(let i=0;i<4;i++){const X=24+i*48;x.beginPath();x.moveTo(X-19,104);x.lineTo(X+19,104);x.lineTo(X,148);x.closePath();g=x.createLinearGradient(X-19,0,X+19,0);g.addColorStop(0,hi);g.addColorStop(.45,md);g.addColorStop(1,b);x.fillStyle=g;x.fill();x.lineWidth=4;x.strokeStyle=INK;x.stroke();x.fillStyle='rgba(255,255,255,.85)';x.beginPath();x.moveTo(X-11,107);x.lineTo(X-5,107);x.lineTo(X-2,132);x.fill();}
  x.fillStyle=INK;x.fillRect(0,88,TW,20);x.fillStyle='#ffd23f';x.fillRect(0,92,TW,12);x.fillStyle=INK;for(let i=0;i<8;i++){x.beginPath();x.moveTo(i*24,104);x.lineTo(i*24+12,104);x.lineTo(i*24+24,92);x.lineTo(i*24+12,92);x.fill();}x.fillStyle=tr;x.fillRect(0,85,TW,3);});
-function ceil(c,A,t){const y=S.ceilY(vS),u=vS-S.W,gm=window.AV&&AV.pic('ceil'),o=gm||ceilT(A.key),j=u>0?Math.sin(t*70)*1.1:u<-1.4?Math.sin(t*60)*2:0;c.save();if(G.arena.hole)c.clip(G.arena.hole);
+function ceil(c,A,t){const y=S.ceilY(vS),u=vS-S.W,gm=window.AV&&AV.pic('ceil'),o=gm||ceilT(A.key),j=0;c.save();if(G.arena.hole)c.clip(G.arena.hole);
  // тень от плиты
  c.save();c.translate(0,y);c.fillStyle=grad(c,'csh',0,90,[0,'rgba(5,4,18,.5)',1,'rgba(5,4,18,0)']);c.fillRect(140,-20,1320,110);c.restore();
  if(gm){c.imageSmoothingEnabled=true;const w=122,h=w*gm.height/gm.width;for(let x=132;x<1470;x+=w-3)c.drawImage(gm,x+j,y-h+5,w,h);}else for(let x=128;x<1470;x+=TW)c.drawImage(o,x+j,y-146,TW+1,152);

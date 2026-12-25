@@ -16,16 +16,31 @@ const LIFE=4.2,FADE=.7;
 function add(k,x,y,vx,vy,a,w){const h=G.hz,D=h.db||(h.db=[]);if(D.length>=9)D.shift();D.push({k,x,y,vx:vx||0,vy:vy||0,a:a||0,w:w||0,l:0,g:0,c:0});}
 const snd=f=>{if(!G.pred&&!G.demo)f();};
 function shatter(o){snd(()=>{SFX.ice&&SFX.ice();burst(o.x,o.y,14,'#dff4ff',300,5,.5);});for(let i=0;i<3;i++)add('shard',o.x+(i-1)*9,o.y-8,(i-1)*150+o.vx*.3,-190-i%2*110,i*2,(i-1)*7);}
+let PX=0,PY=0;
+/* доска качелей, лопасти, спутник, катящийся ком, шар на цепи, пилы и катки: предмет лежит на них, съезжает и отлетает */
+function gear(o,q,push){const ms=M.M(),P=M.P();for(let i=0;i<ms.length;i++){const m=ms[i],p=P[i];let R=0,w=0,cx=p.x,cy=p.y;
+  if(m.t==='bar'){const dx=o.x-m.x,dy=o.y-m.y,far=m.L+q.r+20;if(dx*dx+dy*dy>far*far)continue;const n=m.n===4?2:1,s=m.seesaw?G.hz.m[i]:null,om=s?s.w/100:p.w,hh=m.h/2;
+    for(let z=0;z<n;z++){const a=p.a+z*Math.PI/2,ca=Math.cos(a),sa=Math.sin(a),rx=o.x-m.x,ry=o.y-m.y,lx=rx*ca+ry*sa,ly=-rx*sa+ry*ca,kx=cl(lx,-m.L,m.L),ky=cl(ly,-hh,hh),ex=lx-kx,ey=ly-ky,d=Math.hypot(ex,ey);if(d>=q.r)continue;
+     let nx=0,ny=ly<0?-1:1,pen=q.r+hh-Math.abs(ly);if(d>1e-3){nx=ex/d;ny=ey/d;pen=q.r-d;}const tx=kx*ca-ky*sa,ty=kx*sa+ky*ca;push(nx*ca-ny*sa,nx*sa+ny*ca,pen,-om*ty,om*tx);
+     if(s){const k=q.m*.6*(Math.abs(PY)>60?190:100)/30000;s.w=cl(s.w-(tx*PY-ty*PX)*k,-550,550);}}
+    if(!m.hub)continue;R=m.hub;w=p.w;cx=m.x;cy=m.y;}
+  else if(m.t==='roll'){R=m.r;w=p.vx/m.r;}else if(m.t==='ball'&&p.e>.3)R=m.r;else if(m.t==='saw'&&p.e>.3){R=m.r;if(m.safe)w=m.dir*4;}else continue;
+  const dx=o.x-cx,dy=o.y-cy,d=Math.hypot(dx,dy);if(d>=R+q.r||d<1e-3)continue;const nx=dx/d,ny=dy/d;push(nx,ny,Math.min(9,R+q.r-d),(p.vx||0)-ny*w*R,(p.vy||0)+nx*w*R);}}
 function step(dt){const h=G.hz,D=h.db;if(!D||!D.length)return;const g=(G.A.g||1500)*(G.gmul||1),wl=h.wl,lk=G.A.liq.k,t=h.mt;
  for(let i=D.length-1;i>=0;i--){const o=D[i],q=K[o.k];if(!q){D.splice(i,1);continue;}o.l+=dt;if(o.g)o.g+=dt;if(o.c>0)o.c-=dt;let dead=o.g>LIFE||o.l>14||o.y>1500;
   o.vy+=g*dt;const sp=Math.hypot(o.vx,o.vy);if(sp>1500){o.vx*=1500/sp;o.vy*=1500/sp;}
   const ys=wl+M.wave(o.x,t);if(o.y+q.r>ys){const s=cl((o.y+q.r-ys)/(2*q.r),0,1);if(lk==='water'){if(!o.wt){o.wt=1;if(o.vy>150)snd(()=>SFX.splash(.4));}o.vy-=g*(q.fl?2:.55)*s*dt;o.vx*=1-1.6*s*dt;o.vy*=1-4*s*dt;o.w*=1-2*s*dt;if(!o.g)o.g=.01;}else if(s>.5){snd(()=>{SFX.sizzle&&SFX.sizzle();burst(o.x,ys,10,lk==='lava'?'#ff8a1a':'#a8f03a',280,5,.5);});dead=true;}}
   o.x+=o.vx*dt;o.y+=o.vy*dt;o.a+=o.w*dt;
   /* земля, стены, ленты и платформы */
-  let hitN=0;const hitS=(s,mvx,mvy)=>{if(o.x+q.r<s.minx||o.x-q.r>s.maxx||o.y+q.r<s.miny||o.y-q.r>s.maxy)return;const p=closest(o.x,o.y,s),dx=o.x-p[0],dy=o.y-p[1],d=Math.hypot(dx,dy);let nx,ny,pen;if(!s.solid&&dx*s.nx+dy*s.ny<0){nx=s.nx;ny=s.ny;pen=q.r+d;}else{if(d>=q.r)return;if(d<1e-4){nx=s.nx;ny=s.ny;}else{nx=dx/d;ny=dy/d;}pen=q.r-d;}if(s.top&&o.l<.6)return;
-   o.x+=nx*pen;o.y+=ny*pen;const rx=o.vx-mvx,ry=o.vy-mvy,vn=rx*nx+ry*ny;if(vn<0){const e=vn<-90?q.e:0,tx=-ny,ty=nx;let vt=rx*tx+ry*ty;const slip=vt-o.w*q.r,f=vn<-90?.28:Math.min(1,9*dt);vt-=slip*f*.5;o.w+=slip*f/q.r;if(q.box&&vn>-90){vt*=1-3.2*dt;o.w*=1-5*dt;}else if(vn>-90)vt*=1-.7*dt;
-     o.vx=mvx+tx*vt-nx*e*vn;o.vy=mvy+ty*vt-ny*e*vn;if(ny<-.4)hitN=Math.max(hitN,-vn);}};
+  let hitN=0;
+  /* касание: выталкиваем по нормали, отскок и трение относительно скорости опоры (mvx,mvy) */
+  const push=(nx,ny,pen,mvx,mvy)=>{
+   o.x+=nx*pen;o.y+=ny*pen;const vx0=o.vx,vy0=o.vy,rx=o.vx-mvx,ry=o.vy-mvy,vn=rx*nx+ry*ny;if(vn<0){const e=vn<-90?q.e:0,tx=-ny,ty=nx;let vt=rx*tx+ry*ty;const slip=vt-o.w*q.r,f=vn<-90?.28:Math.min(1,9*dt);vt-=slip*f*.5;o.w+=slip*f/q.r;if(q.box&&vn>-90){vt*=1-3.2*dt;o.w*=1-5*dt;}else if(vn>-90)vt*=1-.7*dt;
+     o.vx=mvx+tx*vt-nx*e*vn;o.vy=mvy+ty*vt-ny*e*vn;if(ny<-.4)hitN=Math.max(hitN,-vn);}
+   PX=o.vx-vx0;PY=o.vy-vy0;};
+  const hitS=(s,mvx,mvy)=>{if(o.x+q.r<s.minx||o.x-q.r>s.maxx||o.y+q.r<s.miny||o.y-q.r>s.maxy)return;const p=closest(o.x,o.y,s),dx=o.x-p[0],dy=o.y-p[1],d=Math.hypot(dx,dy);let nx,ny,pen;if(!s.solid&&dx*s.nx+dy*s.ny<0){nx=s.nx;ny=s.ny;pen=q.r+d;}else{if(d>=q.r)return;if(d<1e-4){nx=s.nx;ny=s.ny;}else{nx=dx/d;ny=dy/d;}pen=q.r-d;}push(nx,ny,pen,mvx,mvy);};
   for(const s of segsNear(o.x-q.r-4,o.x+q.r+4))if(!(s.ny>.35&&o.l<.8))hitS(s,0,0);for(const k of G.kin||[])if(k.mech&&!(k.crush&&o.l<1))for(const s of k.segs)hitS(s,k.vx||0,k.vy||0);
+  if(o.l>.15)gear(o,q,push);
   if(hitN>0){const first=!o.g;if(first)o.g=.01;if(hitN>140){snd(()=>{const v=cl(hitN/1100,.15,1);burst(o.x,o.y+q.r-4,first?12:5,first?q.c:'#d8cdb8',first?300:150,first?5:4,.4);if(first&&q.m>.35){G.shake=Math.max(G.shake,7*v);SFX.hit&&SFX.hit(.5+v*.5);}else if(q.fl&&!q.box)sPlay('hitl',.10+.16*v,1.7);else if(q.fl)sPlay('wood',.10+.14*v,1.25);else SFX.land&&SFX.land(v,o.x);});}
    if(o.k==='icicle'){shatter(o);dead=true;}if(q.fire&&first)snd(()=>{burst(o.x,o.y,22,'#ff8a2b',460,8,.6);SFX.boom();});
    // коробки и наковальни стараются лечь на бок ровно
