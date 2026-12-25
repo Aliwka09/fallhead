@@ -164,7 +164,7 @@ canvas{image-rendering:pixelated}
 .dark2{background:linear-gradient(#2a2d40,#16172a)}
 .mtop{display:flex;align-items:flex-start;gap:10px;padding:10px 14px 0}
 .prof{display:flex;align-items:center;gap:10px;background:linear-gradient(#2e3560,#1c2140);border:4px solid #0d0e18;border-radius:12px;padding:5px 16px 5px 5px;box-shadow:inset 0 3px 0 #ffffff25,0 5px 0 #0d0e18;min-width:240px}
-.prof canvas{width:62px;height:62px;border:4px solid #0d0e18;border-radius:10px;background:#1b1d2c;image-rendering:pixelated}
+.prof canvas{width:62px;height:62px;border:4px solid #0d0e18;border-radius:10px;background:#1b1d2c}
 .prof .nm{font-weight:900;font-size:21px;text-shadow:2px 2px 0 #0d0e18}
 .prof .lvr{display:flex;align-items:center;gap:8px;font-weight:900;font-size:15px}
 .xpb{width:150px;height:13px;background:#0d0e18;border-radius:7px;overflow:hidden;border:2px solid #0d0e18}.xpb i{display:block;height:100%;background:linear-gradient(#ffd96a,#f0a020)}
@@ -459,7 +459,7 @@ canvas{image-rendering:pixelated}
 
 <div id="menu" class="scr">
  <div class="mtop">
-  <div class="prof"><canvas id="avatar" width="40" height="40"></canvas><div><div class="nm">Игрок</div><div class="lvr">Ур. <span id="mLvl">1</span><div class="xpb"><i id="mXp" style="width:10%"></i></div></div></div></div>
+  <div class="prof"><canvas id="avatar" width="144" height="144"></canvas><div><div class="nm">Игрок</div><div class="lvr">Ур. <span id="mLvl">1</span><div class="xpb"><i id="mXp" style="width:10%"></i></div></div></div></div>
   <div class="sp"></div>
   <div class="cur"><span class="ic"><img class="uii" src="assets/ui/coin.png"></span><b id="mcoins">0</b><button class="pxbtn grn2 plus" id="addCoins">+</button></div>
   <div class="cur"><span class="ic"><img class="uii" src="assets/ui/gem.png"></span><b id="mgems">0</b><button class="pxbtn grn2 plus" id="addGems">+</button></div>
@@ -1013,9 +1013,10 @@ if(!SAVE.acc||typeof SAVE.acc!=='object')SAVE.acc={none:true};SAVE.drv.h_racer=t
 if(!SAVE.drvV){SAVE.drvV=1;SAVE.look.forEach(l=>{if(l.d==='rookie')l.d='h_racer';});}SAVE.look.forEach(l=>{if(!l.a)l.a='none';});
 if(!(SAVE.layoutV>=3)){SAVE.layout=defLayout();SAVE.layoutV=4;}
 if(SAVE.layoutV===3){ // кнопки переворота больше нет: крутят стрелки. Свои места остальных кнопок сохраняем, удар встаёт на освободившееся место
- const O={bot:{'0L':[0.075,0.86],'0R':[0.2,0.86],'0F':[0.925,0.86],'0A':[0.8,0.86],'0B':[0.925,0.62],'0P':[0.8,0.62]}};
- for(const k of ['bot','pvp']){const L=SAVE.layout[k],f=L.b.find(b=>b.id==='0F'),std=k==='pvp'||L.b.every(b=>{const o=O.bot[b.id];return o&&Math.abs(o[0]-b.fx)<1e-3&&Math.abs(o[1]-b.fy)<1e-3;});
-  if(std)L.b=defLayout()[k].b;else{const a=L.b.find(b=>b.id==='0A');if(f&&a){a.fx=f.fx;a.fy=f.fy;}L.b=L.b.filter(b=>b.id[1]!=='F');}}
+ const O={bot:{'0L':[0.075,0.86],'0R':[0.2,0.86],'0F':[0.925,0.86],'0A':[0.8,0.86],'0B':[0.925,0.62],'0P':[0.8,0.62]},
+  pvp:{'0L':[0.075,0.86],'0R':[0.19,0.86],'0F':[0.075,0.64],'0A':[0.19,0.64],'0B':[0.075,0.43],'0P':[0.19,0.43],'1L':[0.81,0.86],'1R':[0.925,0.86],'1F':[0.925,0.64],'1A':[0.81,0.64],'1B':[0.925,0.43],'1P':[0.81,0.43]}};
+ for(const k of ['bot','pvp']){const L=SAVE.layout[k],std=L.b.every(b=>{const o=O[k][b.id];return o&&Math.abs(o[0]-b.fx)<1e-3&&Math.abs(o[1]-b.fy)<1e-3;});
+  if(std)L.b=defLayout()[k].b;else{for(const p of '01'){const f=L.b.find(b=>b.id===p+'F'),a=L.b.find(b=>b.id===p+'A');if(f&&a){a.fx=f.fx;a.fy=f.fy;}}L.b=L.b.filter(b=>b.id[1]!=='F');}}
  SAVE.layoutV=4;}
 if(SAVE.sel){SEL.diff=SAVE.sel.diff??1;SEL.arena=SAVE.sel.arena||'stadium';if(Array.isArray(SAVE.sel.cars))SEL.cars=SAVE.sel.cars.slice(0,2);}
 if(!SAVE.starterV){SAVE.starterV=1;SEL.cars=SEL.cars.map(k=>k==='c_buggy'?'o_starter':k);}
@@ -1068,7 +1069,7 @@ const PERK_OF={c_buggy:'spin',c_muscle:'dash',c_desert:'jump',c_military:'minigu
  o_monster:'jump',o_shark:'bite',o_racer:'nitrofill',o_crab:'pinch',o_rover:'antigrav',o_rocket:'rocket',o_tank3:'cannon',o_hotrod:'flame'};
 const MAP_PERK={};
 function perkOf(type){let p=PERK_OF[type]||'jump';if(p==='antigrav'&&!(typeof G!=='undefined'&&G&&G.A&&G.A.shape==='moon'))p='jump';return p;}
-function usePerk(car){const P=car.perk;if(!P||car.pcd>0||car.dead||!G||G.state!=='play'||car.empT>0)return;const D=PERKS[P];const cdk=car.chargeU||1;car.pcd=D.cd*cdk;car.pcdMax=D.cd*cdk;
+function usePerk(car){const P=car.perk;if(!P||P==='spin'/* «Акробат» работает сам */||car.pcd>0||car.dead||!G||G.state!=='play'||car.empT>0)return;const D=PERKS[P];const cdk=car.chargeU||1;car.pcd=D.cd*cdk;car.pcdMax=D.cd*cdk;
  const foe=G.cars[1-car.idx],fx=Math.cos(car.a)*car.f,fy=Math.sin(car.a)*car.f,ux=Math.sin(car.a),uy=-Math.cos(car.a),dx=foe.x-car.x,dy=foe.y-car.y,dist=Math.hypot(dx,dy)||1;
  const [bx,by]=defToWorld(car,0,20);
  if(P==='antigrav'){car.pT=3.2;car.pKind='antigrav';burst(bx,by,22,'#7fe3ff',300,6,0.6,-100);tone(300,0.6,'sine',0.08,900);}
@@ -1091,7 +1092,6 @@ function usePerk(car){const P=car.perk;if(!P||car.pcd>0||car.dead||!G||G.state!=
    G.shake=Math.max(G.shake,14);burst(o.x,o.y,20,'#ffd23f',420,6,0.5);G.texts.push({x:o.x,y:o.y-90,s:'ВЖУХ!',col:'#ffd23f',life:0.9});damage(o,0.08,o.x,o.y,'dent');}
   else car.vy-=120;}
  else if(P==='heavy'){car.pT=3;car.pKind='heavy';car.m0=car.m;car.I0=car.I;car.m*=2.6;car.invM=1/car.m;car.I*=2.6;car.invI=1/car.I;car.vy+=500;burst(bx,by,16,'#9aa0ae',260,6,0.5);SFX.hammer();}
- else if(P==='spin'){car.vy+=uy*650;car.vx+=ux*650;car.w=-car.f*13;burst(bx,by,12,'#ffffff',260,5,0.4);}
  else if(P==='magnet'){car.pT=2.4;car.pKind='magnet';tone(200,0.5,'sawtooth',0.06,400);}
  else if(P==='bite'){car.vx+=fx*900;car.vy+=fy*900-200;car.biteT=0.45;tone(140,0.15,'square',0.12,60);}
  else if(P==='water'){car.burn=0;car.dVer++;car.pT=1.0;car.pKind='water';}
@@ -1903,6 +1903,8 @@ function frame(now){
  try{frameBody(now);}catch(e){if(__ferr++<5)console.error('frame',e);try{drawErr('кадр',e,lctx);if(ctx!==lctx)drawErr('кадр',e,ctx);}catch(x){}} // ошибка в одном кадре не останавливает игру
  requestAnimationFrame(frame);
 }
+/* в редакторе на кнопках — твоя машина (оружие, способность, полный заряд), а не случайные машины заставки */
+function editCars(f){const T=SEL.cars[0],pk=PERK_OF[T],gd=(playerLoadout(T,0)||{}).g,old=G.cars;G.cars=[0,1].map(i=>({idx:i,type:T,color:PCOL[i],perk:pk&&pk!=='spin'?pk:'dash',pcd:0,cd:0,nitro:1,gadget:gd&&ACTIVE[gd]?gd:'cannon'}));try{f();}finally{G.cars=old;}}
 function frameBody(now){
  {const ri=now-__rawL;__rawL=now;if(ri>0&&ri<60)__rawA+=(ri-__rawA)*0.05;} // частота экрана
  if(FH_CAP60&&__rawA<9.6){__skipT=!__skipT;if(__skipT)return;} // 120 Гц → рисуем через кадр (60); 60/90 Гц — каждый кадр
@@ -1912,7 +1914,7 @@ function frameBody(now){
  else if(G&&!paused&&G.state!=='end'&&!(G.demo&&window.FH_menuFrame))update(rdt);
  if(G&&G.net&&G.net.role==='host')netHostSend();
  if(window.FH_perfTick)FH_perfTick(raw,!!(G&&!G.demo&&!paused&&G.state!=='end'));
- if(G){const cov=G.demo&&uiCover();if(G.demo&&window.FH_menuFrame){if(cov!==2)FH_menuFrame(now);}else if(cov!==2&&(cov!==1||(fcount++&3)===0))render();}
+ if(G){const cov=G.demo&&uiCover();if(G.demo&&window.FH_menuFrame){if(cov!==2){FH_menuFrame(now);if(editMode){ctx.setTransform(DPR,0,0,DPR,0,0);try{editCars(()=>drawButtons(ctx));}catch(e){drawErr('кнопки',e,ctx);}ctx.setTransform(1,0,0,1,0,0);}}} /* редактор кнопок поверх заставки меню */ else if(cov!==2&&(cov!==1||(fcount++&3)===0))render();}
 }
 
 /* ---------- ОТРИСОВКА ---------- */
@@ -2506,7 +2508,7 @@ function drawHUD(c,t){
   poly(c,pts,lgrad(c,y,y+h,[[0,shade(col,-0.15)],[1,shade(col,-0.55)]]),4);
   c.fillStyle='rgba(255,255,255,.18)';c.fillRect(R?x0-w+20:x0+90,y+5,w-120,5);
   const ax=R?x0-90:x0;rrect(c,ax,y,90,h,10,lgrad(c,y,y+h,[[0,shade(col,0.2)],[1,shade(col,-0.4)]]),4);rrect(c,ax+7,y+7,76,h-14,8,'#1b1d2c',0);
-  const car=G.cars[p];drawHeadUI(c,ax+45,y+h/2+4,25,col,!!(car&&car.dead),car?car.drv:'rookie');
+  const car=G.cars[p];drawHeadUI(c,ax+45,y+h/2+4,25,col,!!(car&&car.dead),car?car.drv:'rookie',car?car.acc:'none');
   txt(c,pname(p).charAt(0)+pname(p).slice(1).toLowerCase(),R?x0-108:x0+108,y+26,26,'#ffffff',R?'right':'left',6);
   if(!(window.MODEhud&&MODEhud(c,p,R,x0,y)))for(let i=0;i<(G.winScore||WIN_SCORE);i++)crown(c,R?x0-128-i*62:x0+128+i*62,y+62,19,i<G.score[p]);
  }
@@ -2526,7 +2528,7 @@ function drawTutorial(c){
  [[-1,x+w/6-34],[1,x+w/6+34]].forEach(([d,bx])=>{const tp=steelBox(c,bx,y+80,28,26,8,false,4,null);line(c,[[bx-d*7,tp+12],[bx+d*9,tp+26],[bx-d*7,tp+40]],'#ffffff',7);});
  txt(c,'ДВИЖЕНИЕ',x+w/6,y+142,22,'#fff','center',0);txt(c,'(ВПЕРЁД / НАЗАД)',x+w/6,y+170,16,'#c4c9d8','center',0);
  [[-1,x+w/2-34],[1,x+w/2+34]].forEach(([d,bx])=>{c.lineCap='round';for(const [col,lw] of [['#14151f',13],['#ffd23f',7]]){c.beginPath();c.arc(bx,y+84,19,d>0?Math.PI*0.95:Math.PI*2.05,d>0?Math.PI*1.95:Math.PI*1.05,d<0);c.lineWidth=lw;c.strokeStyle=col;c.stroke();}poly(c,[[bx+d*28,y+78],[bx+d*8,y+78],[bx+d*19,y+94]],'#ffd23f',3);});
- txt(c,'БАЛАНС',x+w/2,y+142,22,'#fff','center',0);txt(c,'(ТЕ ЖЕ СТРЕЛКИ В ВОЗДУХЕ)',x+w/2,y+170,14,'#c4c9d8','center',0);
+ txt(c,'БАЛАНС',x+w/2,y+142,22,'#fff','center',0);txt(c,'(СТРЕЛКИ В ПОЛЁТЕ)',x+w/2,y+170,16,'#c4c9d8','center',0);
  crown(c,x+5*w/6,y+66,24,true);txt(c,'АТАКА!',x+5*w/6,y+104,30,'#ffd23f','center',5);
  txt(c,'УДАРЬ ПО ГОЛОВЕ',x+5*w/6,y+142,20,'#fff','center',0);txt(c,'СОПЕРНИКА!',x+5*w/6,y+170,20,'#fff','center',0);
 }
@@ -2563,18 +2565,6 @@ function steelBox(c,x,y,w,h,rad,on,dep,border){
  rrect(c,x-w+5,top+5,2*w-10,2*h-10,rad*0.7,'rgba(0,0,0,0)',0);c.lineWidth=2.5;c.strokeStyle='rgba(255,255,255,.55)';c.stroke();
  if(border){c.lineWidth=3.5;c.strokeStyle=border;rrect(c,x-w-3,top-3,2*w+6,2*h+6,rad+2,'rgba(0,0,0,0)',0);c.stroke();}
  return top;}
-function drawFlipBtn(c,b,on,edit){
- const s=b.r,x=b.x,y=b.y;c.save();c.globalAlpha=edit?1:0.92;
- c.beginPath();c.arc(x,y,s,0,7);c.fillStyle=on?'rgba(70,76,100,.9)':'rgba(30,32,46,.72)';c.fill();c.lineWidth=5;c.strokeStyle=G&&G.mode==='pvp'?PCOL[b.p]:'#e6e9f2';c.stroke();
- c.lineWidth=2;c.strokeStyle=INK;c.beginPath();c.arc(x,y,s+3,0,7);c.stroke();
- const k=s*0.42;c.save();c.translate(x,y);c.rotate(on?performance.now()/150:-0.25);
- rrect(c,-k*0.9,-k*0.35,k*1.8,k*0.55,k*0.15,'#ffffff',2);rrect(c,-k*0.3,-k*0.62,k*0.8,k*0.32,k*0.1,'#ffffff',2);circ(c,-k*0.55,k*0.28,k*0.26,'#ffffff',2);circ(c,k*0.55,k*0.28,k*0.26,'#ffffff',2);c.restore();
- c.lineWidth=s*0.12;c.strokeStyle='#ffffff';c.lineCap='round';
- c.beginPath();c.arc(x,y,s*0.72,-2.6,-1.2);c.stroke();c.beginPath();c.arc(x,y,s*0.72,0.55,1.95);c.stroke();
- poly(c,[[x+Math.cos(-1.2)*s*0.72+s*0.14,y+Math.sin(-1.2)*s*0.72],[x+Math.cos(-1.2)*s*0.72-s*0.12,y+Math.sin(-1.2)*s*0.72-s*0.16],[x+Math.cos(-1.2)*s*0.72-s*0.1,y+Math.sin(-1.2)*s*0.72+s*0.16]],'#ffffff',0);
- poly(c,[[x+Math.cos(1.95)*s*0.72-s*0.14,y+Math.sin(1.95)*s*0.72],[x+Math.cos(1.95)*s*0.72+s*0.12,y+Math.sin(1.95)*s*0.72+s*0.16],[x+Math.cos(1.95)*s*0.72+s*0.1,y+Math.sin(1.95)*s*0.72-s*0.16]],'#ffffff',0);
- if(edit){c.setLineDash([8,6]);c.lineWidth=3;c.strokeStyle='#fff';c.strokeRect(x-s-8,y-s-8,2*s+16,2*s+16);c.setLineDash([]);edLab(c,b,'наклон');}
- c.restore();}
 function drawBoostBtn(c,b,on,edit){const s=b.r,x=b.x,y=b.y,car=G&&G.cars?G.cars[b.p]:null,n=car?car.nitro:1;
  c.save();const top=steelBox(c,x,y,s,s,s*0.3,on,btnDep(b),(G&&G.mode==='pvp')||edit?PCOL[b.p]:null);const cy=top+s;
  c.beginPath();c.arc(x,cy,s*0.78,-Math.PI/2,-Math.PI/2+Math.PI*2*n);c.lineWidth=Math.max(4,s*0.12);c.strokeStyle=n>0.3?'#59d7ff':'#ff5a4a';c.stroke();
@@ -2695,7 +2685,7 @@ function makeLogo(cnv){
  return cnv;}
 /* ----- главное меню ----- */
 const DIFF_NAMES=['ЛЁГКИЙ','СРЕДНИЙ','СЛОЖНЫЙ'];
-function drawAvatar(){const cnv=$('avatar'),c=cnv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,40,40);drawHead(c,20,22,13,PCOL[0],false,SAVE.look[0].d);}
+function drawAvatar(){const cnv=$('avatar'),c=cnv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,144,144);drawHeadUI(c,72,76,48,PCOL[0],false,SAVE.look[0].d,SAVE.look[0].a);}
 function questReady(){return QUESTS.some(q=>(SAVE.stats[q.stat]||0)>=qTarget(q));}
 function refreshMain(){
  $('mcoins').textContent=fmt(SAVE.coins);$('mgems').textContent=fmt(SAVE.gems);$('mLvl').textContent=SAVE.lvl;$('mXp').style.width=Math.round(100*SAVE.xp/xpNeed(SAVE.lvl))+'%';

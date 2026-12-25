@@ -350,14 +350,13 @@ window.FH_uiApply();
 function disc(c,b,on,foot,st){const s=b.r,dep=btnDep(b),top=b.y+(on?dep*0.7:0);c.beginPath();c.arc(b.x,b.y+dep,s,0,7);c.fillStyle=foot;c.fill();c.lineWidth=4;c.strokeStyle=INK;c.stroke();
  c.beginPath();c.arc(b.x,top,s,0,7);c.fillStyle=lgrad(c,top-s,top+s,st);c.fill();c.stroke();return top;}
 function icon(c,im,x,y,box,rot){const w=im.naturalWidth||im.width||1,h=im.naturalHeight||im.height||1,k=box/Math.max(w,h);c.save();c.translate(x,y);if(rot)c.rotate(rot);c.drawImage(im,-w*k/2,-h*k/2,w*k,h*k);c.restore();}
-const okI=im=>im&&(im.naturalWidth||im.width)>0,flipI=new Image();flipI.src='assets/icons/i_flip.png';
+const okI=im=>im&&(im.naturalWidth||im.width)>0;
 function editBox(c,b,t){const s=b.r;c.save();c.setLineDash([8,6]);c.lineWidth=3;c.strokeStyle='#fff';c.strokeRect(b.x-s-8,b.y-s-8,2*s+16,2*s+btnDep(b)+16);c.setLineDash([]);edLab(c,b,t);c.restore();}
 const _d=drawBtn3D;drawBtn3D=function(c,b,on,edit){const s=b.r,car=G&&G.cars?G.cars[b.p]:null;
  if(b.boost&&okI(IMG.ui_nitro)){const n=car?car.nitro:1,e=n<=0.03;c.save();const top=disc(c,b,on,'#0b3a5a',[[0,e?'#9a9aa8':'#a8ecff'],[0.55,e?'#7a7a88':'#3fb4ee'],[0.56,e?'#6a6a78':'#2a9ade'],[1,e?'#585866':'#1668a8']]);
   // запас нитро — дуга по краю
   c.lineWidth=Math.max(4,s*0.13);c.strokeStyle='rgba(8,20,40,.55)';c.beginPath();c.arc(b.x,top,s*0.83,0,7);c.stroke();c.strokeStyle=n>0.3?'#f4fdff':'#ff5a4a';c.beginPath();c.arc(b.x,top,s*0.83,-Math.PI/2,-Math.PI/2+Math.PI*2*n);c.stroke();
   if(e)c.globalAlpha=0.6;icon(c,IMG.ui_nitro,b.x,top,s*1.3);c.restore();if(edit)editBox(c,b,'нитро');ring(c,b,top,edit);return;}
- if(b.flip&&okI(flipI)){c.save();const top=disc(c,b,on,'#4a2208',[[0,'#ffc79a'],[0.55,'#f08a45'],[0.56,'#dd7028'],[1,'#a84a12']]);icon(c,flipI,b.x,top,s*1.55,on?performance.now()/180:0);c.restore();if(edit)editBox(c,b,'наклон');ring(c,b,top,edit);return;}
  return _d(c,b,on,edit);};
 // «вдвоём»: цветной ободок игрока, как у стрелок
 function ring(c,b,top,edit){if(!((G&&G.mode==='pvp')||edit))return;c.save();c.beginPath();c.arc(b.x,top,b.r+4,0,7);c.lineWidth=3.5;c.strokeStyle=PCOL[b.p];c.stroke();c.restore();}

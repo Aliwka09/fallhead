@@ -77,9 +77,9 @@ window.W2use=function(car,g,cd){const o=W2DEF[g];if(!o||!o.act)return false;cons
  return true;};
 function w2rail(car){const foe=w2foe(car),[dx,dy]=window.FHW&&car.d.sprite?FHW.aim(car,'rail'):w2fwd(car),[sx,sy]=w2muzzle(car,'rail');let best=1600,bq=null;
  if(!foe.dead)for(const q of w2circles(foe)){const t=(q.x-sx)*dx+(q.y-sy)*dy;if(t<0||t>best)continue;if(Math.hypot(q.x-(sx+dx*t),q.y-(sy+dy*t))<q.c.r+6){best=t;bq=q;}}
- const ex=sx+dx*best,ey=sy+dy*best;w2E().push({k:'beam',x0:sx,y0:sy,x1:ex,y1:ey,t:0.3});SFX.cannon();SFX.zap();G.shake=Math.max(G.shake,10);car.vx-=dx*260;car.vy-=dy*260;
+ const ex=sx+dx*best,ey=sy+dy*best;w2E().push({k:'beam',o:car.idx,x0:sx,y0:sy,x1:ex,y1:ey,t:0.3});SFX.cannon();SFX.zap();G.shake=Math.max(G.shake,10);car.vx-=dx*260;car.vy-=dy*260;
  if(!bq)return;
- if(foe.mirror&&foe.mirrorN>0){foe.mirrorT=0.5;foe.mirrorN--;const [hx,hy]=defToWorld(car,car.d.head[0],car.d.head[1]);w2E().push({k:'beam',x0:ex,y0:ey,x1:hx,y1:hy,t:0.3});car.vx-=dx*900*car.invM;damage(car,0.15,hx,hy,'cut');if(Math.random()<0.5)hit(car);G.texts.push({x:ex,y:ey-60,s:'ОТРАЖЕНО!',col:'#9fe2ff',life:1});
+ if(foe.mirror&&foe.mirrorN>0){foe.mirrorT=0.5;foe.mirrorN--;const [hx,hy]=defToWorld(car,car.d.head[0],car.d.head[1]);w2E().push({k:'beam',o:car.idx+2,x0:ex,y0:ey,x1:hx,y1:hy,t:0.3});car.vx-=dx*900*car.invM;damage(car,0.15,hx,hy,'cut');if(Math.random()<0.5)hit(car);G.texts.push({x:ex,y:ey-60,s:'ОТРАЖЕНО!',col:'#9fe2ff',life:1});
   if(foe.mirrorN<=0){foe.mirror=false;SFX.glass();G.texts.push({x:foe.x,y:foe.y-110,s:'ОТРАЖАТЕЛЬ СЛОМАН!',col:'#ff9f9f',life:1.3});}return;}
  if(bq.c.t==='head')hit(foe);damage(foe,0.16,ex,ey,'dent');foe.vx+=dx*1100*foe.invM;foe.vy+=dy*1100*foe.invM-200;foe.w+=rnd(-2,2);burst(ex,ey,24,'#8fd8ff',480,6,0.5);}
 /* шаг симуляции */
@@ -149,10 +149,14 @@ window.W2car=function(c,car,t){const FW=window.FHW&&car.d.sprite,g=car.gadget,o=
   for(let i=0;i<3;i++){const x=x0+(x1-x0)*(0.2+i*0.3);rrect(c,x-16,cy-8,32,20,4,'#6b7180',2.5);c.fillStyle='#aeb4c4';c.fillRect(x-12,cy-5,24,4);circ(c,x-11,cy+8,1.8,'#2c2f3c',0);circ(c,x+11,cy+8,1.8,'#2c2f3c',0);}c.restore();}
  if(car.empT>0&&Math.random()<0.5){c.strokeStyle='#9fe2ff';c.lineWidth=2;const x=rnd(-50,50);c.beginPath();c.moveTo(x,-40);c.lineTo(x+rnd(-10,10),-20);c.lineTo(x+rnd(-10,10),0);c.stroke();}
 };
+/* луч рельсотрона у гостя: предсказание пересчитывается с каждым снимком, и луч то пропадал, то появлялся. Показался — рисуем его ровно 0,3 с */
+const BMS={};function beamSeen(e){const n=performance.now(),b=BMS[e.o];if(!b||n-b.at>900||n<b.at)BMS[e.o]={at:n-(0.3-e.t)*1000,e};}
+function beamDraw(c,e,k){c.save();c.globalAlpha=Math.min(1,k);c.strokeStyle='#8fd8ff';c.lineWidth=14;c.lineCap='round';c.beginPath();c.moveTo(e.x0,e.y0);c.lineTo(e.x1,e.y1);c.stroke();c.strokeStyle='#ffffff';c.lineWidth=5;c.stroke();c.restore();}
 /* мировые эффекты */
-window.W2world=function(c,t){if(!G||!G.w2)return;
+window.W2world=function(c,t){if(!G||!G.w2)return;const GST=G.net&&G.net.role==='guest';
  for(const car of G.cars)if(car.gadget==='flail'&&car.fl&&!car.dead){const F=car.fl,[ax,ay]=w2pt(car,'flail',126,50,6,4);c.strokeStyle='#3a3f4d';c.lineWidth=6;c.setLineDash([7,4]);c.beginPath();c.moveTo(ax,ay);c.lineTo(F.x,F.y);c.stroke();c.setLineDash([]);
   if(IMG.w_flail){c.save();c.translate(F.x,F.y);c.rotate(Math.atan2(F.vy,F.vx));c.drawImage(IMG.w_flail,-22,-22,44,44);c.restore();}else{circ(c,F.x,F.y,15,'#4a4f5c',3);for(let i=0;i<8;i++){const a=i*0.785;line(c,[[F.x+Math.cos(a)*14,F.y+Math.sin(a)*14],[F.x+Math.cos(a)*22,F.y+Math.sin(a)*22]],'#cfd5df',4);}}}
+ if(GST){for(const e of G.w2)if(e.k==='beam')beamSeen(e);for(const k in BMS){const b=BMS[k],a=(performance.now()-b.at)/300;if(a<1)beamDraw(c,b.e,1-a);}}
  for(const e of G.w2){
   if(e.wt>0)continue;
   if(e.k==='snw'||e.k==='icl'||e.k==='fw'){const im=IMG[e.k==='snw'?'pj_snow':e.k==='icl'?'pj_ice':'pj_fw'+(e.n%3)];if(im){const w=e.k==='snw'?26:e.k==='icl'?46:44,h=w*im.height/im.width;c.save();c.translate(e.x,e.y);c.rotate(e.k==='snw'?t*9:Math.atan2(e.vy,e.vx));if(e.k==='fw')circ(c,-w/2-3,0,5+Math.random()*3,'#ffe28a',0);c.drawImage(im,-w/2,-h/2,w,h);c.restore();}else circ(c,e.x,e.y,9,'#e6f4ff',3);}
@@ -162,7 +166,7 @@ window.W2world=function(c,t){if(!G||!G.w2)return;
   else if(e.k==='stk'){const bl=Math.floor(t*(e.fuse<0.8?14:6))%2;circ(c,e.x,e.y,12,bl?'#a6ff4d':'#4fc21a',3);circ(c,e.x-4,e.y-4,3,'rgba(255,255,255,.6)',0);}
   else if(e.k==='oil'){c.save();c.globalAlpha=Math.min(1,e.life);c.fillStyle='#1a1610';c.beginPath();c.ellipse(e.x,e.y+2,e.w/2,9,0,0,7);c.fill();c.fillStyle='rgba(120,90,200,.35)';c.beginPath();c.ellipse(e.x-20,e.y,e.w/5,3,0,0,7);c.fill();c.restore();}
   else if(e.k==='arc'){const own=G.cars[e.o],foe=G.cars[1-e.o];const m=w2muzzle(own,'tesla');const [x1,y1]=e.miss||[foe.x,foe.y];c.save();c.strokeStyle='#e6f7ff';c.lineWidth=4;c.shadowColor='#59d7ff';c.shadowBlur=14;c.beginPath();c.moveTo(m[0],m[1]);for(let i=1;i<=8;i++){const k=i/8;c.lineTo(m[0]+(x1-m[0])*k+(i<8?rnd(-18,18):0),m[1]+(y1-m[1])*k+(i<8?rnd(-18,18):0));}c.stroke();c.restore();}
-  else if(e.k==='beam'){c.save();c.globalAlpha=e.t/0.3;c.strokeStyle='#8fd8ff';c.lineWidth=14;c.lineCap='round';c.beginPath();c.moveTo(e.x0,e.y0);c.lineTo(e.x1,e.y1);c.stroke();c.strokeStyle='#ffffff';c.lineWidth=5;c.stroke();c.restore();}
+  else if(e.k==='beam'){if(!GST)beamDraw(c,e,e.t/0.3);}
   else if(e.k==='ring'){c.beginPath();c.arc(e.x,e.y,e.r,0,7);c.lineWidth=6;c.strokeStyle='rgba(150,220,255,'+(e.life/0.5)+')';c.stroke();}
   else if(e.k==='anvil'||e.k==='strike'){if(e.warn>0){if(Math.floor(t*10)%2){const gy=e.k==='strike'?(e.gy||800):(G.cars[e.tg]?G.cars[e.tg].y:800);c.save();c.strokeStyle='#ff3b30';c.lineWidth=5;c.beginPath();c.arc(e.x,gy,34,0,7);c.stroke();c.beginPath();c.moveTo(e.x-48,gy);c.lineTo(e.x+48,gy);c.moveTo(e.x,gy-48);c.lineTo(e.x,gy+48);c.stroke();c.restore();}}
    else if(e.k==='anvil')fallDraw(c,e,t);

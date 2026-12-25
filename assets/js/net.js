@@ -83,10 +83,14 @@ function rtcBack(){NET.rc=0;NET.away=false;NET.lastRx=performance.now();NET.ack=
  if(NET.role==='host'){if(G&&G.net){netSend(startMsg());netSend({t:'pause',v:paused});}else{netSend({t:'lobby'});if($('wGone'))netLobby();}}else if($('wGone'))netGuestWait();}
 /* версия игры: если у друга осталась открытой старая страница, управление и физика не совпадут — обновляем её сами */
 const FH_V=(()=>{const s=document.querySelector('script[src*="net.js"]'),m=s&&/v=(\d+)/.exec(s.src);return m?m[1]:'';})();window.FH_V=FH_V;
+let verRe='';
 function verCheck(m){if(!FH_V||NET.rc||(G&&G.net))return;if(!m.v){toast('У друга старая версия — пусть закроет вкладку и откроет игру заново');return;}if(m.v===FH_V)return;
- if(m.v<FH_V){toast('Игра у друга обновляется…');return;}
- let was='';try{was=sessionStorage.getItem('fh_up')||'';sessionStorage.setItem('fh_up',m.v);}catch(e){}if(was===m.v)return; // уже пробовали — не зацикливаемся
- toast('Вышла новая версия — обновляю…');const g=NET.role==='guest',c=NET.code;try{save();}catch(e){}setTimeout(()=>{location.href=location.origin+location.pathname+(g&&c?'?join='+c:'');},900);}
+ if(m.v<FH_V){toast('Игра у друга обновляется…');
+  if(NET.role==='guest'&&verRe!==m.v){verRe=m.v;const c=NET.code; // хозяин перезагрузится и откроет комнату с тем же кодом — сами заходим обратно (один раз)
+   setTimeout(()=>{if((G&&G.net)||NET.on||$('menu').classList.contains('hide'))return;openWifi();$('wJoin').click();const i=$('wCodeIn');if(i)i.value=c;joinCode(c,{wait:60});},3500);}
+  return;}
+ let was='';try{was=sessionStorage.getItem('fh_up')||'';sessionStorage.setItem('fh_up',m.v);}catch(e){return;}if(was===m.v)return; // уже пробовали — не зацикливаемся
+ toast('Вышла новая версия — обновляю…');const g=NET.role==='guest',c=NET.code;try{save();}catch(e){}setTimeout(()=>{if(G&&G.net){try{sessionStorage.removeItem('fh_up');}catch(e){}return;}/* друг успел начать бой — не выдёргиваем, обновимся в следующий раз */if(!g&&c)try{sessionStorage.setItem('fh_host',c);}catch(e){}location.href=location.origin+location.pathname+(g&&c?'?join='+c:'');},900);}
 function helloMsg(){const o={t:'hello',v:FH_V,name:myName(),type:SEL.cars[0],lo:playerLoadout(SEL.cars[0],0)};if(NET.role==='host')o.sid=NET.sid;return o;}
 function startMsg(){return{t:'start',m:NET.m,arena:Object.keys(ARENAS).find(k=>ARENAS[k]===G.A),names:G.names};}
 
@@ -131,7 +135,7 @@ function openWifi(){SFX.click();netClose(true);netShut();NET.role=null;
  $('wHost').onclick=wifiHost;$('wJoin').onclick=wifiJoin;}
 
 /* ---- хозяин ---- */
-function newCode(){return String(1000+Math.floor(Math.random()*9000));}
+function newCode(){const p=window.FH_preCode;window.FH_preCode=null;if(p)return p;return String(1000+Math.floor(Math.random()*9000));}
 async function wifiHost(){SFX.click();netShut();netReset();NET.role='host';const code=NET.code=newCode();const B=AB();
  wifiPop('<div class="wsub">Твой код игры:</div><div class="wcodeBig" id="wCode">'+code.split('').map(d=>'<i>'+d+'</i>').join('')+'</div>'+
   '<div class="wstat" id="wLan">'+(B?'📶 Wi-Fi / точка доступа: <b>ждём друга…</b>':'')+'</div>'+

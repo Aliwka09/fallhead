@@ -1,6 +1,6 @@
 /* FALL HEAD — футбол как в Head Ball 2: суперсилы, бонусы сверху, болельщики, прожекторы, иконки ChatGPT */
 (function(){
-const IC={};['left','right','jump','flip','nitro','freeze','biggoal','fire','magnet','wall','mgun','rlaunch','hammer','saw','cannon','bolt','ram','wings','spring','drill','mines','flame','laser','shotgun','tesla','cryo','harpoon','oil','sticky','shieldgen','glove','flail','snowgun','icer','caneh','salute'].forEach(k=>{const i=new Image();i.src='assets/icons/i_'+k+'.png';IC[k]=i;});
+const IC={};['left','right','jump','nitro','freeze','biggoal','fire','magnet','wall','mgun','rlaunch','hammer','saw','cannon','bolt','ram','wings','spring','drill','mines','flame','laser','shotgun','tesla','cryo','harpoon','oil','sticky','shieldgen','glove','flail','snowgun','icer','caneh','salute'].forEach(k=>{const i=new Image();i.src='assets/icons/i_'+k+'.png';IC[k]=i;});
 const FX={};['ice','shard1','shard2','shard3','puddle','fans0','fans1'].forEach(k=>{const i=new Image();i.src='assets/fx/'+k+'.png';FX[k]=i;});
 const ok=im=>im&&im.complete&&im.naturalWidth;
 window.FH_IC=IC;
@@ -113,12 +113,9 @@ const _db=drawBtn3D;drawBtn3D=function(c,b,on,edit){
   const im=IC[P.ic];if(ok(im)){const w=s*1.35,h=w*im.naturalHeight/im.naturalWidth;if(used)c.filter='grayscale(1)';c.drawImage(im,b.x-w/2,top-h/2,w,h);c.filter='none';}
   if(!used&&!edit){const k=(performance.now()/800)%1;c.globalAlpha=1-k;c.beginPath();c.arc(b.x,top,s+k*12,0,7);c.lineWidth=3;c.strokeStyle=P.c;c.stroke();}c.restore();return;}
  if(b.jump&&ok(IC.jump)){const s=b.r,dep=btnDep(b),top=b.y+(on?dep*0.7:0);c.save();c.beginPath();c.arc(b.x,b.y+dep,s,0,7);c.fillStyle='#123a1a';c.fill();c.lineWidth=4;c.strokeStyle=INK;c.stroke();c.beginPath();c.arc(b.x,top,s,0,7);c.fillStyle=lgrad(c,top-s,top+s,[[0,'#b6ff8a'],[1,'#2f9e3a']]);c.fill();c.lineWidth=4;c.strokeStyle=INK;c.stroke();const w=s*1.05,h=w*IC.jump.naturalHeight/IC.jump.naturalWidth;c.drawImage(IC.jump,b.x-w/2,top-h/2,w,h);c.restore();return;}
- if(!b.tur&&!b.perkB&&!b.boost&&!b.act&&!b.flip&&!b.jump&&b.d&&ok(IC.left)){const s=b.r,x=b.x,y=b.y,col=PCOL[b.p],w=s,h=s,dep=btnDep(b),rad=s*0.3;c.save();c.globalAlpha=edit?1:(on?1:0.93);
+ if(!b.tur&&!b.perkB&&!b.boost&&!b.act&&!b.jump&&b.d&&ok(IC.left)){const s=b.r,x=b.x,y=b.y,col=PCOL[b.p],w=s,h=s,dep=btnDep(b),rad=s*0.3;c.save();c.globalAlpha=edit?1:(on?1:0.93);
   const top=steelBox(c,x,y,w,h,rad,on,dep,(G&&G.mode==='pvp')||edit?col:null);const im=b.d<0?IC.left:IC.right,iw=w*1.45,ih=iw*im.naturalHeight/im.naturalWidth;c.drawImage(im,x-iw/2,top+h-ih/2,iw,ih);
   if(edit){c.setLineDash([8,6]);c.lineWidth=3;c.strokeStyle='#fff';c.strokeRect(x-w-8,y-h-8,2*w+16,2*h+dep+16);c.setLineDash([]);txt(c,'И'+(b.p+1),x,y-h-22,16,col,'center',4);}c.restore();return;}
- if(b.flip&&ok(IC.flip)){const s=b.r,x=b.x,dep=btnDep(b),y=b.y+(on?dep*0.7:0);c.save();c.globalAlpha=edit?1:0.95;c.beginPath();c.arc(x,b.y+dep,s,0,7);c.fillStyle='#14151f';c.fill();c.lineWidth=4;c.strokeStyle=INK;c.stroke();c.beginPath();c.arc(x,y,s,0,7);c.fillStyle=on?'#464c64':'#262838';c.fill();c.stroke();c.lineWidth=Math.max(3,s*0.12);c.strokeStyle=G&&G.mode==='pvp'?PCOL[b.p]:'#e6e9f2';c.beginPath();c.arc(x,y,s-2-c.lineWidth/2,0,7);c.stroke();
-  c.translate(x,y);if(on)c.rotate(performance.now()/180);const w=s*1.45,h=w*IC.flip.naturalHeight/IC.flip.naturalWidth;c.drawImage(IC.flip,-w/2,-h/2,w,h);c.restore();
-  if(edit){c.save();c.setLineDash([8,6]);c.lineWidth=3;c.strokeStyle='#fff';c.strokeRect(x-s-8,y-s-8,2*s+16,2*s+16);c.setLineDash([]);edLab(c,b,'наклон');c.restore();}return;}
  return _db(c,b,on,edit);};
 /* иконки оружия на кнопке удара */
 const GI={hammer:'hammer',saw:'saw',cannon:'cannon',booster:'bolt',rocketl:'rlaunch',magnet:'magnet',tesla:'tesla',cryo:'cryo',flame:'flame',ram:'ram',wings:'wings',spring:'spring',drill:'drill',mines:'mines',laser:'laser',shotgun:'shotgun',harpoon:'harpoon',oil:'oil',sticky:'sticky',shieldgen:'shieldgen',glove:'glove',flail:'flail',snowgun:'snowgun',icer:'icer',caneh:'caneh',salute:'salute',emp:'bolt',rail:'laser',jet:'fire'};

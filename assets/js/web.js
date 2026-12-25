@@ -39,6 +39,10 @@ if(J.length===4){const go=()=>{const boot=document.getElementById('boot');if(boo
   openWifi();setTimeout(()=>{try{$('wJoin').click();setTimeout(()=>{const i=$('wCodeIn');if(i){i.value=J;}joinCode(J,{wait:60});},300);}catch(e){}},250);};
  setTimeout(go,600);}
 
+/* хозяин комнаты обновился до новой версии — сразу открываем комнату с тем же кодом */
+{let c='';try{c=sessionStorage.getItem('fh_host')||'';sessionStorage.removeItem('fh_host');}catch(e){}
+ if(/^\d{4}$/.test(c)&&J.length!==4){const go=()=>{const b=document.getElementById('boot');if(b&&b.parentNode){setTimeout(go,300);return;}if($('menu').classList.contains('hide')||(window.NET&&NET.role))return;openWifi();window.FH_preCode=c;$('wHost').click();toast('Игра обновлена ✔ Ждём друга');};setTimeout(go,500);}}
+
 /* ---- iPhone / сайт на весь экран ---- */
 if(IS_WEB){
  const st=document.createElement('style');st.textContent=`
