@@ -1359,7 +1359,7 @@ function staticContact(car,c,wx,wy,nx,ny,pen){
   car.grounded++;if(ny<car.gny)car.gny=ny;
   if(car.inp){const sp=Math.hypot(car.vx,car.vy);if(sp>250){const df=Math.min(1,(sp-250)/700)*1100*STEP/Math.max(1,car.d.wheels.length);car.vx-=nx*df;car.vy-=ny*df;}} // прижимная сила: колёса держатся за стены и трамплины
   const d=car.inp;
-  if(d!==0){const R=Math.cos(car.a)*tx+Math.sin(car.a)*ty;const rv=d*car.f<0?0.72:1;const target=0.92*FEEL.v*(G.A.slow||1)*d*car.d.speed*car.spd*hpF(car)*(car.nOn?FEEL.nv:1)*(car.frozenT>0?0.35:1)*R*rv;jt=-(vt-target)/kt;mx=Math.min(car.d.mu*car.grip*surfMu(cpx,car)*j*(Math.abs(vt)<550?3.0:2.6)*(car.frozenT>0?0.25:1),(car.d.acc||1.15)*2950*FEEL.a*rv*(0.5+0.5*Math.min(1,Math.abs(vt)/650))*car.m*STEP*0.5*car.spd*(car.accU||1)*hpF(car))*(1+1.5*(car.stA||0));xm=ny>-0.75?0:d*vt*R<-40?2:Math.abs(vt)<320?(d*car.f>0?1.1:0.7):0;}
+  if(d!==0){const R=Math.cos(car.a)*tx+Math.sin(car.a)*ty;const rv=d*car.f<0?0.72:1;const target=0.92*FEEL.v*(G.A.slow||1)*d*car.d.speed*car.spd*hpF(car)*(car.nOn?FEEL.nv:1)*(car.frozenT>0?0.35:1)*R*rv;jt=-(vt-target)/kt;mx=Math.min(car.d.mu*car.grip*surfMu(cpx,car)*j*(Math.abs(vt)<550?3.0:2.6)*(car.frozenT>0?0.25:1),(car.d.acc||1.15)*2950*FEEL.a*rv*(0.5+0.5*Math.min(1,Math.abs(vt)/650))*car.m*STEP*0.5*car.spd*(car.accU||1)*hpF(car))*(1+1.5*(car.stA||0));xm=ny>-0.75?0:d*vt*R<-40?1.6:Math.abs(vt)<320?(d*car.f>0?1.1:0.7):0;}
   else{jt=-vt/kt;mx=0.06*j;}
  }else{jt=-vt/kt;mx=0.55*surfMu(cpx,car)*j*(1-0.85*(car.stA||0));}
  const jw=jt;jt=clamp(jt,-mx,mx);
@@ -1728,12 +1728,12 @@ function step(dt){
    if(inp&&inp!==car.inP&&car.touch>0&&(car.grounded===0||Math.abs(normA(car.a))>2.2)&&Math.abs(normA(car.a))>1.45&&Math.hypot(car.vx,car.vy)<260&&!(car.hopCd>0)&&G.state==='play'){const ang=normA(car.a);car.vy=Math.min(car.vy,-300);car.upD=-Math.sign(ang)||1;car.hopCd=0.9;car.inT=0;car.upT=1.1;car.upI=inp;
     const [bx,by]=defToWorld(car,0,-10);burst(bx,by,8,'#d9c9a8',200,5,0.35);}
    // НИТРО
-   if(car.boost&&car.nitro>0.03&&G.state==='play'){car.nitro=Math.max(0,car.nitro-dt/(1.7*car.d.nitro**0.5));const T=1900*FEEL.n*Math.min(1.35,car.d.nitro)*(car.pKind==='nitro'?1.5:1)*clamp((1020-(car.vx*Math.cos(car.a)+car.vy*Math.sin(car.a))*car.f)/380,0,1); /* на большой скорости нитро уже не разгоняет */
+   if(car.boost&&car.nitro>0.03&&G.state==='play'){car.nitro=Math.max(0,car.nitro-dt/(1.7*car.d.nitro**0.5));car.nq=Math.min(1,(car.nq||0)+dt*3.5);/* тяга нарастает плавно, без пинка */const T=(0.4+0.6*car.nq)*1900*FEEL.n*Math.min(1.35,car.d.nitro)*(car.pKind==='nitro'?1.5:1)*clamp((1020-(car.vx*Math.cos(car.a)+car.vy*Math.sin(car.a))*car.f)/380,0,1); /* на большой скорости нитро уже не разгоняет */
     car.vx+=Math.cos(car.a)*car.f*T*dt;car.vy+=Math.sin(car.a)*car.f*T*dt;car.nOn=true;car.flame+=dt;
     if(car.flame>0.016){car.flame=0;const rear=Math.min(...car.d.body.map(b=>b[0]-b[2]));const [fx,fy]=defToWorld(car,rear-6,0);
      G.parts.push({x:fx,y:fy,vx:-Math.cos(car.a)*car.f*rnd(250,480)+rnd(-40,40),vy:-Math.sin(car.a)*car.f*rnd(250,480)+rnd(-40,40),life:0.3,max:0.3,col:pickR(['#7fe3ff','#ffffff','#ffd23f','#ff6a2b']),size:rnd(5,10),grav:-150});}
     if(Math.random()<0.08)noise(0.12,0.08,2400);}
-   else{car.nOn=false;if(!car.boost)car.nitro=Math.min(1,car.nitro+dt*(car.nitroU||1)/5.5);}
+   else{car.nOn=false;if(car.nq>0)car.nq=Math.max(0,car.nq-dt*5);if(!car.boost)car.nitro=Math.min(1,car.nitro+dt*(car.nitroU||1)/5.5);}
    // дым и огонь от повреждений
    if(car.dmg>0.55&&Math.random()<(car.dmg-0.4)*0.5){const [sx,sy]=defToWorld(car,rnd(-40,40),-20);G.parts.push({x:sx,y:sy,vx:rnd(-20,20),vy:rnd(-90,-40),life:0.9,max:0.9,col:pickR(['#555','#6e6e6e','#3d3d3d']),size:rnd(7,13),grav:-40});}
    if(car.burn>0.45&&Math.random()<car.burn*0.45){const [sx,sy]=defToWorld(car,rnd(-50,50),rnd(-25,5));G.parts.push({x:sx,y:sy,vx:rnd(-20,20),vy:rnd(-140,-60),life:0.4,max:0.4,col:pickR(['#ff6a2b','#ffd23f','#ff3b30']),size:rnd(5,10),grav:-200});}
