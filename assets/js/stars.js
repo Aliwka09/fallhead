@@ -11,8 +11,9 @@ const slot=(p,i)=>[p?1600-20-128-i*step():20+128+i*step(),74];
 window.STARrow=function(c,p){const N=G.winScore||WIN_SCORE,w=who(),u=G.koT-OUT0-HOLD-FLY,sc=G.score[p],n=w===p&&u<0?sc-1:sc;
  for(let i=0;i<N;i++){const [x,y]=slot(p,i),on=i<n;let s=50;if(on&&w===p&&i===sc-1)s*=1+.7*Math.exp(-u*7)*Math.abs(Math.cos(u*13));
   if(!star(c,on?(p?'r':'b'):'e',x,y,s))crown(c,x,y,19,on);}};
-let rung='';
+let rung='',up='';
 window.STARbig=function(c,t){const w=who();if(w<0&&!(G.state==='ko'&&G.banner&&G.banner.col!=='#ffffff'&&G.banner.col!=='#fff'))return;const u=G.koT-OUT0;if(u<0)return;const k=w<0?'y':w?'r':'b',id=(G.netM||0)+'|'+G.round+'|'+G.score.join();
+ if(up!==id){up=id;if(u<.6&&window.SFX&&SFX.starUp)SFX.starUp();}
  // веер маленьких звёзд из центра
  for(let i=0;i<16;i++){const a=i*2.4,d=80+u*(430+(i*97)%330)*Math.max(.35,1-u*.25),z=(30+(i*13)%34)*Math.max(0,1-u*.7);if(z>3)star(c,k,800+Math.cos(a)*d*1.35,400+Math.sin(a)*d*.8+u*u*60,2*z,a+u*4);}
  const pop=u<.2?1.3*Math.sin(u/.2*Math.PI/2):1+.3*Math.exp(-(u-.2)*9),X=800,Y=315;

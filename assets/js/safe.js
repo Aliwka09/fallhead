@@ -9,7 +9,7 @@ window.FH_blank=function(o){if(!o||!o.width)return true;try{ox.clearRect(0,0,4,4
 const B=document.createElement('canvas');B.width=B.height=300;const lit=()=>{const x=B.getContext('2d');x.fillStyle='#40ff80';x.fillRect(0,0,300,300);};lit();
 let n=0,at=0;
 function drop(why){n++;at=performance.now();window.FH_lost=n;const e=o=>{if(o&&o.width&&o.getContext)o.width=o.height=0;};
- try{bgFree();}catch(x){}try{hatDrop();}catch(x){}
+ try{bgFree();}catch(x){}try{[...HATC.keys()].forEach(k=>hatDrop(k));}catch(x){}
  for(const M of [FADES,SEAMS,GLOWS])for(const k in M){e(M[k]);delete M[k];}for(const k in BGP){e(BGP[k].cv);delete BGP[k];}for(const k in THUMBS)delete THUMBS[k];
  e(ARC.cv);ARC.cv=null;ARC.arena=null;(window.FH_drops||[]).forEach(f=>{try{f(why);}catch(x){}});
  if(G&&G.cars)G.cars.forEach(c=>{c.dOCv=-1;});if(G&&G.arena&&G.arena.crowd)try{G.arena.crowd=buildCrowd(G.A);}catch(x){}

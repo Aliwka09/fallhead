@@ -1335,6 +1335,8 @@ function botThink(me,foe){
 }
 
 /* ---------- ФИЗИКА ---------- */
+/* характер езды: v — предельная скорость, a — разгон, n — тяга нитро, nv — прибавка скорости с нитро, w — скорость наклона в воздухе, wg — плавность наклона, b — баланс на задних колёсах. Меньше — тяжелее и спокойнее */
+const FEEL=window.FEEL={v:0.56,a:0.60,n:0.55,nv:1.25,w:0.78,wg:0.8,b:0.8};
 function closest(px,py,s){const dx=s.bx-s.ax,dy=s.by-s.ay;let t=((px-s.ax)*dx+(py-s.ay)*dy)/(dx*dx+dy*dy);const inside=t>0&&t<1;t=clamp(t,0,1);return [s.ax+dx*t,s.ay+dy*t,inside];}
 
 function surfMu(x,car){const A=G.A;let m=A.surf?A.surf(x):(A.mu||1);if(car&&car.d.iceGrip&&m<1)m=Math.min(1,m/0.6);return m;}
@@ -1357,7 +1359,7 @@ function staticContact(car,c,wx,wy,nx,ny,pen){
   car.grounded++;if(ny<car.gny)car.gny=ny;
   if(car.inp){const sp=Math.hypot(car.vx,car.vy);if(sp>250){const df=Math.min(1,(sp-250)/700)*1100*STEP/Math.max(1,car.d.wheels.length);car.vx-=nx*df;car.vy-=ny*df;}} // прижимная сила: колёса держатся за стены и трамплины
   const d=car.inp;
-  if(d!==0){const R=Math.cos(car.a)*tx+Math.sin(car.a)*ty;const rv=d*car.f<0?0.72:1;const target=0.92*(G.A.slow||1)*d*car.d.speed*car.spd*hpF(car)*(car.nOn?1.3:1)*(car.frozenT>0?0.35:1)*R*rv;jt=-(vt-target)/kt;mx=Math.min(car.d.mu*car.grip*surfMu(cpx,car)*j*(Math.abs(vt)<550?3.0:2.6)*(car.frozenT>0?0.25:1),(car.d.acc||1.15)*2950*rv*(0.5+0.5*Math.min(1,Math.abs(vt)/650))*car.m*STEP*0.5*car.spd*(car.accU||1)*hpF(car))*(1+1.5*(car.stA||0));xm=ny>-0.75?0:d*vt*R<-40?2:Math.abs(vt)<320?(d*car.f>0?1.1:0.7):0;}
+  if(d!==0){const R=Math.cos(car.a)*tx+Math.sin(car.a)*ty;const rv=d*car.f<0?0.72:1;const target=0.92*FEEL.v*(G.A.slow||1)*d*car.d.speed*car.spd*hpF(car)*(car.nOn?FEEL.nv:1)*(car.frozenT>0?0.35:1)*R*rv;jt=-(vt-target)/kt;mx=Math.min(car.d.mu*car.grip*surfMu(cpx,car)*j*(Math.abs(vt)<550?3.0:2.6)*(car.frozenT>0?0.25:1),(car.d.acc||1.15)*2950*FEEL.a*rv*(0.5+0.5*Math.min(1,Math.abs(vt)/650))*car.m*STEP*0.5*car.spd*(car.accU||1)*hpF(car))*(1+1.5*(car.stA||0));xm=ny>-0.75?0:d*vt*R<-40?2:Math.abs(vt)<320?(d*car.f>0?1.1:0.7):0;}
   else{jt=-vt/kt;mx=0.06*j;}
  }else{jt=-vt/kt;mx=0.55*surfMu(cpx,car)*j*(1-0.85*(car.stA||0));}
  const jw=jt;jt=clamp(jt,-mx,mx);
@@ -1691,7 +1693,7 @@ function step(dt){
      if(fw){const wt=-car.f*clamp(4.5*(tg-pt),-3.5,3.5);if(pt<tg)pivotRot(car,(wt-car.w)*Math.min(1,dt*5),-1);}
      else if(pt>0.08){const w2=-car.f*clamp(4.5*(0-pt),-3.5,3.5);car.w+=(w2-car.w)*Math.min(1,dt*6);}}
     else{ // на задних колёсах (вилли): можно балансировать — вперёд поднимает, назад опускает, плавно
-     const wt=fw?-car.f*clamp(5*(0.62-pt),-5,1.6):car.f*3.0;car.w+=(wt-car.w)*Math.min(1,dt*(fw&&pt>0.62?12:6));}}
+     const wt=fw?-car.f*FEEL.b*clamp(5*(0.62-pt),-5,1.6):car.f*3.0*FEEL.b;car.w+=(wt-car.w)*Math.min(1,dt*(fw&&pt>0.62?12:6));}}
   }
   const freeRot=car.grounded===0; // только в воздухе: на стене вращение мешало сцеплению
   car.airT=freeRot?(car.airT||0)+dt:0;
@@ -1707,8 +1709,8 @@ function step(dt){
   if(car.upT>0){car.upT-=dt;const na=normA(car.a);if(car.upT<=0&&freeRot&&inp===car.upI&&car.airT<1.4)car.upT=0.05;/* держит ту же стрелку — ровно до земли */if((!freeRot&&Math.abs(na)<1.2)||(inp&&inp!==car.upI))car.upT=0;car.w+=((Math.abs(na)>2?car.upD*5.2:clamp(-na*5,-5.2,5.2))-car.w)*Math.min(1,dt*10);} // встаём с крыши сами, куда бы игрок ни жал
   else if(freeRot){const k0=car.touch>0?1:clamp((car.airT-0.05)/0.12,0,1); // мелкая кочка — не полёт
    const boost=(car.pKind==='antigrav'?1.4:1)*(car.gadget==='wings'?1.3:1)*(car.perk==='spin'?1.35:1);
-   if(til){const wmax=(2.3+1.5*clamp((Math.min(car.inT,car.airT)-0.5)/0.6,0,1))*boost,wt=-til*wmax; // плавно: ~130° в секунду, долго держишь — до 220°
-    if(car.w*wt<0||Math.abs(car.w)<wmax)car.w+=(wt-car.w)*Math.min(1,dt*Math.min(7,car.d.air*0.45))*k0;} // уже крутит быстрее (удар, нитро) — не тормозим
+   if(til){const wmax=FEEL.w*(2.3+1.5*clamp((Math.min(car.inT,car.airT)-0.5)/0.6,0,1))*boost,wt=-til*wmax; // плавно: ~130° в секунду, долго держишь — до 220°
+    if(car.w*wt<0||Math.abs(car.w)<wmax)car.w+=(wt-car.w)*Math.min(1,dt*FEEL.wg*Math.min(7,car.d.air*0.45))*k0;} // уже крутит быстрее (удар, нитро) — не тормозим
    else car.w*=Math.exp(-(car.tiltT>0?5:Math.abs(car.w)>1.6?9:3.2)*dt)/* толчок, удар, стена — сама не раскручивается */;}
   if(car.weapon){
    car.wT-=dt;
@@ -1726,7 +1728,7 @@ function step(dt){
    if(inp&&inp!==car.inP&&car.touch>0&&(car.grounded===0||Math.abs(normA(car.a))>2.2)&&Math.abs(normA(car.a))>1.45&&Math.hypot(car.vx,car.vy)<260&&!(car.hopCd>0)&&G.state==='play'){const ang=normA(car.a);car.vy=Math.min(car.vy,-300);car.upD=-Math.sign(ang)||1;car.hopCd=0.9;car.inT=0;car.upT=1.1;car.upI=inp;
     const [bx,by]=defToWorld(car,0,-10);burst(bx,by,8,'#d9c9a8',200,5,0.35);}
    // НИТРО
-   if(car.boost&&car.nitro>0.03&&G.state==='play'){car.nitro=Math.max(0,car.nitro-dt/(1.7*car.d.nitro**0.5));const T=1900*Math.min(1.35,car.d.nitro)*(car.pKind==='nitro'?1.5:1);
+   if(car.boost&&car.nitro>0.03&&G.state==='play'){car.nitro=Math.max(0,car.nitro-dt/(1.7*car.d.nitro**0.5));const T=1900*FEEL.n*Math.min(1.35,car.d.nitro)*(car.pKind==='nitro'?1.5:1)*clamp((1020-(car.vx*Math.cos(car.a)+car.vy*Math.sin(car.a))*car.f)/380,0,1); /* на большой скорости нитро уже не разгоняет */
     car.vx+=Math.cos(car.a)*car.f*T*dt;car.vy+=Math.sin(car.a)*car.f*T*dt;car.nOn=true;car.flame+=dt;
     if(car.flame>0.016){car.flame=0;const rear=Math.min(...car.d.body.map(b=>b[0]-b[2]));const [fx,fy]=defToWorld(car,rear-6,0);
      G.parts.push({x:fx,y:fy,vx:-Math.cos(car.a)*car.f*rnd(250,480)+rnd(-40,40),vy:-Math.sin(car.a)*car.f*rnd(250,480)+rnd(-40,40),life:0.3,max:0.3,col:pickR(['#7fe3ff','#ffffff','#ffd23f','#ff6a2b']),size:rnd(5,10),grav:-150});}
@@ -1941,11 +1943,14 @@ function drawDriver(c,hx,hy,col){
 }
 function deadEyes(c,pts){c.strokeStyle=INK;c.lineWidth=2.5;pts.forEach(([ex,ey])=>{c.beginPath();c.moveTo(ex-3,ey-3);c.lineTo(ex+3,ey+3);c.moveTo(ex+3,ey-3);c.lineTo(ex-3,ey+3);c.stroke();});}
 function faceEyes(c,x,y,r,dead){const e1=[x+r*0.38,y+r*0.22],e2=[x+r*0.86,y+r*0.22];if(dead)deadEyes(c,[e1,e2]);else[e1,e2].forEach(([ex,ey])=>{circ(c,ex,ey,r*0.2,'#fff',2);circ(c,ex+1.2,ey+0.5,r*0.1,INK,0);});}
+const imgOk=im=>!!im&&(im.naturalWidth||im.width)>0;
+function putImg(c,im,x,y,w,h){if(!imgOk(im))return false;let ok=true;c.save();try{c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(im,x,y,w,h);}catch(e){ok=false;}c.restore();return ok;}
 function drawHead(c,x,y,r,col,dead,st,acc){
  st=st||'rookie';const A=acc&&ACCS[acc],hmI=A&&A.img?IMG['acc_'+acc]:null,S=r*2.5,hc=hmI&&A.seat?hatComp(st,acc):null;
- if(hc){c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';const k=S/144;c.drawImage(hc,x-S*0.5+hc.bx*k,y-S*0.55+hc.by*k,hc.bw*k,hc.bh*k);c.restore();return;}
- const him=(A&&!A.seat?hmI:null)||IMG['head_'+st]; // закрытый шлем закрывает голову целиком
- if(him){c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(him,x-S*0.5,y-S*0.55,S,S);c.restore();if(!hmI)drawAcc(c,x,y,r,acc);return;}
+ if(hc){const k=S/144;if(putImg(c,hc,x-S*0.5+hc.bx*k,y-S*0.55+hc.by*k,hc.bw*k,hc.bh*k))return;}
+ const hd=IMG['head_'+st]; // закрытый шлем закрывает голову целиком; не вышло — просто голова, не вышла и она — рисованная ниже
+ if(A&&!A.seat&&hmI&&putImg(c,hmI,x-S*0.5,y-S*0.55,S,S))return;
+ if(putImg(c,hd,x-S*0.5,y-S*0.55,S,S)){if(!hmI)drawAcc(c,x,y,r,acc);return;}
  c.beginPath();c.arc(x+2,y+3,r,0,7);c.fillStyle='rgba(0,0,0,.25)';c.fill();
  if(st==='robot'){pipe(c,[[x-2,y-r],[x-2,y-r-9]],3);circ(c,x-2,y-r-11,3.5,dead?'#555':col,2);
   rrect(c,x-r,y-r,2*r,2*r,5,lgrad(c,y-r,y+r,[[0,'#e4e8f0'],[1,'#8a90a0']]),3.5);rrect(c,x-r*0.2,y-r*0.35,r*1.15,r*0.7,3,'#14141f',0);
@@ -1977,53 +1982,60 @@ function loadAcc(k){const A=ACCS[k];if(!A.img)return;const im=new Image();im.onl
 Object.keys(ACCS).forEach(loadAcc);
 /* ПОСАДКА ШАПОК. У каждой головы (координаты спрайта 144×144): l, r — где линия шапки касается затылка и лба; front — уши, которые торчат поверх шапки; round — срез для круглых голов без шеи; keep — ниже этой высоты шарф/ворот не режем; fill — чем дорисовать срезанный затылок; z, d — масштаб и сдвиг для отдельной шапки; cut — свой убор/рога/козырёк, убираются под любой шапкой; tail — хвосты и узлы, убираются под шлемом с назатыльником; bare — отдельный спрайт без своей шапки.
  У каждой шапки (seat): l, r — те же две точки на картинке шапки; rim — линия внутри меха/обода: всё, что у головы выше неё, срезается. Поэтому двойного контура и торчащих макушек не бывает. */
-const HFIT={h_racer:{l:[7,52],r:[122,34]},h_dark:{l:[6,56],r:[128,32]},h_ginger:{l:[13,50],r:[114,30]},
- h_cap:{l:[18,54],r:[136,42],cut:[[[0,0],[0,112],[24,106],[34,92],[50,72],[58,64],[82,56],[112,52],[128,54],[134,46],[144,46],[144,0]]],fill:[['#1b1724',[[20,40],[134,36],[134,58],[112,57],[84,62],[62,72],[50,82],[42,108],[33,102],[25,90],[19,70]]]]},
- h_girl2:{l:[17,56],r:[136,46],tail:[[[0,84],[26,84],[36,100],[52,108],[50,144],[0,144]]]},
- h_aviator:{l:[6,52],r:[130,36]},h_beard:{l:[7,52],r:[133,40]},
- h_dj:{l:[14,54],r:[128,47],cut:[[[66,0],[66,62],[96,58],[124,64],[144,68],[144,0]]],fill:[['#1b1724',[[60,40],[126,40],[126,66],[112,72],[80,70],[62,68]]]]},
- h_girl:{l:[40,54],r:[137,42],tail:[[[0,0],[44,0],[52,30],[42,60],[44,96],[46,144],[0,144]]]},
- h_moto:{l:[7,48],r:[114,40],cut:[[[92,0],[92,46],[112,51],[116,64],[144,64],[144,0]]],fill:[['#1c3563',[[80,30],[110,34],[113,58],[80,52]]]]},
- h_bandana:{l:[30,58],r:[136,46],tail:[[[0,40],[26,50],[33,66],[35,82],[40,96],[36,130],[0,130]]]},
- h_mohawk:{l:[27,64],r:[122,50],cut:[[[144,0],[144,46],[118,46],[90,43],[62,46],[42,54],[31,64],[27,78],[28,94],[34,106],[40,116],[0,116],[0,0]]]},
- h_old:{l:[10,56],r:[133,40],tail:[[[0,74],[24,76],[34,86],[36,122],[0,122]]]},
- h_astro:{l:[14,44],r:[124,28],keep:94},h_bot:{l:[20,52],r:[134,42]},rookie:{l:[8,50],r:[122,36]},
- ninja:{l:[36,56],r:[139,44],tail:[[[0,26],[36,44],[42,56],[42,72],[36,120],[0,124]]]},
- cowboy:{l:[34,60],r:[111,50],keep:94,d:{hm_santa:[0,-5]},cut:[[[0,0],[0,96],[30,92],[35,84],[35,62],[44,50],[108,52],[109,84],[144,84],[144,0]]]},
- viking:{l:[36,64],r:[125,50],keep:82,d:{hm_santa:[0,-5]},cut:[[[0,0],[40,0],[40,56],[34,62],[0,62]]]},
- robot:{l:[24,52],r:[125,42],cut:[[[0,0],[42,0],[42,40],[32,51],[0,51]]]},
- astro:{l:[12,46],r:[122,28],keep:98},cat:{l:[8,64],r:[122,50],keep:104}};
+const HFIT={h_racer:{l:[7,52],r:[122,34]},h_dark:{t:[10,39,122,25],l:[6,56],r:[128,32]},h_ginger:{t:[14,38,111,26],l:[13,50],r:[114,30]},
+ h_cap:{t:[26,40,126,30],l:[18,54],r:[136,42],cut:[[[0,0],[0,112],[24,106],[34,92],[50,72],[58,64],[82,56],[112,52],[128,54],[134,46],[144,46],[144,0]]],fill:[['#1b1724',[[20,40],[134,36],[134,58],[112,57],[84,62],[62,72],[50,82],[42,108],[33,102],[25,90],[19,70]]]],dome:[['#2f2a44',[[27.0,84.0],[25.0,73.0],[25.6,63.0],[28.6,54.2],[34.0,46.6],[42.0,40.0],[42.0,40.0],[37.2,48.5],[33.4,57.1],[30.4,65.9],[28.2,74.9],[27.0,84.0]],0],['#2f2a44',[[38.0,76.0],[38.0,66.4],[40.4,57.6],[45.2,49.6],[52.4,42.4],[62.0,36.0],[62.0,36.0],[55.6,44.3],[50.0,52.5],[45.2,60.5],[41.2,68.3],[38.0,76.0]],0],['#2f2a44',[[56.0,66.0],[57.6,58.0],[61.6,50.8],[68.0,44.4],[76.8,38.8],[88.0,34.0],[88.0,34.0],[80.0,40.7],[72.8,47.3],[66.4,53.7],[60.8,59.9],[56.0,66.0]],0],['#2f2a44',[[80.0,58.0],[83.8,51.9],[89.0,46.6],[95.4,42.2],[103.0,38.7],[112.0,36.0],[112.0,36.0],[105.6,40.2],[99.2,44.5],[92.8,48.9],[86.4,53.4],[80.0,58.0]],0],['#2f2a44',[[104.0,54.0],[106.3,50.3],[109.3,47.1],[112.9,44.3],[117.1,41.9],[122.0,40.0],[122.0,40.0],[119.0,43.1],[115.8,46.0],[112.2,48.8],[108.2,51.5],[104.0,54.0]],0],['#100d18',[[134,60],[112,58],[84,63],[62,73],[50,83],[42,108],[33,102],[24,90],[18,70],[20,50],[32,31],[55,17],[85,13],[110,19],[127,34],[133,48]]]]},
+ h_girl2:{td:{hm_ice:[0,7],hm_elf:[0,7],hm_gift:[0,6],hm_build:[0,3]},t:[18,46,136,42],l:[17,56],r:[136,46],tail:[[[0,84],[26,84],[36,100],[52,108],[50,144],[0,144]]]},
+ h_aviator:{t:[12,38,123,25],l:[6,52],r:[130,36]},h_beard:{t:[11,37,123,24],l:[7,52],r:[133,40]},
+ h_dj:{t:[20,42,124,32],l:[14,54],r:[128,47],cut:[[[66,0],[66,62],[96,58],[124,64],[127,72],[144,74],[144,0]]],fill:[['#1b1724',[[60,40],[126,40],[126,66],[112,72],[80,70],[62,68]]]],dome:[['#2f2a44',[[66.0,62.0],[65.8,54.1],[67.8,47.1],[71.8,41.1],[77.8,36.1],[86.0,32.0],[86.0,32.0],[81.0,38.0],[76.6,44.0],[72.6,50.0],[69.0,56.0],[66.0,62.0]],0],['#2f2a44',[[84.0,62.0],[84.5,54.9],[86.7,48.7],[90.7,43.5],[96.5,39.3],[104.0,36.0],[104.0,36.0],[99.7,41.2],[95.5,46.4],[91.5,51.6],[87.7,56.8],[84.0,62.0]],0],['#2f2a44',[[104.0,62.0],[103.8,56.6],[104.6,51.9],[106.6,47.9],[109.8,44.6],[114.0,42.0],[114.0,42.0],[112.3,46.1],[110.5,50.2],[108.5,54.2],[106.3,58.1],[104.0,62.0]],0],['#100d18',[[48,14],[80,11],[104,16],[120,29],[127,44],[128,58],[124,68],[112,74],[80,72],[52,70]]]]},
+ h_girl:{t:[46,52,131,42],l:[40,54],r:[137,42],tail:[[[0,0],[44,0],[52,30],[42,60],[44,96],[46,144],[0,144]]]},
+ h_moto:{l:[7,48],r:[114,40]},
+ h_bandana:{t:[30,43,127,31],l:[30,58],r:[136,46],tail:[[[0,40],[26,50],[33,66],[35,82],[40,96],[36,130],[0,130]]]},
+ h_mohawk:{l:[27,64],r:[122,50],cut:[[[144,0],[144,52],[128,60],[121,57],[114,51],[104,46],[90,43],[62,46],[42,54],[31,64],[27,78],[28,94],[34,106],[40,116],[0,116],[0,0]]]},
+ h_old:{td:{hm_ice:[0,6],hm_elf:[0,7],hm_gift:[0,5]},t:[12,46,133,38],l:[10,56],r:[133,40],tail:[[[0,74],[24,76],[34,86],[36,122],[0,122]]]},
+ h_astro:{l:[14,44],r:[124,28],keep:94},h_bot:{t:[32,46,125,35],front:[[[6,0],[28,0],[30,16],[37,34],[42,50],[44,57],[34,58],[24,42],[8,20]]],l:[20,52],r:[134,42]},rookie:{l:[8,50],r:[122,36]},
+ ninja:{t:[45,42,128,33],l:[36,56],r:[139,44],tail:[[[0,26],[36,44],[42,56],[42,72],[36,120],[0,124]]]},
+ cowboy:{t:[36,48,110,40],l:[34,60],r:[111,50],keep:94,dome:[['#e2a06a',[[64,72],[66,56],[78,46],[104,44],[108,52],[109,72]],0],['#4a2c18',[[36,92],[31,74],[33,54],[44,37],[64,28],[86,28],[102,37],[110,52],[111,70],[80,84]]]],cut:[[[0,0],[0,96],[30,92],[35,84],[35,62],[44,50],[108,52],[109,84],[144,84],[144,0]]]},
+ viking:{t:[42,41,110,31],l:[36,64],r:[125,50],keep:82,front:[[[0,0],[46,0],[40,24],[42,36],[56,48],[50,60],[30,70],[0,70]],[[106,48],[106,34],[118,20],[118,0],[144,0],[144,60],[118,60]]],hcut:[[[0,0],[40,0],[40,56],[34,62],[0,62]]]},
+ robot:{keep:108,t:[40,51,115,42],l:[24,52],r:[125,42],front:[[[22,0],[42,0],[42,20],[37,24],[37,36],[40,48],[26,50],[24,36],[31,22],[22,18]]],hcut:[[[0,0],[42,0],[42,40],[32,51],[0,51]]]},
+ astro:{l:[12,46],r:[122,28],keep:98},cat:{t:[24,42,114,28],l:[8,64],r:[122,50],keep:104,front:[[[10,0],[24,2],[54,24],[52,28],[46,33],[44,38],[30,47],[16,56],[11,50]],[[86,27],[112,6],[117,14],[116,31],[108,28],[99,25],[92,29],[87,30]]]}};
 // водители в шлемах: под шапкой свой шлем прячем — сидит голова без него (под стеклянной колбой тоже)
-Object.entries({h_racer:{l:[10,56],r:[127,42]},h_moto:{l:[10,58],r:[127,44]},h_astro:{l:[10,56],r:[127,42],keep:100},rookie:{l:[10,58],r:[127,44]},astro:{l:[10,56],r:[127,42],keep:100}}).forEach(([k,f])=>{HFIT[k]=Object.assign(f,{bare:1,shell:1});const b=new Image();b.onload=()=>{IMG['bare_'+k]=b;};b.src='assets/drivers/'+k+'_b.png';});
-const HATC={};let HATN=0;
-function hatReady(st,acc){return !!(IMG['head_'+st]&&(!HFIT[st]||!HFIT[st].bare||IMG['bare_'+st])&&IMG['acc_'+acc]&&(!ACCS[acc].worn||IMG['accw_'+acc]));}
-function hatDrop(){for(const k in HATC){for(const j in HATC[k]){const o=HATC[k][j];if(o)o.width=o.height=0;}delete HATC[k];}HATN=0;}
-function hatComp(st,acc){let M=HATC[acc];if(M&&M[st])return M[st];if(!hatReady(st,acc))return null;
- if(HATN>=24){hatDrop();M=null;}if(!M)M=HATC[acc]={};const o=hatBuild(st,acc);if(window.FH_blank&&FH_blank(o))return null;HATN++;return M[st]=o;}
-function hatBuild(st,acc){const A=ACCS[acc],T=A.seat,H=HFIT[st]||{l:[8,52],r:[126,36]},head=(!T.over&&IMG['bare_'+st])||IMG['head_'+st],hat=IMG['accw_'+acc]||IMG['acc_'+acc],Q=1.6;
- const mk=(w,h)=>{const e=document.createElement('canvas');e.width=Math.ceil(w*Q);e.height=Math.ceil(h*Q);const c=e.getContext('2d');c.imageSmoothingQuality='high';return[e,c];};
+Object.entries({h_racer:{t:[19,49,125,37],l:[10,56],r:[127,42]},h_moto:{t:[19,49,125,37],l:[10,58],r:[127,44]},h_astro:{t:[19,49,125,37],l:[10,56],r:[127,42],keep:100},rookie:{t:[19,49,125,37],l:[10,58],r:[127,44]},astro:{t:[19,49,125,37],l:[10,56],r:[127,42],keep:100}}).forEach(([k,f])=>{HFIT[k]=Object.assign(f,{bare:1,shell:1});const b=new Image();b.onload=()=>{IMG['bare_'+k]=b;};b.src='assets/drivers/'+k+'_b.png';});
+/* t — точки касания для ШАПОК (на макушке: видно лоб, круглый затылок и уши), l/r — для шлемов с назатыльником; front — уши и рога поверх шапки, back — рога и антенны позади неё, dome — причёска вместо своей кепки, hcut — что убирать только под шлемом.
+ Готовые картинки «голова в шапке»: не больше 16, лишние освобождаем (width=height=0). Недогруженное, пустое или сломанное в кэш не попадает — рисуется просто голова. */
+const HATC=new Map(),HATF={};
+function hatDrop(k){const e=HATC.get(k);HATC.delete(k);if(e)e.width=e.height=0;}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)[...HATC.keys()].forEach(hatDrop);}); // iPhone мог стереть холсты в фоне
+function hatReady(st,acc){return imgOk(IMG['head_'+st])&&(!HFIT[st]||!HFIT[st].bare||imgOk(IMG['bare_'+st]))&&imgOk(IMG['acc_'+acc])&&(!ACCS[acc].worn||imgOk(IMG['accw_'+acc]));}
+function hatComp(st,acc){const k=st+'|'+acc,h=HATC.get(k);if(h){if(h.width>0){HATC.delete(k);HATC.set(k,h);return h;}HATC.delete(k);}
+ if(HATF[k]>Date.now()||!hatReady(st,acc))return null;let e=null;const tmp=[];
+ try{e=hatBuild(st,acc,tmp);let a=1;try{a=e.getContext('2d').getImageData(Math.round((72-e.bx)*e.width/e.bw),Math.round((82-e.by)*e.height/e.bh),1,1).data[3];}catch(q){}if(!a)throw new Error('empty');}catch(q){e=null;}
+ tmp.forEach(q=>{if(q!==e)q.width=q.height=0;});if(!e){HATF[k]=Date.now()+2000;return null;}
+ while(HATC.size>=16)hatDrop(HATC.keys().next().value);HATC.set(k,e);return e;}
+function hatBuild(st,acc,tmp){const A=ACCS[acc],T=A.seat,H=HFIT[st]||{l:[8,52],r:[126,36]},head=(!T.over&&IMG['bare_'+st])||IMG['head_'+st],hat=IMG['accw_'+acc]||IMG['acc_'+acc],Q=1.6;
+ const mk=(w,h)=>{const e=document.createElement('canvas');tmp.push(e);e.width=Math.ceil(w*Q);e.height=Math.ceil(h*Q);const c=e.getContext('2d');c.imageSmoothingQuality='high';return[e,c];};
  const path=(c,P)=>{c.beginPath();P.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();};
  if(T.bowl){const [cv,c]=mk(164,164);cv.bx=-10;cv.by=-13;cv.bw=cv.width/Q;cv.bh=cv.height/Q;c.scale(Q,Q);const g=160/144;c.translate(2,2);c.scale(g,g);c.drawImage(IMG['acc_'+acc],0,0); // колба: сзади — вся, внутри голова, спереди — стекло и ворот
   c.save();c.beginPath();c.ellipse(80,68,51,51,0,0,7);c.rect(48,68,70,50);c.clip();const z=H.bowl||[0.69,30,22];c.drawImage((H.shell&&IMG['bare_'+st])||IMG['head_'+st],z[1],z[2],144*z[0],144*z[0]);c.restore();c.drawImage(hat,0,0);return cv;}
- const l=H.l,r=H.r,dx=T.r[0]-T.l[0],dy=T.r[1]-T.l[1],ex=r[0]-l[0],ey=r[1]-l[1],D=dx*dx+dy*dy;let a=(ex*dx+ey*dy)/D,b=(ey*dx-ex*dy)/D;
- const zz=(T.z||1)*((H.z||{})[acc]||1);a*=zz;b*=zz;const mx=(T.l[0]+T.r[0])/2,my=(T.l[1]+T.r[1])/2,o=(H.d||{})[acc]||[0,0],e0=(l[0]+r[0])/2-(a*mx-b*my)+o[0],f0=(l[1]+r[1])/2-(b*mx+a*my)+o[1];
+ const crown=!T.helm&&H.t,l=crown?H.t.slice(0,2):H.l,r=crown?H.t.slice(2):H.r,clipTo=L=>{c.beginPath();L.forEach(q=>{q.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();});c.clip();},dx=T.r[0]-T.l[0],dy=T.r[1]-T.l[1],ex=r[0]-l[0],ey=r[1]-l[1],D=dx*dx+dy*dy;let a=(ex*dx+ey*dy)/D,b=(ey*dx-ex*dy)/D;
+ const zz=(T.z||1)*((H.z||{})[acc]||1);a*=zz;b*=zz;const mx=(T.l[0]+T.r[0])/2,my=(T.l[1]+T.r[1])/2,o=(crown?(H.td||{})[acc]:(H.d||{})[acc])||[0,0],e0=(l[0]+r[0])/2-(a*mx-b*my)+o[0],f0=(l[1]+r[1])/2-(b*mx+a*my)+o[1];
  const iw=hat.naturalWidth||hat.width,ih=hat.naturalHeight||hat.height,P=[[0,0],[iw,0],[iw,ih],[0,ih]].map(([X,Y])=>[a*X-b*Y+e0,b*X+a*Y+f0]);
  const x0=Math.floor(Math.min(0,...P.map(p=>p[0]))),y0=Math.floor(Math.min(0,...P.map(p=>p[1]))),x1=Math.ceil(Math.max(144,...P.map(p=>p[0]))),y1=Math.ceil(Math.max(144,...P.map(p=>p[1])));
  const [cv,c]=mk(x1-x0,y1-y0);cv.bx=x0;cv.by=y0;cv.bw=cv.width/Q;cv.bh=cv.height/Q;c.setTransform(Q,0,0,Q,-x0*Q,-y0*Q);c.drawImage(head,0,0,144,144);
- const rim=(T.round&&H.keep?T.rim.slice(0,-3).concat(T.round):T.rim).map(([X,Y])=>[a*X-b*Y+e0,b*X+a*Y+f0]),top=[[rim[rim.length-1][0],-900],[rim[0][0],-900]],cuts=T.over?[]:[rim.concat(top)].concat(H.cut||[],T.helm?H.tail||[]:[]);
+ const rim=(T.round&&H.keep?T.rim.slice(0,-3).concat(T.round):T.rim).map(([X,Y])=>[a*X-b*Y+e0,b*X+a*Y+f0]),top=[[rim[rim.length-1][0],-900],[rim[0][0],-900]],cuts=T.over?[]:[rim.concat(top)].concat(H.cut||[],T.helm?(H.hcut||[]).concat(H.tail||[]):[]),dome=!T.helm&&H.dome,fill=dome||H.fill;
  c.lineJoin='round';c.fillStyle='#000';c.globalCompositeOperation='destination-out';c.save();c.beginPath();c.rect(-900,-900,2900,T.helm&&H.keep?900+H.keep:2900);if(!T.helm)(H.tail||[]).forEach(q=>{q.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();});c.clip('evenodd'); // под шапкой хвост цел; под шлемом цел шарф (ниже keep)
  cuts.forEach(q=>{path(c,q);c.fill();});
- c.globalCompositeOperation='source-atop';c.strokeStyle='#0a080e';c.lineWidth=7.5;cuts.forEach(q=>{path(c,q);c.stroke();});c.restore(); // срез обводим, как весь спрайт
- if(H.fill&&!T.over){c.globalCompositeOperation='destination-over';H.fill.forEach(([col,q])=>{path(c,q);c.fillStyle=col;c.fill();c.strokeStyle='#0a080e';c.lineWidth=7;c.stroke();});}
+ c.globalCompositeOperation='source-atop';c.strokeStyle='#0a080e';c.lineWidth=7.5;(dome?cuts.slice(0,1):cuts).forEach(q=>{path(c,q);c.stroke();});c.restore(); // срез обводим, как весь спрайт
+ if(fill&&!T.over){c.save();if(dome){c.beginPath();c.rect(-900,-900,2900,2900);cuts[0].forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.clip('evenodd');}c.globalCompositeOperation='destination-over';fill.forEach(([col,q,ln])=>{if(dome&&ln!==0){const m=(i,j)=>[(q[i][0]+q[j][0])/2,(q[i][1]+q[j][1])/2],N=q.length,p0=m(N-1,0);c.beginPath();c.moveTo(p0[0],p0[1]);q.forEach((p,i)=>{const e=m(i,(i+1)%N);c.quadraticCurveTo(p[0],p[1],e[0],e[1]);});c.closePath();}else path(c,q);c.fillStyle=col;c.fill();if(ln===0)return;c.strokeStyle='#0a080e';c.lineWidth=7;c.stroke();});c.restore();}
  const put=(cc,s)=>{cc.save();cc.transform(a,b,-b,a,e0,f0+(s||0));cc.drawImage(hat,0,0);cc.restore();};
  if(!T.over){const [sh,s]=mk(x1-x0,y1-y0);s.setTransform(Q,0,0,Q,-x0*Q,-y0*Q);put(s,6);s.globalCompositeOperation='source-in';s.fillStyle='#1a1030';s.fillRect(x0,y0,x1-x0,y1-y0);c.globalCompositeOperation='source-atop';c.globalAlpha=0.34;c.drawImage(sh,x0,y0,cv.bw,cv.bh);c.globalAlpha=1;} // тень шапки на лице
  c.globalCompositeOperation='source-over';put(c);
- if(H.front&&!T.helm&&!T.flap){c.save();path(c,H.front);c.clip();c.drawImage(head,0,0,144,144);c.restore();} // уши поверх шапки
- if(H.up){const k=H.up;cv.bx=72+(cv.bx-72)*k;cv.by=132+(cv.by-132)*k;cv.bw*=k;cv.bh*=k;} // без рогов/кивера голова снова в полный рост
+ if(H.front&&!T.helm){c.save();clipTo(H.front);c.drawImage(head,0,0,144,144);c.restore();} // уши и рога поверх шапки
+ if(H.back&&!T.helm&&acc!=='hm_deer'){c.save();c.globalCompositeOperation='destination-over';clipTo(H.back);c.drawImage(IMG['head_'+st],0,0,144,144);c.restore();} // рога и антенны позади
+ const up=H.up||(T.helm&&H.hup);if(up){const k=up;cv.bx=72+(cv.bx-72)*k;cv.by=132+(cv.by-132)*k;cv.bw*=k;cv.bh*=k;} // без рогов/кивера голова снова в полный рост
  return cv;}
 // то же для маленьких окошек (магазин, гараж, табло): высокая шапка целиком вписана в рамку головы
 function drawHeadUI(c,x,y,r,col,dead,st,acc){const A=acc&&ACCS[acc],hc=A&&A.img&&A.seat&&hatComp(st||'rookie',acc);if(!hc){drawHead(c,x,y,r,col,dead,st,acc);return;}
- const S=r*2.5,k=Math.min(S*1.06/hc.bh,S*1.4/hc.bw,S/144);c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(hc,x-hc.bw*k/2,y+S*0.47-hc.bh*k,hc.bw*k,hc.bh*k);c.restore();}
+ const S=r*2.5,k=Math.min(S*1.06/hc.bh,S*1.4/hc.bw,S/144);if(!putImg(c,hc,x-hc.bw*k/2,y+S*0.47-hc.bh*k,hc.bw*k,hc.bh*k))drawHead(c,x,y,r,col,dead,st,'none');}
 function drawAcc(c,x,y,r,acc){if(!acc||acc==='none')return;c.save();const K=r/14;c.lineJoin='round';
  if(acc==='shades'||acc==='star'){const y0=y-r*0.18;c.fillStyle=INK;c.fillRect(x-r*0.15,y0-2*K,r*1.15,3*K);
   if(acc==='shades'){rrect(c,x+r*0.2,y0-r*0.05,r*0.75,r*0.38,3*K,'#111',2.5);c.fillStyle='rgba(255,255,255,.6)';c.fillRect(x+r*0.32,y0+r*0.02,r*0.22,r*0.08);}

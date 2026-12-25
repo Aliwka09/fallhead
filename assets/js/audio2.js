@@ -25,11 +25,14 @@ function sLoop(id,n,vol,rate,pan){if(!AC)return;sndLoad();let L=SL[id];
  const t=AC.currentTime;L.g.gain.setTargetAtTime(Math.max(0,vol*DV()),t,0.07);if(rate)L.s.playbackRate.setTargetAtTime(Math.max(0.3,Math.min(3.5,rate)),t,0.06);
  if(L.p&&pan!=null)L.p.pan.setTargetAtTime(pan,t,0.1);L.used=true;}
 function myCar(i){const car=G.cars[i];if(!car||car.bot)return false;if(G.net)return G.net.role==='guest'?i===1:i===0;return true;}
+/* петли ловушек и стихии: зовут каждый кадр, пока звучит */
+const LQ={},LQN={water:['l_water',.34],lava:['l_lava',.42],saw:['l_saw',.26],spike:['l_spike',.26],belt:['l_belt',.12],beam:['hum',.22]};
+window.FH_loop=function(k,v,r){const d=LQN[k];if(!d||(G&&G.pred))return;const q=LQ[k]||(LQ[k]={});q.b=d[0];q.v=d[1]*Math.max(0,Math.min(1,v==null?1:v));q.r=r||1;q.t=performance.now();};
 let popT=0;
 soundStep=function(){
  for(const k in SL)SL[k].used=false;
  const off=sMuted()||G.state==='end'||paused;
- if(!off){let air=0;const A=G.A;
+ if(!off){{const n=performance.now();for(const k in LQ){const q=LQ[k];if(n-q.t<140)sLoop('z'+k,q.b,q.v,q.r,0);}}let air=0;const A=G.A;
   G.cars.forEach((car,i)=>{if(car.dead||car.sink)return;
    const sp=Math.hypot(car.vx,car.vy),thr=Math.abs(car.inp)||0,inAir=car.grounded===0,pan=panOf(car.x),vm=myCar(i)?1:0.5;
    if(inAir)air=Math.max(air,sp);
@@ -77,7 +80,8 @@ Object.assign(SFX,{
  clang(){sPlay('bell',0.16,1.1);sPlay('hitl',0.22,0.9);},
  shoot(){sPlay('mg',0.3,0.8);},
  mg(x){const n=performance.now();if(n-(SFX._mgT||0)<55)return;SFX._mgT=n;sPlay('mg',0.16,1+Math.random()*0.15,panOf(x));},
- splash(){sPlay('splash',0.4,1);},
+ splash(p){sPlay('splash',0.22+0.25*(p==null?0.7:Math.min(1,p)),1);},
+ siren(){sPlay('siren',0.34,1);},water(){sPlay('sd_water',0.45,1);},lava(){sPlay('sd_lava',0.5,1);},sawIn(){sPlay('sd_saw',0.4,1);},spike(){sPlay('spike',0.3,1);},press(){sPlay('press',0.4,1);sPlay('hitl',0.15,0.7);},belt(){sPlay('belt',0.18,1);},creak(){sPlay('creak',0.28,1);},beam(){sPlay('beam',0.28,1);},starUp(){sPlay('star_up',0.4,1);},starIn(){sPlay('star_in',0.42,1);},
  sizzle(){sPlay('sizzle',0.35,1);sPlay('pop',0.3,0.8);},
  glass(){sPlay('glass',0.38,1);},
  wood(){sPlay('wood',0.32,0.9);},
