@@ -2516,7 +2516,7 @@ function drawHUD(c,t){
  rrect(c,636,14,96,78,12,lgrad(c,14,92,[[0,'#69b8ff'],[1,'#2560c0']]),4);txt(c,String(G.score[0]),684,55,52,'#fff','center',7);
  rrect(c,868,14,96,78,12,lgrad(c,14,92,[[0,'#ff8a8a'],[1,'#c22a2a']]),4);txt(c,String(G.score[1]),916,55,52,'#fff','center',7);
  rrect(c,728,22,144,62,8,'#1b1d2c',4);txt(c,ts,800,54,G.ot?22:36,mt<=10&&!G.ot?(Math.floor(t*4)%2?'#ff4b4b':'#fff'):'#ffffff','center',5);
- if(G.sdOn&&Math.floor(t*3)%2)txt(c,G.A.cap?'⚠ ВНЕЗАПНАЯ СМЕРТЬ! '+({water:'ВОДА ПРИБЫВАЕТ!',acid:'КИСЛОТА ПРИБЫВАЕТ!',lava:'ЛАВА ПОДНИМАЕТСЯ!'}[G.A.liq.k]):'⚠ САМОУНИЧТОЖЕНИЕ! ПОТОЛОК ДАВИТ!',800,190,32,'#ff4b4b','center',7);
+ if(G.sdOn&&!G.A.cap&&Math.floor(t*3)%2)txt(c,'⚠ САМОУНИЧТОЖЕНИЕ! ПОТОЛОК ДАВИТ!',800,190,32,'#ff4b4b','center',7);
  if(window.MODEhudTop)MODEhudTop(c,t);
 }
 function drawTutorial(c){
@@ -3050,6 +3050,6 @@ Object.defineProperty(window,'__G',{get:()=>G});
 <script src="assets/js/nycars.js?v=20261225204855"></script>
 <script src="assets/js/fit2.js?v=20261225204855"></script>
 <script src="assets/js/wpnfit.js?v=20261225204855"></script>
-<script src="assets/js/wpnplace.js?v=20261225204855"></script><script src="assets/js/stats.js?v=20261225204855"></script><script src="assets/js/menubg.js?v=20261225204855"></script><script src="assets/js/ui4.js?v=20261225204855"></script><script src="assets/js/mech.js?v=20261225204855"></script><script src="assets/js/ko.js?v=20261225204855"></script><script src="assets/js/arenaview.js?v=20261225204855"></script><script src="assets/js/predict.js?v=20261225204855"></script><script src="assets/js/account.js?v=20261225204855"></script>
+<script src="assets/js/wpnplace.js?v=20261225204855"></script><script src="assets/js/stats.js?v=20261225204855"></script><script src="assets/js/menubg.js?v=20261225204855"></script><script src="assets/js/ui4.js?v=20261225204855"></script><script src="assets/js/mech.js?v=20261225204855"></script><script src="assets/js/ko.js?v=20261225204855"></script><script src="assets/js/arenaview.js?v=20261225204855"></script><script src="assets/js/liquid.js?v=20261225204855"></script><script src="assets/js/predict.js?v=20261225204855"></script><script src="assets/js/account.js?v=20261225204855"></script>
 </body>
 </html>

@@ -102,6 +102,7 @@ const DB=function(c,t){if(!G.demo&&G.state==='ko'&&G.banner&&G.koT>.25&&G.banner
   c.save();c.globalAlpha=.9*fa;for(let i=0;i<16;i++){const a=i*2.4,d=80+u*(420+(i*97)%330)*Math.max(.35,1-u*.25),z=(26+(i*13)%30)*Math.max(0,1-u*.6);if(z<2)continue;c.save();c.translate(800+Math.cos(a)*d*1.35,400+Math.sin(a)*d*.8+u*u*60);c.rotate(a+u*4);c.drawImage(o,-z,-z,2*z,2*z);c.restore();}
   c.globalAlpha=fa;c.translate(800,372);c.rotate(Math.sin(u*7)*.05*Math.exp(-u));c.drawImage(o,-s/2,-s/2,s,s);c.restore();}
  _bn(c,t);};
+(window.FH_drops=window.FH_drops||[]).push(()=>{for(const k in SPR){SPR[k].width=SPR[k].height=0;delete SPR[k];}for(const C of cars){for(const p of C.pc)if(p.cv)p.cv.width=p.cv.height=0;C.pc=C.pc.filter(p=>!p.cv);}});
 window.RAG={live,draw(c,t){if(c.canvas!==cv)return;frame();if(!key)return;parts(c,0);parts(c,1);
   for(const C of cars)for(const p of C.pc){c.save();c.translate(p.x,p.y);c.rotate(p.a);if(p.cv)c.drawImage(p.cv,-p.cx,-p.h/2,p.w0,p.h);else{const im=IMG[p.im]||IMG.wheel;if(im)c.drawImage(im,-p.r,-p.r,2*p.r,2*p.r);}c.restore();}
   for(const h of hats){const im=IMG[h.k];if(!im)continue;const S=h.r*3;c.save();c.translate(h.x,h.y);c.rotate(h.a);c.drawImage(im,-S/2,-S/2*im.naturalHeight/im.naturalWidth,S,S*im.naturalHeight/im.naturalWidth);c.restore();}
