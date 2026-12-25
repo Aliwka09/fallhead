@@ -1336,7 +1336,7 @@ function botThink(me,foe){
 
 /* ---------- ФИЗИКА ---------- */
 /* характер езды: v — предельная скорость, a — разгон, n — тяга нитро, nv — прибавка скорости с нитро, w — скорость наклона в воздухе, wg — плавность наклона, b — баланс на задних колёсах. Меньше — тяжелее и спокойнее */
-const FEEL=window.FEEL={v:0.56,a:0.60,n:0.55,nv:1.25,w:0.78,wg:0.8,b:0.8};
+const FEEL=window.FEEL={v:0.66,a:0.66,n:0.62,nv:1.24,w:0.86,wg:0.85,b:0.85};
 function closest(px,py,s){const dx=s.bx-s.ax,dy=s.by-s.ay;let t=((px-s.ax)*dx+(py-s.ay)*dy)/(dx*dx+dy*dy);const inside=t>0&&t<1;t=clamp(t,0,1);return [s.ax+dx*t,s.ay+dy*t,inside];}
 
 function surfMu(x,car){const A=G.A;let m=A.surf?A.surf(x):(A.mu||1);if(car&&car.d.iceGrip&&m<1)m=Math.min(1,m/0.6);return m;}
@@ -3066,7 +3066,7 @@ Object.defineProperty(window,'__G',{get:()=>G});
 <script src="assets/js/nycars.js?v=20261225215051"></script>
 <script src="assets/js/fit2.js?v=20261225215051"></script>
 <script src="assets/js/wpnfit.js?v=20261225215051"></script>
-<script src="assets/js/wpnplace.js?v=20261225215051"></script><script src="assets/js/stats.js?v=20261225215051"></script><script src="assets/js/menubg.js?v=20261225215051"></script><script src="assets/js/ui4.js?v=20261225215051"></script><script src="assets/js/mech.js?v=20261225215051"></script><script src="assets/js/stars.js?v=20261225215051"></script><script src="assets/js/ko.js?v=20261225215051"></script><script src="assets/js/arenaview.js?v=20261225215051"></script><script src="assets/js/liquid.js?v=20261225215051"></script><script src="assets/js/predict.js?v=20261225215051"></script><script src="assets/js/account.js?v=20261225215051"></script>
+<script src="assets/js/wpnplace.js?v=20261225215051"></script><script src="assets/js/stats.js?v=20261225215051"></script><script src="assets/js/menubg.js?v=20261225215051"></script><script src="assets/js/ui4.js?v=20261225215051"></script><script src="assets/js/mech.js?v=20261225215051"></script><script src="assets/js/stars.js?v=20261225215051"></script><script src="assets/js/ko.js?v=20261225215051"></script><script src="assets/js/arenaview.js?v=20261225215051"></script><script src="assets/js/liquid.js?v=20261225215051"></script><script src="assets/js/fallen.js?v=1"></script><script src="assets/js/predict.js?v=20261225215051"></script><script src="assets/js/account.js?v=20261225215051"></script>
 <script src="assets/js/safe.js?v=20261225215051"></script>
 </body>
 </html>

@@ -1,0 +1,47 @@
+/* ===== ВСЁ, ЧТО ПАДАЕТ С НЕБА =====
+ Игрушки, подарки, сосульки, наковальни, валуны… Предмет — настоящее тело: падает, бьётся о землю, отскакивает, катится, плавает, его можно толкнуть машиной; потом тает.
+ Живёт в G.hz.db простыми числами (хозяин шлёт гостю), случайностей в движении нет — поэтому у обоих телефонов одинаково. */
+(function(){
+const M=window.MECH,TAU=Math.PI*2,cl=(v,a,b)=>v<a?a:v>b?b:v;
+/* r — радиус, w — ширина картинки, e — прыгучесть, m — тяжесть (0..1), fl — плавает, pop — что в конце */
+const K={xred:{r:25,w:53,o:[.5,.597],e:.58,m:.12,fl:1,c:'#ff6a5a'},xblue:{r:25,w:53,o:[.5,.597],e:.58,m:.12,fl:1,c:'#6ab4ff'},xgold:{r:25,w:53,o:[.5,.597],e:.58,m:.12,fl:1,c:'#ffd23f'},xviol:{r:25,w:53,o:[.5,.597],e:.58,m:.12,fl:1,c:'#c08aff'},
+ gred:{r:25,w:60,o:[.5,.55],e:.34,m:.16,fl:1,box:1,c:'#ff6a5a'},ggreen:{r:25,w:60,o:[.5,.55],e:.34,m:.16,fl:1,box:1,c:'#6fd86a'},gblue:{r:25,w:60,o:[.5,.55],e:.34,m:.16,fl:1,box:1,c:'#6ab4ff'},
+ icicle:{r:16,w:40,e:.1,m:.2,ice:1,up:1,c:'#dff4ff'},shard:{r:8,w:18,e:.42,m:.03,ice:1,c:'#dff4ff'},
+ anvil:{r:30,w:88,e:.16,m:.75,up:1,box:1,c:'#aab2c2'},kettle:{r:30,o:[.5,.64],w:62,e:.24,m:.7,box:1,c:'#aab2c2'},boulder:{r:35,w:74,e:.34,m:.7,c:'#c9b08a'},crate:{r:31,w:66,e:.3,m:.3,fl:1,box:1,c:'#d8a05a'},
+ bomb:{r:27,o:[.41,.63],w:66,e:.4,m:.4,boom:1,c:'#ffb03a'},meteor:{r:28,o:[.46,.64],w:80,e:.26,m:.6,fire:1,c:'#ff9a3a'},cane:{r:24,w:44,e:.44,m:.15,fl:1,box:1,c:'#ff8a8a'},missile:{r:16,w:40,e:0,m:.5,up:1,c:'#ffb03a'}};
+const SETS={ball:['xred','xgold','xblue','xviol'],gift:['gred','ggreen','gblue'],ice:['icicle'],rock:['boulder'],junk:['anvil','crate','kettle'],crate:['crate'],meteor:['meteor'],sweet:['cane','gred','cane','ggreen']};
+const IM={};for(const k in K){if(k==='shard')continue;const i=new Image();i.src='assets/fall/'+k+'.png';IM[k]=i;}IM.shard=IM.icicle;
+const ok=i=>i&&i.complete&&i.naturalWidth>0;
+const LIFE=4.2,FADE=.7;
+function add(k,x,y,vx,vy,a,w){const h=G.hz,D=h.db||(h.db=[]);if(D.length>=9)D.shift();D.push({k,x,y,vx:vx||0,vy:vy||0,a:a||0,w:w||0,l:0,g:0,c:0});}
+const snd=f=>{if(!G.pred&&!G.demo)f();};
+function shatter(o){snd(()=>{SFX.ice&&SFX.ice();burst(o.x,o.y,14,'#dff4ff',300,5,.5);});for(let i=0;i<3;i++)add('shard',o.x+(i-1)*9,o.y-8,(i-1)*150+o.vx*.3,-190-i%2*110,i*2,(i-1)*7);}
+function step(dt){const h=G.hz,D=h.db;if(!D||!D.length)return;const g=(G.A.g||1500)*(G.gmul||1),wl=h.wl,lk=G.A.liq.k,t=h.mt;
+ for(let i=D.length-1;i>=0;i--){const o=D[i],q=K[o.k];if(!q){D.splice(i,1);continue;}o.l+=dt;if(o.g)o.g+=dt;if(o.c>0)o.c-=dt;let dead=o.g>LIFE||o.l>14||o.y>1500;
+  o.vy+=g*dt;const sp=Math.hypot(o.vx,o.vy);if(sp>1500){o.vx*=1500/sp;o.vy*=1500/sp;}
+  const ys=wl+M.wave(o.x,t);if(o.y+q.r>ys){const s=cl((o.y+q.r-ys)/(2*q.r),0,1);if(lk==='water'){if(!o.wt){o.wt=1;if(o.vy>150)snd(()=>SFX.splash(.4));}o.vy-=g*(q.fl?2:.55)*s*dt;o.vx*=1-1.6*s*dt;o.vy*=1-4*s*dt;o.w*=1-2*s*dt;if(!o.g)o.g=.01;}else if(s>.5){snd(()=>{SFX.sizzle&&SFX.sizzle();burst(o.x,ys,10,lk==='lava'?'#ff8a1a':'#a8f03a',280,5,.5);});dead=true;}}
+  o.x+=o.vx*dt;o.y+=o.vy*dt;o.a+=o.w*dt;
+  /* земля, стены, ленты и платформы */
+  let hitN=0;const hitS=(s,mvx,mvy)=>{if(o.x+q.r<s.minx||o.x-q.r>s.maxx||o.y+q.r<s.miny||o.y-q.r>s.maxy)return;const p=closest(o.x,o.y,s),dx=o.x-p[0],dy=o.y-p[1],d=Math.hypot(dx,dy);let nx,ny,pen;if(!s.solid&&dx*s.nx+dy*s.ny<0){nx=s.nx;ny=s.ny;pen=q.r+d;}else{if(d>=q.r)return;if(d<1e-4){nx=s.nx;ny=s.ny;}else{nx=dx/d;ny=dy/d;}pen=q.r-d;}if(s.top&&o.l<.6)return;
+   o.x+=nx*pen;o.y+=ny*pen;const rx=o.vx-mvx,ry=o.vy-mvy,vn=rx*nx+ry*ny;if(vn<0){const e=vn<-90?q.e:0,tx=-ny,ty=nx;let vt=rx*tx+ry*ty;const slip=vt-o.w*q.r,f=vn<-90?.28:Math.min(1,9*dt);vt-=slip*f*.5;o.w+=slip*f/q.r;if(q.box&&vn>-90){vt*=1-3.2*dt;o.w*=1-5*dt;}else if(vn>-90)vt*=1-.7*dt;
+     o.vx=mvx+tx*vt-nx*e*vn;o.vy=mvy+ty*vt-ny*e*vn;if(ny<-.4)hitN=Math.max(hitN,-vn);}};
+  for(const s of segsNear(o.x-q.r-4,o.x+q.r+4))if(!(s.ny>.35&&o.l<.8))hitS(s,0,0);for(const k of G.kin||[])if(k.mech&&!(k.crush&&o.l<1))for(const s of k.segs)hitS(s,k.vx||0,k.vy||0);
+  if(hitN>0){const first=!o.g;if(first)o.g=.01;if(hitN>140){snd(()=>{const v=cl(hitN/1100,.15,1);burst(o.x,o.y+q.r-4,first?12:5,first?q.c:'#d8cdb8',first?300:150,first?5:4,.4);if(first&&q.m>.35){G.shake=Math.max(G.shake,7*v);SFX.hit&&SFX.hit(.5+v*.5);}else if(q.fl&&!q.box)sPlay('hitl',.10+.16*v,1.7);else if(q.fl)sPlay('wood',.10+.14*v,1.25);else SFX.land&&SFX.land(v,o.x);});}
+   if(o.k==='icicle'){shatter(o);dead=true;}if(q.fire&&first)snd(()=>{burst(o.x,o.y,22,'#ff8a2b',460,8,.6);SFX.boom();});
+   // коробки и наковальни стараются лечь на бок ровно
+   if(q.box&&hitN<130){const st=o.up?TAU:Math.PI/2,ta=Math.round(o.a/(q.up?TAU:st))*(q.up?TAU:st);o.w+=(ta-o.a)*60*dt;o.w*=1-6*dt;}}
+  if(q.boom&&o.g>1.1){dead=true;if(!G.pred&&typeof window.FH_boom==='function')FH_boom(o.x,o.y);}
+  /* машины */
+  if(!dead)for(const car of G.cars){if(Math.abs(car.x-o.x)>190||Math.abs(car.y-o.y)>190)continue;const cs=Math.cos(car.a),sn=Math.sin(car.a);for(const c of car.circles){if(c.tmp)continue;const wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs,dx=o.x-wx,dy=o.y-wy,R=q.r+c.r,d2=dx*dx+dy*dy;if(d2>=R*R)continue;const d=Math.sqrt(d2)||1e-3,nx=dx/d,ny=dy/d,cvx=car.vx-car.w*(wy-car.y),cvy=car.vy+car.w*(wx-car.x),vn=(o.vx-cvx)*nx+(o.vy-cvy)*ny;
+    o.x=wx+nx*R;o.y=wy+ny*R;if(vn<0){const hard=vn<-330&&!o.g&&!(o.c>0);if(hard){o.c=.4;if(c.t==='head'){car.mk=1;hit(car);}snd(()=>{damage(car,.05+q.m*.16,wx+nx*c.r,wy+ny*c.r,'dent');SFX.hit(.5+q.m*.5);burst(o.x,o.y,10,q.c,320,5,.45);G.shake=Math.max(G.shake,3+q.m*9);});}
+      const mo=.06+q.m*.5,tm=mo+(car.m||1),j=-(1.35)*vn;o.vx+=nx*j*(car.m||1)/tm;o.vy+=ny*j*(car.m||1)/tm;const jc=Math.min(420,j*mo/tm);car.vx-=nx*jc;car.vy-=ny*jc;o.w+=(nx*cvy-ny*cvx)*.004;if(q.ice&&hard&&o.k==='icicle'){shatter(o);dead=true;}}break;}if(dead)break;}
+  if(dead){const k=D.indexOf(o);if(k>=0)D.splice(k,1);}}}
+const _hs=hzStep;hzStep=function(dt){_hs(dt);if(G.A.cap&&G.hz&&G.hz.m)step(dt);};
+function pose(c,k,x,y,a,w,al){const im=IM[k];if(!ok(im))return;const h=w*im.naturalHeight/im.naturalWidth;c.save();if(al<1)c.globalAlpha=al;c.translate(x,y);if(a)c.rotate(a);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';const f=K[k].o||[.5,.5];c.drawImage(im,-w*f[0],-h*f[1],w,h);c.restore();}
+function draw(c,t){const D=G.hz&&G.hz.db;if(!D)return;for(const o of D){const q=K[o.k];if(!q)continue;const al=cl((LIFE-o.g)/FADE,0,1),gy=groundY(o.x,o.y-10);
+  if(gy!=null&&gy<G.hz.wl+6){const d=Math.max(0,gy-o.y-q.r),z=cl(1-d/620,.12,1);c.globalAlpha=.36*z*al;c.fillStyle='#04030c';c.beginPath();c.ellipse(o.x,gy-1,q.r*(1.25-.35*z),6*z+1,0,0,7);c.fill();c.globalAlpha=1;}
+  if(q.fire&&!o.g){c.save();c.globalCompositeOperation='lighter';for(let i=0;i<5;i++){const s=70-i*9;c.globalAlpha=.7-i*.12;c.drawImage(glowSpr(i<2?'#ffd23f':'#ff7a1a'),o.x-o.vx*.02*i-s/2,o.y-i*21-s/2-8,s,s);}c.restore();}
+  if(q.boom&&o.g&&Math.floor(o.g*14)&1){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.7;c.drawImage(glowSpr('#ff5030'),o.x-48,o.y-48,96,96);c.restore();}
+  pose(c,o.k,o.x,o.y,o.a,q.w,al);}}
+window.FALLEN={K,SETS,add,draw,pose,pick:(skin,n)=>{const S=SETS[skin]||SETS.junk;return S[((n%S.length)+S.length)%S.length];}};
+})();

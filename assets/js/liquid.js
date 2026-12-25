@@ -54,7 +54,7 @@ function tick(T){const n=performance.now();dtF=cl((n-last)/1000,0,.05);last=n;if
  for(let i=0;i<dn;i++){const o=i*7;dp[o+5]-=dtF;if(dp[o+5]<=0||(dp[o+3]>0&&dp[o+1]>vW+8)){if(dp[o+3]>0&&dp[o+5]>0)push(dp[o],-dp[o+4]*3,0);dn--;for(let k=0;k<7;k++)dp[o+k]=dp[dn*7+k];i--;continue;}dp[o+3]+=(lava?900:1250)*dtF;dp[o]+=dp[o+2]*dtF;dp[o+1]+=dp[o+3]*dtF;}
  for(let i=0;i<RN;i++)if(ring[i*4+1]>0){ring[i*4+1]+=dtF;if(ring[i*4+1]>1.1)ring[i*4+1]=0;}
  if(!paused&&window.FH_loop&&G.state==='play'&&!G.demo)loops();}
-function loops(){const k=G.A.liq.k;if(G.sdOn&&vS>S.W){const a=cl((vS-S.W)/1.5,0,1);if(G.A.sd==='saws')FH_loop('saw',.5*a,.9+vS*.012);else if(G.A.sd==='ceil')FH_loop('spike',.4*a,1);else FH_loop(k==='water'?'water':'lava',.45*a,k==='acid'?1.25:1);}
+function loops(){const k=G.A.liq.k;if(G.sdOn&&vS>S.W){const a=cl((vS-S.W)/1.5,0,1);if(G.hz.sd==='saws')FH_loop('saw',.5*a,.9+vS*.012);else if(G.hz.sd==='ceil')FH_loop('spike',.4*a,1);else FH_loop(k==='water'?'water':'lava',.45*a,k==='acid'?1.25:1);}
  else if(k==='lava')FH_loop('lava',.14,1);
  const ms=M.M(),P=M.P();for(let i=0;i<ms.length;i++){if(ms[i].t==='belt'){FH_loop('belt',.08,.8+Math.abs(P[i].vx)/900);break;}}
  for(let i=0;i<ms.length;i++)if(ms[i].t==='beam'&&P[i].on===2){FH_loop('beam',.3*P[i].e,ms[i].skin==='lava'?.7:1);break;}}
@@ -126,10 +126,10 @@ const bigSaw=()=>role('saw',Math.ceil((2*S.R+30)*SAWK),Math.ceil((2*S.R+30)*SAWK
  for(let i=0;i<6;i++){const a=i*TAU/6+.4;circ(x,Math.cos(a)*R*.19,Math.sin(a)*R*.19,6,'#ffd23f',2.5);}circ(x,0,0,15,'#ffd23f',4.5);circ(x,0,0,5,'#14141f',0);
  // запёкшаяся ржавчина и царапины
  x.globalAlpha=.35;x.strokeStyle='#ffffff';x.lineWidth=2;for(let i=0;i<14;i++){const a=hash(i)*TAU,r=R*(.45+.32*hash(i+40));x.beginPath();x.arc(0,0,r,a,a+.18+.3*hash(i+9));x.stroke();}});
-function saws(c,A,t){const f=S.sawX(vS),y=S.sawY(A),R=S.R,o=bigSaw(),D=(2*R+30),u=vS-S.W,ar=G.arena;c.save();if(ar.hole)c.clip(ar.hole);
+function saws(c,A,t){const f=S.sawX(vS),y=S.sawY(A),R=S.R,P=window.AV&&AV.pic,bs=P&&P('bigsaw'),o=bs||bigSaw(),D=bs?2*R+14:(2*R+30),u=vS-S.W,ar=G.arena;c.save();if(ar.hole)c.clip(ar.hole);
  for(const s of [-1,1]){const x=s<0?f-R:1600-f+R,w=s<0?120:1480,l=Math.min(w,x),L=Math.abs(x-w);
   // телескопическая штанга
-  if(s<0?x>w:x<w){c.fillStyle=INK;c.fillRect(l,y-31,L,62);c.fillStyle='#565e72';c.fillRect(l,y-25,L,50);c.fillStyle='#8b94a8';c.fillRect(l,y-25,L,15);c.fillStyle='rgba(255,255,255,.55)';c.fillRect(l,y-22,L,4);c.fillStyle='rgba(10,10,24,.35)';c.fillRect(l,y+12,L,13);for(let q=0;q<L;q+=74){const X=s<0?w+q:w-q;c.fillStyle=INK;c.fillRect(X-9,y-37,18,74);c.fillStyle='#ffd23f';c.fillRect(X-5,y-33,10,66);}}
+  if((s<0?x>w:x<w)&&!(window.GEAR&&GEAR.girder(c,w,y,x,y,70))){c.fillStyle=INK;c.fillRect(l,y-31,L,62);c.fillStyle='#565e72';c.fillRect(l,y-25,L,50);c.fillStyle='#8b94a8';c.fillRect(l,y-25,L,15);c.fillStyle='rgba(255,255,255,.55)';c.fillRect(l,y-22,L,4);c.fillStyle='rgba(10,10,24,.35)';c.fillRect(l,y+12,L,13);for(let q=0;q<L;q+=74){const X=s<0?w+q:w-q;c.fillStyle=INK;c.fillRect(X-9,y-37,18,74);c.fillStyle='#ffd23f';c.fillRect(X-5,y-33,10,66);}}
   c.save();c.translate(x+(u>0?Math.sin(t*90)*1.2:0),y);c.rotate(-s*t*(u>0?9.5:3));c.drawImage(o,-D/2,-D/2,D,D);c.restore();
   // вращающийся блик, чтобы читалась скорость
   c.save();c.translate(x,y);c.rotate(.9);c.globalAlpha=.17;c.fillStyle='#fff';for(let k=0;k<2;k++){c.rotate(Math.PI);c.beginPath();c.moveTo(0,0);c.arc(0,0,R-34,-.24,.24);c.closePath();c.fill();}c.restore();
@@ -142,27 +142,15 @@ const TW=192,ceilT=k=>role('ceil_'+k,TW*2,152*2,x=>{const [a,b,hi,md,tr]=CK[k]||
  x.fillStyle='rgba(8,8,24,.45)';for(let r=0;r<3;r++){x.fillRect(0,r*30+4,TW,3);for(let q=0;q<4;q++)x.fillRect(((q+(r&1)*.5)*48)%TW,r*30+4,3,30);}x.fillStyle='rgba(255,255,255,.16)';for(let r=0;r<3;r++)x.fillRect(0,r*30+8,TW,3);
  for(let i=0;i<4;i++){const X=24+i*48;x.beginPath();x.moveTo(X-19,104);x.lineTo(X+19,104);x.lineTo(X,148);x.closePath();g=x.createLinearGradient(X-19,0,X+19,0);g.addColorStop(0,hi);g.addColorStop(.45,md);g.addColorStop(1,b);x.fillStyle=g;x.fill();x.lineWidth=4;x.strokeStyle=INK;x.stroke();x.fillStyle='rgba(255,255,255,.85)';x.beginPath();x.moveTo(X-11,107);x.lineTo(X-5,107);x.lineTo(X-2,132);x.fill();}
  x.fillStyle=INK;x.fillRect(0,88,TW,20);x.fillStyle='#ffd23f';x.fillRect(0,92,TW,12);x.fillStyle=INK;for(let i=0;i<8;i++){x.beginPath();x.moveTo(i*24,104);x.lineTo(i*24+12,104);x.lineTo(i*24+24,92);x.lineTo(i*24+12,92);x.fill();}x.fillStyle=tr;x.fillRect(0,85,TW,3);});
-function ceil(c,A,t){const y=S.ceilY(vS),u=vS-S.W,o=ceilT(A.key),j=u>0?Math.sin(t*70)*1.1:u<-1.4?Math.sin(t*60)*2:0;c.save();if(G.arena.hole)c.clip(G.arena.hole);
+function ceil(c,A,t){const y=S.ceilY(vS),u=vS-S.W,gm=window.AV&&AV.pic('ceil'),o=gm||ceilT(A.key),j=u>0?Math.sin(t*70)*1.1:u<-1.4?Math.sin(t*60)*2:0;c.save();if(G.arena.hole)c.clip(G.arena.hole);
  // тень от плиты
  c.save();c.translate(0,y);c.fillStyle=grad(c,'csh',0,90,[0,'rgba(5,4,18,.5)',1,'rgba(5,4,18,0)']);c.fillRect(140,-20,1320,110);c.restore();
- for(let x=128;x<1470;x+=TW)c.drawImage(o,x+j,y-146,TW+1,152);
- const top=A.yT-10,hT=y-146-top;if(hT>0){c.fillStyle='#14131f';c.fillRect(130,top,1340,hT+1);c.fillStyle='rgba(255,255,255,.05)';for(let yy=y-170;yy>top;yy-=26)c.fillRect(130,yy,1340,3);for(let i=0;i<4;i++){const x=300+i*333;c.fillStyle=INK;c.fillRect(x-24,top,48,hT);c.fillStyle='#6b7489';c.fillRect(x-18,top,36,hT);c.fillStyle='#c9d2e2';c.fillRect(x-14,top,9,hT);c.fillStyle='rgba(10,10,24,.4)';c.fillRect(x+7,top,11,hT);c.fillStyle=INK;c.fillRect(x-32,y-164,64,20);c.fillStyle='#ffd23f';c.fillRect(x-28,y-160,56,12);}}
- const on=Math.floor(t*6)&1;for(let i=0;i<8;i++){const x=212+i*168;circ(c,x,y-68,8,(i&1)^on?'#ff3b30':'#5a1216',3);}
+ if(gm){c.imageSmoothingEnabled=true;const w=122,h=w*gm.height/gm.width;for(let x=132;x<1470;x+=w-3)c.drawImage(gm,x+j,y-h+5,w,h);}else for(let x=128;x<1470;x+=TW)c.drawImage(o,x+j,y-146,TW+1,152);
+ const top=A.yT-10,hT=y-146-top;if(hT>0){c.fillStyle='#14131f';c.fillRect(130,top,1340,hT+1);c.fillStyle='rgba(255,255,255,.05)';for(let yy=y-170;yy>top;yy-=26)c.fillRect(130,yy,1340,3);for(let i=0;i<4;i++){const x=300+i*333;if(gm&&GEAR.girder(c,x,top,x,y-138,52))continue;c.fillStyle=INK;c.fillRect(x-24,top,48,hT);c.fillStyle='#6b7489';c.fillRect(x-18,top,36,hT);c.fillStyle='#c9d2e2';c.fillRect(x-14,top,9,hT);c.fillStyle='rgba(10,10,24,.4)';c.fillRect(x+7,top,11,hT);c.fillStyle=INK;c.fillRect(x-32,y-164,64,20);c.fillStyle='#ffd23f';c.fillRect(x-28,y-160,56,12);}}
+ const on=Math.floor(t*6)&1;if(!gm)for(let i=0;i<8;i++){const x=212+i*168;circ(c,x,y-68,8,(i&1)^on?'#ff3b30':'#5a1216',3);}
  if(u>0&&fxq()<2)for(let i=0;i<14;i++){const v=t*(1.1+hash(i)*.8)+hash(i*9),k=Math.floor(v),g=v-k,x=190+hash(i*17+k*5)*1220,z=2+hash(i+k)*4;c.globalAlpha=1-g;c.fillStyle=i&1?'#b9b2c6':'#ffd98a';c.fillRect(x-z,y-20+g*g*260-z,2*z,2*z);}
  c.restore();}
 /* сцена до машин: штанги/пилы идут поверх механизмов, но под водителями не прячемся — рисуем впереди */
-const TT={water:['ВОДА ПОДНИМАЕТСЯ!','#7fe9ff','#0b3f8e'],lava:['ЛАВА!','#ffc23a','#8e1c08'],acid:['КИСЛОТА ПОДНИМАЕТСЯ!','#d6ff4a','#2c6410'],saws:['ПИЛЫ СХОДЯТСЯ!','#ffe27a','#8e1622'],ceil:['ПОТОЛОК С ШИПАМИ!','#ffd0c4','#7a1830']};
-const hud=()=>S.on()&&!G.demo&&G.state==='play';
-function edges(c,t,z){const V=TT[G.A.sd];if(!V)return;const u=vS,p=u<S.W?(Math.sin(u*TAU*1.7-1.2)>0?1:.12):.30+.22*Math.sin(t*5),x0=-OX/SC,y0=-OY/SC,w=cv.width/SC,h=cv.height/SC;c.save();c.globalAlpha=p;c.fillStyle=V[2];
- // ступенчатая рамка — дешевле градиентов и в стиле игры
- for(const [e,a] of [[34,.35],[20,.5],[8,1]]){c.globalAlpha=p*a;if(e===8)c.fillStyle=V[1];c.fillRect(x0,y0,w,e);c.fillRect(x0,y0+h-e,w,e);c.fillRect(x0,y0+e,e,h-2*e);c.fillRect(x0+w-e,y0+e,e,h-2*e);}
- c.globalAlpha=.9*p;c.fillStyle='#fff';const o=(t*46)%30;c.beginPath();for(let y=y0-30+o;y<y0+h;y+=30){c.rect(x0+8,y,16,7);c.rect(x0+w-24,y,16,7);}c.fill();c.restore();}
-function plaque(c,t){const V=TT[G.A.sd],u=vS;if(!V||u>S.W+1)return;const a=sm(u/.22),b=1-sm((u-S.W-.55)/.4),k=(.6+.4*a+.10*Math.sin(Math.min(1,u/.35)*Math.PI))*(.75+.25*b),bl=Math.floor(u*5)&1;c.save();c.globalAlpha=Math.min(a,b);c.translate(800,318);c.scale(k,k);
- c.font='900 64px FHInter,system-ui,sans-serif';const w=(V.w||(V.w=c.measureText(V[0]).width))/2+84;c.beginPath();c.moveTo(-w-26,0);c.lineTo(-w,-52);c.lineTo(w,-52);c.lineTo(w+26,0);c.lineTo(w,52);c.lineTo(-w,52);c.closePath();c.lineJoin='round';c.fillStyle=V[2];c.fill();c.lineWidth=13;c.strokeStyle=INK;c.stroke();c.lineWidth=5;c.strokeStyle=bl?'#fff':V[1];c.stroke();
- c.fillStyle='rgba(255,255,255,.12)';c.fillRect(-w,-46,2*w,40);
- const lm=window.AV&&AV.pic('lamp');if(lm)for(const s of [-1,1]){const x=s*(w+2);if(bl){c.save();c.globalCompositeOperation='lighter';c.drawImage(glowSpr('#ff4a3a'),x-120,-125,240,240);c.restore();}c.drawImage(lm,x-52,-62,104,102);}
- else for(const s of [-1,1]){const x=s*(w-48);c.beginPath();c.moveTo(x,-32);c.lineTo(x+34,28);c.lineTo(x-34,28);c.closePath();c.fillStyle=bl?'#ffd23f':'#ff5a3a';c.fill();c.lineWidth=5;c.strokeStyle=INK;c.stroke();c.fillStyle=INK;c.fillRect(x-4,-12,8,21);c.fillRect(x-4,14,8,8);}
- txt(c,V[0],0,3,64,V[1],'center',11);c.restore();}
-const _bn=drawBanners;drawBanners=function(c,t){if(hud()){edges(c,t);if(!(G.otT>0))plaque(c,t);}_bn(c,t);};
-window.LIQ={back,front,sd(c,A,t){if(!S.on()||c.canvas!==cv)return;if(A.sd==='saws')saws(c,A,t);else if(A.sd==='ceil')ceil(c,A,t);},get y(){return vW;},surf,splash};
+// предупреждений нет: вода, лава, пилы и потолок приходят сами
+window.LIQ={back,front,sd(c,A,t){if(!S.on()||c.canvas!==cv)return;if(G.hz.sd==='saws')saws(c,A,t);else if(G.hz.sd==='ceil')ceil(c,A,t);},get y(){return vW;},surf,splash};
 })();
