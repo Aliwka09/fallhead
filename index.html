@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-title" content="FALL HEAD">
 <link rel="apple-touch-icon" href="web/icon-180.png">
 <link rel="icon" href="web/icon-192.png">
-<script src="assets/js/uiscale.js?v=20261225112457"></script>
-<script src="assets/js/perf.js?v=20261225112457"></script>
+<script src="assets/js/uiscale.js?v=20261225121507"></script>
+<script src="assets/js/perf.js?v=20261225121507"></script>
 <meta name="theme-color" content="#14141f">
 <title>FALL HEAD</title>
 <style>
@@ -1364,7 +1364,7 @@ function staticContact(car,c,wx,wy,nx,ny,pen){
   car.grounded++;if(ny<car.gny)car.gny=ny;
   if(car.inp){const sp=Math.hypot(car.vx,car.vy);if(sp>250){const df=Math.min(1,(sp-250)/700)*1100*STEP/Math.max(1,car.d.wheels.length);car.vx-=nx*df;car.vy-=ny*df;}} // прижимная сила: колёса держатся за стены и трамплины
   const d=car.inp;
-  if(d!==0){const R=Math.cos(car.a)*tx+Math.sin(car.a)*ty;const rv=d*car.f<0?0.72:1;const target=0.92*(G.A.slow||1)*d*car.d.speed*car.spd*hpF(car)*(car.nOn?1.3:1)*(car.frozenT>0?0.35:1)*R*rv;jt=-(vt-target)/kt;mx=Math.min(car.d.mu*car.grip*surfMu(cpx,car)*j*(Math.abs(vt)<550?3.0:2.6)*(car.frozenT>0?0.25:1),(car.d.acc||1.15)*2950*rv*(0.5+0.5*Math.min(1,Math.abs(vt)/650))*car.m*STEP*0.5*car.spd*(car.accU||1)*hpF(car))*(1+1.5*(car.stA||0));xm=d*vt*R<-40?2:Math.abs(vt)<320?(d*car.f>0?1.1:0.7):0;}
+  if(d!==0){const R=Math.cos(car.a)*tx+Math.sin(car.a)*ty;const rv=d*car.f<0?0.72:1;const target=0.92*(G.A.slow||1)*d*car.d.speed*car.spd*hpF(car)*(car.nOn?1.3:1)*(car.frozenT>0?0.35:1)*R*rv;jt=-(vt-target)/kt;mx=Math.min(car.d.mu*car.grip*surfMu(cpx,car)*j*(Math.abs(vt)<550?3.0:2.6)*(car.frozenT>0?0.25:1),(car.d.acc||1.15)*2950*rv*(0.5+0.5*Math.min(1,Math.abs(vt)/650))*car.m*STEP*0.5*car.spd*(car.accU||1)*hpF(car))*(1+1.5*(car.stA||0));xm=ny>-0.75?0:d*vt*R<-40?2:Math.abs(vt)<320?(d*car.f>0?1.1:0.7):0;}
   else{jt=-vt/kt;mx=0.06*j;}
  }else{jt=-vt/kt;mx=0.55*surfMu(cpx,car)*j*(1-0.85*(car.stA||0));}
  const jw=jt;jt=clamp(jt,-mx,mx);
@@ -1704,13 +1704,19 @@ function step(dt){
   car.airT=freeRot?(car.airT||0)+dt:0;
   // стрелки в воздухе — баланс, как в Drive Ahead: коротко нажал — чуть выровнялся, держишь — сальто; отпустил — вращение быстро гаснет.
   // машину поднял соперник (колёса в воздухе, но касаемся его) — балансируем сразу, без ожидания
-  if(inp){if(inp!==car.inP)car.inT=0;car.inT=(car.inT||0)+dt;car.tiltT=0.35;}else{car.inT=0;if(car.tiltT>0)car.tiltT-=dt;}
+  // ВАЖНО: крутит только НОВОЕ нажатие, сделанное уже в воздухе. Газ, зажатый ещё на земле, машину не вертит — пока игрок не отпустит и не нажмёт снова
+  {const up=freeRot||Math.abs(normA(car.a))-Math.acos(clamp(-car.gny,-1,1))>0.4; // в воздухе или нос/корма задраны над землёй (поднял соперник, стоит на двух колёсах)
+   if(!up||!inp)car.tiA=0;else if(inp!==car.inP)car.tiA=1;}
+  const til=car.tiA?inp:0;
+  if(til){if(inp!==car.inP)car.inT=0;car.inT=(car.inT||0)+dt;car.tiltT=0.35;}else{car.inT=0;if(car.tiltT>0)car.tiltT-=dt;}
+  // оторвалась от земли сама (кочка, трамплин, толчок колёсами) — не уносим с собой вращение от газа
+  if(freeRot&&car.airT>=0.05&&car.airT-dt<0.05&&!(car.touch>0)&&!til&&!(car.upT>0))car.w=clamp(car.w,-1.2,1.2);
   if(car.upT>0){car.upT-=dt;const na=normA(car.a);if(car.upT<=0&&freeRot&&inp===car.upI&&car.airT<1.4)car.upT=0.05;/* держит ту же стрелку — ровно до земли */if(!freeRot||(inp&&inp!==car.upI))car.upT=0;car.w+=((Math.abs(na)>2?car.upD*9:clamp(-na*8,-9,9))-car.w)*Math.min(1,dt*18);} // встаём с крыши сами, куда бы игрок ни жал
   else if(freeRot){const k0=car.touch>0?1:clamp((car.airT-0.05)/0.12,0,1); // мелкая кочка — не полёт
    const boost=(car.pKind==='antigrav'?1.4:1)*(car.gadget==='wings'?1.3:1)*(car.perk==='spin'?1.35:1);
-   if(inp){const wmax=(4.2+3.6*clamp((Math.min(car.inT,car.airT)-0.3)/0.3,0,1))*boost,wt=-inp*wmax;
+   if(til){const wmax=(4.2+3.6*clamp((Math.min(car.inT,car.airT)-0.3)/0.3,0,1))*boost,wt=-til*wmax;
     if(car.w*wt<0||Math.abs(car.w)<wmax)car.w+=(wt-car.w)*Math.min(1,dt*Math.min(16,car.d.air*0.95)*boost)*k0;} // уже крутит быстрее (удар, нитро) — не тормозим
-   else car.w*=Math.exp(-(car.tiltT>0?5:1.6)*dt);}
+   else car.w*=Math.exp(-(car.tiltT>0?5:Math.abs(car.w)>1.6?9:3.2)*dt)/* толчок, удар, стена — сама не раскручивается */;}
   if(car.weapon){
    car.wT-=dt;
    if(car.weapon==='rocket'){car.vx+=Math.cos(car.a)*car.f*1700*dt;car.vy+=Math.sin(car.a)*car.f*1700*dt;car.flame+=dt;
@@ -1723,8 +1729,8 @@ function step(dt){
   if(car.cd>0)car.cd-=dt;if(car.hopCd>0)car.hopCd-=dt;
   if(active&&!car.dead){
    const pitch=-normA(car.a)*car.f; // >0 — нос поднят
-   // лежим на крыше/боку — нажми любую стрелку: машина подпрыгнет и встанет на колёса (держишь — повторит)
-   if(inp&&(!car.inP||car.inT>0.7)&&car.touch>0&&car.grounded===0&&Math.abs(normA(car.a))>1.2&&!(car.hopCd>0)&&G.state==='play'){const ang=normA(car.a);car.vy=Math.min(car.vy,-560);car.upD=-Math.sign(ang)||1;car.hopCd=0.9;car.inT=0;car.upT=0.7;car.upI=inp;
+   // лежим на крыше/боку — нажми любую стрелку: машина подпрыгнет и встанет на колёса. Только по нажатию, сама не прыгает
+   if(inp&&inp!==car.inP&&car.touch>0&&car.grounded===0&&Math.abs(normA(car.a))>1.45&&Math.hypot(car.vx,car.vy)<260&&!(car.hopCd>0)&&G.state==='play'){const ang=normA(car.a);car.vy=Math.min(car.vy,-560);car.upD=-Math.sign(ang)||1;car.hopCd=0.9;car.inT=0;car.upT=0.7;car.upI=inp;
     const [bx,by]=defToWorld(car,0,-10);burst(bx,by,8,'#d9c9a8',200,5,0.35);}
    // НИТРО
    if(car.boost&&car.nitro>0.03&&G.state==='play'){car.nitro=Math.max(0,car.nitro-dt/(1.7*car.d.nitro**0.5));const T=1900*Math.min(1.35,car.d.nitro)*(car.pKind==='nitro'?1.5:1);
@@ -3031,25 +3037,25 @@ requestAnimationFrame(frame);
 // для тестов: window.__G
 Object.defineProperty(window,'__G',{get:()=>G});
 </script>
-<script src="assets/js/sfx.js?v=20261225112457"></script>
-<script src="assets/js/audio2.js?v=20261225112457"></script>
-<script src="assets/js/weapons2.js?v=20261225112457"></script>
-<script src="assets/js/garage2.js?v=20261225112457"></script>
-<script src="assets/js/devkey.js?v=20261225112457"></script>
-<script src="assets/js/dev.js?v=20261225112457"></script>
-<script src="assets/js/modes.js?v=20261225112457"></script>
-<script src="assets/js/ball2.js?v=20261225112457"></script>
-<script src="assets/js/relay.js?v=20261225112457"></script>
-<script src="assets/js/net.js?v=20261225112457"></script>
-<script src="assets/js/fx3.js?v=20261225112457"></script>
-<script src="assets/js/ui3.js?v=20261225112457"></script>
-<script src="assets/js/garage3.js?v=20261225112457"></script>
-<script src="assets/js/fit.js?v=20261225112457"></script>
-<script src="assets/js/web.js?v=20261225112457"></script>
-<script src="assets/js/newyear.js?v=20261225112457"></script>
-<script src="assets/js/nycars.js?v=20261225112457"></script>
-<script src="assets/js/fit2.js?v=20261225112457"></script>
-<script src="assets/js/wpnfit.js?v=20261225112457"></script>
-<script src="assets/js/wpnplace.js?v=20261225112457"></script><script src="assets/js/stats.js?v=20261225112457"></script><script src="assets/js/menubg.js?v=20261225112457"></script><script src="assets/js/ui4.js?v=20261225112457"></script><script src="assets/js/predict.js?v=20261225112457"></script>
+<script src="assets/js/sfx.js?v=20261225121507"></script>
+<script src="assets/js/audio2.js?v=20261225121507"></script>
+<script src="assets/js/weapons2.js?v=20261225121507"></script>
+<script src="assets/js/garage2.js?v=20261225121507"></script>
+<script src="assets/js/devkey.js?v=20261225121507"></script>
+<script src="assets/js/dev.js?v=20261225121507"></script>
+<script src="assets/js/modes.js?v=20261225121507"></script>
+<script src="assets/js/ball2.js?v=20261225121507"></script>
+<script src="assets/js/relay.js?v=20261225121507"></script>
+<script src="assets/js/net.js?v=20261225121507"></script>
+<script src="assets/js/fx3.js?v=20261225121507"></script>
+<script src="assets/js/ui3.js?v=20261225121507"></script>
+<script src="assets/js/garage3.js?v=20261225121507"></script>
+<script src="assets/js/fit.js?v=20261225121507"></script>
+<script src="assets/js/web.js?v=20261225121507"></script>
+<script src="assets/js/newyear.js?v=20261225121507"></script>
+<script src="assets/js/nycars.js?v=20261225121507"></script>
+<script src="assets/js/fit2.js?v=20261225121507"></script>
+<script src="assets/js/wpnfit.js?v=20261225121507"></script>
+<script src="assets/js/wpnplace.js?v=20261225121507"></script><script src="assets/js/stats.js?v=20261225121507"></script><script src="assets/js/menubg.js?v=20261225121507"></script><script src="assets/js/ui4.js?v=20261225121507"></script><script src="assets/js/predict.js?v=20261225121507"></script>
 </body>
 </html>
