@@ -205,7 +205,7 @@ const NET_MODES=[['classic','КЛАССИКА','assets/ui2/i_fight.png'],['ball'
 function netConnected(){try{SFX_RAW.pick&&SFX_RAW.pick();}catch(e){}
  if(NET.role==='host'){const w=()=>{if(!NET.on)return;if(!NET.peer){NET.tm.push(setTimeout(w,100));return;}toast('Друг подключился: '+(NET.peer.name||'')+' 🎉');netLobby();};w();}
  else netGuestWait();}
-function netLobby(){if(!NET.on)return;if(NET.rc){netGone();return;}netSend({t:'lobby'});const via=NET.mode==='lan'?'📶 по Wi-Fi':window.rlOn&&rlOn()?'🌐 через сервер':'🌐 напрямую';
+function netLobby(){if(!NET.on)return;if(G&&G.net&&!G.demo&&G.state!=='end'&&$('over').classList.contains('hide')&&$('menu').classList.contains('hide'))return; /* бой уже идёт — окно комнаты поверх него не нужно */if(NET.rc){netGone();return;}netSend({t:'lobby'});const via=NET.mode==='lan'?'📶 по Wi-Fi':window.rlOn&&rlOn()?'🌐 через сервер':'🌐 напрямую';
  wifiPop('<div class="wbig">✔ '+(NET.peer&&NET.peer.name||'ДРУГ')+' в игре!</div><div class="wsub small">'+via+'</div><div class="wsub">Выбери режим:</div><div class="wmodes">'+
   NET_MODES.map(([k,n,ic])=>'<button class="pxbtn '+(SEL.gm===k?'yel2':'navy')+' wmode" data-k="'+k+'"><img src="'+ic+'" onerror="this.style.display=\'none\'"><span>'+n+'</span></button>').join('')+'</div>');
  document.querySelectorAll('.wmode').forEach(b=>b.onclick=()=>{SFX.click();SEL.gm=b.dataset.k;hide('popg');openMaps('net');});}
