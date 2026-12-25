@@ -97,7 +97,7 @@ function ballSq(b,nx,ny,v){const k=Math.min(0.24,(v-260)/6500);if(k>(b.sq||0)){b
 /* мяч не уходит за стены и пол и не продавливается сквозь крышу ворот (раньше это давало ложный гол); если машина его зажала — мягко отодвигаем машину */
 function ballHold(b){const x0=40+b.r,x1=G.A.w-40-b.r,y1=GYF-b.r;let pin=false;
  if(b.x<x0){b.x=x0;pin=true;if(b.vx<0)b.vx*=-0.5;}else if(b.x>x1){b.x=x1;pin=true;if(b.vx>0)b.vx*=-0.5;}if(b.y>y1){b.y=y1;pin=true;if(b.vy>0)b.vy=0;}
- const S=b.bs||(b.bs=[0,0]),Q=G.arena.segs;for(let i=0;i<2;i++){let a=1e9,z=-1e9,t=1e9,u=-1e9;for(const s of Q)if(s.bar===i){a=Math.min(a,s.minx);z=Math.max(z,s.maxx);t=Math.min(t,s.miny);u=Math.max(u,s.maxy);}
+ const S=b.bs||(b.bs=[0,0]),Q=G.arena.segs.__bars||G.arena.segs;for(let i=0;i<2;i++){let a=1e9,z=-1e9,t=1e9,u=-1e9;for(let j=0;j<Q.length;j++){const s=Q[j];if(s.bar!==i)continue;if(s.minx<a)a=s.minx;if(s.maxx>z)z=s.maxx;if(s.miny<t)t=s.miny;if(s.maxy>u)u=s.maxy;}
   if(b.x<a||b.x>z){S[i]=0;continue;}if(!S[i])S[i]=b.y<(t+u)/2?-1:1; // с какой стороны перекладины был мяч
   if(S[i]<0&&b.y>t-b.r){b.y=t-b.r;pin=true;if(b.vy>0)b.vy=0;}else if(S[i]>0&&b.y<u+b.r){b.y=u+b.r;pin=true;if(b.vy<0)b.vy=0;}}
  if(!pin)return;
@@ -111,7 +111,7 @@ function ballStep(dt){const b=G.ball;if(!b)return;const g=G.A.g*(G.gmul||1);
   b.vx+=(mx-b.vx*k)*dt;b.vy+=(g*BP.g+my-b.vy*k)*dt;b.w*=1-0.25*dt;}
  b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.w*dt;
  const WW=G.A.w,dir=b.x<WW/2?1:-1,play=G.state==='play';
- for(const s of segsNear(b.x-b.r-4,b.x+b.r+4)){if(b.x<s.minx-b.r||b.x>s.maxx+b.r||b.y<s.miny-b.r||b.y>s.maxy+b.r)continue;
+ const NS=segsNear(b.x-b.r-4,b.x+b.r+4);for(let si=0;si<NS.length;si++){const s=NS[si];if(b.x<s.minx-b.r||b.x>s.maxx+b.r||b.y<s.miny-b.r||b.y>s.maxy+b.r)continue;
   const ex=s.bx-s.ax,ey=s.by-s.ay,t=clamp(((b.x-s.ax)*ex+(b.y-s.ay)*ey)/(ex*ex+ey*ey||1),0,1),qx=s.ax+ex*t,qy=s.ay+ey*t,dx=b.x-qx,dy=b.y-qy,d=Math.sqrt(dx*dx+dy*dy);if(d>=b.r)continue;
   const nx=d>1e-4?dx/d:s.nx,ny=d>1e-4?dy/d:s.ny,v0=-(b.vx*nx+b.vy*ny);
   if(v0>0){if(s.solid&&v0>450&&!(G.oohT>0)&&play){G.oohT=2;SFX.ooh();G.cheer=Math.max(G.cheer||0,0.45);G.texts.push({x:b.x,y:b.y-70,s:'ШТАНГА!',col:'#ffffff',life:1});}
@@ -143,7 +143,7 @@ function ballStep(dt){const b=G.ball;if(!b)return;const g=G.A.g*(G.gmul||1);
  for(const e of (G.w2||[])){if(e.k==='pel'&&!e.hb&&Math.hypot(e.x-b.x,e.y-b.y)<b.r+8){e.hb=1;b.vx+=(e.vx||0)*0.1;b.vy+=(e.vy||0)*0.1-30;}
   if(e.k==='beam'&&!e.hb){e.hb=1;const [qx,qy]=closest(b.x,b.y,{ax:e.x0,ay:e.y0,bx:e.x1,by:e.y1});if(Math.hypot(b.x-qx,b.y-qy)<b.r){const L=Math.hypot(e.x1-e.x0,e.y1-e.y0)||1;b.vx+=(e.x1-e.x0)/L*1300;b.vy+=(e.y1-e.y0)/L*1300-300;SFX.kick(1);}}}
  if(b.y>1400||b.x<-200||b.x>WW+200){b.x=WW/2;b.y=400;b.vx=b.vy=b.w=0;}
- const L0=gSize(0),R0=gSize(1),inL=b.y>GYF-L0.h+b.r*0.3&&b.x<40+L0.d-b.r*0.6,inR=b.y>GYF-R0.h+b.r*0.3&&b.x>WW-40-R0.d+b.r*0.6;
+  const gl=b.x<WW/2,L0=gSize(gl?0:1),R0=L0,inL=gl&&b.y>GYF-L0.h+b.r*0.3&&b.x<40+L0.d-b.r*0.6,inR=!gl&&b.y>GYF-R0.h+b.r*0.3&&b.x>WW-40-R0.d+b.r*0.6;
  if(play){if(inL)goal(1);else if(inR)goal(0);}else if(inL||inR){b.vx*=1-7*dt;if(b.vy<0)b.vy*=1-7*dt;b.w*=1-4*dt;}} // после гола мяч гасит сетка
 const GS0={d:GD,h:GH},gSize=i=>window.FH_goalSize?FH_goalSize(i):GS0;
 function closest(px,py,s){const dx=s.bx-s.ax,dy=s.by-s.ay,l2=dx*dx+dy*dy||1;let t=((px-s.ax)*dx+(py-s.ay)*dy)/l2;t=Math.max(0,Math.min(1,t));return [s.ax+dx*t,s.ay+dy*t];}
@@ -197,6 +197,7 @@ const BI={};function ballImg(){const mk=(w,h,f)=>{const e=document.createElement
  if(!BI.sh||!BI.sh.width)BI.sh=mk(128,32,x=>{x.scale(1,0.25);const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(0,0,0,.95)');g.addColorStop(0.45,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);});
  if(!BI.li||!BI.li.width)BI.li=mk(176,176,x=>{x.beginPath();x.arc(88,88,86,0,7);x.clip();let g=x.createRadialGradient(62,52,20,88,88,96);g.addColorStop(0,'rgba(20,10,50,0)');g.addColorStop(0.6,'rgba(20,10,50,.05)');g.addColorStop(1,'rgba(20,10,50,.5)');x.fillStyle=g;x.fillRect(0,0,176,176);g=x.createRadialGradient(58,46,0,58,46,40);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,176,176);});
  BI.b=ok(MI.ball)?MI.ball:null;return BI;}
+window.FH_warmBall=()=>{if(!BI.sh)ballImg();};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)for(const k of ['sh','li'])if(BI[k]){BI[k].width=0;BI[k]=null;}}); // iPhone мог стереть холсты в фоне
 window.MODEdraw=function(c,t){if(!G||!G.gm)return;
  if(G.gm==='ball'){const WW=G.A.w,b=G.ball;

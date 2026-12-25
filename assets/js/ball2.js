@@ -51,7 +51,7 @@ function setBars(){if(!G||!G.arena)return;const L=40,RX=G.A.w-40;
 window.FH_setBars=setBars;
 /* старые перекладины из modes.js помечаем, чтобы можно было двигать */
 const _ba=buildArena;buildArena=function(A){const r=_ba(A);if(A.shape==='soccer'){const L=40,RX=A.w-40;r.segs.forEach(s=>{if(s.solid&&s.miny>=GYF-GH-17&&s.maxy<=GYF-GH+1){s.bar=(s.ax+s.bx)/2<A.w/2?0:1;}});}return r;};
-window.FH_goalSize=function(side){const big=G&&G.gbig&&G.gbig[side]>0;return {d:GD+(big?90:0),h:GH+(big?110:0),big};};
+const GSZ=[{d:GD,h:GH,big:false},{d:GD+90,h:GH+110,big:true}];window.FH_goalSize=function(side){return GSZ[G&&G.gbig&&G.gbig[side]>0?1:0];};
 
 /* ---------- применение суперсил ---------- */
 function usePower(i,slot){if(!G||G.gm!=='ball'||G.state!=='play')return;const k=(G.pw[i]||[])[slot];if(!k||G.pwUsed[i][k])return;const me=G.cars[i],foe=G.cars[1-i];if(!me||me.dead)return;
@@ -96,21 +96,27 @@ function unstick(car,i,dt){const a=Math.abs(normA(car.a));if(G.state!=='play'||c
  car.unT=0;car.unX=undefined;car.unA=0.6;car.vy=Math.min(car.vy,-430);const mid=Math.sign(G.A.w/2-car.x)||1,edge=car.x<170||car.x>G.A.w-170;car.vx+=car.inp?car.inp*260:edge?mid*200:0;
  const [bx,by]=defToWorld(car,0,-10);burst(bx,by,8,'#d9c9a8',200,5,0.35);}
 /* огненный удар: перехватываем изменение скорости мяча после касания */
-const _ms2=window.MODEstep;window.MODEstep=function(dt){const b=G&&G.ball;const pv=b?[b.vx,b.vy]:null;_ms2(dt);if(!b||!G.fire)return;
- for(let i=0;i<2;i++){if(!(G.fire[i]>0))continue;const car=G.cars[i];if(!car)continue;const d=Math.hypot(car.x-b.x,car.y-b.y);const dv=Math.hypot(b.vx-pv[0],b.vy-pv[1]);if(d<220&&dv>250){b.vx*=2.1;b.vy=Math.min(b.vy*1.4,-200);G.fire[i]=0;G.fireBall=1.6;burst(b.x,b.y,30,'#ff8a2b',520,8,0.6);G.texts.push({x:b.x,y:b.y-80,s:'ОГНЕННЫЙ УДАР!',col:'#ff8a2b',life:1.2});SFX.power('fire');}}
+const _ms2=window.MODEstep;window.MODEstep=function(dt){const b=G&&G.ball;const pv0=b?b.vx:0,pv1=b?b.vy:0;_ms2(dt);if(!b||!G.fire)return;
+ for(let i=0;i<2;i++){if(!(G.fire[i]>0))continue;const car=G.cars[i];if(!car)continue;const d=Math.hypot(car.x-b.x,car.y-b.y);const dv=Math.hypot(b.vx-pv0,b.vy-pv1);if(d<220&&dv>250){b.vx*=2.1;b.vy=Math.min(b.vy*1.4,-200);G.fire[i]=0;G.fireBall=1.6;burst(b.x,b.y,30,'#ff8a2b',520,8,0.6);G.texts.push({x:b.x,y:b.y-80,s:'ОГНЕННЫЙ УДАР!',col:'#ff8a2b',life:1.2});SFX.power('fire');}}
  if(G.fireBall>0){G.fireBall-=dt;if(Math.random()<0.7)G.parts.push({x:b.x+rnd(-20,20),y:b.y+rnd(-20,20),vx:-b.vx*0.1+rnd(-40,40),vy:-b.vy*0.1+rnd(-60,0),life:0.4,max:0.4,col:pickR(['#ffd23f','#ff6a2b','#ff3b30']),size:rnd(8,16),grav:-200});}};
 /* ворота больше — гол засчитывается по новому размеру */
 const _gd=window.FH_goalDetect;
 /* ---------- ввод суперсил ---------- */
 function pwInput(p,slot){let a=pressed(p+'W'+slot);if(p===0)a=a||keys[slot?'Digit2':'Digit1']||keys[slot?'KeyX':'KeyZ'];else a=a||keys[slot?'KeyL':'KeyK']||keys[slot?'Numpad3':'Numpad2'];return !!a;}
 window.FH_pwInput=pwInput;
-const _up=update;update=function(rdt){if(G&&!G.demo&&G.gm==='ball'&&G.pw&&G.cars){G.cars.forEach(c=>{if(c.bot)return;const remote=G.net&&c.idx===1;for(const s of [0,1]){const v=remote?!!(NET.rin&&NET.rin['w'+s]):pwInput(c.idx,s);if(v&&!c['pw'+s])usePower(c.idx,s);c['pw'+s]=v;}});}_up(rdt);};
+const _up=update;update=function(rdt){if(G&&!G.demo&&G.gm==='ball'){warm();if(window.FH_warmBall)FH_warmBall();}if(G&&!G.demo&&G.gm==='ball'&&G.pw&&G.cars){G.cars.forEach(c=>{if(c.bot)return;const remote=G.net&&c.idx===1;for(const s of [0,1]){const v=remote?!!(NET.rin&&NET.rin['w'+s]):pwInput(c.idx,s);if(v&&!c['pw'+s])usePower(c.idx,s);c['pw'+s]=v;}});}_up(rdt);};
+/* серая иконка потраченной суперсилы — один раз в холст: фильтр в каждом кадре до конца матча тормозил игру */
+const GRAY={};function grayIc(k,im){const g=GRAY[k];if(g&&g.width)return g;const e=document.createElement('canvas');e.width=96;e.height=Math.max(1,Math.round(96*im.naturalHeight/im.naturalWidth));const x=e.getContext('2d');x.drawImage(im,0,0,e.width,e.height);x.globalCompositeOperation='saturation';x.fillStyle='#808080';x.fillRect(0,0,e.width,e.height);x.globalCompositeOperation='destination-in';x.drawImage(im,0,0,e.width,e.height);return GRAY[k]=e;}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)for(const k in GRAY){GRAY[k].width=0;delete GRAY[k];}});
+/* всё, что впервые появится посреди матча (лёд, осколки, стена, бонусы), раскодируем и рисуем в угол ещё на отсчёте — иначе первый показ = рывок */
+let warmQ=null,warmC=null;function warm(){if(warmQ===null){warmQ=[...['ice','shard1','shard2','shard3','puddle'].map(k=>FX[k]),...['wall','biggoal','mgun','rlaunch','freeze','fire','magnet','jump'].map(k=>IC[k])];}
+ if(!warmQ.length)return;const im=warmQ[0];if(!ok(im))return void warmQ.push(warmQ.shift());warmQ.shift();try{if(!warmC){warmC=document.createElement('canvas');warmC.width=warmC.height=32;}warmC.getContext('2d').drawImage(im,0,0,32,32);if(warmQ.length<8){const k=PKEYS[warmQ.length%PKEYS.length];if(ok(IC[PW[k].ic]))grayIc(PW[k].ic,IC[PW[k].ic]);}if(warmQ.length===1)glowSpr('#ffd23f');}catch(e){}if(!warmQ.length&&warmC){warmC.width=0;warmC=null;}}
 /* кнопки суперсил рядом с прыжком */
 const _bts=buttons;buttons=function(){const a=_bts();if(editMode||!G||G.demo||G.gm!=='ball'||!G.pw)return a;const R0=clamp(Math.min(CW,CH)*0.08,36,70)*SAVE.layout[(G.mode==='bot'||G.net)?'bot':'pvp'].s;
  a.filter(b=>b.jump).forEach(j=>{const i=j.p,list=G.pw[i]||[];list.forEach((k,s)=>{const side=j.x>CW/2?-1:1;a.push({id:j.id[0]+'W'+s,x:j.x+side*R0*(1.95+s*1.6),y:j.y-R0*0.15,r:R0*0.7,pw:k,p:i,slot:s});});});return a;};
 const _db=drawBtn3D;drawBtn3D=function(c,b,on,edit){
  if(b.pw){const used=G&&G.pwUsed&&G.pwUsed[b.p]&&G.pwUsed[b.p][b.pw],P=PW[b.pw],s=b.r,dep=btnDep(b),top=b.y+(on?dep*0.7:0);c.save();c.globalAlpha=used?0.45:1;c.beginPath();c.arc(b.x,b.y+dep,s,0,7);c.fillStyle='#1b1d2c';c.fill();c.lineWidth=4;c.strokeStyle=INK;c.stroke();c.beginPath();c.arc(b.x,top,s,0,7);c.fillStyle=lgrad(c,top-s,top+s,[[0,used?'#777':'#fff3c0'],[1,used?'#444':P.c]]);c.fill();c.lineWidth=4;c.strokeStyle=INK;c.stroke();
-  const im=IC[P.ic];if(ok(im)){const w=s*1.35,h=w*im.naturalHeight/im.naturalWidth;if(used)c.filter='grayscale(1)';c.drawImage(im,b.x-w/2,top-h/2,w,h);c.filter='none';}
+  const im=IC[P.ic];if(ok(im)){const w=s*1.35,h=w*im.naturalHeight/im.naturalWidth;c.drawImage(used?grayIc(P.ic,im):im,b.x-w/2,top-h/2,w,h);}
   if(!used&&!edit){const k=(performance.now()/800)%1;c.globalAlpha=1-k;c.beginPath();c.arc(b.x,top,s+k*12,0,7);c.lineWidth=3;c.strokeStyle=P.c;c.stroke();}c.restore();return;}
  if(b.jump&&ok(IC.jump)){const s=b.r,dep=btnDep(b),top=b.y+(on?dep*0.7:0);c.save();c.beginPath();c.arc(b.x,b.y+dep,s,0,7);c.fillStyle='#123a1a';c.fill();c.lineWidth=4;c.strokeStyle=INK;c.stroke();c.beginPath();c.arc(b.x,top,s,0,7);c.fillStyle=lgrad(c,top-s,top+s,[[0,'#b6ff8a'],[1,'#2f9e3a']]);c.fill();c.lineWidth=4;c.strokeStyle=INK;c.stroke();const w=s*1.05,h=w*IC.jump.naturalHeight/IC.jump.naturalWidth;c.drawImage(IC.jump,b.x-w/2,top-h/2,w,h);c.restore();return;}
  if(!b.tur&&!b.perkB&&!b.boost&&!b.act&&!b.jump&&b.d&&ok(IC.left)){const s=b.r,x=b.x,y=b.y,col=PCOL[b.p],w=s,h=s,dep=btnDep(b),rad=s*0.3;c.save();c.globalAlpha=edit?1:(on?1:0.93);
