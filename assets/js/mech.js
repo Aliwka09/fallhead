@@ -57,7 +57,7 @@ const D={
  canyon:{desc:'С потолка каньона качается каменный шар — проскочи под ним',mat:'sand',hole:cap(bmp(800,150,42)),
   mech:[{t:'ball',px:800,py:290,L:352,A:0.95,T:3.8,r:46,skin:'rock'}],liq:'acid'},
  city:{desc:'Неоновые лучи по очереди поднимают машины к потолку, наверху — полка',mat:'crystal',hole:cap([]),isl:[lens(800,560,165,15)],
-  mech:[{t:'beam',x:530,w:120,y:GF,T:7,on:2.6,warn:1.2,ph:3.2,skin:'neon'},{t:'beam',x:1070,w:120,y:GF,T:7,on:2.6,warn:1.2,ph:-0.3,skin:'neon'}],liq:'acid'},
+  mech:[{t:'beam',x:562,w:108,y:GF,T:7,on:2.6,warn:1.2,ph:3.2,skin:'neon'},{t:'beam',x:1038,w:108,y:GF,T:7,on:2.6,warn:1.2,ph:-0.3,skin:'neon'}],liq:'acid'},
  jungle:{desc:'Яма с кислотой, а по ней плавает бревно. Не касайся зелёного!',mat:'moss',hole:cap([[600,GF,40],[660,915,40],[940,915,40],[1000,GF,40]]),
   mech:[{t:'lift',x:800,y:812,w:170,h:26,ax:105,ay:0,T:6.5,skin:'log'}],liq:'acid',ly:862},
  valley:{desc:'По долине от стены к стене катается гигантский снежный ком',mat:'snow',snow:true,surf:()=>0.8,hole:[[X0,790,240],[480,800,300],[800,846,500],[1120,800,300],[X1,790,240],[X1,Y0,240],[X0,Y0,240]],
@@ -127,7 +127,7 @@ const _hb=hzBuild;hzBuild=function(){_hb();const A=G.A;if(!A.cap||!G.hz.m)return
 const inPlay=()=>G.state==='play';
 const _hs=hzStep;hzStep=function(dt){const A=G.A,h=G.hz;if(A.cap&&h.m){ensure(A);if(G.state!=='count')h.mt+=dt;const t=h.mt;
   if(inPlay()&&!G.sdOn&&!G.noSD&&G.time>A.sdT&&!G.demo){G.sdOn=true;G.sdT=0;if(!G.pred){SFX.ko();SFX.splash();}}
-  if(G.sdOn){G.ceil=-9000;if(G.shake===2.5)G.shake=0.4;const L=G.parts[G.parts.length-1];if(L&&L.y<-5000)G.parts.pop();if(G.sdT>1.2)h.wl=Math.max(A.yT+150,h.wl-(A.liq.y>880&&h.wl>GF?70:26)*dt);}
+  if(G.sdOn){G.ceil=-9000;if(G.shake===2.5)G.shake=0.4;const L=G.parts[G.parts.length-1];if(L&&L.y<-5000)G.parts.pop();if(G.sdT>1.2)h.wl=Math.max(A.yT+70,h.wl-(A.liq.y>880&&h.wl>GF?70:26)*dt);}
   for(let i=0;i<MM.length;i++){const M=MM[i],s=h.m[i];
    if(M.t==='trap'){const [u]=cyc(M,t),op=u>M.T-M.on;s.wr=!op&&u>M.T-M.on-M.warn?1:0;if(op&&!s.o){s.o=1;if(!G.pred){SFX.clang();}}else if(!op&&s.o&&!carIn(M.x0,M.x1,M.y-4,M.bot)){s.o=0;if(!G.pred)SFX.wood();}s.a=cl(s.a+(s.o?5:-6)*dt,0,1);}
    else if(M.seesaw){let a=s.a/1000,w=s.w/100;w+=-a*5*dt;w*=1-0.9*dt;a+=w*dt;if(a>M.max){a=M.max;if(w>0)w*=-0.15;}if(a<-M.max){a=-M.max;if(w<0)w*=-0.15;}s.a=a*1000;s.w=cl(w,-5.5,5.5)*100;}
