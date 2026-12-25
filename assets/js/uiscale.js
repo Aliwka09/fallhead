@@ -16,13 +16,16 @@
   // маленький экран (телефон) — опорная высота меньше, чтобы кнопки были крупнее под палец
   const refH=h<480?600:h<700?680:720, refW=h<480?1120:1200; // чуть мельче — всё влезает на любой экран
   let k=Math.min(1,h/refH,w/refW);
-  if(SAVE_UI()!=null){const u=+SAVE_UI()||1;
-   // «Крупнее» не должно выталкивать меню за экран: увеличиваем только пока раскладка помещается (опорный размер)
-   k=u>1?Math.min(k*u,Math.max(k,Math.min(h/(refH*0.97),w/(refW*0.97)))):k*u;}
+  // «Размер меню» из настроек меняет не этот масштаб, а единицу --u (см. apply): раскладки сами перестраиваются под неё
   return Math.max(0.4,Math.min(1.25,k));
  }
  function SAVE_UI(){try{const s=JSON.parse(localStorage.getItem('fh_ui')||'null');return s;}catch(e){return null;}}
- function apply(){const k=calcK();const aw=innerWidth-SAFE.l-SAFE.r,ah=innerHeight-SAFE.t-SAFE.b;window.UK=k;window.UIW=aw/k;window.UIH=ah/k;
+ /* --u: «пиксель интерфейса». На телефоне 1u ≈ 1 настоящий CSS-пиксель (кнопка 44u = 44 точки под палец, текст 13u = 13 точек),
+ на больших экранах растёт. Размер меню: Меньше / Обычный / Крупнее — множитель M. --r: ровно один настоящий пиксель. */
+ const MUL={'0.88':0.86,'1':1,'1.12':1.2};
+ function apply(){const k=calcK();const aw=innerWidth-SAFE.l-SAFE.r,ah=innerHeight-SAFE.t-SAFE.b;window.UK=k;
+  const M=window.FH_uiM=MUL[String(SAVE_UI()||1)]||1,u=Math.max(1,Math.min(ah/340,aw/750,1.55))*M,cl=root.classList;window.FH_u=u;
+  root.style.setProperty('--u',(u/k)+'px');root.style.setProperty('--r',(1/k)+'px');cl.toggle('narrow',aw/u<720);cl.toggle('nar3',aw/u<690);cl.toggle('tight',ah/u<318);cl.toggle('roomy',ah/u>420);cl.toggle('phone',ah<480);cl.toggle('uibig',M>1);window.UIW=aw/k;window.UIH=ah/k;
   root.style.setProperty('--uk',k);root.style.setProperty('--sw',aw+'px');root.style.setProperty('--sh',ah+'px');root.style.setProperty('--sl',SAFE.l+'px');root.style.setProperty('--st',SAFE.t+'px');root.style.setProperty('--sr',SAFE.r+'px');root.style.setProperty('--sb',SAFE.b+'px');root.style.setProperty('--fullw',innerWidth+'px');root.style.setProperty('--fullh',innerHeight+'px'); /* реальная видимая высота (Safari: без панелей браузера) */root.classList.toggle('short',ah/k<700);root.style.setProperty('--vw',(aw/k/100)+'px');root.style.setProperty('--vh',(ah/k/100)+'px');}
  apply();document.addEventListener('DOMContentLoaded',apply);addEventListener('resize',apply);addEventListener('orientationchange',()=>setTimeout(()=>{apply();try{resize();}catch(e){}},350));
  if(window.visualViewport)visualViewport.addEventListener('resize',apply);

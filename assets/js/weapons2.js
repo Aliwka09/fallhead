@@ -22,7 +22,7 @@ Object.assign(UPG,{
  rod:{name:'Громоотвод',ico:'u_rod',desc:'Поглощает 3 удара тесла и ЭМИ',max:1,price:[4500]},
  heater:{name:'Обогрев',ico:'u_heater',desc:'Не замерзаешь и меньше скользишь по маслу',max:1,price:[4000]},
  flares:{name:'Ловушки',ico:'u_flares',desc:'Сбивают 2 ракеты, гарпун или липкую бомбу',max:1,price:[6000]}});
-UPG.mirror.desc='Отбивает лазер и рельсотрон обратно. Выдерживает 3 отражения, потом ломается';
+UPG.mirror.desc='Отбивает лазер и рельсотрон. Хватает на 3 раза';
 ['plates','rod','heater','flares'].forEach(k=>{const im=new Image();im.onload=()=>{IMG['ui_u_'+k]=im;};im.src='assets/ui/u_'+k+'.png';});
 
 function w2circles(car){const cs=Math.cos(car.a),sn=Math.sin(car.a);return car.circles.map(c=>({c,x:car.x+c.lx*cs-c.ly*sn,y:car.y+c.lx*sn+c.ly*cs}));}
