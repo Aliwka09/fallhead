@@ -1,0 +1,213 @@
+/* ===== FALL HEAD — КОМПАКТНЫЕ АРЕНЫ И МЕХАНИЗМЫ =====
+ Арена — «капсула»: дыра с круглыми стенами в сплошной породе, вся видна на экране. Описание арены — только данные:
+  hole: углы контура [x,y,скругление] (пол слева направо → правая стена вверх → потолок → левая стена вниз)
+  isl:  висячие островки, такие же углы (верх слева направо, дальше по часовой)
+  mech: механизмы {t:'saw'|'belt'|'lift'|'bar'|'ball'|'beam'|'roll'|'drop'|'press'|'trap'|'mines'|'spikes', …}
+  liq:  жидкость {k:'water'|'acid'|'lava', y: уровень}; во «внезапной смерти» она поднимается
+  bg / mat: картинка assets/arena/<bg>.jpg 1600×900 и бесшовная текстура породы assets/arena/mat_<mat>.jpg 512×512
+ СЕТЬ: положение механизма — чистая функция времени боя G.hz.mt, а то, что запоминается (наклон качелей, открытый люк, мины), —
+ простые числа в G.hz.m. Поэтому телефон гостя считает то же самое, что и хозяин. */
+(function(){
+const DT=STEP,TAU=Math.PI*2,GF=820;
+const cl=(v,a,b)=>v<a?a:v>b?b:v,sm=k=>{k=cl(k,0,1);return k*k*(3-2*k);};
+
+/* ---------- контур со скруглёнными углами ---------- */
+function roundPoly(V,closed){const out=[],n=V.length;
+ for(let i=0;i<n;i++){const [x,y,r]=V[i],p=V[(i+n-1)%n],q=V[(i+1)%n];let ax=p[0]-x,ay=p[1]-y,bx=q[0]-x,by=q[1]-y;const la=Math.hypot(ax,ay),lb=Math.hypot(bx,by);ax/=la;ay/=la;bx/=lb;by/=lb;
+  const dot=cl(ax*bx+ay*by,-1,1),th=Math.acos(dot);if(!r||th>3.12){out.push([x,y]);continue;}
+  let t=r/Math.tan(th/2);t=Math.min(t,la*0.5,lb*0.5);const R=t*Math.tan(th/2),turn=Math.PI-th;
+  const hx=ax+bx,hy=ay+by,hl=Math.hypot(hx,hy)||1,d=R/Math.sin(th/2),cx=x+hx/hl*d,cy=y+hy/hl*d;
+  const a0=Math.atan2(y+ay*t-cy,x+ax*t-cx);let da=Math.atan2(y+by*t-cy,x+bx*t-cx)-a0;while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;
+  const k=Math.max(2,Math.ceil(Math.max(turn/0.14,R*turn/40)));for(let j=0;j<=k;j++){const a=a0+da*j/k;out.push([cx+R*Math.cos(a),cy+R*Math.sin(a)]);}}
+ return out;}
+function segsOf(P,solid){const S=[];for(let i=0;i<P.length;i++){const [ax,ay]=P[i],[bx,by]=P[(i+1)%P.length],dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy);if(l<0.5)continue;
+ S.push({ax,ay,bx,by,nx:dy/l,ny:-dx/l,minx:Math.min(ax,bx),maxx:Math.max(ax,bx),miny:Math.min(ay,by),maxy:Math.max(ay,by),solid:!!solid});}return S;}
+const toPath=(p,P)=>{p.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)p.lineTo(P[i][0],P[i][1]);p.closePath();};
+const _ba=buildArena;buildArena=function(A){if(!A.cap)return _ba(A);
+ const H=roundPoly(A.hole),I=(A.isl||[]).map(v=>roundPoly(v)),segs=segsOf(H,false),solids=[];
+ I.forEach(P=>{const s=segsOf(P,true);P.sg=s;P.plat=true;P.x0=Math.min(...P.map(p=>p[0]));P.x1=Math.max(...P.map(p=>p[0]));P.y0=Math.min(...P.map(p=>p[1]));P.y1=Math.max(...P.map(p=>p[1]));s.forEach(q=>q.P=P);segs.push(...s);if(!P.big)solids.push(P);});
+ const hole=new Path2D();toPath(hole,H);const isl=new Path2D();I.forEach(P=>toPath(isl,P));
+ const edge=new Path2D();toPath(edge,H);I.forEach(P=>toPath(edge,P));const path=new Path2D();path.rect(-4000,-3200,9600,8200);toPath(path,H);I.forEach(P=>toPath(path,P));
+ return {pts:H,segs,path,edge,hole,isl,cap:true,deco:{stars:[],clouds:[],craters:[]},solids:solids.filter(convex),crowd:null};};
+function convex(P){const n=P.length;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n],c=P[(i+2)%n];if((b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0])<-0.5)return false;}return true;}
+
+/* ---------- АРЕНЫ ---------- */
+const X0=150,X1=1450,Y0=300;
+const cap=(fl,ce)=>[[X0,GF,260],...(fl||[]),[X1,GF,260],[X1,Y0,260],...(ce||[]),[X0,Y0,260]];
+const bmp=(x,w,h,r)=>[[x-w,GF,r||w],[x,GF-h,r||w*0.8],[x+w,GF,r||w]];
+const lens=(x,y,w,h)=>[[x-w,y,h],[x,y-h*0.7,w],[x+w,y,h],[x+w,y+h*1.6,h],[x,y+h*1.9,w],[x-w,y+h*1.6,h]];
+const RIM={sand:['#ff9a1f','#ffe27a'],clay:['#ff7a2a','#ffd08a'],basalt:['#ff4a14','#ffc23a'],crystal:['#c24bff','#ffd8ff'],moon:['#9a8cff','#f0eaff'],ice:['#38b6ff','#eafaff'],stone:['#8fb2c8','#f2faff'],moss:['#8ed624','#efff9a'],metal:['#ff9a2a','#ffe9a8'],wood:['#ffa53a','#ffeab0'],cloth:['#ff4a5a','#ffe08a'],snow:['#7fc4ff','#ffffff']};
+const COL={sand:'#8a4612',clay:'#6e3018',basalt:'#2a1512',crystal:'#2c1a44',moon:'#3a3654',ice:'#1f4a7a',stone:'#39424c',moss:'#24331c',metal:'#2c3038',wood:'#4a2c16',cloth:'#4e1220',snow:'#5b7fae'};
+const D={
+ stadium:{desc:'Песчаная чаша: разгоняйся по стенам до потолка. Из пола в центре выскакивает пила',mat:'sand',hole:cap([...bmp(600,75,30),...bmp(1000,75,30)]),
+  mech:[{t:'saw',x:800,y:826,r:62,T:12,on:3.4,warn:1.4,ph:2}],liq:'water'},
+ moon:{desc:'Слабая гравитация и кружащийся спутник в центре',mat:'moon',g:380,slow:0.75,moon:1,hole:cap([...bmp(560,90,26),...bmp(1040,90,26)]),
+  mech:[{t:'bar',x:800,y:545,L:150,h:22,n:2,om:0.55,skin:'sat'}],liq:'acid'},
+ ice:{desc:'Ледяная полынья с плавучими льдинами, с потолка срываются сосульки',mat:'ice',snow:true,surf:x=>x>540&&x<1060?0.45:0.8,hole:cap([[545,GF,60],[690,928,70],[910,928,70],[1055,GF,60]]),
+  mech:[{t:'lift',x:800,y:832,w:180,h:22,ax:75,ay:3,T:7,skin:'ice'},{t:'drop',xs:[520,660,800,940,1080],T:4.2,skin:'ice'}],liq:'water',ly:852},
+ lava:{desc:'Вулкан в центре: дрожит — и бьёт столбом лавы до потолка',mat:'basalt',hole:cap([[590,GF,90],[722,738,26],[756,738,8],[772,772,8],[828,772,8],[844,738,8],[878,738,26],[1010,GF,90]]),
+  mech:[{t:'beam',x:800,w:78,y:772,T:8.5,on:2,warn:1.6,ph:2,skin:'lava'}],liq:'lava'},
+ hill:{desc:'Волны, а с боков на рычагах выезжают две огромные пилы',mat:'clay',hole:[[X0,800,230],[450,762,190],[640,838,170],[800,796,130],[960,838,170],[1150,762,190],[X1,800,230],[X1,Y0,230],[X0,Y0,230]],spawn:[600,1000],
+  mech:[{t:'saw',arm:-1,x:120,ax:330,y:512,r:70,T:8.5,ph:0.6},{t:'saw',arm:1,x:1480,ax:-330,y:512,r:70,T:8.5,ph:4.85}],liq:'water'},
+ ramps:{desc:'Остров в море: трамплин посередине, плавучие мины, шипы по краям. Вода прибывает!',mat:'stone',spawn:[460,1140],hole:[[40,1120,0],[1560,1120,0],[1560,262,90],[40,262,90]],
+  isl:[[[335,700,60],[670,700,60],[800,648,26],[930,700,60],[1265,700,60],[1465,850,80],[1465,1110,0],[135,1110,0],[135,850,80]]],
+  mech:[{t:'mines',xs:[92,1508,170,1430],T:14},{t:'spikes',x:40,y:330,w:420,d:'r'},{t:'spikes',x:1560,y:330,w:420,d:'l'}],liq:'water',ly:806,sdT:40,yc:262},
+ mesa:{desc:'Плато с люком: створки распахнутся — и полетишь на шипы',mat:'clay',spawn:[420,1180],hole:cap([[470,GF,80],[570,742,60],[690,742,6],[700,908,6],[900,908,6],[910,742,6],[1030,742,60],[1130,GF,80]]),
+  mech:[{t:'trap',x0:693,x1:907,y:742,T:8,on:2.6,warn:1.4,bot:905,ph:1},{t:'spikes',x:702,y:908,w:196,d:'u'}],liq:'lava',ly:960},
+ canyon:{desc:'С потолка каньона качается каменный шар — проскочи под ним',mat:'sand',hole:cap(bmp(800,150,42)),
+  mech:[{t:'ball',px:800,py:290,L:352,A:0.95,T:3.8,r:46,skin:'rock'}],liq:'acid'},
+ city:{desc:'Неоновые лучи по очереди поднимают машины к потолку, наверху — полка',mat:'crystal',hole:cap([]),isl:[lens(800,560,165,15)],
+  mech:[{t:'beam',x:562,w:108,y:GF,T:7,on:2.6,warn:1.2,ph:3.2,skin:'neon'},{t:'beam',x:1038,w:108,y:GF,T:7,on:2.6,warn:1.2,ph:-0.3,skin:'neon'}],liq:'acid'},
+ jungle:{desc:'Яма с кислотой, а по ней плавает бревно. Не касайся зелёного!',mat:'moss',hole:cap([[600,GF,40],[660,915,40],[940,915,40],[1000,GF,40]]),
+  mech:[{t:'lift',x:800,y:812,w:170,h:26,ax:105,ay:0,T:6.5,skin:'log'}],liq:'acid',ly:862},
+ valley:{desc:'По долине от стены к стене катается гигантский снежный ком',mat:'snow',snow:true,surf:()=>0.8,hole:[[X0,790,240],[480,800,300],[800,846,500],[1120,800,300],[X1,790,240],[X1,Y0,240],[X0,Y0,240]],
+  mech:[{t:'roll',cx:800,A:500,T:9,r:50,ph:0}],liq:'water'},
+ ny_square:{desc:'Сцена под главной ёлкой: с гирлянды срываются огромные шары',mat:'snow',snow:true,hole:cap([[610,GF,60],[680,772,50],[920,772,50],[990,GF,60]]),
+  mech:[{t:'drop',xs:[470,600,735,865,1000,1130],T:2.9,skin:'ball'}],liq:'water'},
+ ny_workshop:{desc:'Ленты в цехе Деда Мороза меняют ход, сверху падают подарки',mat:'metal',hole:cap([]),
+  mech:[{t:'belt',x0:430,x1:735,y:GF,v:300,rev:9},{t:'belt',x0:865,x1:1170,y:GF,v:-300,rev:9},{t:'belt',x0:630,x1:970,y:566,v:240,rev:7,air:1},{t:'drop',xs:[500,800,1100],T:5.2,skin:'gift'}],liq:'water'},
+ ny_village:{desc:'Ледяная мельница: проезжай под лопастями или катайся на них',mat:'snow',snow:true,surf:x=>x>560&&x<1040?0.5:1,hole:cap([...bmp(560,100,30),...bmp(1040,100,30)]),
+  mech:[{t:'bar',x:800,y:535,L:166,h:20,n:4,om:0.62,skin:'mill'}],liq:'water'},
+ ny_castle:{desc:'Ворота замка падают с грохотом — не стой под решёткой',mat:'ice',snow:true,hole:cap([[520,GF,40],[560,782,30],[640,782,30],[680,GF,40],[920,GF,40],[960,782,30],[1040,782,30],[1080,GF,40]]),
+  mech:[{t:'press',x:800,w:150,y0:318,y1:712,T:7.5,warn:1.4,ph:1,skin:'gate'}],liq:'water'},
+ sawmill:{name:'Лесопилка',desc:'По щели в полу разъезжает большая пила, спасайся на бревне',mat:'wood',nw:1,g:1500,hole:cap([]),isl:[[[640,566,17],[960,566,17],[960,600,17],[640,600,17]]],
+  mech:[{t:'saw',x:800,x0:610,x1:990,y:830,r:66,T:9,on:4.6,warn:1.5,ph:2.4}],liq:'water'},
+ circus:{name:'Цирк',desc:'Большие качели: прыгни на край — и соперник улетит под купол, а там качается шар',mat:'cloth',nw:1,g:1500,hole:cap([[558,GF,8],[566,905,24],[1034,905,24],[1042,GF,8]]),
+  mech:[{t:'bar',x:800,y:830,L:231,h:20,n:1,seesaw:1,max:0.27,sy:905,skin:'plank'},{t:'ball',px:800,py:290,L:215,A:0.95,T:3,r:36,skin:'circus'}],liq:'water'},
+ junk:{name:'Завод',desc:'Ленты тянут под пресс с зубастыми катками — жми против хода!',mat:'metal',nw:1,g:1500,hole:cap([[718,GF,6],[728,884,6],[872,884,6],[882,GF,6]]),
+  mech:[{t:'belt',x0:430,x1:712,y:GF,v:270,rev:12},{t:'belt',x0:888,x1:1170,y:GF,v:-270,rev:12},{t:'saw',x:764,y:858,r:44,skin:'drum',dir:-1,safe:1},{t:'saw',x:836,y:858,r:44,skin:'drum',dir:1,safe:1},{t:'press',x:800,w:140,y0:318,y1:690,T:9,warn:1.4,ph:2}],liq:'acid'}};
+const NEWK=[];
+/* за главным меню остаются прежние широкие виды (там едут две машины, боя нет) */
+const MENU=(window.FH_NY?['ny_square','ny_workshop','ny_village','ny_castle']:['stadium','ramps','hill','mesa','city','valley']).filter(k=>ARENAS[k]).map(k=>{ARENAS['menu_'+k]=Object.assign({},ARENAS[k]);delete ARENAS['menu_'+k].__key;return 'menu_'+k;});
+{let i=Math.floor(Math.random()*MENU.length);CAR_ARENA_DEMO=function(){return MENU[i++%MENU.length];};}
+for(const k in D){const d=D[k],A=ARENAS[k]||(ARENAS[k]={});['plats','pads','balls','wind','lavaSD','ny','liquid','surf','stand','tint','beam'].forEach(q=>delete A[q]);
+ Object.assign(A,{g:A.g||1500,deco:'img',w:1600,shape:'cap_'+k,cap:1,spawn:[430,1170],yT:Y0,yB:GF,sdT:50,sky:['#0a0818','#181230']},d,{key:k,bg:'../arena/'+k,liq:{k:d.liq||'water',y:d.ly||908}});
+ if(d.liq==='lava')A.liquid='lava';A.ground=COL[d.mat];A.ground2=COL[d.mat];A.top=RIM[d.mat][0];if(!A.snow)delete A.snow;BG_JPG.add(A.bg);[A.bg+'_sky',A.bg+'_top'].forEach(q=>{BGS[q]=null;BGF[q]=1;});
+ if(!ARENA_KEYS.includes(k))NEWK.push(k);}
+ARENA_KEYS.splice(window.FH_NY?4:0,0,...NEWK);
+Object.assign(CEIL_OF,{sawmill:'factory',circus:'stadium'});
+const _pk=perkOf;perkOf=function(t){return PERK_OF[t]==='antigrav'&&typeof G!=='undefined'&&G&&G.A&&G.A.moon?'antigrav':_pk(t);};
+
+/* ---------- время и состояние ---------- */
+const hash=n=>{let t=Math.imul(n^0x9E37,0x6D2B79F5);t^=t>>>15;t=Math.imul(t,0x2C1B3C6D);t^=t>>>12;return (t>>>0)/4294967296;};
+let curA=null,MM=[],P=[],KI=[];
+function setRect(k,x0,y0,x1,y1){const S=k.segs,f=(s,ax,ay,bx,by)=>{s.ax=ax;s.ay=ay;s.bx=bx;s.by=by;s.minx=ax<bx?ax:bx;s.maxx=ax>bx?ax:bx;s.miny=ay<by?ay:by;s.maxy=ay>by?ay:by;};f(S[0],x0,y0,x1,y0);f(S[1],x1,y0,x1,y1);f(S[2],x1,y1,x0,y1);f(S[3],x0,y1,x0,y0);}
+function ensure(A){if(curA===A)return;curA=A;MM=A.mech||[];P=MM.map(()=>({x:0,y:0,vx:0,vy:0,e:0,w:0,a:0,on:0}));KI=MM.map(M=>['belt','lift','trap','press'].includes(M.t)?{segs:rectSegs(0,0,10,10),vx:0,vy:0,hit:false,crush:M.t==='press',mech:1}:null);
+ MM.forEach(M=>{if(M.t==='roll'&&!M.tab)M.tab=rollTab(A,M);if(M.t==='drop'&&!M.gy)M.gy=M.xs.map(x=>floorAt(A,x));if(M.t==='drop'&&!M.cy)M.cy=M.xs.map(x=>ceilAt(A,x));});}
+const segC=A=>A.__sg||(A.__sg=segsOf(roundPoly(A.hole),false));
+function floorAt(A,x){let b=0;for(const s of segC(A))if(s.ny<-0.3&&x>=s.minx&&x<=s.maxx){const y=s.ay+(s.by-s.ay)*(x-s.ax)/((s.bx-s.ax)||1);if(y>b)b=y;}return b;}
+function ceilAt(A,x){let b=1e4;for(const s of segC(A))if(s.ny>0.3&&x>=s.minx&&x<=s.maxx){const y=s.ay+(s.by-s.ay)*(x-s.ax)/((s.bx-s.ax)||1);if(y<b)b=y;}return b;}
+function rollTab(A,M){const T=[],S=segC(A);for(let i=0;i<=100;i++){const x=M.cx-M.A+M.A*2*i/100;let y=480;for(;y<900;y+=1.5){let hit=false;for(const s of S){if(x+M.r<s.minx||x-M.r>s.maxx||y+M.r<s.miny||y-M.r>s.maxy)continue;const q=closest(x,y,s);if((x-q[0])**2+(y-q[1])**2<M.r*M.r){hit=true;break;}}if(hit)break;}T.push(y);}return T;}
+const _hi=hzInit;hzInit=function(){_hi();const A=G.A;if(!A.cap)return;G.hz.mt=0;G.hz.wl=A.liq.y;G.hz.m=(A.mech||[]).map(M=>M.t==='trap'?{o:0,a:0}:M.seesaw?{a:0,w:0}:M.t==='mines'?{c:M.xs.map(()=>0)}:M.t==='drop'?{k:-1}:0);hzBuild();};
+const cyc=(M,t)=>{const u=t+(M.ph||0),k=Math.floor(u/M.T);return [u-k*M.T,k];};
+/* где механизм в момент t (секунды боя): только формулы, без случайностей */
+function place(i,t){const M=MM[i],p=P[i];p.vx=p.vy=0;p.e=1;p.on=0;p.w=0;
+ switch(M.t){
+ case 'saw':{let x=M.x,y=M.y;if(M.on){const [u,k]=cyc(M,t),off=M.T-M.on,x0=M.x0||M.x,x1=M.x1||M.x,A=k&1?x1:x0,B=k&1?x0:x1;p.on=u>off?2:u>off-M.warn?1:0;p.e=p.on===2?Math.min(sm((u-off)/0.3),sm((M.T-u)/0.4)):0;const q=sm((u-off-0.5)/(M.on-1.1));x=A+(B-A)*q;p.vx=q>0&&q<1?(B-A)/(M.on-1.1):0;y+=(1-p.e)*(M.r*2+16);}
+   else if(M.ax){const f=TAU/M.T,q=f*(t+M.ph);x+=M.ax*(0.5-0.5*Math.cos(q));p.vx=M.ax*0.5*Math.sin(q)*f;p.on=2;}else p.on=2;p.x=x;p.y=y;break;}
+ case 'belt':{const f=cl((t-0.2)/0.8,0,1);if(M.rev){const u=t/M.rev,k=Math.floor(u),r=(u-k)*M.rev,s=k&1?-1:1;p.on=r>M.rev-1.3?1:0;p.vx=M.v*s*f*cl((M.rev-r)/0.35,0,1)*cl(r/0.35+(k?0:1),0,1);}else p.vx=M.v*f;break;}
+ case 'lift':{const f=TAU/M.T,q=f*t+(M.ph||0);p.x=M.x+(M.ax||0)*Math.sin(q);p.y=M.y+(M.ay||0)*Math.sin(q*1.7);p.vx=(M.ax||0)*f*Math.cos(q);p.vy=(M.ay||0)*f*1.7*Math.cos(q*1.7);if(M.skin==='ice'){const o=G.hz.wl-M_L(G.A);if(o<0)p.y+=o;}break;}
+ case 'ball':{const f=TAU/M.T,q=f*t,th=M.A*Math.sin(q),om=M.A*f*Math.cos(q);p.a=th;p.x=M.px+M.L*Math.sin(th);p.y=M.py+M.L*Math.cos(th);p.vx=M.L*Math.cos(th)*om;p.vy=-M.L*Math.sin(th)*om;break;}
+ case 'roll':{const f=TAU/M.T,q=f*t+M.ph;p.x=M.cx+M.A*Math.sin(q);p.vx=M.A*f*Math.cos(q);const u=cl((p.x-M.cx+M.A)/(2*M.A)*100,0,99.99),j=u|0;p.y=M.tab[j]+(M.tab[j+1]-M.tab[j])*(u-j);p.vy=(M.tab[j+1]-M.tab[j])/(M.A/50)*p.vx;p.a=(p.x-M.cx)/M.r;break;}
+ case 'bar':if(!M.seesaw){p.a=M.om*t;p.w=M.om;}else{const s=G.hz.m[i];p.a=s.a/1000;p.w=s.w/100;}break;
+ case 'beam':{const [u]=cyc(M,t),off=M.T-M.on;p.on=u>off?2:u>off-M.warn?1:0;p.e=p.on===2?Math.min(sm((u-off)/0.25),sm((M.T-u)/0.35)):0;break;}
+ case 'press':{const [u]=cyc(M,t),d=M.T-2.6;const H=M.y1-M.y0;p.on=u>d-M.warn&&u<d?1:u>=d?2:0;let y=M.y0,v=0;if(u>=d&&u<d+0.32){const q=(u-d)/0.32;y+=H*q*q;v=H*2*q/0.32;}else if(u>=d+0.32&&u<d+0.95)y=M.y1;else if(u>=d+0.95){const q=(u-d-0.95)/1.65;y=M.y1-H*q;v=-H/1.65;}else if(p.on===1)y+=Math.sin(t*60)*2+6;p.x=M.x;p.y=y;p.vy=v;break;}
+ case 'drop':{const [u,k]=cyc(M,t),n=M.xs.length,j=Math.floor(hash(k*7+n)*n)%n,W=1.3;p.k=k;p.j=j;p.x=M.xs[j];const y0=M.cy[j]+14;p.a=0;if(t<1||k<0){p.on=0;break;}if(u<W){p.on=1;p.y=y0+Math.sin(t*70)*1.5;}else{const q=u-W,g=Math.max(700,G.A.g*0.75);p.vy=g*q;p.y=y0+g*q*q/2;p.on=p.y<M.gy[j]-14&&p.y<G.hz.wl+10?2:0;if(M.skin!=='ice')p.a=q*3;}break;}
+ }return p;}
+const M_L=A=>A.liq.y;
+const _hb=hzBuild;hzBuild=function(){_hb();const A=G.A;if(!A.cap||!G.hz.m)return;ensure(A);const t=G.hz.mt||0;
+ for(let i=0;i<MM.length;i++){const M=MM[i],p=place(i,t),K=KI[i];if(!K)continue;K.hit=false;K.vx=p.vx;K.vy=p.vy;
+  if(M.t==='belt')setRect(K,M.x0,M.y-3,M.x1,M.air?M.y+26:M.y+14);
+  else if(M.t==='lift')setRect(K,p.x-M.w/2,p.y,p.x+M.w/2,p.y+M.h);
+  else if(M.t==='press')setRect(K,p.x-M.w/2,Math.min(M.y0-60,p.y-60),p.x+M.w/2,p.y);
+  else if(M.t==='trap'){if(G.hz.m[i].o)continue;setRect(K,M.x0,M.y,M.x1,M.y+16);}
+  G.kin.push(K);}};
+
+/* ---------- шаг: люки, качели, жидкость, лучи ---------- */
+const inPlay=()=>G.state==='play';
+const _hs=hzStep;hzStep=function(dt){const A=G.A,h=G.hz;if(A.cap&&h.m){ensure(A);if(G.state!=='count')h.mt+=dt;const t=h.mt;
+  if(inPlay()&&!G.sdOn&&!G.noSD&&G.time>A.sdT&&!G.demo){G.sdOn=true;G.sdT=0;if(!G.pred){SFX.ko();SFX.splash();}}
+  if(G.sdOn){G.ceil=-9000;if(G.shake===2.5)G.shake=0.4;const L=G.parts[G.parts.length-1];if(L&&L.y<-5000)G.parts.pop();if(G.sdT>1.2)h.wl=Math.max((A.yc||A.yT)+10,h.wl-(A.liq.y>880&&h.wl>GF?70:26)*dt);}
+  for(let i=0;i<MM.length;i++){const M=MM[i],s=h.m[i];
+   if(M.t==='trap'){const [u]=cyc(M,t),op=u>M.T-M.on;s.wr=!op&&u>M.T-M.on-M.warn?1:0;if(op&&!s.o){s.o=1;if(!G.pred){SFX.clang();}}else if(!op&&s.o&&!carIn(M.x0,M.x1,M.y-4,M.bot)){s.o=0;if(!G.pred)SFX.wood();}s.a=cl(s.a+(s.o?5:-6)*dt,0,1);}
+   else if(M.seesaw){let a=s.a/1000,w=s.w/100;w+=-a*5*dt;w*=1-0.9*dt;a+=w*dt;if(a>M.max){a=M.max;if(w>0)w*=-0.15;}if(a<-M.max){a=-M.max;if(w<0)w*=-0.15;}s.a=a*1000;s.w=cl(w,-5.5,5.5)*100;}
+   else if(M.t==='mines')for(let j=0;j<s.c.length;j++)if(s.c[j]>0)s.c[j]-=dt;}
+ }
+ _hs(dt);if(A.cap&&h.m)for(const car of G.cars)carStep(car,dt);};
+const wave=(x,t)=>Math.sin(x*0.013+t*1.9)*5+Math.sin(x*0.031-t*2.6)*2.5;
+window.FH_wave=wave;
+function carStep(car,dt){const h=G.hz,t=h.mt;car.wallT=0; // в капсуле едем по стене и потолку сами — без старого «броска» к центру
+ if(car.mcd>0)car.mcd-=dt;const cs=Math.cos(car.a),sn=Math.sin(car.a);
+ // прижим: на скорости колёса держатся за круглую стену и потолок (медленно едешь — сорвёшься вниз)
+ if(car.grounded>0&&car.inp&&!car.dead&&car.gny>-0.72){const sp=Math.hypot(car.vx,car.vy),F=cl((sp-330)/260,0,1)*(G.A.g||1500)*1.15;if(F>0){const cx=cl(car.x,410,1190);let nx=cx-car.x,ny=car.y<560?560-car.y:0;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;car.vx-=nx*F*dt;car.vy-=ny*F*dt;if(sp>1150){const q=1-1.6*dt;car.vx*=q;car.vy*=q;}}}
+ // жидкость
+ let sub=0,tot=0,headIn=0;const wl=h.wl+wave(car.x,t),kind=G.A.liq.k;
+ if(car.y+140>wl){for(const c of car.circles){if(c.tmp)continue;const wy=car.y+c.lx*sn+c.ly*cs,r2=c.r*c.r;tot+=r2;const s=cl((wy+c.r-wl)/(2*c.r),0,1);sub+=s*r2;if(c.t==='head'&&s>0.75)headIn=1;}sub/=tot||1;}
+ if(sub>0){
+  if(kind==='water'){const g=G.A.g*(G.gmul||1);if(!(car.wet>0)&&car.vy>220&&!G.pred)SFX.splash();
+   car.vy-=g*2.15*sub*dt;car.vx*=1-1.3*sub*dt;car.vy*=1-3.2*sub*dt;const na=normA(car.a);car.w+=(cl(-na*3.2,-2.6,2.6)-car.w)*Math.min(1,5*sub*dt);car.tiA=0;car.airT=0;
+   if(car.inp&&!car.dead){const tv=car.inp*340*(car.spd||1);if((tv-car.vx)*car.inp>0)car.vx+=car.inp*Math.min(1100*dt,Math.abs(tv-car.vx));}
+   if(headIn&&!car.dead){car.drn=(car.drn||0)+dt;if(car.drn>0.45)hit(car);}else car.drn=0;
+  }else if(sub>0.03){const top=G.sdOn?-430:-900;if(!car.dead){burnCar(car,(kind==='lava'?0.9:0.55)*dt);if(car.vy>-150&&!(car.mcd>0)){car.vy=top;car.vx+=(800-car.x)*0.25;car.w*=0.4;car.mcd=0.25;if(!G.pred){SFX.sizzle();burst(car.x,wl,14,kind==='lava'?'#ff8a1a':'#a8f03a',380,6,0.6);}}if(headIn)hit(car);}
+   else{car.vx*=1-2*dt;car.vy*=1-4*dt;if(sub>0.7)car.vy+=(60-car.vy)*Math.min(1,4*dt);}}
+ }else car.drn=0;
+ car.wet=sub;
+ for(let i=0;i<MM.length;i++){const M=MM[i],p=P[i];
+  if(M.t==='beam'&&p.e>0.2){const dx=car.x-M.x,hw=M.w/2+34;if(Math.abs(dx)<hw&&car.y<M.y+20){const lv=M.skin==='lava',tp=G.A.yT+150,k=cl((car.y-tp)/200,-0.3,1)*(Math.abs(dx)<M.w/2?1:0.7);const tv=-(lv?980:760)*k;if(car.vy>tv)car.vy+=(tv-car.vy)*Math.min(1,(lv?9:7)*dt);car.w*=1-2.5*dt;car.vx+=-dx*1.5*dt;
+    if(lv&&!car.dead)burnCar(car,0.22*dt);}}
+ }}
+
+/* ---------- столкновения ---------- */
+const FAKE={lx:0,ly:0,r:0,t:'body'};
+function kick(car,wx,wy,c,nx,ny,pen,vx,vy,e,min){const px=wx-nx*c.r,py=wy-ny*c.r,rx=px-car.x,ry=py-car.y;const vn=(car.vx-car.w*ry-vx)*nx+(car.vy+car.w*rx-vy)*ny;
+ const need=Math.max(vn<0?-(1+e)*vn:0,min-vn>0?min-vn:0);if(need>0){const rn=(rx*ny-ry*nx)*0.45,j=Math.min(1500,need)/(car.invM+car.invI*rn*rn);car.vx+=j*nx*car.invM;car.vy+=j*ny*car.invM;car.w+=car.invI*rn*j;}
+ if(pen>0){car.x+=nx*pen*0.5;car.y+=ny*pen*0.5;}return vn;}
+function ouch(car,am,px,py,kind){if(car.mcd>0)return false;car.mcd=0.15;if(!G.pred){damage(car,am,px,py,kind);G.shake=Math.max(G.shake,6);}return true;}
+const _kc=kinCollide;kinCollide=function(car){const A=G.A;if(!A.cap||!G.hz.m){_kc(car);return;}ensure(A);
+ for(const K of KI)if(K)K.hit=false;const vx0=car.vx;_kc(car);
+ for(const K of KI)if(K&&K.hit&&K.vx&&car.grounded>0){const a=(car.inp?420:1500)*DT;car.vx+=cl(K.vx-car.vx,-a,a);} // лента и платформа везут машину с собой
+ for(let i=0;i<MM.length;i++){const M=MM[i],p=P[i];let R=0;
+  switch(M.t){
+  case 'saw':if(p.e<0.05)continue;R=M.r;break;case 'ball':case 'roll':R=M.r;break;case 'drop':if(p.on!==2||G.hz.m[i].k===p.k)continue;R=M.skin==='ice'?15:26;break;
+  case 'bar':barHit(car,M,p,i);continue;case 'mines':minesHit(car,M,G.hz.m[i]);continue;case 'spikes':spikesHit(car,M);continue;default:continue;}
+  const ddx=car.x-p.x,ddy=car.y-p.y,far=R+170;if(ddx*ddx+ddy*ddy>far*far)continue;const cs=Math.cos(car.a),sn=Math.sin(car.a);
+  for(const c of car.circles){const wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs;let dx=wx-p.x,dy=wy-p.y;const d2=dx*dx+dy*dy,rr=c.r+R;if(d2>=rr*rr)continue;const d=Math.sqrt(d2)||1e-3,nx=dx/d,ny=dy/d,pen=rr-d,px=p.x+nx*R,py=p.y+ny*R;
+   if(M.t==='saw'){if(c.t==='head'&&!M.safe){car.mk=1;hit(car);}
+     const cut=!(car.mcd>0);kick(car,wx,wy,c,nx,ny,pen,p.vx,p.vy,0.3,cut?(M.safe?200:330):0);if(cut){const dr=M.dir||(p.vx<0?-1:1);car.vx+=-ny*dr*(M.safe?150:210);car.vy+=nx*dr*(M.safe?150:210);ouch(car,M.safe?0.03:0.1,px,py,'cut');car.sawCutT=G.time;if(!G.pred){burst(px,py,7,'#ffe28a',420,3,0.35);SFX.hit(0.5);}}if(M.safe&&c.t==='head')hit(car);}
+   else if(M.t==='drop'){G.hz.m[i].k=p.k;if(c.t==='head'){car.mk=1;hit(car);}kick(car,wx,wy,c,nx,ny,0,0,p.vy,0.1,0);if(!G.pred){damage(car,0.14,px,py,'dent');SFX.hit(1);M.skin==='ice'?SFX.ice():SFX.glass();burst(p.x,p.y,16,M.skin==='ice'?'#dff4ff':'#ffd23f',360,6,0.5);G.shake=Math.max(G.shake,8);}break;}
+   else{const sp=Math.hypot(p.vx,p.vy);if(c.t==='head'&&sp>60){car.mk=1;hit(car);}const vn=kick(car,wx,wy,c,nx,ny,pen,p.vx,p.vy,0.25,0);if(vn<-220&&ouch(car,Math.min(0.22,-vn/4500),px,py,'dent')&&!G.pred)SFX.hit(1);}
+  }}};
+function barHit(car,M,p,i){const L=M.L,dx=car.x-M.x,dy=car.y-M.y,far=L+170;if(dx*dx+dy*dy>far*far)return;const s=M.seesaw?G.hz.m[i]:null,arms=M.seesaw?1:M.n===2?1:M.n===4?2:M.n;
+ for(let q=0;q<arms;q++){const a=p.a+q*Math.PI/arms,ca=Math.cos(a),sa=Math.sin(a),hh=M.h/2;
+  for(const c of car.circles){const cs=Math.cos(car.a),sn=Math.sin(car.a),wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs,rx=wx-M.x,ry=wy-M.y,lx=rx*ca+ry*sa,ly=-rx*sa+ry*ca;
+   if(lx<-L-c.r||lx>L+c.r||ly<-hh-c.r||ly>hh+c.r)continue;let nx,ny,pen;const qx=cl(lx,-L,L),qy=cl(ly,-hh,hh),ex=lx-qx,ey=ly-qy,d=Math.hypot(ex,ey);
+   if(d>1e-3){if(d>=c.r)continue;nx=ex/d;ny=ey/d;pen=c.r-d;}else{const side=(-(car.x-M.x)*sa+(car.y-M.y)*ca)<0?-1:1;nx=0;ny=side;pen=c.r+hh-side*ly;}
+   const Nx=nx*ca-ny*sa,Ny=nx*sa+ny*ca,cx=wx-Nx*c.r-M.x,cy=wy-Ny*c.r-M.y,om=s?s.w/100:p.w,bx=-om*cy,by=om*cx;
+   car.vx-=bx;car.vy-=by;const v0x=car.vx,v0y=car.vy;staticContact(car,c,wx,wy,Nx,Ny,Math.min(8,pen));
+   if(s){const jx=(car.vx-v0x)*car.m,jy=(car.vy-v0y)*car.m;s.w=cl(s.w-(cx*jy-cy*jx)/30000*(Math.abs(jy)>60?190:100),-550,550);}
+   car.vx+=bx;car.vy+=by;}}}
+function mineAt(M,j,t){return [M.xs[j]+Math.sin(t*0.6+j*2)*14,G.hz.wl+wave(M.xs[j],t)-4];}
+function minesHit(car,M,s){if(car.y<G.hz.wl-190)return;const t=G.hz.mt;for(let j=0;j<s.c.length;j++){if(s.c[j]>0)continue;const [x,y]=mineAt(M,j,t);if(Math.abs(car.x-x)>150)continue;const cs=Math.cos(car.a),sn=Math.sin(car.a);
+  for(const c of car.circles){const wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs;if(Math.hypot(wx-x,wy-y)<c.r+17){s.c[j]=M.T;const k=car.x<x?-1:1;car.vy=Math.min(car.vy,-760);car.vx+=(Math.abs(800-car.x)>300?Math.sign(800-car.x):k)*330;car.w+=k*1.2;if(c.t==='head'){car.mk=1;hit(car);}
+    if(!G.pred){damage(car,0.4,x,y,'dent');burst(x,y,26,'#ff8a2b',520,9,0.7);burst(x,y,14,'#ffe28a',380,6,0.5);burst(x,y,16,'#bfeaff',420,6,0.8);G.rings.push({x,y,r:16,life:0.4});G.shake=Math.max(G.shake,14);SFX.boom();SFX.splash();}break;}}}}
+function spikesHit(car,M){const v=M.d==='l'||M.d==='r',x0=v?(M.d==='r'?M.x:M.x-26):M.x,x1=v?x0+26:M.x+M.w,y0=v?M.y:M.d==='u'?M.y-28:M.y,y1=v?M.y+M.w:y0+28;if(car.x<x0-150||car.x>x1+150||car.y<y0-150||car.y>y1+150)return;const cs=Math.cos(car.a),sn=Math.sin(car.a),nx=M.d==='r'?1:M.d==='l'?-1:0,ny=M.d==='u'?-1:M.d==='d'?1:0;
+ for(const c of car.circles){const wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs;if(wx+c.r<x0||wx-c.r>x1||wy+c.r<y0||wy-c.r>y1)continue;if(c.t==='head'){car.mk=1;hit(car);}const u=!(car.mcd>0);kick(car,wx,wy,c,nx,ny,0,0,0,0.2,u?(ny?830:420):0);if(u){ouch(car,0.12,wx-nx*c.r,wy-ny*c.r,'cut');if(!G.pred)SFX.hit(0.7);}break;}}
+
+/* ---------- бот не лезет под механизм ---------- */
+const _bt=botThink;botThink=function(me,foe){let d=_bt(me,foe);if(!G.A.cap||!G.hz.m||me.grounded===0||!d)return d;ensure(G.A);const v=Math.abs(me.vx);
+ for(let i=0;i<MM.length;i++){const M=MM[i],p=P[i];let x=null,r=0;if(M.t==='saw'&&!M.safe&&!M.arm&&p.on){x=p.x;r=M.r+110;}else if(M.t==='trap'&&(G.hz.m[i].o||G.hz.m[i].wr)){x=800;r=(M.x1-M.x0)/2+95;}else if(M.t==='press'&&p.on){x=M.x;r=M.w/2+100;}else if(M.t==='beam'&&M.skin==='lava'&&p.on){x=M.x;r=170;}else if(M.t==='ball'&&M.L>300&&Math.abs(p.a)<0.55){x=M.px;r=250;}else if(M.t==='drop'&&p.on===1){x=p.x;r=110;}
+  if(x===null)continue;const dx=x-me.x;if(Math.abs(dx)<r+v*0.25&&dx*d>0)return Math.abs(dx)<r*0.6?-d:v>150?-d:0;}
+ return d;};
+/* бонусы — только внутри капсулы */
+const _sp=spawnPickup;spawnPickup=function(){const n=G.crates.length;_sp();if(!G.A.cap||G.crates.length===n)return;const k=G.crates[n];for(let q=0;q<12;q++){if(k.y>G.A.yT+60&&k.y<G.hz.wl-30&&!MM.some((M,i)=>(M.t==='bar'&&Math.hypot(k.x-M.x,k.y-M.y)<M.L+20)||(M.t==='press'&&Math.abs(k.x-M.x)<110)))return;k.x=rnd(380,1220);k.y=floorAt(G.A,k.x)-(Math.random()<0.5?55:rnd(150,300));}};
+
+/* ================= КАМЕРА: вся арена на экране, почти не движется ================= */
+const _uc=updateCam;let kz=0;
+updateCam=function(dt,snap){if(!G||!G.A||!G.A.cap||G.demo||!G.cars||G.cars.length<2){_uc(dt,snap);return;}
+ const A=G.A,W2=cv.width/SC,H2=cv.height/SC,z0=Math.min(H2/(A.yB-A.yT+185),W2/(A.wide||1420)),vh=H2/z0,ex=vh-(A.yB-A.yT+185);
+ const ko_=G.state==='ko'&&G.heads.length?1:0;kz+=(ko_-kz)*(snap?1:1-Math.exp(-(ko_?5:3)*dt));if(snap)kz=0;const z=z0*(1+0.09*kz),H=ko_?G.heads[0]:null;
+ const mx=(G.cars[0].x+G.cars[1].x)/2;let cx=800+(mx-800)*0.1,cy=A.yT-45-ex*0.45+vh/2;if(H){cx+=(cl(H.x,300,1300)-cx)*0.16;cy+=(cl(H.y,400,800)-cy)*0.12;}
+ const k=snap?1:1-Math.exp(-3*dt);cam.x+=(cx-cam.x)*k;cam.y+=(cy-cam.y)*k;cam.z=snap?z:z;};
+
+window.MECH={P:()=>P,M:()=>MM,D,ensure,place,wave,mineAt,RIM,COL,floorAt,hash,NEWK,roundPoly};
+})();
