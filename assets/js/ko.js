@@ -85,7 +85,7 @@ function drawDoll(c,D,t){const P=D.P,su=D.su,body=su[0]||D.c,h=P[0],n=P[1],q=P[2
  const a=Math.atan2(h.x-n.x,-(h.y-n.y));c.save();c.translate(h.x,h.y);c.rotate(a);drawHead(c,0,0,D.r,D.c,true,D.st,D.acc);
  c.restore();
  if(age>.7)for(let i=0;i<3;i++){const b=t*5+i*TAU/3,z=Math.sin(b);c.globalAlpha=z<0?.55:1;const s=13+z*3;c.drawImage(starS('#ffd83a'),h.x+Math.cos(b)*25-s/2,h.y-24+z*6-s/2,s,s);}c.globalAlpha=1;}
-function parts(c,back){for(let i=0;i<np;i++){const p=PT[i],k=p.l/p.m;if((p.k===3||p.k===5||p.k===6)!==back)continue;
+function parts(c,lay){for(let i=0;i<np;i++){const p=PT[i],k=p.l/p.m;if((p.k===3?0:p.k===5||p.k===6?1:2)!==lay)continue;
  if(p.k===3){c.globalAlpha=Math.min(.8,k*1.3);const s=p.s*(2.1-k);c.drawImage(puffS(p.c),p.x-s,p.y-s,2*s,2*s);}
  else if(p.k===5){const f=k>.72?0:k>.45?1:k>.2?2:3,s=p.s*(1.5-k*.6);c.globalAlpha=Math.min(1,k*3);c.drawImage(fireS(f),p.x-s,p.y-s,2*s,2*s);}
  else if(p.k===1){c.globalAlpha=Math.min(1,k*3);c.save();c.translate(p.x,p.y);c.rotate(p.a);const s=p.s*1.25;c.drawImage(starS(p.c),-s,-s,2*s,2*s);c.restore();}
@@ -102,12 +102,12 @@ const DB=function(c,t){if(!G.demo&&G.state==='ko'&&G.banner&&G.koT>.25&&G.banner
   c.save();c.globalAlpha=.9*fa;for(let i=0;i<16;i++){const a=i*2.4,d=80+u*(420+(i*97)%330)*Math.max(.35,1-u*.25),z=(26+(i*13)%30)*Math.max(0,1-u*.6);if(z<2)continue;c.save();c.translate(800+Math.cos(a)*d*1.35,400+Math.sin(a)*d*.8+u*u*60);c.rotate(a+u*4);c.drawImage(o,-z,-z,2*z,2*z);c.restore();}
   c.globalAlpha=fa;c.translate(800,372);c.rotate(Math.sin(u*7)*.05*Math.exp(-u));c.drawImage(o,-s/2,-s/2,s,s);c.restore();}
  _bn(c,t);};
-window.RAG={live,draw(c,t){if(c.canvas!==cv)return;frame();if(!key)return;parts(c,true);
+window.RAG={live,draw(c,t){if(c.canvas!==cv)return;frame();if(!key)return;parts(c,0);parts(c,1);
   for(const C of cars)for(const p of C.pc){c.save();c.translate(p.x,p.y);c.rotate(p.a);if(p.cv)c.drawImage(p.cv,-p.cx,-p.h/2,p.w0,p.h);else{const im=IMG[p.im]||IMG.wheel;if(im)c.drawImage(im,-p.r,-p.r,2*p.r,2*p.r);}c.restore();}
   for(const h of hats){const im=IMG[h.k];if(!im)continue;const S=h.r*3;c.save();c.translate(h.x,h.y);c.rotate(h.a);c.drawImage(im,-S/2,-S/2*im.naturalHeight/im.naturalWidth,S,S*im.naturalHeight/im.naturalWidth);c.restore();}
-  for(const D of dolls)drawDoll(c,D,t);parts(c,false);},
+  for(const D of dolls)drawDoll(c,D,t);parts(c,2);},
  bump(x){let v=0;for(const r of RIP){const d=Math.abs(x-r.x),q=r.t*230,e=(d-q)/38;if(e>-3&&e<3)v+=r.h*Math.exp(-e*e)*Math.exp(-r.t*2.2)*Math.cos(e*1.3);}return v;},
  splash,get age(){return age;},get dolls(){return dolls;},get np(){return np;}};
 /* всплеск, когда в воду падает машина */
-const wasW=[0,0];const _dc=drawArena;drawArena=function(c){_dc(c);if(c.canvas!==cv||!G.A.cap||!G.cars)return;G.cars.forEach((q,i)=>{const w=q.wet||0;if(w>.12&&!(wasW[i]>.02)&&q.vy>140){if(RIP.length>7)RIP.shift();RIP.push({x:q.x,t:0,h:Math.min(40,q.vy*.05)});const k=G.A.liq.k,cc=k==='water'?'#dffaff':k==='acid'?'#d8ff70':'#ffd23f';for(let j=0;j<14;j++)part(4,q.x+R(-50,50),G.hz.wl,R(-160,160),R(-420,-140),R(4,8),R(.4,.8),cc,1200);}wasW[i]=w;});if(!key&&np&&!paused){const dt=1/60;for(let i=np-1;i>=0;i--){const p=PT[i];p.l-=dt;if(p.l<=0){PT[i]=PT[np-1];PT[np-1]=p;np--;continue;}p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;}parts(c,false);}};
+const wasW=[0,0];const _dc=drawArena;drawArena=function(c){_dc(c);if(c.canvas!==cv||!G.A.cap||!G.cars)return;G.cars.forEach((q,i)=>{const w=q.wet||0;if(w>.12&&!(wasW[i]>.02)&&q.vy>140){if(RIP.length>7)RIP.shift();RIP.push({x:q.x,t:0,h:Math.min(40,q.vy*.05)});const k=G.A.liq.k,cc=k==='water'?'#dffaff':k==='acid'?'#d8ff70':'#ffd23f';for(let j=0;j<14;j++)part(4,q.x+R(-50,50),G.hz.wl,R(-160,160),R(-420,-140),R(4,8),R(.4,.8),cc,1200);}wasW[i]=w;});if(!key&&np&&!paused){const dt=1/60;for(let i=np-1;i>=0;i--){const p=PT[i];p.l-=dt;if(p.l<=0){PT[i]=PT[np-1];PT[np-1]=p;np--;continue;}p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;}parts(c,2);}};
 })();
