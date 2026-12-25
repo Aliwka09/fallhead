@@ -1,7 +1,8 @@
 /* ===== FALL HEAD — свой сервер комнат на Cloudflare (бесплатный тариф) =====
- Адрес: wss://<сайт>/room/1234 — у каждого кода своя комната (Durable Object). Сервер ничего не хранит:
- он только пересылает сообщения между игроками комнаты. Внутри — маленькая часть протокола MQTT 3.1.1,
+ Адрес: wss://<сайт>/room/1234 — у каждого кода своя комната (Durable Object). Комнаты ничего не хранят:
+ они только пересылают сообщения между игроками комнаты. Внутри — маленькая часть протокола MQTT 3.1.1,
  тот же, что понимает assets/js/relay.js. Всё остальное (страница, картинки, звуки) Cloudflare отдаёт как файлы. */
+export{Account}from'./account.js';import{accApi}from'./account.js';
 const LOC='me'; // регион комнат: Ближний Восток — для Казахстана быстрее всех (замер 24.12.2026: 109 мс, Европа 140, Азия 315+)
 const MAX_PLAYERS=8,MAX_MSG=64*1024;
 const okOrigin=(o,host)=>{if(!o)return false;try{const h=new URL(o).hostname;return h===host||h==='aliwka09.github.io'||h==='appassets.androidplatform.net'||h==='localhost'||h==='127.0.0.1';}catch(e){return false;}};
@@ -12,6 +13,7 @@ export default{async fetch(req,env){
   // ?at=... — проверка, в каком регионе сервер отвечает быстрее (для игры не нужно)
   const at=u.searchParams.get('at'),L=['weur','eeur','me','apac','apac-ne','apac-se','enam'].includes(at)?at:LOC;
   return env.ROOMS.get(env.ROOMS.idFromName(L+'-'+m[1]),L?{locationHint:L}:{}).fetch(req);}
+ if(u.pathname.startsWith('/api/acc/'))return accApi(req,env,u,okOrigin(req.headers.get('Origin'),u.hostname));
  if(u.pathname==='/health')return new Response('ok',{headers:{'access-control-allow-origin':'*','cache-control':'no-store'}});
  return env.ASSETS.fetch(req);}};
 

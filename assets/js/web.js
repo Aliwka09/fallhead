@@ -9,6 +9,8 @@ const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.sta
 /* ---- ссылка-приглашение ---- */
 const SITE='https://fallhead.abumukenoff.workers.dev/';
 function inviteUrl(code){return (IS_WEB?location.origin+location.pathname:SITE)+'?join='+code;}
+/* сразу в WhatsApp: общее окно «Поделиться» на iPhone долго собирает превью и подвисает, а прямая ссылка открывает чат мгновенно */
+window.FH_wa=function(code){SFX.click();location.href='whatsapp://send?text='+encodeURIComponent('Го в FALL HEAD! Заходи в мою игру, код '+code+': '+inviteUrl(code));};
 window.FH_invite=async function(code){SFX.click();const url=inviteUrl(code),text='Го в FALL HEAD! Заходи в мою игру, код '+code+':';
  try{if(navigator.share){await navigator.share({title:'FALL HEAD',text,url});return;}}catch(e){if(e&&e.name==='AbortError')return;}
  try{await navigator.clipboard.writeText(text+' '+url);toast('Ссылка скопирована — отправь другу 📋');}
@@ -16,9 +18,9 @@ window.FH_invite=async function(code){SFX.click();const url=inviteUrl(code),text
 // кнопка «Пригласить друга» в окне хозяина
 if(typeof wifiHost==='function'){const _wh=wifiHost;wifiHost=async function(){const r=_wh.apply(this,arguments);try{addInvite();}catch(e){}return r;};
  $('wHost')&&($('wHost').onclick=wifiHost);}
-function addInvite(){const box=$('wCode');if(!box||$('wInv'))return;const b=document.createElement('button');b.id='wInv';b.className='pxbtn grn2';b.style.cssText='padding:9px 26px;font-size:18px;margin:2px auto 6px;display:block';
- b.innerHTML='📨 Пригласить друга';b.onclick=()=>FH_invite(NET.code);box.after(b);
- if(IS_WEB){const l=$('wLan');if(l)l.remove();const h=[...document.querySelectorAll('#popgIn .wsub.small')].pop();if(h)h.innerHTML='Нажми «Пригласить друга» и отправь ссылку в WhatsApp/Telegram — друг откроет её и сразу попадёт к тебе. Или скажи ему код <b>'+NET.code+'</b>.';}}
+function addInvite(){const box=$('wCode');if(!box||$('wInv'))return;const w=document.createElement('div');w.style.cssText='display:flex;gap:10px;justify-content:center;margin:2px auto 6px';const mk=(id,c,t,f)=>{const b=document.createElement('button');b.id=id;b.className='pxbtn '+c;b.style.cssText='padding:9px 20px;font-size:18px;min-height:46px';b.textContent=t;b.onclick=f;w.appendChild(b);};
+ mk('wInv','grn2','WhatsApp',()=>FH_wa(NET.code));mk('wInv2','blu2','Другое…',()=>FH_invite(NET.code));box.after(w);
+ if(IS_WEB){const l=$('wLan');if(l)l.remove();const h=[...document.querySelectorAll('#popgIn .wsub.small')].pop();if(h)h.innerHTML='Отправь другу ссылку — он откроет её и сразу попадёт к тебе. Или скажи ему код <b>'+NET.code+'</b>.';}}
 // openWifi пересоздаёт кнопки — привязываем заново
 if(typeof openWifi==='function'){const _ow=openWifi;openWifi=function(){_ow.apply(this,arguments);const h=$('wHost');if(h)h.onclick=wifiHost;};}
 
