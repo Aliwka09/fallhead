@@ -17,10 +17,10 @@ const S={
  harpoon:{im:'w_harpoon',kind:'top',z:'hood',w:56,foot:[46,156,192],muz:[380,67],lv:1},
  glove:{im:'w_glove',kind:'top',z:'hood',w:50,foot:[36,144,203],muz:[275,88],lv:1},
  rail:{im:'w_rail',kind:'top',z:'hood',w:66,foot:[34,148,193],muz:[372,79],lv:1},
- snowgun:{im:'w_snowgun',kind:'top',z:'hood',w:56,foot:[46,153,214],muz:[300,88],lv:1},
+ snowgun:{im:'w_snowgun',kind:'top',z:'hood',w:50,foot:[19,193,222],muz:[259,112],lv:1},
  icer:{im:'w_icer',kind:'top',z:'hood',w:60,foot:[47,146,215],muz:[330,99],lv:1},
- caneh:{im:'w_caneh',kind:'top',z:'hood',w:54,foot:[41,145,212],muz:[322,74],lv:1},
- salute:{im:'w_salute',kind:'top',z:'deck',w:48,foot:[76,183,231],muz:[255,82],lv:1},
+ caneh:{im:'w_caneh',kind:'top',z:'hood',w:56,foot:[9,149,187],muz:[277,69],lv:1},
+ salute:{im:'w_salute',kind:'top',z:'deck',w:36,foot:[8,195,217],muz:[117,8],lv:1},
  rocketl:{im:'w_rocketl',kind:'top',z:'deck',w:44,foot:[30,140,160],muz:[199,78],lv:1},
  tesla:{im:'w_tesla',kind:'top',z:'deck',w:40,foot:[41,166,230],muz:[335,108],lv:1},
  sticky:{im:'w_sticky',kind:'top',z:'deck',w:50,foot:[41,153,210],muz:[326,82],lv:1},
@@ -43,15 +43,15 @@ const S={
 S['#cannon']=Object.assign({},S.cannon);S['#rocket']=Object.assign({},S.booster);S['#saw']=Object.assign({},S.saw);
 /* хлипкие детали: тарелка, флаг, верхушка ёлки. По умолчанию оружие туда не ставим (игрок сам — может).
    Прямоугольник в долях картинки [x0,y0,x1,y1] и штраф */
-const FRAIL={o_rover:[0,0,.46,.32,90],o_robot:[0,0,.4,.4,60],o_dragon:[0,0,.5,.3,25],n_pirate:[.1,0,.36,.26,90],n_tree:[.12,0,.4,.3,90],n_bath:[0,0,.32,.3,70]};
+const FRAIL={o_rover:[0,0,.46,.32,90],o_robot:[0,0,.4,.4,60],o_dragon:[0,0,.5,.3,25],n_pirate:[.1,0,.46,.33,90],n_sled:[0,0,.38,.28,90],n_plow:[.08,0,.37,.22,90],n_ice:[0,0,.3,.45,60],n_tree:[.12,0,.4,.3,90],n_bath:[0,0,.32,.3,70]};
 // заднее оружие этих машин — на кронштейне сзади: сверху мешают тарелка, душ, флаг
-const BACKK={n_bath:1,o_rover:1,n_pirate:1};
+const BACKK={n_bath:1,o_rover:1,n_pirate:1,n_sled:1,n_plow:1,n_ice:1};
 function frail(P,x,y){const f=FRAIL[P.type];if(!f)return 0;const u=(x-P.x0)*Q/P.W,v=(y-P.y0)*Q/P.H;return u>=f[0]&&u<=f[2]&&v>=f[1]&&v<=f[3]?f[4]:0;}
 const Q=2; // клеток на единицу чертежа
 /* ---------- маска кузова ---------- */
 const PF={},CUT={o_rocket:0.21};
 /* точечно: где общая логика упирается в рог, фонарь, тарелку — другая зона; NT — не ставить на лестницу */
-const ZN={o_beetle:{hood:'deck'},o_pumpkin:{deck:'hood',wings:'hood'},c_armored:{deck:'hood'},o_rover:{deck:'hood',wings:'hood'},o_robot:{wings:'hood'},n_pirate:{deck:'hood',wings:'hood'},n_tree:{deck:'hood',mines:'hood',wings:'hood'},n_bath:{deck:'hood',wings:'hood'}},NT={o_fire:'hood'};
+const ZN={o_beetle:{hood:'deck'},o_pumpkin:{deck:'hood',wings:'hood'},c_armored:{deck:'hood'},o_rover:{deck:'hood',wings:'hood'},o_robot:{wings:'hood'},n_pirate:{deck:'hood',wings:'hood'},n_sled:{deck:'hood',wings:'hood'},n_plow:{deck:'hood',wings:'hood'},n_ice:{deck:'hood',wings:'hood'},n_tree:{deck:'hood',mines:'hood',wings:'hood'},n_bath:{deck:'hood',wings:'hood'}},NT={o_fire:'hood'};
 function prof(type){const d=CARS[type],im=d.sprite&&IMG['car_'+d.sprite];let P=PF[type];if(P&&(P.real||!im))return P;
  let x0,y0,W,H,A=null;
  if(im){const sp=d.spr,w=(sp.w||256)*sp.sc,h=(sp.h||128)*sp.sc;x0=-sp.ox*sp.sc;y0=-sp.oy*sp.sc;W=Math.ceil(w*Q);H=Math.ceil(h*Q);
@@ -244,7 +244,8 @@ function item(c,car,k,t){const s=S[k],im=IMG[s.im];const m=mount(car,k);c.save()
  else if(k==='saw'||k==='#saw'){if(IMG.saw_disc)sawDraw(c,car,m,k==='saw'?(car.sawRot||0):t*24,k==='saw'?car.sawExt:0,k==='#saw'||car.sawSpin>15);}
  else if(k==='hammer'){spr(c,m,im);const W0=WART.hammer,arm=IMG.hammer_arm;const [jx,jy]=loc(m,W0.joint[0],W0.joint[1]);const s0=m.s;c.translate(jx,jy);c.imageSmoothingEnabled=true;c.rotate(m.rot+(car.hamTh||0));const dr=()=>c.drawImage(arm,-W0.joint[0]*s0,-W0.joint[1]*s0,W0.size[0]*s0,W0.size[1]*s0);
   if(car.hamSwing){c.save();c.globalAlpha=0.35;c.rotate(-0.25);dr();c.restore();}dr();}
- else if(k==='glove'||k==='caneh'){const cn=k==='caneh',cut=cn?107:103,e=(car.glExt||0)*(cn?85:70);if(e>2){const A=aimA(car,k,90,0.65)-bodyAng(car),ex=e*Math.cos(A),ey=e*Math.sin(A),[x0,y0]=loc(m,cn?120:150,cn?96:88);c.beginPath();c.moveTo(x0-3,y0);for(let i=1;i<=8;i++)c.lineTo(x0+ex*i/8,y0+ey*i/8+(i%2?-7:7));c.strokeStyle='#3a3f4d';c.lineWidth=7;c.stroke();c.strokeStyle='#cfd5df';c.lineWidth=3;c.stroke();c.save();c.translate(ex,ey);spr(c,m,im,0,[cut,im.width]);c.restore();spr(c,m,im,0,[0,cut]);}else spr(c,m,im);}
+ else if(k==='caneh'){const e=(car.glExt||0)*85,A=IMG.w_caneh_a,B=IMG.w_caneh_b;if(e>2&&A&&B){const an=aimA(car,k,90,0.65)-bodyAng(car),ex=e*Math.cos(an),ey=e*Math.sin(an),[x0,y0]=loc(m,80,92);c.beginPath();c.moveTo(x0,y0);for(let i=1;i<=8;i++)c.lineTo(x0+ex*i/8,y0+ey*i/8+(i%2?-6:6));c.strokeStyle='#3a3f4d';c.lineWidth=7;c.stroke();c.strokeStyle='#cfd5df';c.lineWidth=3;c.stroke();c.save();c.translate(ex,ey);spr(c,m,A);c.restore();spr(c,m,B);}else spr(c,m,im);} // трость вылетает на пружине, лафет стоит
+ else if(k==='glove'){const cut=103,e=(car.glExt||0)*70;if(e>2){const A=aimA(car,k,90,0.65)-bodyAng(car),ex=e*Math.cos(A),ey=e*Math.sin(A),[x0,y0]=loc(m,150,88);c.beginPath();c.moveTo(x0-3,y0);for(let i=1;i<=8;i++)c.lineTo(x0+ex*i/8,y0+ey*i/8+(i%2?-7:7));c.strokeStyle='#3a3f4d';c.lineWidth=7;c.stroke();c.strokeStyle='#cfd5df';c.lineWidth=3;c.stroke();c.save();c.translate(ex,ey);spr(c,m,im,0,[cut,im.width]);c.restore();spr(c,m,im,0,[0,cut]);}else spr(c,m,im);}
  else if(k==='wings'){c.save();if(!car.grounded&&G&&G.cars&&G.cars.includes(car))c.rotate(Math.sin(t*14)*0.03);spr(c,m,im);c.restore();}
  else spr(c,m,im);
  // эффекты у дула
