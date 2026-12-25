@@ -1,6 +1,6 @@
 /* FALL HEAD — футбол как в Head Ball 2: суперсилы, бонусы сверху, болельщики, прожекторы, иконки ChatGPT */
 (function(){
-const IC={};['left','right','jump','flip','nitro','freeze','biggoal','fire','magnet','wall','mgun','rlaunch','hammer','saw','cannon','bolt','ram','wings','spring','drill','mines','flame','laser','shotgun','tesla','cryo','harpoon','oil','sticky','shieldgen','glove','flail'].forEach(k=>{const i=new Image();i.src='assets/icons/i_'+k+'.png';IC[k]=i;});
+const IC={};['left','right','jump','flip','nitro','freeze','biggoal','fire','magnet','wall','mgun','rlaunch','hammer','saw','cannon','bolt','ram','wings','spring','drill','mines','flame','laser','shotgun','tesla','cryo','harpoon','oil','sticky','shieldgen','glove','flail','snowgun','icer','caneh','salute'].forEach(k=>{const i=new Image();i.src='assets/icons/i_'+k+'.png';IC[k]=i;});
 const FX={};['ice','shard1','shard2','shard3','puddle','fans0','fans1'].forEach(k=>{const i=new Image();i.src='assets/fx/'+k+'.png';FX[k]=i;});
 const ok=im=>im&&im.complete&&im.naturalWidth;
 window.FH_IC=IC;
@@ -121,7 +121,7 @@ const _db=drawBtn3D;drawBtn3D=function(c,b,on,edit){
   if(edit){c.save();c.setLineDash([8,6]);c.lineWidth=3;c.strokeStyle='#fff';c.strokeRect(x-s-8,y-s-8,2*s+16,2*s+16);c.setLineDash([]);edLab(c,b,'наклон');c.restore();}return;}
  return _db(c,b,on,edit);};
 /* иконки оружия на кнопке удара */
-const GI={hammer:'hammer',saw:'saw',cannon:'cannon',booster:'bolt',rocketl:'rlaunch',magnet:'magnet',tesla:'tesla',cryo:'cryo',flame:'flame',ram:'ram',wings:'wings',spring:'spring',drill:'drill',mines:'mines',laser:'laser',shotgun:'shotgun',harpoon:'harpoon',oil:'oil',sticky:'sticky',shieldgen:'shieldgen',glove:'glove',flail:'flail',emp:'bolt',rail:'laser',jet:'fire'};
+const GI={hammer:'hammer',saw:'saw',cannon:'cannon',booster:'bolt',rocketl:'rlaunch',magnet:'magnet',tesla:'tesla',cryo:'cryo',flame:'flame',ram:'ram',wings:'wings',spring:'spring',drill:'drill',mines:'mines',laser:'laser',shotgun:'shotgun',harpoon:'harpoon',oil:'oil',sticky:'sticky',shieldgen:'shieldgen',glove:'glove',flail:'flail',snowgun:'snowgun',icer:'icer',caneh:'caneh',salute:'salute',emp:'bolt',rail:'laser',jet:'fire'};
 window.FH_GI=GI;
 const _da=drawActBtn;drawActBtn=function(c,b,on,edit){const car=G&&G.cars?G.cars[b.p]:null,k=car&&car.gadget&&GI[car.gadget],im=k&&IC[k];if(!im||!ok(im))return _da(c,b,on,edit);
  const em=GADGETS[car.gadget].icon;GADGETS[car.gadget].icon='';try{_da(c,b,on,edit);}finally{GADGETS[car.gadget].icon=em;}const s=b.r,dep=btnDep(b),top=b.y+(on?dep*0.7:0),w=s*1.25,h=w*im.naturalHeight/im.naturalWidth;c.save();if(car.cd>0)c.globalAlpha=0.6;c.drawImage(im,b.x-w/2,top-h/2,w*1,h);c.restore();};
