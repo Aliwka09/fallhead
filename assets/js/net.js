@@ -245,7 +245,7 @@ window.netRin=netRin;
 
 /* ---- хозяин ---- */
 const SNAP_SKIP=new Set(['on','d','dOC','dOCv','A','arena','kin','kc','bot','loadout','net','names','amb','flakes','tut','xpg','earned']);
-function snapRep(k,v){if(SNAP_SKIP.has(k)&&typeof v!=='number')return undefined; /* числа с тем же именем нужны: у пресса на «Заводе» есть своё поле bot — без него у гостя обрывался каждый кадр */if(typeof v==='number')return Math.round(v*100)/100;
+function snapRep(k,v){if(k==='earned'||k==='xpg')return undefined;/* монеты у каждого свои */if(k==='on'&&v&&typeof v==='object'&&v.circles)return v.idx;/* к кому прилипла бомба/гарпун — номер машины */if(SNAP_SKIP.has(k)&&(v===null||typeof v==='object'||typeof v==='string'))return undefined; /* числа с тем же именем нужны: у пресса на «Заводе» есть своё поле bot — без него у гостя обрывался каждый кадр */if(typeof v==='number')return Math.round(v*100)/100;
  if(k==='circles'&&NET.snapN>8&&(NET.snapN%8)!==1)return undefined; // форма машины меняется редко — раз в ~0.25 с
  if(k==='parts'&&Array.isArray(v)){const M=window.rlOn&&rlOn()?14:45;if(v.length>M)return v.slice(-M);} // искры/пыль — только свежие
  if(v&&typeof v==='object'&&(v instanceof HTMLCanvasElement||v instanceof HTMLImageElement||(window.OffscreenCanvas&&v instanceof OffscreenCanvas)))return undefined;return v;}
@@ -254,7 +254,7 @@ function netHostStart(){
  if(!NET.on||!NET.peer){toast('Друг не подключён');openWifi();return;}
  window.netPre=g=>{g.net={role:'host'};g.tut=false;g.names=[myName(),(NET.peer.name||'ДРУГ').toUpperCase()];if(g.names[0]===g.names[1])g.names=g.names.map((n,i)=>n+' '+(i+1)); // одинаковые имена — чтобы было ясно, кто победил
  
-  if(NET.peer.type&&CARS[NET.peer.type]){g.carTypes[1]=NET.peer.type;g.loadout[1]=NET.peer.lo||g.loadout[1];}};
+  if(NET.peer.type&&CARS[NET.peer.type]){g.carTypes[1]=NET.peer.type;g.loadout[1]=NET.peer.lo?JSON.parse(JSON.stringify(NET.peer.lo)):g.loadout[1];/* копия: футбол снимает оружие, а у друга оно должно остаться на следующий бой */}};
  NET.m++;NET.snapN=0;NET.rin=null;startGame('pvp');netSend(startMsg());
 }
 function netAgain(){
@@ -305,6 +305,9 @@ function applySnap(sn){
  const cars=s.cars.map((c,i)=>{c.d=CARS[c.type];const o=old[i];if(o&&o.type===c.type){if(o.dOC){c.dOC=o.dOC;c.dOCv=o.dOCv;}if(!c.circles&&o.circles)c.circles=o.circles;}return c;});
  for(const k in s)if(k!=='cars')G[k]=s[k];
  G.cars=cars;G.demo=false;
+ for(const e of G.w2||[])if(e&&typeof e.on==='number')e.on=cars[e.on]||null;
+ // сальто своей машины: монеты получает тот, кто крутил
+ {const c=cars[1],r=c?Math.abs(c.airRot||0):0,n=Math.floor((NET.air||0)/5.6);if(c&&!c.dead&&G.state==='play'&&r<1&&n>0&&c.touch>0){stat('flips',n);earn(n);}NET.air=r;}
  try{hzBuild();}catch(e){}
  if(!G.camInit){G.camInit=1;updateCam(0,true);}
  (sn.x||[]).forEach(([k,a])=>{try{SFX_RAW[k]&&SFX_RAW[k].apply(null,a);}catch(e){}});

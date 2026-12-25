@@ -83,7 +83,7 @@ Object.assign(SFX,{
 });
 
 /* ===== звуки интерфейса ===== */
-function uiSnd(n,v){try{audio();if(!AC||(typeof SAVE!=='undefined'&&SAVE.sound===false))return true;sndLoad();const b=sBuf(n);if(!b)return false;const s=AC.createBufferSource();s.buffer=b;const g=AC.createGain();g.gain.value=v==null?0.4:v;s.connect(g).connect(OUT());s.start();return true;}catch(e){return false;}}
+function uiSnd(n,v){if(typeof G!=='undefined'&&G&&G.pred)return true;/* предсказание у гостя — без звука */try{audio();if(!AC||(typeof SAVE!=='undefined'&&SAVE.sound===false))return true;sndLoad();const b=sBuf(n);if(!b)return false;const s=AC.createBufferSource();s.buffer=b;const g=AC.createGain();g.gain.value=v==null?0.4:v;s.connect(g).connect(OUT());s.start();return true;}catch(e){return false;}}
 window.uiSnd=uiSnd;
 {const _clk=SFX.click;let skip=0;SFX.click=function(){if(performance.now()<skip)return;if(!uiSnd('ui_click',0.35))_clk();};
  const MAP={openGarage:'ui_garage',openShop:'ui_coins',openQuests:'ui_quest',openCal:'ui_quest',openDaily:'ui_quest',openChest:'ui_chest',giftOpen:'ui_chest',openMulti:'ui_open',openSet2:'ui_open',openCtrl:'ui_open',play1:'ui_play',mGo:'ui_play',mBack:'ui_back',gBack:'ui_back',sBack:'ui_back',wpClose:'ui_back',wHost:'ui_open',wJoin:'ui_open',again:'ui_play',toMenu1:'ui_back',resume:'ui_click'};
@@ -98,7 +98,7 @@ function musVol(v){mv=v;if(hwVol){MUS.volume=v;return;}if(!mg&&AC){try{const q=A
 const musOk=()=>hwVol||!!mg;window.FH_mus=()=>({v:mv,hw:hwVol,wa:!!mg,paused:MUS.paused});
 MUS.addEventListener('ended',()=>{MUS.currentTime=0;if(musWant()>0)MUS.play().catch(()=>{});});
 function musWant(){if(typeof SAVE==='undefined'||SAVE.music===false||document.hidden||window.__appHidden)return 0;const inMenu=!G||G.demo;return inMenu?0.2*(SAVE.vol!=null?SAVE.vol:0.8):0;}
-setInterval(()=>{const w=musWant();const v=mv+(w-mv)*0.18;musVol(Math.max(0,Math.min(1,Math.abs(w-v)<0.004?w:v)));
+setInterval(()=>{const w=musWant();const v=mv+(w-mv)*(w===0?0.5:0.18);musVol(Math.max(0,Math.min(1,Math.abs(w-v)<0.004?w:v)));
  if(w>0&&MUS.paused&&musOn&&musOk())MUS.play().catch(()=>{});if(w===0&&mv<0.005&&!MUS.paused)MUS.pause();},100);
 const musStart=()=>{musOn=true;try{audio();}catch(e){}musVol(mv);if(musWant()>0&&MUS.paused&&musOk())MUS.play().catch(()=>{});};
 setTimeout(()=>{if(musWant()>0&&musOk())MUS.play().catch(()=>{});try{if(window.AndroidBridge)audio();}catch(e){}},600);

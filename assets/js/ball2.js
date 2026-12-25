@@ -48,6 +48,7 @@ function setBars(){if(!G||!G.arena)return;const L=40,RX=G.A.w-40;
  for(const side of [0,1]){const big=G.gbig&&G.gbig[side]>0,d=GD+(big?90:0)+14,h=GH+(big?110:0);const a=side===0?L:RX-d,b=side===0?L+d:RX,poly=[[a,GYF-h-16],[b,GYF-h-16],[b,GYF-h],[a,GYF-h]];
   const ss=G.arena.segs.filter(s=>s.bar===side);if(!ss.length){for(let i=0;i<4;i++){const s={bar:side,solid:true};G.arena.segs.push(s);ss.push(s);}G.arena.segs.forEach(s=>{});}
   for(let i=0;i<4;i++){const [ax,ay]=poly[i],[bx,by]=poly[(i+1)%4],dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy);Object.assign(ss[i],{ax,ay,bx,by,nx:dy/l,ny:-dx/l,minx:Math.min(ax,bx),maxx:Math.max(ax,bx),miny:Math.min(ay,by),maxy:Math.max(ay,by),solid:true});}}}
+window.FH_setBars=setBars;
 /* старые перекладины из modes.js помечаем, чтобы можно было двигать */
 const _ba=buildArena;buildArena=function(A){const r=_ba(A);if(A.shape==='soccer'){const L=40,RX=A.w-40;r.segs.forEach(s=>{if(s.solid&&s.miny>=GYF-GH-17&&s.maxy<=GYF-GH+1){s.bar=(s.ax+s.bx)/2<A.w/2?0:1;}});}return r;};
 window.FH_goalSize=function(side){const big=G&&G.gbig&&G.gbig[side]>0;return {d:GD+(big?90:0),h:GH+(big?110:0),big};};

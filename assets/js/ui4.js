@@ -52,7 +52,7 @@ html #garage .gti{flex:0 0 auto!important;width:auto!important;height:100%!impor
 html #garage .gti img{width:88%!important;height:88%!important;object-fit:contain}
 html #garage .gtile.lite .gtt small{display:none}html #garage .gtile.lite .gtt b{font-size:13.5u!important;line-height:1}
 html.tight #garage>.topbar{padding:1u 6u!important}html.tight #garage:not(.hide){row-gap:2u}html.tight #garage .gtiles{gap:2u}html.tight #garage #gWpn{margin-bottom:2u!important}html.tight.uibig #garage>.topbar .pxbtn{height:max(38u,44r)}html.tight.uibig #garage>.topbar .cur{height:36u}
-html.tight #garage #gAct>.gbh,html.tight #garage #gInfo .gdesc{display:none}html.tight #garage>div:has(>#peds){height:66u!important;min-height:44r}html.tight #garage .ped canvas{height:36u!important}html.tight #garage #gInfo .gst,html.tight #garage #gInfo .stat{font-size:12u!important}
+html.tight #garage #gAct>.gbh,html.tight #garage #gInfo .gdesc{display:none}html.tight #garage>div:has(>#peds){height:66u!important;min-height:44r}html.tight #garage .ped canvas{height:33u!important}html.tight #garage .ped .nmb{font-size:11u!important}html.tight #garage #gInfo .gst,html.tight #garage #gInfo .stat{font-size:12u!important}
 html #garage #gStage .pod{max-height:96%;object-fit:contain;object-position:bottom}
 html #garage .gtt{gap:1u}html #garage .gtt small{font-size:11.5u!important;line-height:1.05;opacity:.95;letter-spacing:.2u}
 html #garage .gtt b{font-size:15u!important;line-height:1.05;white-space:normal;overflow:visible;text-shadow:1u 1u 0 #0d0e18aa;overflow-wrap:anywhere}

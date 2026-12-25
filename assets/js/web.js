@@ -67,10 +67,17 @@ if(IS_WEB){
 /* ---- нажатия в меню не теряются ----
  Safari иногда не присылает «клик» после касания (кнопка вжимается, а окно не открывается), например когда под пальцем
  обновились цифры или осталось «потерянное» касание после боя. Тогда нажимаем сами. */
-(function(){if(!('ontouchstart' in window))return;let S=null,ghost=null,gT=0;const pick=t=>t&&t.closest&&t.closest('button,.pxbtn,.tab,.ped,label.tog');
- document.addEventListener('touchstart',e=>{const t=e.changedTouches[0],b=pick(t.target);S=b?{b,id:t.identifier,x:t.clientX,y:t.clientY,at:performance.now(),ok:false}:null;},{capture:true,passive:true});
- document.addEventListener('click',e=>{const b=pick(e.target);if(!b)return;if(b===ghost&&e.isTrusted&&performance.now()-gT<900){e.stopImmediatePropagation();e.preventDefault();ghost=null;return;}if(S&&S.b===b)S.ok=true;},true);
+(function(){if(!('ontouchstart' in window))return;let S=null,G0=null;const pick=t=>t&&t.closest&&t.closest('button,.pxbtn,.tab,.ped,label.tog');
+ // всё, что листается вокруг кнопки: если список сдвинулся, это было листание, а не нажатие
+ const scr=e=>{const a=[];for(let p=e;p&&p!==document.body;p=p.parentElement)if(p.scrollHeight>p.clientHeight+2||p.scrollWidth>p.clientWidth+2)a.push([p,p.scrollLeft,p.scrollTop]);return a;};
+ let lastScroll=0;document.addEventListener('scroll',()=>{lastScroll=performance.now();},{capture:true,passive:true});
+ document.addEventListener('touchstart',e=>{const n=performance.now();if(e.touches.length>1&&S){S.moved=true;return;}const t=e.changedTouches[0],b=pick(t.target);S=b?{b,id:t.identifier,x:t.clientX,y:t.clientY,at:n,ok:false,moved:n-lastScroll<350,sc:scr(b)}:null;},{capture:true,passive:true});
+ document.addEventListener('touchmove',e=>{if(!S)return;for(const t of e.changedTouches)if(t.identifier===S.id&&Math.hypot(t.clientX-S.x,t.clientY-S.y)>10)S.moved=true;},{capture:true,passive:true});
+ document.addEventListener('touchcancel',()=>{S=null;},{capture:true,passive:true});
+ // мы уже нажали сами — опоздавший настоящий клик в той же точке глотаем, даже если под пальцем уже другое окно
+ document.addEventListener('click',e=>{if(e.isTrusted&&G0&&performance.now()-G0.t<900&&Math.hypot(e.clientX-G0.x,e.clientY-G0.y)<26){e.stopImmediatePropagation();e.preventDefault();G0=null;return;}const b=pick(e.target);if(b&&S&&S.b===b)S.ok=true;},true);
+ document.addEventListener('touchstart',()=>{G0=null;},{capture:true,passive:true});
  document.addEventListener('touchend',e=>{const s=S,t=[...e.changedTouches].find(x=>s&&x.identifier===s.id);if(!s||!t)return;
-  if(performance.now()-s.at>900||Math.hypot(t.clientX-s.x,t.clientY-s.y)>12)return; // это было листание или долгое нажатие
-  setTimeout(()=>{if(s.ok||!s.b.isConnected||s.b.disabled)return;const r=s.b.getBoundingClientRect();if(r.width<2)return;const el=document.elementFromPoint(s.x,s.y);if(!el||!(el===s.b||s.b.contains(el)))return;ghost=s.b;gT=performance.now();s.ok=true;s.b.click();},140);},{capture:true,passive:true});
+  if(s.moved||performance.now()-s.at>700||Math.hypot(t.clientX-s.x,t.clientY-s.y)>10)return;
+  setTimeout(()=>{if(s.ok||s.moved||!s.b.isConnected||s.b.disabled||s.sc.some(([p,l,q])=>Math.abs(p.scrollLeft-l)>2||Math.abs(p.scrollTop-q)>2))return;const r=s.b.getBoundingClientRect();if(r.width<2)return;const el=document.elementFromPoint(s.x,s.y);if(!el||!(el===s.b||s.b.contains(el)))return;s.ok=true;s.b.click();G0={x:s.x,y:s.y,t:performance.now()};},180);},{capture:true,passive:true});
 })();

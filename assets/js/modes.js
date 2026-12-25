@@ -75,7 +75,7 @@ const _ko=ko;ko=function(dead){const pre=G.score.slice();_ko(dead);if(G.demo)ret
  else if(gm==='koth'){G.score=pre;G.kp[wi]+=3;G.banner={t:pname(wi),s:'+3 СЕКУНДЫ НА ХОЛМЕ',col:PCOL[wi]};}
  else if(gm==='survival'){G.score=pre;if(wi===0){G.wave++;G.waveNew=true;const c=2+G.wave;earn(c);G.banner={t:'ВОЛНА '+(G.wave-1)+' ✔',s:'+'+c+' 🪙  дальше злее!',col:'#7ee35a'};try{uiSnd&&uiSnd('ui_wave',0.5);}catch(e){}}
   else{G.lives--;G.banner={t:'−1 ЖИЗНЬ',s:G.lives>0?'осталось: '+'❤'.repeat(G.lives):'ЖИЗНИ КОНЧИЛИСЬ',col:'#ff4b4b'};}}};
-function goal(i){if(G.state!=='play')return;G.state='ko';G.koT=0;G.timeScale=0.4;G.shake=16;G.score[i]++;
+function goal(i){if(G.state!=='play'||G.pred)return;G.state='ko';G.koT=0;G.timeScale=0.4;G.shake=16;G.score[i]++;
  const b=G.ball,cx=i===1?40+GD/2:G.A.w-40-GD/2;burst(cx,GYF-120,40,'#ffffff',620,7,1);burst(cx,GYF-120,30,PCOL[i],560,8,1);burst(cx,GYF-160,26,'#ffd23f',500,6,1);
  G.banner={t:'ГОЛ!',s:pname(i)+' забивает! '+G.score[0]+':'+G.score[1],col:PCOL[i]};G.cheer=1;G.cheerSide=i;for(let k=0;k<90;k++)G.parts.push({x:rnd(cam.x-900,cam.x+900),y:rnd(-200,250),vx:rnd(-60,60),vy:rnd(60,220),life:3,max:3,col:pickR(['#ffd23f','#ffffff',PCOL[i],PCOL[i]]),size:rnd(5,9),grav:80});SFX.goal(i);if(b){b.vx*=0.3;b.vy*=0.3;}}
 SFX.goal=function(i){try{audio();const me=window.NET&&NET.on&&NET.role==='guest'?1:0;const local=G&&G.mode==='pvp'&&!G.net;const good=local||i===me;
@@ -133,7 +133,7 @@ function ballStep(dt){const b=G.ball;if(!b)return;const g=G.A.g*(G.gmul||1);
 function closest(px,py,s){const dx=s.bx-s.ax,dy=s.by-s.ay,l2=dx*dx+dy*dy||1;let t=((px-s.ax)*dx+(py-s.ay)*dy)/l2;t=Math.max(0,Math.min(1,t));return [s.ax+dx*t,s.ay+dy*t];}
 const _ex=explode;explode=function(x,y,owner,power){_ex(x,y,owner,power);const b=G&&G.ball;if(!b)return;const d=Math.hypot(b.x-x,b.y-y)||1;if(d<240){const k=(1-d/240)*power*1.5;b.vx+=(b.x-x)/d*k;b.vy+=(b.y-y)/d*k-k*0.5;}};
 const _fl=fireLaser;fireLaser=function(car){_fl(car);const b=G&&G.ball;if(!b)return;const [sx,sy]=laserOrigin(car);const dx=Math.cos(car.a)*car.f,dy=Math.sin(car.a)*car.f;const t=(b.x-sx)*dx+(b.y-sy)*dy;if(t>0&&t<1100&&Math.hypot(b.x-(sx+dx*t),b.y-(sy+dy*t))<b.r+6){b.vx+=dx*1200;b.vy+=dy*1200-350;SFX.kick(1);G.texts.push({x:b.x,y:b.y-70,s:'ЛАЗЕРОМ!',col:'#ff4b4b',life:0.9});}};
-function kothStep(dt){if(G.state!=='play')return;const c=G.A.w/2;const inZ=G.cars.map(car=>!car.dead&&Math.abs(car.x-c)<185&&car.y<GYF-55);
+function kothStep(dt){if(G.state!=='play'||G.pred)return;const c=G.A.w/2;const inZ=G.cars.map(car=>!car.dead&&Math.abs(car.x-c)<185&&car.y<GYF-55);
  G.kOwner=inZ[0]&&!inZ[1]?0:inZ[1]&&!inZ[0]?1:inZ[0]&&inZ[1]?2:-1;G.kf=G.kf||[0,0];
  if(G.kOwner===0||G.kOwner===1){const i=G.kOwner;G.kf[i]+=dt;G.kf[1-i]=0;G.lastAct=G.time;if(G.kf[i]>=1){G.kf[i]-=1;G.kp[i]++;const car=G.cars[i];G.texts.push({x:car.x,y:car.y-110,s:'+1',col:PCOL[i],life:0.8});SFX.tick&&SFX.tick(G.kp[i]>=G.kT-3);}}
  else{G.kf[0]=Math.max(0,G.kf[0]-dt*2);G.kf[1]=Math.max(0,G.kf[1]-dt*2);}
