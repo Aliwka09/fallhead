@@ -252,6 +252,7 @@ html #menu .bb.mm .nw{font-size:11u;top:-5u;right:-3u;border-width:2u;border-rad
 html #menu .mtile.nycap::before{left:-5u;right:-5u;top:-7u;height:24u}html #menu .bb.side.nycap::before{left:-5u;right:-5u;top:-9u;height:26u}html #menu .bb.main.nycap::before{left:-5u;right:-5u;top:-10u;height:30u}
 html #menu .nyof{width:100%;height:auto;flex:1 1 0;min-height:44r;max-height:76u;margin:0;border-width:7u 8u 9u;border-image-width:1}
 html #menu .nyos{width:52u;left:-16u;top:-12u}html #menu .nyob{width:44u;height:44u;font-size:12u;right:-5u;top:-9u}
+@media (max-height:335px){html:not(.roomy) #menu .nyob{width:35u;height:35u;font-size:10u;right:-15u;top:-13u}}
 html #menu .nyol{font-size:14u;bottom:8u;left:18u}html #menu .nyof small{font-size:12u;bottom:-5u;left:18u}
 html.tight #menu .mtile{flex-direction:row;gap:4u;text-align:left}html.tight #menu .mcol{width:122u}html.tight #menu .mtile .ti .uii{width:29u;height:29u}
 html.tight #menu .mtile.nycap::before{height:9u;top:-5u;background-size:100% 26u;clip-path:none}html.tight #menu .bb.nycap::before{height:15u!important;top:-8u!important}

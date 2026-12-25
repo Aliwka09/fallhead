@@ -2857,8 +2857,8 @@ function refreshGarage(){
  let info='<div class="gbh">'+d.name+'</div><div class="gdesc">'+d.desc+'</div>';
  if(d.sprite){const bar=(l,v,c)=>'<div class="gst"><span>'+l+'</span><em><i style="width:'+Math.round(clamp(v,0.1,1)*100)+'%;background:'+c+'"></i></em></div>';
   info+=bar('Скорость',(d.speed/1480-0.65)/0.65,'#ffd23f')+bar('Разгон',(d.acc-0.6)/0.7,'#7cf29a')+bar('Броня',(d.mass-0.7)/1.0,'#9ab4ff')+bar('Сцепление',(d.grip0-0.75)/0.45,'#ff9a5a')+bar('Нитро',(d.nitro-0.7)/0.7,'#59d7ff');}
- {const pk=PERK_OF[SEL.gview||''];if(pk)info+='<div style="margin-top:6px;font-size:13px;font-weight:900;color:#d6a8ff"><img class="uii" src="assets/ui/p_'+pk+'.png"> '+PERKS[pk].name+'</div><div style="font-size:11px;opacity:.8">'+PERKS[pk].desc+'</div>';}
  carStats(view).forEach(([n,v])=>info+='<div class="stat"><span>'+n+'</span><div class="bar"><i style="width:'+Math.round(clamp(v,0.05,1)*100)+'%"></i></div></div>');
+ {const pk=PERK_OF[SEL.gview||''];if(pk)info+='<div style="margin-top:6px;font-size:13px;font-weight:900;color:#d6a8ff"><img class="uii" src="assets/ui/p_'+pk+'.png"> '+PERKS[pk].name+'</div><div style="font-size:11px;opacity:.8">'+PERKS[pk].desc+'</div>';}
  $('gInfo').innerHTML=info;
  let act='';
  if(!sc.own)act='<div class="lbl">Машина закрыта</div><button class="pxbtn grn2" style="padding:10px 18px;font-size:19px" id="gBuy">Купить '+priceTxt(CAR_PRICE[view])+'</button>';
