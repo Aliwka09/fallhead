@@ -217,7 +217,7 @@ function muzDef(car,k,px,py){const m=mount(car,k),s=S[k],q=pt(m,px==null?s.muz[0
 function muz(car,k,px,py){const p=muzDef(car,k,px,py);return defToWorld(car,p[0],p[1]);}
 /* ствол стоит выше, чем была старая точка выстрела — чуть опускаем прицел, чтобы попадать на той же дальности.
    Угол относительно оси машины, + это вниз */
-function aimA(car,k,dist,lim){const p=muzDef(car,k),h=(car.wp&&car.wp.hood?car.wp.hood[1]:car.d.head[1])-12;const r=mount(car,k).rot,a=clamp(Math.atan2(h-p[1],dist||260),-0.05,lim||0.22);return Math.abs(r)>0.12?clamp(a,r-0.2,r+0.2):a;} // наклонённый игроком ствол стреляет туда, куда смотрит
+function aimA(car,k,dist,lim){const p=muzDef(car,k),h=Math.max(-46,(car.wp&&car.wp.hood?car.wp.hood[1]:car.d.head[1])-12)/* высокая машина целит ниже — иначе залп летит над врагом */;const r=mount(car,k).rot,a=clamp(Math.atan2(h-p[1],p[1]<-74?(dist?55:170):dist||260),-0.05,p[1]<-74?(lim?0.95:0.32):lim||0.22);return Math.abs(r)>0.12?clamp(a,r-0.2,r+0.2):a;} // наклонённый игроком ствол стреляет туда, куда смотрит
 function aim(car,k){const a=aimA(car,k),c=Math.cos(car.a),s=Math.sin(car.a),x=Math.cos(a)*car.f,y=Math.sin(a);return [x*c-y*s,x*s+y*c];}
 /* зоны удара (таран, бур, пила, молот) — ровно там, где нарисовано */
 function sync(car){const g=car.gadget;if(!car.d||!car.d.sprite)return;

@@ -1262,7 +1262,7 @@ let editMode=null; // {layout:'bot'|'pvp', drag:null}
 function buttons(){
  let key;if(editMode)key=editMode.layout;else{if(!G||G.demo)return[];key=(G.mode==='bot'||G.net)?'bot':'pvp';}
  const ME=G&&G.net&&G.net.role==='guest'?1:0,L=SAVE.layout[key],R=clamp(Math.min(CW,CH)*0.08,36,70)*L.s;
- return L.b.filter(b=>editMode||(b.id[1]!=='A'||hasActive(G.cars[(+b.id[0]+ME)%2]))&&(b.id[1]!=='P'||(G.cars[(+b.id[0]+ME)%2]&&G.cars[(+b.id[0]+ME)%2].perk&&G.cars[(+b.id[0]+ME)%2].perk!=='spin'))).map(b=>({id:b.id,x:clamp(b.fx,0,1)*CW,y:clamp(b.fy,0,1)*CH,perkB:b.id[1]==='P',r:b.id[1]==='A'||b.id[1]==='B'||b.id[1]==='P'?R*0.85:R,boost:b.id[1]==='B',p:(+b.id[0]+ME)%2,d:b.id[1]==='L'?-1:b.id[1]==='R'?1:0,act:b.id[1]==='A',ref:b})).concat(turBtns(key,ME,R));
+ return L.b.filter(b=>editMode||(b.id[1]!=='A'||(G.cars[(+b.id[0]+ME)%2]&&ACTIVE[G.cars[(+b.id[0]+ME)%2].gadget]))&&(b.id[1]!=='P'||(G.cars[(+b.id[0]+ME)%2]&&G.cars[(+b.id[0]+ME)%2].perk&&G.cars[(+b.id[0]+ME)%2].perk!=='spin'))).map(b=>({id:b.id,x:clamp(b.fx,0,1)*CW,y:clamp(b.fy,0,1)*CH,perkB:b.id[1]==='P',r:b.id[1]==='A'||b.id[1]==='B'||b.id[1]==='P'?R*0.85:R,boost:b.id[1]==='B',p:(+b.id[0]+ME)%2,d:b.id[1]==='L'?-1:b.id[1]==='R'?1:0,act:b.id[1]==='A',ref:b})).concat(turBtns(key,ME,R));
 }
 function turBtns(key,ME,R){if(editMode||!G||!G.cars)return [];const L=SAVE.layout[key],out=[];for(const pl of (key==='bot'?[0]:[0,1])){const car=G.cars[(pl+ME)%2];if(!car||!car.turret||car.dead)continue;
  const pb=L.b.find(b=>b.id===pl+'P'),ab=L.b.find(b=>b.id===pl+'A');const ref=pb||ab||{fx:0.8,fy:0.62};const dir=ref.fx>0.5?-1:1;out.push({id:pl+'T',x:clamp(ref.fx,0,1)*CW+dir*R*1.95,y:clamp(ref.fy,0,1)*CH,r:R*0.78,tur:true,p:(pl+ME)%2});}return out;}

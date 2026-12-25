@@ -138,7 +138,7 @@ const RS=$('resP'),OV=$('over');let fxOn=0;
  new MutationObserver(title).observe(T,{childList:true,characterData:true,subtree:true});
  let was=true;new MutationObserver(()=>{const h=OV.classList.contains('hide');if(h===was)return;was=h;if(h){fxOn=0;return;}open();}).observe(OV,{attributes:true,attributeFilter:['class']});
  function open(){if(!G)return;const sc=G.score||[0,0],solo=G.gm==='survival',draw=!solo&&sc[0]===sc[1];RS.classList.toggle('draw',draw);if(draw){T.textContent='НИЧЬЯ';RS.classList.remove('lose');OV.classList.remove('lose');B.innerHTML='<img src="'+U+'i_fight.png">';}
-  if(G.net){const me=G.net.role==='guest'?1:0,l=!draw&&sc[me]<sc[1-me];RS.classList.toggle('lose',l);OV.classList.toggle('lose',l);if(!draw&&(!G.gm||G.gm==='classic'))T.textContent=l?'ПОРАЖЕНИЕ':'ПОБЕДА!';B.innerHTML='<img src="assets/modes/'+(l?'skull':'cup')+'.png">';}
+  if(G.net){const me=G.net.role==='guest'?1:0,l=!draw&&sc[me]<sc[1-me];RS.classList.toggle('lose',l);OV.classList.toggle('lose',l);if(!draw)T.textContent=l?'ПОРАЖЕНИЕ':'ПОБЕДА!';B.innerHTML='<img src="assets/modes/'+(l?'skull':'cup')+'.png">';}
   title();const lose=RS.classList.contains('lose');s1.src=s2.src=N+(lose||draw?'star0':'star1')+'.png';RS.classList.toggle('solo',solo);
   const wi=draw?-1:sc[0]>sc[1]?0:1;[A,Z].forEach((d,i)=>{d.classList.toggle('win',i===wi);d.classList.toggle('los',wi>=0&&i!==wi);d.querySelector('b').textContent=pname(i);headOn(d.querySelector('.ovfr canvas'),G.cars&&G.cars[i],i);
    try{const ct=G.carTypes[i],cc=d.querySelector('.ovcar canvas');cc.dataset.hr=1;const q=G.cars&&G.cars[i]||{},lo=(G.loadout&&G.loadout[i])||{g:q.gadget,up:{ug:{},skin:q.skin,drv:q.drv,acc:q.acc,wpl:q.wpl}};drawCarTo(cc,ct||q.type,lo,99,i);}catch(e){}});
