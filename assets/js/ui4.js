@@ -237,7 +237,7 @@ html #menu .mmid{padding:3u 7u 0;align-items:stretch}
 html #menu .mcol{gap:5u;justify-content:center;min-height:0;width:104u}
 html #menu .mtile{width:100%;height:auto;flex:1 1 0;min-height:44r;max-height:76u;box-sizing:border-box;font-size:12u!important;line-height:1;letter-spacing:0;padding:0 1u!important;gap:1u;border-width:7u 8u 9u!important;border-image-width:1!important;text-transform:none;text-shadow:1u 1u 0 #0d0e18,-1u 0 0 #0d0e18}
 html #menu .mtile .ti{font-size:0;line-height:0}html #menu .mtile .ti .uii{width:34u;height:34u}html #menu .mtile.nycap .ti{margin-top:0}
-html #menu .mtile small{font-size:11.5u;line-height:1}
+html #menu .mtile small{font-size:12.5u;line-height:1.1}
 html #menu .badge{width:20u;height:20u;font-size:13u;border-width:2u;top:-5u;right:-4u}
 html #menu .mbot{padding:3u 7u 7u;gap:7u}
 html #menu .bb{border-width:8u 10u 11u!important;border-image-width:1!important;box-sizing:border-box;letter-spacing:0}
@@ -257,7 +257,7 @@ html #menu .nyol{font-size:14u;bottom:8u;left:18u}html #menu .nyof small{font-si
 html.tight #menu .mtile{flex-direction:row;gap:4u;text-align:left}html.tight #menu .mcol{width:122u}html.tight #menu .mtile .ti .uii{width:29u;height:29u}
 html.tight #menu .mtile.nycap::before{height:9u;top:-5u;background-size:100% 26u;clip-path:none}html.tight #menu .bb.nycap::before{height:15u!important;top:-8u!important}
 html.tight #menu .badge{width:17u;height:17u;font-size:11u;top:-6u;right:auto;left:-6u}
-html.tight #menu .mtile small{position:absolute;right:2u;bottom:-5u}
+html.tight #menu .mtile small{position:static}
 html.tight.uibig #menu .mcol{width:134u}html.tight.uibig #menu .mtile{font-size:11u!important}
 html.roomy #menu .mcol{width:130u;gap:9u}html.roomy #menu .mtile,html.roomy #menu .nyof{max-height:106u}html.roomy #menu .mtile{font-size:14.5u!important}html.roomy #menu .mtile .ti .uii{width:54u;height:54u}html.roomy #menu .bb.side{height:86u;font-size:18u!important}html.roomy #menu .bb.side .ti .uii{width:48u;height:48u}html.roomy #menu .bb.main{height:98u;font-size:34u!important}html.roomy #menu .mapchip{bottom:110u;font-size:14u}html.roomy #menu .nyol{font-size:19u}html.roomy #menu .nyof small{font-size:15u}html.roomy #menu .nyos{width:70u}
 html.roomy #garage .gtile{max-height:98u}html.roomy #garage .gti{max-height:62u}html.roomy #garage>div:has(>#peds){height:100u}html.roomy #garage .ped{width:150u!important}html.roomy #garage .ped canvas{height:62u!important}
