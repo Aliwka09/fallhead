@@ -77,7 +77,7 @@ const _op=openPicker;openPicker=function(kind,type,p){_op(kind,type,p);try{
  cards.forEach((el,i)=>{const k=keys[i];if(k===undefined)return;const label=(el.querySelector('.nm')||{}).textContent;
   const pv=()=>{cards.forEach(c=>c.classList.remove('pv'));el.classList.add('pv');show(k,label);};
   el.addEventListener('pointerenter',pv);el.querySelector('canvas').addEventListener('click',pv);el.querySelector('.nm')&&el.querySelector('.nm').addEventListener('click',pv);
-  const cv2=el.querySelector('canvas');cv2.width=208;cv2.height=104;cv2.dataset.hr=1;try{if(kind==='d'||kind==='a'){const c=cv2.getContext('2d');c.clearRect(0,0,208,104);drawHead(c,104,58,32,PCOL[p],false,kind==='d'?k:SAVE.look[p].d,kind==='a'?k:SAVE.look[p].a);}else drawCarTo(cv2,type,lookUp(type,p,ov(k)),0.6,p);}catch(e){}});
+  const cv2=el.querySelector('canvas');cv2.width=208;cv2.height=104;cv2.dataset.hr=1;try{if(kind==='d'||kind==='a'){const c=cv2.getContext('2d');c.clearRect(0,0,208,104);drawHeadUI(c,104,58,32,PCOL[p],false,kind==='d'?k:SAVE.look[p].d,kind==='a'?k:SAVE.look[p].a);}else drawCarTo(cv2,type,lookUp(type,p,ov(k)),0.6,p);}catch(e){}});
  const cur=cards.find(c=>c.classList.contains('eq'));requestAnimationFrame(()=>{if(cur)cur.dispatchEvent(new Event('pointerenter'));else show(undefined);});
 }catch(e){console.warn(e);}};
 
