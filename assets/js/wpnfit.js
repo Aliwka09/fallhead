@@ -17,6 +17,10 @@ const S={
  harpoon:{im:'w_harpoon',kind:'top',z:'hood',w:56,foot:[46,156,192],muz:[380,67],lv:1},
  glove:{im:'w_glove',kind:'top',z:'hood',w:50,foot:[36,144,203],muz:[275,88],lv:1},
  rail:{im:'w_rail',kind:'top',z:'hood',w:66,foot:[34,148,193],muz:[372,79],lv:1},
+ snowgun:{im:'w_snowgun',kind:'top',z:'hood',w:56,foot:[46,153,214],muz:[300,88],lv:1},
+ icer:{im:'w_icer',kind:'top',z:'hood',w:60,foot:[47,146,215],muz:[330,99],lv:1},
+ caneh:{im:'w_caneh',kind:'top',z:'hood',w:54,foot:[41,145,212],muz:[322,74],lv:1},
+ salute:{im:'w_salute',kind:'top',z:'deck',w:48,foot:[76,183,231],muz:[255,82],lv:1},
  rocketl:{im:'w_rocketl',kind:'top',z:'deck',w:44,foot:[30,140,160],muz:[199,78],lv:1},
  tesla:{im:'w_tesla',kind:'top',z:'deck',w:40,foot:[41,166,230],muz:[335,108],lv:1},
  sticky:{im:'w_sticky',kind:'top',z:'deck',w:50,foot:[41,153,210],muz:[326,82],lv:1},
@@ -37,11 +41,17 @@ const S={
  '#mirror':{kind:'top',z:'hood',w:26,iw:26,ih:62,foot:[8,18,62],muz:[13,20]}
 };
 S['#cannon']=Object.assign({},S.cannon);S['#rocket']=Object.assign({},S.booster);S['#saw']=Object.assign({},S.saw);
+/* хлипкие детали: тарелка, флаг, верхушка ёлки. По умолчанию оружие туда не ставим (игрок сам — может).
+   Прямоугольник в долях картинки [x0,y0,x1,y1] и штраф */
+const FRAIL={o_rover:[0,0,.46,.32,90],o_robot:[0,0,.4,.4,60],o_dragon:[0,0,.5,.3,25],n_pirate:[.1,0,.36,.26,90],n_tree:[.12,0,.4,.3,90],n_bath:[0,0,.32,.3,70]};
+// заднее оружие этих машин — на кронштейне сзади: сверху мешают тарелка, душ, флаг
+const BACKK={n_bath:1,o_rover:1,n_pirate:1};
+function frail(P,x,y){const f=FRAIL[P.type];if(!f)return 0;const u=(x-P.x0)*Q/P.W,v=(y-P.y0)*Q/P.H;return u>=f[0]&&u<=f[2]&&v>=f[1]&&v<=f[3]?f[4]:0;}
 const Q=2; // клеток на единицу чертежа
 /* ---------- маска кузова ---------- */
 const PF={},CUT={o_rocket:0.21};
 /* точечно: где общая логика упирается в рог, фонарь, тарелку — другая зона; NT — не ставить на лестницу */
-const ZN={o_beetle:{hood:'deck'},o_pumpkin:{deck:'hood',wings:'hood'},c_armored:{deck:'hood'},o_rover:{wings:'hood'},o_robot:{wings:'hood'}},NT={o_fire:'hood'};
+const ZN={o_beetle:{hood:'deck'},o_pumpkin:{deck:'hood',wings:'hood'},c_armored:{deck:'hood'},o_rover:{deck:'hood',wings:'hood'},o_robot:{wings:'hood'},n_pirate:{deck:'hood',wings:'hood'},n_tree:{deck:'hood',mines:'hood',wings:'hood'},n_bath:{deck:'hood',wings:'hood'}},NT={o_fire:'hood'};
 function prof(type){const d=CARS[type],im=d.sprite&&IMG['car_'+d.sprite];let P=PF[type];if(P&&(P.real||!im))return P;
  let x0,y0,W,H,A=null;
  if(im){const sp=d.spr,w=(sp.w||256)*sp.sc,h=(sp.h||128)*sp.sc;x0=-sp.ox*sp.sc;y0=-sp.oy*sp.sc;W=Math.ceil(w*Q);H=Math.ceil(h*Q);
@@ -140,6 +150,7 @@ function sitEdge(P,k,x,y,dir,sc,off){const s=S[k],q=s.w*sc/shape(k).iw,hh=(s.sid
 function solve(type,k,occ,fix){const P=prof(type),s=S[k],d=P.d,[hx,hy]=d.head;let best=null,bc=1e18;const tryIt=(r,c)=>{if(r&&c<bc){bc=c;best=r;}};
  // место выбрал игрок: ближайшее доступное к сохранённой точке (старые сохранения — такие же [x,y])
  if(fix){const m=near(type,k,fix[0],fix[1]);if(m)return finish(P,{m});}
+ if(BACKK[type]&&s.z==='rear'&&!occ.length&&k!=='wings'){const m=near(type,k,P.xl-4,hy+34);if(m)return finish(P,{m});}
  // сначала дешёвая оценка, потом по очереди от лучшего — точная проверка на пересечения
  const L=[];
  const bestOf=lim=>{L.sort((a,b)=>a[0]-b[0]);for(const [c0,r,l] of L){if(c0>=bc)break;if(clean(P,r.m))tryIt(r,c0+overlapCost(P,r.m,occ,l)+blocked(P,r.m));}return bc<=lim;};
@@ -147,11 +158,11 @@ function solve(type,k,occ,fix){const P=prof(type),s=S[k],d=P.d,[hx,hy]=d.head;le
   for(const sc of [1,.9,.82])for(let y=P.y0;y<P.ground-6;y+=1.5){const r=sitSide(P,k,y,dir,sc);if(!r)continue;const c0=r.rough*1.6+r.miss*7+r.wh*3+Math.abs(y-pref)*0.45+(1-sc)*60;L.push([c0,r,5]);}}
  if(s.kind==='top'||!bestOf(38)){const z0=s.z||(s.kind==='front'?'hood':'rear'),zn=ZN[type]||{},z=zn[k]||zn[z0]||z0,pen=s.kind==='top'?0:22;const pref=z==='hood'?Math.min(P.xr-28,hx+48):z==='deck'?(P.xl+hx)/2-6:P.xl+18;
   for(const sc of [1,.9,.8])for(let x=P.xl+4;x<P.xr-4;x+=1.5)for(const thin of [false,true]){if(thin&&(NT[type]===z||P.T(x,true)===P.T(x)))continue;const r=sitTop(P,k,x,sc,undefined,thin);if(!r)continue;const b0=r.m.x-((s.foot[0]+s.foot[1])/2)*r.m.s;
-   const c0=(pen+r.rough*2.2+Math.max(0,r.gap-5)*2.6+Math.abs(r.sl)*14+r.miss*9+Math.abs(x-pref)*0.22+((z==='hood')!==(x>hx)?(z==='rear'?40:22):0)+(thin?7:0)+Math.max(0,hy-6-r.m.y)*0.8+Math.max(0,P.xl-b0-6)*0.35+(1-sc)*70);L.push([c0,r,4]);}}
+   const c0=(pen+r.rough*2.2+Math.max(0,r.gap-5)*2.6+Math.abs(r.sl)*14+r.miss*9+Math.abs(x-pref)*0.22+((z==='hood')!==(x>hx)?(z==='rear'?40:22):0)+(thin?7:0)+Math.max(0,hy-6-r.m.y)*0.8+Math.max(0,P.xl-b0-6)*0.35+(1-sc)*70)+frail(P,r.m.x,r.m.y);L.push([c0,r,4]);}}
  bestOf(0);
  // на обычных местах всё время что-то мешает — ищем по всему контуру, вместе с выступами
  if(bc>70){const z0=s.z||(s.kind==='front'?'hood':'rear'),z=(ZN[type]||{})[k]||(ZN[type]||{})[z0]||z0,px=s.kind==='front'?P.xr:s.kind==='rear'?P.xl:z==='hood'?Math.min(P.xr-28,hx+48):z==='deck'?(P.xl+hx)/2-6:P.xl+18;
-  for(const [c0,q] of contour(P).map(q=>[24+Math.abs(q[0]-px)*0.25+Math.max(0,hy-6-q[1])*0.5+(q[2]==='h'?40:q[2]==='t'?0:16)+Math.max(0,q[1]-hy-45)*0.5,q]).sort((a,b)=>a[0]-b[0])){if(c0>=bc)break;const m=place(P,k,q);if(m)tryIt({m},c0+overlapCost(P,m,occ,4)+blocked(P,m)+(1-m.s*shape(k).iw/s.w)*50);}}
+  for(const [c0,q] of contour(P).map(q=>[24+Math.abs(q[0]-px)*0.25+Math.max(0,hy-6-q[1])*0.5+(q[2]==='h'?40:q[2]==='t'?0:16)+Math.max(0,q[1]-hy-45)*0.5+frail(P,q[0],q[1]),q]).sort((a,b)=>a[0]-b[0])){if(c0>=bc)break;const m=place(P,k,q);if(m)tryIt({m},c0+overlapCost(P,m,occ,4)+blocked(P,m)+(1-m.s*shape(k).iw/s.w)*50);}}
  if(!best&&L.length)best=L[0][1];
  if(!best)best={m:mk(k,midX(P),P.y0,0,1,true)};
  best.m.cost=bc;return finish(P,best);}
@@ -171,6 +182,9 @@ function finish(P,r){const m=r.m,s=S[m.k],b=[];m.box=boxOf(m);
   let lo=L.findIndex(q=>!isNaN(q[2])),hi=L.length-1;while(hi>=0&&isNaN(L[hi][2]))hi--;
   if(any)for(let i=0;i<L.length;i++){const q=L[i];if(isNaN(q[2])){const j=i<lo?lo:i>hi?hi:i,e=L[j];q[2]=j===i?q[1]+2:Math.max(q[1]+1,Math.min(e[2],q[1]+9)-Math.abs(i-j)*1.4);}}
   else for(const q of L)q[2]=q[1]+2;
+  // высоко над кузовом — не глухая стенка, а площадка на стойках
+  const S0=L.slice(lo<0?0:lo,hi+1).filter(q=>q[2]-q[1]<30),dr=S0.length?Math.max(...S0.map(q=>q[2]-q[1])):0;
+  if(any&&dr>7){const n=S0.length-1,pk=n>8?[1,n>>1,n-1]:n>3?[1,n-1]:[n>>1];m.legs=pk.map(i=>S0[i]).filter(q=>q[2]-q[1]>2.5).map(q=>[q[0]-m.x,q[1]+1-m.y,q[2]+1.6-m.y]);for(const q of L)q[2]=q[1]+2.2;}
   b.push([L[0][0],L[0][1]-1.4],[L[L.length-1][0],L[L.length-1][1]-1.4]);for(let i=L.length-1;i>=0;i--)b.push([L[i][0],Math.max(L[i][1]+1.2,L[i][2]+1.4)]);
  }else{const dir=s.kind==='front'?1:-1,hh=(s.side[2]-s.side[1])/2*m.s,L=[],N=Math.max(6,Math.round(hh));for(let i=0;i<=N;i++){const Y=m.y-hh+2*hh*i/N;let f=P.ex(Y,m.x,dir);if(isNaN(f)||(m.x-f)*dir>26)f=NaN;L.push([f,Y]);}
   const ok=L.map((q,i)=>isNaN(q[0])?-1:i).filter(i=>i>=0);if(ok.length){const a=ok[0],z=ok[ok.length-1];for(let i=0;i<L.length;i++)if(isNaN(L[i][0])){const j=i<a?a:i>z?z:ok.reduce((p,v)=>Math.abs(v-i)<Math.abs(p-i)?v:p);L[i][0]=m.x-dir*Math.max(1,(m.x-L[j][0])*dir-Math.abs(i-j)*1.6);}
@@ -214,7 +228,7 @@ function sync(car){const g=car.gadget;if(!car.d||!car.d.sprite)return;
  else if(g==='saw'&&car.sawA){const a=muzDef(car,g,WART.saw.anchor[0],WART.saw.anchor[1]);car.sawA={ax:a[0],ay:a[1]};car.wRot=m.rot+bodyAng(car);car.wSc=m.s/WART.saw.s;if(car.sawC)car.sawC.r=WART.saw.R*m.s*0.92;setSaw(car);}
  else if(g==='hammer'&&car.hamJ){car.hamJ=p;car.wRot=m.rot+bodyAng(car);car.wSc=m.s/WART.hammer.s;if(car.hamC)car.hamC.r=WART.hammer.headR*car.wSc;setHammer(car);}}
 /* ---------- рисование ---------- */
-function plate(c,m){if(m.bars){for(const [x,a,b] of m.bars){line(c,[[x,a],[x,b]],INK,5.5);line(c,[[x,a],[x,b]],'#8b92a0',2.8);}for(const [x,a] of m.bars)circ(c,x,a+0.5,2.6,'#565c69',1.6);return;}if(!m.br.length)return;c.beginPath();m.br.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.fillStyle='#565c69';c.fill();c.lineJoin='round';c.lineWidth=1.8;c.strokeStyle=INK;c.stroke();
+function plate(c,m){if(m.bars){for(const [x,a,b] of m.bars){line(c,[[x,a],[x,b]],INK,5.5);line(c,[[x,a],[x,b]],'#8b92a0',2.8);}for(const [x,a] of m.bars)circ(c,x,a+0.5,2.6,'#565c69',1.6);return;}if(!m.br.length)return;if(m.legs){const G=m.legs;for(const [w,col] of [[5.6,INK],[2.8,'#8b92a0']]){for(const [x,a,b] of G)line(c,[[x,a],[x,b]],col,w);if(w<5)for(let i=1;i<G.length;i++)if(Math.min(G[i][2]-G[i][1],G[i-1][2]-G[i-1][1])>8)line(c,[[G[i-1][0],G[i-1][2]-2],[G[i][0],G[i][1]+2]],'#565c69',2);}}c.beginPath();m.br.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.fillStyle='#565c69';c.fill();c.lineJoin='round';c.lineWidth=1.8;c.strokeStyle=INK;c.stroke();
  if(m.top){c.beginPath();c.moveTo(m.br[0][0]+1,m.br[0][1]+1.5);c.lineTo(m.br[1][0]-1,m.br[1][1]+1.5);c.lineWidth=1;c.strokeStyle='#aab0bd';c.stroke();}}
 function at(c,car,m){const b=bodyMap(car,m.x,m.y,true);c.translate(b[0],b[1]);c.rotate(b[2]);}
 function spr(c,m,im,dx,crop){c.save();c.rotate(m.rot);c.scale(m.mir,1);c.imageSmoothingEnabled=true;const s=m.s;if(crop)c.drawImage(im,crop[0],0,crop[1]-crop[0],im.height,(crop[0]-m.ox)*s+(dx||0),-m.oy*s,(crop[1]-crop[0])*s,im.height*s);else c.drawImage(im,(-m.ox)*s+(dx||0),-m.oy*s,im.width*s,im.height*s);c.restore();}
@@ -230,7 +244,7 @@ function item(c,car,k,t){const s=S[k],im=IMG[s.im];const m=mount(car,k);c.save()
  else if(k==='saw'||k==='#saw'){if(IMG.saw_disc)sawDraw(c,car,m,k==='saw'?(car.sawRot||0):t*24,k==='saw'?car.sawExt:0,k==='#saw'||car.sawSpin>15);}
  else if(k==='hammer'){spr(c,m,im);const W0=WART.hammer,arm=IMG.hammer_arm;const [jx,jy]=loc(m,W0.joint[0],W0.joint[1]);const s0=m.s;c.translate(jx,jy);c.imageSmoothingEnabled=true;c.rotate(m.rot+(car.hamTh||0));const dr=()=>c.drawImage(arm,-W0.joint[0]*s0,-W0.joint[1]*s0,W0.size[0]*s0,W0.size[1]*s0);
   if(car.hamSwing){c.save();c.globalAlpha=0.35;c.rotate(-0.25);dr();c.restore();}dr();}
- else if(k==='glove'){const e=(car.glExt||0)*70;if(e>2){const A=aimA(car,'glove',90,0.65)-bodyAng(car),ex=e*Math.cos(A),ey=e*Math.sin(A),[x0,y0]=loc(m,150,88);c.beginPath();c.moveTo(x0-3,y0);for(let i=1;i<=8;i++)c.lineTo(x0+ex*i/8,y0+ey*i/8+(i%2?-7:7));c.strokeStyle='#3a3f4d';c.lineWidth=7;c.stroke();c.strokeStyle='#cfd5df';c.lineWidth=3;c.stroke();c.save();c.translate(ex,ey);spr(c,m,im,0,[103,im.width]);c.restore();spr(c,m,im,0,[0,103]);}else spr(c,m,im);}
+ else if(k==='glove'||k==='caneh'){const cn=k==='caneh',cut=cn?107:103,e=(car.glExt||0)*(cn?85:70);if(e>2){const A=aimA(car,k,90,0.65)-bodyAng(car),ex=e*Math.cos(A),ey=e*Math.sin(A),[x0,y0]=loc(m,cn?120:150,cn?96:88);c.beginPath();c.moveTo(x0-3,y0);for(let i=1;i<=8;i++)c.lineTo(x0+ex*i/8,y0+ey*i/8+(i%2?-7:7));c.strokeStyle='#3a3f4d';c.lineWidth=7;c.stroke();c.strokeStyle='#cfd5df';c.lineWidth=3;c.stroke();c.save();c.translate(ex,ey);spr(c,m,im,0,[cut,im.width]);c.restore();spr(c,m,im,0,[0,cut]);}else spr(c,m,im);}
  else if(k==='wings'){c.save();if(!car.grounded&&G&&G.cars&&G.cars.includes(car))c.rotate(Math.sin(t*14)*0.03);spr(c,m,im);c.restore();}
  else spr(c,m,im);
  // эффекты у дула
