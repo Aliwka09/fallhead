@@ -108,7 +108,7 @@ const _da=drawArena;drawArena=function(c){if(!G.A.cap||!G.arena.cap){_da(c);retu
   case 'saw':if(m.on){const w=p.on===1;if(p.e>0.02){c.save();c.beginPath();c.rect(p.x-120,500,240,322);c.clip();const j=0;putSaw(c,m.r,p.x+j,p.y,(m.dir||(p.vx<0?-1:1))*t*13);c.restore();}
      else if(w){const k=Math.floor(t*7)%2;c.save();c.beginPath();c.rect(p.x-120,500,240,322);c.clip();putSaw(c,m.r,p.x+Math.sin(t*80)*2,m.y+m.r*1.66,t*13);c.restore();c.save();c.globalAlpha=k?0.9:0.35;poly(c,[[p.x,p.y-m.r*2-150],[p.x+20,p.y-m.r*2-114],[p.x-20,p.y-m.r*2-114]],'#ffd23f',4);c.fillStyle=INK;c.fillRect(p.x-2.5,p.y-m.r*2-138,5,13);c.fillRect(p.x-2.5,p.y-m.r*2-122,5,4);c.restore();}
      lamp(c,(m.x0||m.x)-m.r-20,832,w||p.on===2,t);lamp(c,(m.x1||m.x)+m.r+20,832,w||p.on===2,t);}
-    else if(m.arm){if(p.e<.03)break;const w=m.arm<0?95:1505;c.fillStyle=INK;c.fillRect(Math.min(w,p.x),p.y-10,Math.abs(p.x-w),20);c.fillStyle='#7d8698';c.fillRect(Math.min(w,p.x),p.y-6,Math.abs(p.x-w),12);c.fillStyle='rgba(255,255,255,.45)';c.fillRect(Math.min(w,p.x),p.y-5,Math.abs(p.x-w),3);putSaw(c,m.r,p.x,p.y,-m.arm*t*11);}
+    else if(m.arm){if(p.e<.03)break;c.globalAlpha=Math.min(1,p.e*1.4);const w=m.arm<0?95:1505;c.fillStyle=INK;c.fillRect(Math.min(w,p.x),p.y-10,Math.abs(p.x-w),20);c.fillStyle='#7d8698';c.fillRect(Math.min(w,p.x),p.y-6,Math.abs(p.x-w),12);c.fillStyle='rgba(255,255,255,.45)';c.fillRect(Math.min(w,p.x),p.y-5,Math.abs(p.x-w),3);putSaw(c,m.r,p.x,p.y,-m.arm*t*11);c.globalAlpha=1;}
     break;
   case 'beam':beamDraw(c,m,p,t,A);break;
   case 'bar':if(m.seesaw){vis[i]=vis[i]===undefined||!G.net?p.a:vis[i]+(p.a-vis[i])*0.45;put(c,armS(m.L,m.h,m.skin),m.x,m.y,vis[i]);circ(c,m.x,m.y,8,'#e2304a',3.5);}

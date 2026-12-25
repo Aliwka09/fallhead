@@ -17,7 +17,7 @@ function cells(x,w,h,nx,ny,sd,sq,f){const P=[];for(let j=0;j<ny;j++)for(let i=0;
  const im=x.createImageData(w,h),d=im.data,R=w/nx*2.2;let o=0;for(let y=0;y<h;y++)for(let X=0;X<w;X++,o+=4){const wx=X+Math.sin(y*TAU/h*2+X*TAU/w*3)*sq,wy=y+Math.sin(X*TAU/w*4+1)*sq;let a=1e9,b=1e9,id=0;for(const p of P){let dy=Math.abs(wy-p[1]);if(dy>h/2)dy=h-dy;if(dy>R)continue;let dx=Math.abs(wx-p[0]);if(dx>w/2)dx=w-dx;const q=dx*dx+dy*dy;if(q<a){b=a;a=q;id=p[2];}else if(q<b)b=q;}
   const c=f(Math.sqrt(b)-Math.sqrt(a),id,X,y);d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=c[3];}x.putImageData(im,0,0);}
 /* блики: тонкая живая сетка света, гаснет с глубиной */
-const caust=()=>role('caus',288,120,(x,w,h)=>cells(x,w,h,8,4,3,3.5,(e,id,X,y)=>{const k=cl(1-e/7,0,1),v=y/h;return [220,255,250,255*(k*k*.5+k*.12)*cl(v*5,0,1)*Math.pow(1-v,1.3)];}));
+const caust=()=>role('caus',288,120,(x,w,h)=>cells(x,w,h,8,4,3,3.5,(e,id,X,y)=>{const k=cl(1-e/7,0,1),v=y/h;return [220,255,250,255*(k*k*.38+k*.07)*cl(v*5,0,1)*Math.pow(1-v,1.3)];}));
 /* корка лавы в глубине: неровные тёмные плиты, между ними горят трещины */
 const crust=()=>role('crust',384,168,(x,w,h)=>cells(x,w,h,7,4,11,5,(e,id,X,y)=>{const q=hash(id*3),n=hash((X>>2)+(y>>2)*97);if(e<3.2)return [255,190+60*(1-e/3.2),70,235];if(e<8){const u=(e-3.2)/4.8;return [255-90*u,120-84*u,20,205];}const dk=q<.25?.55:1;return [92+q*34+n*14,20+q*12+n*6,12,(150+q*70)*dk];}));
 /* плавающая плита корки у поверхности */
@@ -84,7 +84,7 @@ function water(c,t,q,st,D,Q,k){const ac=k==='acid';
  if(q<1&&D>60){ // лучи света сквозь толщу
   c.save();c.fillStyle=grad(c,k+'r',0,360,[0,ac?'rgba(250,255,170,.20)':'rgba(215,255,255,.30)',1,'rgba(200,255,255,0)']);const L=Math.min(360,D);for(let i=0;i<6;i++){const x=((i*337+t*13)%(bx1-bx0+300))+bx0-100,w=26+20*Math.sin(t*.5+i*2),y0=surf(x+w/2,t)+9;c.globalAlpha=.55+.45*Math.sin(t*.8+i*1.7);c.beginPath();c.moveTo(x,y0);c.lineTo(x+w+18,y0);c.lineTo(x+w-L*.32,L);c.lineTo(x-34-L*.32,L);c.closePath();c.fill();}c.restore();}
  if(q<2&&D>40){ // блики
-  const o=caust(),w=520,hk=Math.min(190,D);c.save();if(q)c.globalAlpha=.55;const p=((t*22)%w+w)%w;for(let x=Math.floor((bx0-p)/w)*w+p;x<bx1;x+=w)c.drawImage(o,x,17+Math.sin(t*.9)*3,w,hk);if(!q){c.globalAlpha=.5;const p2=((-t*15)%w+w)%w;for(let x=Math.floor((bx0-p2)/w)*w+p2;x<bx1;x+=w)c.drawImage(o,x,30+Math.cos(t*.7)*4,w,hk*1.25);}c.restore();}
+  const o=caust(),w=520,hk=Math.min(190,D);c.save();if(q)c.globalAlpha=.55;const p=((t*22)%w+w)%w;for(let x=Math.floor((bx0-p)/w)*w+p;x<bx1;x+=w)c.drawImage(o,x,17+Math.sin(t*.9)*3,w,hk);c.restore();}
  // пузыри: из глубины и от утонувших машин
  {const o=bubble(),n=q>1?8:q?16:28;for(let i=0;i<n;i++){const T=2.6+hash(i*3)*3.4,u=t/T+hash(i*7+1),j=Math.floor(u),f=u-j,x=bx0+hash(i*19+j*5)*(bx1-bx0)+Math.sin(t*2.4+i)*7,dep=Math.min(D,300)*(.25+.75*hash(i*11+j));const y=dep*(1-f)+4;if(y<surf(x,t)+7)continue;const s=(3+hash(i*5+j*3)*8)*(.6+f*.5);c.globalAlpha=cl(f*4,0,1)*.75;c.drawImage(o,x-s,y-s,2*s,2*s);}
   if(G.cars)for(let ci=0;ci<G.cars.length;ci++){const car=G.cars[ci];if(!(car.wet>.3))continue;const m=q>1?4:9,dy=car.y-vW;for(let i=0;i<m;i++){const u=t*(1+hash(i)*.7)+i*.31+ci*.5,f=u-Math.floor(u),x=car.x+(hash(i*7+Math.floor(u)*3)-.5)*92+Math.sin(t*5+i)*4,y=dy+22-f*(dy+30);if(y<surf(x,t)+5)continue;const s=3+hash(i+Math.floor(u))*6;c.globalAlpha=.85;c.drawImage(o,x-s,y-s,2*s,2*s);}}
@@ -98,7 +98,7 @@ function water(c,t,q,st,D,Q,k){const ac=k==='acid';
 function lava(c,t,q,st,D){const o=crust(),w=640;
  if(D>14){c.save();c.beginPath();const a=Math.floor(bx0/40)*40;c.moveTo(a,D+30);for(let x=a;x<=bx1+40;x+=40)c.lineTo(x,surf(x,t)+17);c.lineTo(bx1+40,D+30);c.closePath();c.clip();const p=((t*9)%w+w)%w,yy=16+Math.sin(t*.5)*4;for(let x=Math.floor((bx0-p)/w)*w+p;x<bx1;x+=w)c.drawImage(o,x,yy,w,282);if(D>240){for(let x=Math.floor((bx0-p)/w)*w+p;x<bx1;x+=w)c.drawImage(o,x,yy+280,w,282);if(D>520)for(let x=Math.floor((bx0-p)/w)*w+p;x<bx1;x+=w)c.drawImage(o,x,yy+560,w,282);}
   c.globalAlpha=1;c.fillStyle=grad(c,'ldp',30,420,[0,'rgba(50,4,10,0)',1,'rgba(38,3,12,.72)']);c.fillRect(bx0,20,bx1-bx0,D+10); // вглубь темнее
-  if(q<2){c.globalCompositeOperation='lighter';c.globalAlpha=.13+.07*Math.sin(t*1.7);c.fillStyle='#ff6a10';c.fillRect(bx0,0,bx1-bx0,Math.min(D+10,500));}c.restore();}
+c.restore();}
  line(c,t,7,st);c.strokeStyle='rgba(255,226,96,.8)';c.lineWidth=16;c.stroke();line(c,t,1,st);c.strokeStyle='#fff6c8';c.lineWidth=5;c.stroke();
  // плиты корки качаются на волнах
  const F=q>1?210:138,d=((t*11)%F+F)%F,i0=Math.floor((bx0-d)/F);for(let i=i0;i*F+d<bx1+80;i++){const id=i-Math.floor(t*11/F);if(hash(id*11)<.22)continue;const x=i*F+d+hash(id*7)*44,y=surf(x,t),a=(surf(x+34,t)-surf(x-34,t))/68,s=.5+hash(id*3)*.75,o2=plate(((id%PLN)+PLN)%PLN);c.save();c.translate(x,y+11);c.rotate(a+Math.sin(t*.8+id)*.05);c.drawImage(o2,-75*s,-32*s,150*s,64*s);c.restore();}
@@ -130,7 +130,7 @@ function saws(c,A,t){const f=S.sawX(vS),y=S.sawY(A),R=S.R,o=bigSaw(),D=(2*R+30),
  for(const s of [-1,1]){const x=s<0?f-R:1600-f+R,w=s<0?120:1480,l=Math.min(w,x),L=Math.abs(x-w);
   // телескопическая штанга
   if(s<0?x>w:x<w){c.fillStyle=INK;c.fillRect(l,y-31,L,62);c.fillStyle='#565e72';c.fillRect(l,y-25,L,50);c.fillStyle='#8b94a8';c.fillRect(l,y-25,L,15);c.fillStyle='rgba(255,255,255,.55)';c.fillRect(l,y-22,L,4);c.fillStyle='rgba(10,10,24,.35)';c.fillRect(l,y+12,L,13);for(let q=0;q<L;q+=74){const X=s<0?w+q:w-q;c.fillStyle=INK;c.fillRect(X-9,y-37,18,74);c.fillStyle='#ffd23f';c.fillRect(X-5,y-33,10,66);}}
-  c.save();c.translate(x+(u>0?Math.sin(t*90)*1.2:0),y);if(fxq()<2&&u>0){c.save();c.globalAlpha=.16;c.fillStyle='#dfe8ff';c.beginPath();c.arc(0,0,R+7,0,TAU);c.fill();c.restore();}c.rotate(-s*t*(u>0?9.5:3));c.drawImage(o,-D/2,-D/2,D,D);c.restore();
+  c.save();c.translate(x+(u>0?Math.sin(t*90)*1.2:0),y);c.rotate(-s*t*(u>0?9.5:3));c.drawImage(o,-D/2,-D/2,D,D);c.restore();
   // вращающийся блик, чтобы читалась скорость
   c.save();c.translate(x,y);c.rotate(.9);c.globalAlpha=.17;c.fillStyle='#fff';for(let k=0;k<2;k++){c.rotate(Math.PI);c.beginPath();c.moveTo(0,0);c.arc(0,0,R-34,-.24,.24);c.closePath();c.fill();}c.restore();
   if(u>0){c.fillStyle='#ffd98a';for(const Y of [y-R+4,y+R-6]){const n=fxq()>1?4:9;for(let i=0;i<n;i++){const v=t*(2.4+hash(i)*2)+hash(i*7+(s+1)*3),j=Math.floor(v),g=v-j,X=x+(hash(i*5+j)-.5)*70-s*g*(120+hash(i+j)*150),yy=Y+(Y<y?1:-1)*(g*50-g*g*(Y<y?-120:40)),z=5*(1-g);c.fillStyle=i%3?'#ffc04a':'#fff6d0';c.fillRect(X-z,yy-z*.5,2*z,z);}}}}
