@@ -57,7 +57,7 @@ const D={
   mech:[{t:'mines',xs:[92,1508,170,1430],T:14},{t:'spikes',x:40,y:330,w:420,d:'r'},{t:'spikes',x:1560,y:330,w:420,d:'l'}],liq:'water',ly:806,yc:262},
  mesa:{sd:'lava',desc:'Плато с люком: створки распахнутся — и полетишь на шипы',mat:'clay',spawn:[420,1180],hole:cap([[470,GF,80],[570,742,60],[690,742,6],[700,908,6],[900,908,6],[910,742,6],[1030,742,60],[1130,GF,80]]),
   mech:[{t:'trap',x0:693,x1:907,y:742,T:8,on:2.6,warn:1.4,bot:905,ph:1},{t:'spikes',x:702,y:908,w:196,d:'u'}],liq:'lava',ly:960},
- canyon:{sd:'ceil',desc:'С потолка каньона качается каменный шар — проскочи под ним',mat:'sand',hole:cap(bmp(800,150,42)),
+ canyon:{sd:'ceil',desc:'С потолка каньона качается чугунный шар — проскочи под ним',mat:'sand',hole:cap(bmp(800,150,42)),
   mech:[{t:'ball',px:800,py:290,L:352,A:0.95,T:3.8,r:46,skin:'rock'}],liq:'acid'},
  city:{sd:'acid',desc:'Неоновые лучи по очереди поднимают машины к потолку, наверху — полка',mat:'crystal',hole:cap([]),isl:[lens(800,560,165,15)],
   mech:[{t:'beam',x:562,w:108,y:GF,T:7,on:2.6,warn:1.2,ph:3.2,skin:'neon'},{t:'beam',x:1038,w:108,y:GF,T:7,on:2.6,warn:1.2,ph:-0.3,skin:'neon'}],liq:'acid'},
@@ -80,10 +80,10 @@ const D={
  junk:{sd:'acid',name:'Завод',desc:'Ленты тянут под пресс с зубастыми катками — жми против хода!',mat:'metal',nw:1,g:1500,hole:cap([[718,GF,6],[728,884,6],[872,884,6],[882,GF,6]]),
   mech:[{t:'belt',x0:430,x1:712,y:GF,v:270,rev:12},{t:'belt',x0:888,x1:1170,y:GF,v:-270,rev:12},{t:'saw',x:764,y:858,r:44,skin:'drum',dir:-1,safe:1},{t:'saw',x:836,y:858,r:44,skin:'drum',dir:1,safe:1},{t:'press',x:800,w:140,y0:318,y1:690,T:9,warn:1.4,ph:2}],liq:'acid'}};
 /* арены режимов: в список карт не входят, внезапной смерти там нет (noSD).
-   art — чья картинка фона стоит, пока не готова своя: появится assets/arena/<ключ>.jpg — просто убрать art */
+   картинки фона: assets/arena/koth.jpg и soccer.jpg */
 Object.assign(D,{
- koth:{hid:1,art:'hill',mat:'clay',spawn:[330,1270],hole:cap([[455,GF,100],[585,715,70],[1015,715,70],[1145,GF,100]]),mech:[],liq:'water'},
- soccer:{hid:1,art:'stadium',mat:'moss',shape:'soccer',flat:1,w:1900,wide:1900,yT:150,spawn:[620,1280],hole:[[40,GF,60],[1860,GF,60],[1860,150,150],[40,150,150]],mech:[],liq:'water',ly:3000}});
+ koth:{hid:1,mat:'clay',spawn:[330,1270],hole:cap([[455,GF,100],[585,715,70],[1015,715,70],[1145,GF,100]]),mech:[],liq:'water'},
+ soccer:{hid:1,mat:'moss',shape:'soccer',flat:1,w:1900,wide:1900,yT:150,spawn:[620,1280],hole:[[40,GF,60],[1860,GF,60],[1860,150,150],[40,150,150]],mech:[],liq:'water',ly:3000}});
 const NEWK=[];
 /* за главным меню остаются прежние широкие виды (там едут две машины, боя нет) */
 const MENU=(window.FH_NY?['ny_square','ny_workshop','ny_village','ny_castle']:['stadium','ramps','hill','mesa','city','valley']).filter(k=>ARENAS[k]).map(k=>{ARENAS['menu_'+k]=Object.assign({},ARENAS[k]);delete ARENAS['menu_'+k].__key;return 'menu_'+k;});
@@ -166,6 +166,7 @@ const _hs=hzStep;hzStep=function(dt){const A=G.A,h=G.hz;if(A.cap&&h.m){ensure(A)
   if(inPlay()&&!G.pred&&!G.demo)for(const M of MM){ // звуки механизмов — в тот самый миг цикла
    if(M.t==='press'&&at(M,t,dt,M.T-2.28)&&away('ceil')>0.9){snd('press');G.shake=Math.max(G.shake,5);}else if(M.t==='belt'&&M.rev&&Math.floor(t/M.rev)!==Math.floor((t-dt)/M.rev))snd('belt');
    else if(M.t==='beam'&&at(M,t,dt,M.T-M.on))snd('beam');else if(M.t==='trap'&&at(M,t,dt,M.T-M.on-M.warn))snd('creak');}
+  if(G.loose&&A.liq.k!=='water')for(const o of G.loose)if(o.y>h.wl+8)o.life=Math.min(o.life,0.2); // обломки в лаве и кислоте сгорают
   for(let i=0;i<MM.length;i++){const M=MM[i],s=h.m[i];
    if(M.t==='trap'){const [u]=cyc(M,t),op=u>M.T-M.on;s.wr=!op&&u>M.T-M.on-M.warn?1:0;if(op&&!s.o){s.o=1;if(!G.pred){SFX.clang();}}else if(!op&&s.o&&!carIn(M.x0,M.x1,M.y-4,M.bot)){s.o=0;if(!G.pred)SFX.wood();}s.a=cl(s.a+(s.o?5:-6)*dt,0,1);}
    else if(M.seesaw){let a=s.a/1000,w=s.w/100;w+=-a*5*dt;w*=1-0.9*dt;a+=w*dt;if(a>M.max){a=M.max;if(w>0)w*=-0.15;}if(a<-M.max){a=-M.max;if(w<0)w*=-0.15;}s.a=a*1000;s.w=cl(w,-5.5,5.5)*100;}
