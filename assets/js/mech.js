@@ -72,8 +72,8 @@ const D={
   mech:[{t:'press',x:800,w:150,y0:318,y1:712,T:7.5,warn:1.4,ph:1,skin:'gate'}],liq:'water'},
  sawmill:{name:'Лесопилка',desc:'По щели в полу разъезжает большая пила, спасайся на бревне',mat:'wood',nw:1,g:1500,hole:cap([]),isl:[[[640,566,17],[960,566,17],[960,600,17],[640,600,17]]],
   mech:[{t:'saw',x:800,x0:610,x1:990,y:830,r:66,T:9,on:4.6,warn:1.5,ph:2.4}],liq:'water'},
- circus:{name:'Цирк',desc:'Качели: прыгни на край — соперник улетит под купол. Сверху качается шар',mat:'cloth',nw:1,g:1500,hole:cap([]),
-  mech:[{t:'bar',x:800,y:752,L:235,h:18,n:1,seesaw:1,max:0.26,skin:'plank'},{t:'ball',px:800,py:290,L:205,A:0.9,T:3,r:36,skin:'circus'}],liq:'water'},
+ circus:{name:'Цирк',desc:'Большие качели: прыгни на край — и соперник улетит под купол, а там качается шар',mat:'cloth',nw:1,g:1500,hole:cap([[558,GF,8],[566,905,24],[1034,905,24],[1042,GF,8]]),
+  mech:[{t:'bar',x:800,y:830,L:231,h:20,n:1,seesaw:1,max:0.27,sy:905,skin:'plank'},{t:'ball',px:800,py:290,L:215,A:0.95,T:3,r:36,skin:'circus'}],liq:'water'},
  junk:{name:'Завод',desc:'Ленты тянут под пресс с зубастыми катками — жми против хода!',mat:'metal',nw:1,g:1500,hole:cap([[718,GF,6],[728,884,6],[872,884,6],[882,GF,6]]),
   mech:[{t:'belt',x0:430,x1:712,y:GF,v:270,rev:12},{t:'belt',x0:888,x1:1170,y:GF,v:-270,rev:12},{t:'saw',x:764,y:858,r:44,skin:'drum',dir:-1,safe:1},{t:'saw',x:836,y:858,r:44,skin:'drum',dir:1,safe:1},{t:'press',x:800,w:140,y0:318,y1:690,T:9,warn:1.4,ph:2}],liq:'acid'}};
 const NEWK=[];
@@ -127,7 +127,7 @@ const _hs=hzStep;hzStep=function(dt){const A=G.A,h=G.hz;if(A.cap&&h.m){ensure(A)
   if(G.sdOn){G.ceil=-9000;if(G.shake===2.5)G.shake=0.4;const L=G.parts[G.parts.length-1];if(L&&L.y<-5000)G.parts.pop();if(G.sdT>1.2)h.wl=Math.max(A.yT+150,h.wl-(A.liq.y>880&&h.wl>GF?70:26)*dt);}
   for(let i=0;i<MM.length;i++){const M=MM[i],s=h.m[i];
    if(M.t==='trap'){const [u]=cyc(M,t),op=u>M.T-M.on;s.wr=!op&&u>M.T-M.on-M.warn?1:0;if(op&&!s.o){s.o=1;if(!G.pred){SFX.clang();}}else if(!op&&s.o&&!carIn(M.x0,M.x1,M.y-4,M.bot)){s.o=0;if(!G.pred)SFX.wood();}s.a=cl(s.a+(s.o?5:-6)*dt,0,1);}
-   else if(M.seesaw){let a=s.a/1000,w=s.w/100;w+=-a*2.2*dt;w*=1-0.9*dt;a+=w*dt;if(a>M.max){a=M.max;if(w>0)w*=-0.15;}if(a<-M.max){a=-M.max;if(w<0)w*=-0.15;}s.a=a*1000;s.w=cl(w,-4.5,4.5)*100;}
+   else if(M.seesaw){let a=s.a/1000,w=s.w/100;w+=-a*5*dt;w*=1-0.9*dt;a+=w*dt;if(a>M.max){a=M.max;if(w>0)w*=-0.15;}if(a<-M.max){a=-M.max;if(w<0)w*=-0.15;}s.a=a*1000;s.w=cl(w,-5.5,5.5)*100;}
    else if(M.t==='mines')for(let j=0;j<s.c.length;j++)if(s.c[j]>0)s.c[j]-=dt;}
  }
  _hs(dt);if(A.cap&&h.m)for(const car of G.cars)carStep(car,dt);};
@@ -135,6 +135,8 @@ const wave=(x,t)=>Math.sin(x*0.013+t*1.9)*5+Math.sin(x*0.031-t*2.6)*2.5;
 window.FH_wave=wave;
 function carStep(car,dt){const h=G.hz,t=h.mt;car.wallT=0; // в капсуле едем по стене и потолку сами — без старого «броска» к центру
  if(car.mcd>0)car.mcd-=dt;const cs=Math.cos(car.a),sn=Math.sin(car.a);
+ // прижим: на скорости колёса держатся за круглую стену и потолок (медленно едешь — сорвёшься вниз)
+ if(car.grounded>0&&car.inp&&!car.dead&&car.gny>-0.72){const sp=Math.hypot(car.vx,car.vy),F=cl((sp-330)/260,0,1)*(G.A.g||1500)*1.15;if(F>0){const cx=cl(car.x,410,1190);let nx=cx-car.x,ny=car.y<560?560-car.y:0;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;car.vx-=nx*F*dt;car.vy-=ny*F*dt;if(sp>1150){const q=1-1.6*dt;car.vx*=q;car.vy*=q;}}}
  // жидкость
  let sub=0,tot=0,headIn=0;const wl=h.wl+wave(car.x,t),kind=G.A.liq.k;
  if(car.y+140>wl){for(const c of car.circles){if(c.tmp)continue;const wy=car.y+c.lx*sn+c.ly*cs,r2=c.r*c.r;tot+=r2;const s=cl((wy+c.r-wl)/(2*c.r),0,1);sub+=s*r2;if(c.t==='head'&&s>0.75)headIn=1;}sub/=tot||1;}
@@ -179,7 +181,7 @@ function barHit(car,M,p,i){const L=M.L,dx=car.x-M.x,dy=car.y-M.y,far=L+170;if(dx
    if(d>1e-3){if(d>=c.r)continue;nx=ex/d;ny=ey/d;pen=c.r-d;}else{const side=(-(car.x-M.x)*sa+(car.y-M.y)*ca)<0?-1:1;nx=0;ny=side;pen=c.r+hh-side*ly;}
    const Nx=nx*ca-ny*sa,Ny=nx*sa+ny*ca,cx=wx-Nx*c.r-M.x,cy=wy-Ny*c.r-M.y,om=s?s.w/100:p.w,bx=-om*cy,by=om*cx;
    car.vx-=bx;car.vy-=by;const v0x=car.vx,v0y=car.vy;staticContact(car,c,wx,wy,Nx,Ny,Math.min(8,pen));
-   if(s){const jx=(car.vx-v0x)*car.m,jy=(car.vy-v0y)*car.m;s.w=cl(s.w-(cx*jy-cy*jx)/85000*100,-450,450);}
+   if(s){const jx=(car.vx-v0x)*car.m,jy=(car.vy-v0y)*car.m;s.w=cl(s.w-(cx*jy-cy*jx)/30000*(Math.abs(jy)>60?190:100),-550,550);}
    car.vx+=bx;car.vy+=by;}}}
 function mineAt(M,j,t){return [M.xs[j]+Math.sin(t*0.6+j*2)*14,G.hz.wl+wave(M.xs[j],t)-4];}
 function minesHit(car,M,s){if(car.y<G.hz.wl-190)return;const t=G.hz.mt;for(let j=0;j<s.c.length;j++){if(s.c[j]>0)continue;const [x,y]=mineAt(M,j,t);if(Math.abs(car.x-x)>150)continue;const cs=Math.cos(car.a),sn=Math.sin(car.a);
