@@ -20,6 +20,7 @@ const W2DEF={
 Object.entries(W2DEF).forEach(([k,o])=>{GADGETS[k]={name:o.name,icon:o.icon,price:o.price,desc:o.desc,act:o.act};if(o.cd)ACTIVE[k]=o.cd;if(!GKEYS.includes(k))GKEYS.push(k);
  WPN_IMG[k]=k;const im=new Image();im.onload=()=>{IMG['w_'+k]=im;};im.src='assets/wpn/'+k+'.png';});
 {const im=new Image();im.onload=()=>{IMG.w_flailb=im;};im.src='assets/wpn/flailb.png';}
+['caneh_a','caneh_b'].forEach(k=>{const im=new Image();im.onload=()=>{IMG['w_'+k]=im;};im.src='assets/wpn/'+k+'.png';});
 ['snow','ice','fw0','fw1','fw2'].forEach(k=>{const im=new Image();im.onload=()=>{IMG['pj_'+k]=im;};im.src='assets/wpn/pj_'+k+'.png';}); // снаряды
 /* защитные дополнения (раздел «Улучшения») */
 Object.assign(UPG,{
