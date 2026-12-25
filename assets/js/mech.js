@@ -77,6 +77,9 @@ const D={
  junk:{name:'Завод',desc:'Ленты тянут под пресс с зубастыми катками — жми против хода!',mat:'metal',nw:1,g:1500,hole:cap([[718,GF,6],[728,884,6],[872,884,6],[882,GF,6]]),
   mech:[{t:'belt',x0:430,x1:712,y:GF,v:270,rev:12},{t:'belt',x0:888,x1:1170,y:GF,v:-270,rev:12},{t:'saw',x:764,y:858,r:44,skin:'drum',dir:-1,safe:1},{t:'saw',x:836,y:858,r:44,skin:'drum',dir:1,safe:1},{t:'press',x:800,w:140,y0:318,y1:690,T:9,warn:1.4,ph:2}],liq:'acid'}};
 const NEWK=[];
+/* за главным меню остаются прежние широкие виды (там едут две машины, боя нет) */
+const MENU=(window.FH_NY?['ny_square','ny_workshop','ny_village','ny_castle']:['stadium','ramps','hill','mesa','city','valley']).filter(k=>ARENAS[k]).map(k=>{ARENAS['menu_'+k]=Object.assign({},ARENAS[k]);delete ARENAS['menu_'+k].__key;return 'menu_'+k;});
+{let i=Math.floor(Math.random()*MENU.length);CAR_ARENA_DEMO=function(){return MENU[i++%MENU.length];};}
 for(const k in D){const d=D[k],A=ARENAS[k]||(ARENAS[k]={});['plats','pads','balls','wind','lavaSD','ny','liquid','surf','stand','tint','beam'].forEach(q=>delete A[q]);
  Object.assign(A,{g:A.g||1500,deco:'img',w:1600,shape:'cap_'+k,cap:1,spawn:[430,1170],yT:Y0,yB:GF,sdT:50,sky:['#0a0818','#181230']},d,{key:k,bg:'../arena/'+k,liq:{k:d.liq||'water',y:d.ly||908}});
  if(d.liq==='lava')A.liquid='lava';A.ground=COL[d.mat];A.ground2=COL[d.mat];A.top=RIM[d.mat][0];if(!A.snow)delete A.snow;BG_JPG.add(A.bg);[A.bg+'_sky',A.bg+'_top'].forEach(q=>{BGS[q]=null;BGF[q]=1;});

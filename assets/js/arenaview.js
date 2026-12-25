@@ -158,8 +158,6 @@ const _rm=refreshMaps;refreshMaps=function(){_rm.apply(this,arguments);const ks=
 function next(){if(queue)return;const need=ARENA_KEYS.filter(k=>ARENAS[k].cap&&!THUMBS[k]);if(!need.length||$('maps').classList.contains('hide'))return;queue=true;const k=need[0],A=ARENAS[k];let n=0;
  const iv=setInterval(()=>{const bad=BGF[A.bg]||(mats[A.mat]&&mats[A.mat].bad);if(!thr(k)&&!bad&&++n<100)return;clearInterval(iv);queue=false;const im=renderThumb(k);THUMBS[k]=im;if(!(G&&G.A===A))BGS[A.bg]=undefined;
   document.querySelectorAll('#mgrid .mcard').forEach((el,i)=>{const q=mapKeys()[i],c=el.querySelector('canvas').getContext('2d');if(q===k)c.drawImage(im,0,0);if(q==='random'){const j=ARENA_KEYS.indexOf(k);if(j<4){c.drawImage(im,(j%2)*160,(j>>1)*90,160,90);if(j===3){c.fillStyle='rgba(0,0,0,.45)';c.fillRect(0,0,320,180);c.font='900 70px FHInter,system-ui';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#ffd23f';c.fillText('?',160,92);}}}});next();},60);}
-/* меню: спокойная открытая площадка вместо капсулы */
-ARENAS.menu={name:'Меню',shape:'cap_menu',cap:1,g:1500,w:1600,deco:'img',key:'menu',bg:window.FH_NY?'../arena/ny_square':'../arena/stadium',mat:window.FH_NY?'snow':'sand',snow:!!window.FH_NY,yT:-100,yB:820,sdT:999,spawn:[430,1170],sky:['#0a0818','#181230'],ground:'#5b7fae',ground2:'#5b7fae',top:'#7fc4ff',liq:{k:'water',y:2000},mech:[],hole:[[-900,820,0],[2500,820,0],[2500,-900,0],[-900,-900,0]]};
-CAR_ARENA_DEMO=function(){return 'menu';};if(G&&G.demo&&!G.net){try{startMatch(true);}catch(e){}}
+if(G&&G.demo&&!G.net){try{startMatch(true);}catch(e){}}
 window.AV={comp:CP,sawS,ballS,glow:glowSpr,get T(){return T;}};
 })();
