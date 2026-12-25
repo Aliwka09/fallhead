@@ -2,15 +2,16 @@
  Раньше за меню шёл настоящий бой: физика, взрывы, погода — на телефоне кадры проседали.
  Теперь карта рисуется ОДИН раз в картинку, а поверх спокойно катаются две машины. Это в разы легче. */
 (function(){
-let M=null,last=0;
+let M=null,last=0;const free=()=>{if(M&&M.o)M.o.width=M.o.height=0;M=null;};window.FH_menuDrop=free;(window.FH_drops=window.FH_drops||[]).push(free);
 const bgKey=()=>G.A&&G.A.bg,ready=()=>{const k=bgKey();return !k||!!bgImg(k);};
 function build(){ // статичная сцена: камера стоит на месте
  const WW=G.A.w||1600,vw=cv.width/SC,vh=cv.height/SC,z=clamp(Math.max(vw/(WW*0.74),vh/900),0.62,1.6);
  const gy=groundY(WW/2,300)||760;cam.z=z;cam.x=WW/2;const yg=Math.max(...[-300,-150,0,150,300].map(d=>groundY(WW/2+d,300)||gy));
  cam.y=yg-(cv.height*0.74/SC-H/2-OY/SC)/z; // земля — на уровне верха нижних кнопок
- const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const c=o.getContext('2d',{alpha:false});c.imageSmoothingEnabled=false;
+ const o=M&&M.o||document.createElement('canvas');o.width=cv.width;o.height=cv.height;const c=o.getContext('2d',{alpha:false});c.imageSmoothingEnabled=false;
  c.fillStyle='#07050f';c.fillRect(0,0,o.width,o.height);const T=[SC*z,0,0,SC*z,OX+SC*(W/2-cam.x*z),OY+SC*(H/2-cam.y*z)];c.setTransform(...T);
  let okd=ready();try{drawBackground(c,1);drawArena(c);}catch(e){console.warn('меню-фон',e);}
+ if(okd){try{if(ARC.cv){ARC.cv.width=ARC.cv.height=0;ARC.cv=null;ARC.arena=null;}bgFree();for(const k in BGP){BGP[k].cv.width=0;delete BGP[k];}for(const k in FADES){FADES[k].width=0;delete FADES[k];}}catch(e){}} // карта уже в одной картинке — заготовки (50 МБ) отпускаем
  M={G,w:cv.width,h:cv.height,sc:SC,o,T,ok:okd,at:performance.now(),x0:cam.x-vw/2/z,x1:cam.x+vw/2/z,cars:M&&M.G===G?M.cars:null};
  if(!M.cars){const a=M.x0,b=M.x1;M.cars=G.cars.map((car,i)=>({car,dir:i?-1:1,v:0,vm:i?215:255,x:i?b-(b-a)*0.16:a+(b-a)*0.16,wait:i*0.6,y:null,a:0,ph:i*2}));}
 }

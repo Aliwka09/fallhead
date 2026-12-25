@@ -1,9 +1,13 @@
 /* ===== FALL HEAD — звуковой дизайн на сэмплах =====
  Сэмплы лежат в sfx.js (base64), поэтому работают и при открытии файла с диска, и в APK. */
 const SB={};let sndInit=false;
-function sndLoad(){if(sndInit||!AC||!window.SND_DATA)return;sndInit=true;
- for(const k in SND_DATA){try{const s=atob(SND_DATA[k]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
-  AC.decodeAudioData(u.buffer,b=>{SB[k]=b;},()=>{});}catch(e){}}}
+// Каждый звук раскодируется отдельно; не получилось (телефону не хватило памяти, экран гас) — пробуем снова, а не остаёмся без звуков.
+let sndBusy=0,sndAt=0,sndTry=0;
+function sndLoad(){if(!AC||!window.SND_DATA||sndBusy>0&&performance.now()-sndAt<8000)return;if(sndInit&&performance.now()-sndAt<Math.min(15000,1500*sndTry))return;
+ const need=Object.keys(SND_DATA).filter(k=>!SB[k]);if(!need.length)return;sndInit=true;sndTry++;sndAt=performance.now();sndBusy=need.length;const A=AC;
+ for(const k of need){const no=()=>{sndBusy--;};try{const s=atob(SND_DATA[k]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+  A.decodeAudioData(u.buffer,b=>{SB[k]=b;sndBusy--;},no);}catch(e){no();}}}
+window.FH_snd=()=>({st:AC?AC.state:'нет',ok:Object.keys(SB).length,all:Object.keys(window.SND_DATA||{}).length});
 {const _audio=audio;audio=function(){const r=_audio();try{sndLoad();}catch(e){}return r;};}
 function sBuf(n){if(SB[n])return SB[n];const v=[];for(let i=0;i<6;i++)if(SB[n+'_'+i])v.push(SB[n+'_'+i]);return v.length?v[Math.floor(Math.random()*v.length)]:null;}
 function panOf(x){if(typeof cam==='undefined'||!isFinite(x))return 0;return Math.max(-1,Math.min(1,(x-cam.x)/(W/2/cam.z)))*0.55;}
@@ -91,12 +95,11 @@ window.uiSnd=uiSnd;
   if(!n){if(el.classList.contains('tog')||el.closest('.tog'))n='ui_toggle';else if(el.classList.contains('tab')||el.closest('.tabs'))n='ui_tab';else if(/close|back/i.test(el.id+' '+el.className))n='ui_back';}
   if(n){uiSnd(n,n==='ui_play'?0.5:0.4);skip=performance.now()+250;}},true);}
 /* ===== саундтрек меню ===== */
-const MUS=new Audio('assets/music/menu2.m4a');MUS.loop=true;MUS.preload='metadata';let musOn=true;
+let MUS=null,musOn=true;const musNew=()=>{MUS=new Audio('assets/music/menu2.m4a');MUS.loop=true;MUS.preload='metadata';MUS.addEventListener('ended',()=>{MUS.currentTime=0;if(musWant()>0)MUS.play().catch(()=>{});});};musNew();
 // iPhone не даёт менять громкость <audio> (volume всегда 1): из-за этого не работали «Музыка» и «Громкость». Там ведём музыку через WebAudio.
 let mv=0,mg=null;const hwVol=(()=>{try{MUS.volume=0.37;const ok=Math.abs(MUS.volume-0.37)<0.01;MUS.volume=0;return ok;}catch(e){return false;}})();
 function musVol(v){mv=v;if(hwVol){MUS.volume=v;return;}if(!mg&&AC){try{const q=AC.createMediaElementSource(MUS);mg=AC.createGain();q.connect(mg);mg.connect(AC.destination);}catch(e){mg=null;}}if(mg)mg.gain.value=v;}
 const musOk=()=>hwVol||!!mg;window.FH_mus=()=>({v:mv,hw:hwVol,wa:!!mg,paused:MUS.paused});
-MUS.addEventListener('ended',()=>{MUS.currentTime=0;if(musWant()>0)MUS.play().catch(()=>{});});
 function musWant(){if(typeof SAVE==='undefined'||SAVE.music===false||document.hidden||window.__appHidden)return 0;const inMenu=!G||G.demo;return inMenu?0.2*(SAVE.vol!=null?SAVE.vol:0.8):0;}
 setInterval(()=>{const w=musWant();const v=mv+(w-mv)*(w===0?0.5:0.18);musVol(Math.max(0,Math.min(1,Math.abs(w-v)<0.004?w:v)));
  if(w>0&&MUS.paused&&musOn&&musOk())MUS.play().catch(()=>{});if(w===0&&mv<0.005&&!MUS.paused)MUS.pause();},100);
@@ -107,7 +110,15 @@ setTimeout(()=>{if(musWant()>0&&musOk())MUS.play().catch(()=>{});try{if(window.A
 window.__appHidden=false;
 window.__appPause=function(){window.__appHidden=true;try{MUS.pause();}catch(e){}try{if(AC&&AC.state==='running')AC.suspend();}catch(e){}
  try{if(G&&!G.demo&&!G.net&&!paused&&G.state!=='end')togglePause();}catch(e){}};
-window.__appResume=function(){window.__appHidden=false;try{if(AC&&AC.state==='suspended')AC.resume();}catch(e){}if(musWant()>0)MUS.play().catch(()=>{});};
+window.__appResume=function(){window.__appHidden=false;try{if(AC&&AC.state!=='running'&&AC.state!=='closed')AC.resume().catch(()=>{});}catch(e){}if(musWant()>0)MUS.play().catch(()=>{});};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)__appPause();else __appResume();});
 window.addEventListener('pagehide',()=>__appPause());window.addEventListener('blur',()=>{if(window.AndroidBridge)__appPause();});
 window.addEventListener('focus',()=>{if(window.__appHidden&&!document.hidden)__appResume();});
+
+/* ===== сторож звука: если звуковой движок телефона замер (часы звука стоят, хотя он «работает») — собираем его заново ===== */
+(function(){let ct=-1,bad=0,made=0;
+ function rebuild(){const old=AC;AC=null;MASTER=null;mg=null;noiseBuf=null;for(const k in SL)delete SL[k];try{old.close().catch(()=>{});}catch(e){}
+  try{MUS.pause();}catch(e){}if(!hwVol)musNew();made++;audio();}
+ window.FH_sndFix=()=>{if(AC)rebuild();};window.FH_sndMade=()=>made;
+ setInterval(()=>{if(!AC||document.hidden||window.__appHidden){ct=-1;bad=0;return;}if(AC.state!=='running'){ct=-1;AC.resume().catch(()=>{});return;}
+  if(AC.currentTime===ct){if(++bad>=2){bad=0;if(made<6)rebuild();}}else bad=0;ct=AC?AC.currentTime:-1;},1500);})();

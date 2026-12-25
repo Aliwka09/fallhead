@@ -1,0 +1,29 @@
+/* ===== FALL HEAD — страховка от «чёрной карты» и пропавших водителей =====
+ iPhone при нехватке памяти может стереть содержимое ВСЕХ заготовленных картинок-холстов (перезапускает свою графику) —
+ тогда фон чёрный, голов нет, хотя машины видны. Здесь: 1) проверяем, что склейка не пустая, 2) держим холст-маячок и
+ замечаем пропажу, 3) выбрасываем все заготовки — они сразу собираются заново, 4) в бою не держим в памяти лишнее. */
+(function(){
+const one=document.createElement('canvas');one.width=one.height=4;const ox=one.getContext('2d',{willReadFrequently:true});
+/* пустой ли холст: сжимаем в 4×4 точки и смотрим */
+window.FH_blank=function(o){if(!o||!o.width)return true;try{ox.clearRect(0,0,4,4);ox.drawImage(o,0,0,4,4);const d=ox.getImageData(0,0,4,4).data;for(let i=0;i<64;i+=4)if(d[i+3]>8&&d[i]+d[i+1]+d[i+2]>24)return false;return true;}catch(e){return false;}};
+const B=document.createElement('canvas');B.width=B.height=300;const lit=()=>{const x=B.getContext('2d');x.fillStyle='#40ff80';x.fillRect(0,0,300,300);};lit();
+let n=0,at=0;
+function drop(why){n++;at=performance.now();window.FH_lost=n;const e=o=>{if(o&&o.width&&o.getContext)o.width=o.height=0;};
+ try{bgFree();}catch(x){}try{hatDrop();}catch(x){}
+ for(const M of [FADES,SEAMS,GLOWS])for(const k in M){e(M[k]);delete M[k];}for(const k in BGP){e(BGP[k].cv);delete BGP[k];}for(const k in THUMBS)delete THUMBS[k];
+ e(ARC.cv);ARC.cv=null;ARC.arena=null;(window.FH_drops||[]).forEach(f=>{try{f(why);}catch(x){}});
+ if(G&&G.cars)G.cars.forEach(c=>{c.dOCv=-1;});if(G&&G.arena&&G.arena.crowd)try{G.arena.crowd=buildCrowd(G.A);}catch(x){}
+ lit();try{if(G&&G.demo){drawAvatar();['logo','logo2'].forEach(i=>{const q=document.getElementById(i);if(q)makeLogo(q);});}}catch(x){}}
+window.FH_dropAll=drop;
+function check(){if(document.hidden)return;if(FH_blank(B)){drop('потеря');try{if(window.FH_sndFix)FH_sndFix();}catch(e){}}}
+window.FH_canCheck=check;
+/* проверяем на границах: начало раунда, меню, возвращение во вкладку — и изредка между ними */
+let st='',dm=null,last=0;setInterval(()=>{if(!G)return;const s=G.state,d=!!G.demo,t=performance.now();if(s!==st||d!==dm||t-last>5000){if(dm!==null&&d!==dm)trim(d);st=s;dm=d;last=t;check();}},700);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(check,300);});
+for(const c of [cv,B])c.addEventListener&&c.addEventListener('contextrestored',()=>{setTimeout(()=>drop('контекст'),50);});
+/* вошли в бой — картинки меню не нужны, вышли в меню — не нужна боевая карта */
+function trim(menu){for(const k in FADES){FADES[k].width=0;delete FADES[k];}for(const k in SEAMS){SEAMS[k].width=0;delete SEAMS[k];}for(const k in BGP){BGP[k].cv.width=0;delete BGP[k];}
+ if(!menu){if(window.FH_menuDrop)FH_menuDrop();if(G.A&&G.A.cap){bgFree();if(ARC.cv){ARC.cv.width=0;ARC.cv=null;ARC.arena=null;}}}}
+/* удвоенный фон старых карт съедал 27 МБ — на телефоне не держим */
+if(Math.min(screen.width,screen.height)<500)window.bgHiOff=true;
+})();

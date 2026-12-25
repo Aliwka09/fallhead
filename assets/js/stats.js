@@ -16,6 +16,7 @@
   if(window.NET&&NET.on){t+='<br>'+(NET.mode==='lan'?'Wi-Fi':window.rlOn&&rlOn()?'через сервер':'напрямую')+(NET.role==='guest'?' · снимки '+(S.length?Math.round(S.length/Math.max(1,(S[S.length-1][0]-S[0][0])/1000)):0)+'/с · худшая пауза '+mx(S,1)+' мс'+(window.FH_pred&&FH_pred.active?'<br>кнопки: сразу · опережаем на '+Math.round(FH_pred.lead)+' мс, расчёт '+FH_pred.cost.toFixed(1):''):' · хозяин комнаты');}
   if(FH_tch.length)t+='<br>палец → игра '+tMax()+' мс';
   if(window.NET&&NET.on&&NET.role==='host'&&NET.dg&&performance.now()-NET.dgAt<6000){const d=NET.dg;t+='<br><span style="color:#8fe0ff">у друга: кадры '+d.f+'/с · худший '+d.w+' · палец → игра '+d.d+' мс<br>кнопки сразу '+d.p+'% · связь '+d.l+' мс, пауза '+d.g+(d.e?' · ошибок '+d.e:'')+'</span>';}
+  {const q=window.FH_snd&&FH_snd(),L=window.FH_lost||0,b=window.FH_imgBad||0,r=window.FH_imgRetry||0;if(q&&(q.st!=='running'||q.ok<q.all)||L||b||r)t+='<br>звук '+(q?q.st+' '+q.ok+'/'+q.all:'—')+(L?' · графика восстановлена '+L:'')+(b||r?' · картинок не дошло '+b+' (повторов '+r+')':'');}
   if(window.FH_errs&&FH_errs.n)t+='<br><span style="color:#ff9a9a">ошибок '+FH_errs.n+' · '+FH_errs.last.slice(0,70).replace(/</g,'')+'</span>';
   box.innerHTML=t;},500);
  const row=document.getElementById('openCtrl');if(row){const r=document.createElement('div');r.className='srow';r.innerHTML='<span class="ico ico-pad"></span><div class="stx"><b>Кадры и связь</b><small>Цифры в бою: почему дёргается</small></div><label class="tog"><input type="checkbox" id="setStat"><i></i></label>';

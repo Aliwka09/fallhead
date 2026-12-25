@@ -96,12 +96,8 @@ function parts(c,lay){for(let i=0;i<np;i++){const p=PT[i],k=p.l/p.m;if((p.k===3?
 const live=()=>!!key&&dolls.length>0;
 const RAWCAR=drawCar;drawCar=function(c,car,t){if(key)for(const C of cars)if(C.i===car.idx&&C.boom&&!C.raw&&c.canvas===cv)return;return RAWCAR(c,car,t);};
 const _ds=drawShadow;drawShadow=function(c,car){if(key)for(const C of cars)if(C.i===car.idx&&C.boom)return;return _ds(c,car);};
-/* большая звезда победителю и разлёт маленьких */
-const _bn0=drawBanners,_bn=(c,t)=>{_bn0(c,t);};drawBanners=function(c,t){const up=G.state==='ko'&&G.A.cap;if(!up){DB(c,t);return;}c.save();c.translate(800,232);c.scale(.68,.68);c.translate(-800,-390);try{DB(c,t);}finally{c.restore();}};
-const DB=function(c,t){if(!G.demo&&G.state==='ko'&&G.banner&&G.koT>.25&&G.banner.col!=='#ffffff'){const u=G.koT-.25,k=u<.22?1.35*Math.sin(u/.22*Math.PI/2):1+.35*Math.exp(-(u-.22)*9),col=G.banner.col,o=sp('big'+col,440,x=>{starP(x,196);x.lineWidth=30;x.strokeStyle=INK;x.stroke();x.fillStyle=lgrad(x,-190,170,[[0,shade(col,.5)],[.5,col],[1,shade(col,-.3)]]);x.fill();x.lineWidth=9;x.strokeStyle=shade(col,.6);x.save();x.scale(.88,.88);starP(x,196);x.stroke();x.restore();x.fillStyle='rgba(255,255,255,.5)';x.beginPath();x.moveTo(-6,-150);x.lineTo(20,-62);x.lineTo(-40,-62);x.fill();}),s=330*k,fa=G.koT>2.2?Math.max(0,1-(G.koT-2.2)*3):1;
-  c.save();c.globalAlpha=.9*fa;for(let i=0;i<16;i++){const a=i*2.4,d=80+u*(420+(i*97)%330)*Math.max(.35,1-u*.25),z=(26+(i*13)%30)*Math.max(0,1-u*.6);if(z<2)continue;c.save();c.translate(800+Math.cos(a)*d*1.35,400+Math.sin(a)*d*.8+u*u*60);c.rotate(a+u*4);c.drawImage(o,-z,-z,2*z,2*z);c.restore();}
-  c.globalAlpha=fa;c.translate(800,372);c.rotate(Math.sin(u*7)*.05*Math.exp(-u));c.drawImage(o,-s/2,-s/2,s,s);c.restore();}
- _bn(c,t);};
+/* большая звезда победителю летит в ряд побед — stars.js */
+const _bn=drawBanners;drawBanners=function(c,t){if(!G.demo&&G.state==='ko'){try{STARbig(c,t);}catch(e){c.globalAlpha=1;}}_bn(c,t);};
 window.RAG={live,draw(c,t){if(c.canvas!==cv)return;frame();if(!key)return;parts(c,0);parts(c,1);
   for(const C of cars)for(const p of C.pc){c.save();c.translate(p.x,p.y);c.rotate(p.a);if(p.cv)c.drawImage(p.cv,-p.cx,-p.h/2,p.w0,p.h);else{const im=IMG[p.im]||IMG.wheel;if(im)c.drawImage(im,-p.r,-p.r,2*p.r,2*p.r);}c.restore();}
   for(const h of hats){const im=IMG[h.k];if(!im)continue;const S=h.r*3;c.save();c.translate(h.x,h.y);c.rotate(h.a);c.drawImage(im,-S/2,-S/2*im.naturalHeight/im.naturalWidth,S,S*im.naturalHeight/im.naturalWidth);c.restore();}
