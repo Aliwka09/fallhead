@@ -51,7 +51,7 @@ const D={
   mech:[{t:'saw',arm:-1,x:120,ax:330,y:512,r:70,T:8.5,ph:0.6},{t:'saw',arm:1,x:1480,ax:-330,y:512,r:70,T:8.5,ph:4.85}],liq:'water'},
  ramps:{desc:'Остров в море: трамплин посередине, плавучие мины, шипы по краям. Вода прибывает!',mat:'stone',spawn:[460,1140],hole:[[40,1120,0],[1560,1120,0],[1560,262,90],[40,262,90]],
   isl:[[[335,700,60],[670,700,60],[800,648,26],[930,700,60],[1265,700,60],[1465,850,80],[1465,1110,0],[135,1110,0],[135,850,80]]],
-  mech:[{t:'mines',xs:[92,1508,170,1430],T:14},{t:'spikes',x:40,y:330,w:420,d:'r'},{t:'spikes',x:1560,y:330,w:420,d:'l'}],liq:'water',ly:806,sdT:40},
+  mech:[{t:'mines',xs:[92,1508,170,1430],T:14},{t:'spikes',x:40,y:330,w:420,d:'r'},{t:'spikes',x:1560,y:330,w:420,d:'l'}],liq:'water',ly:806,sdT:40,yc:262},
  mesa:{desc:'Плато с люком: створки распахнутся — и полетишь на шипы',mat:'clay',spawn:[420,1180],hole:cap([[470,GF,80],[570,742,60],[690,742,6],[700,908,6],[900,908,6],[910,742,6],[1030,742,60],[1130,GF,80]]),
   mech:[{t:'trap',x0:693,x1:907,y:742,T:8,on:2.6,warn:1.4,bot:905,ph:1},{t:'spikes',x:702,y:908,w:196,d:'u'}],liq:'lava',ly:960},
  canyon:{desc:'С потолка каньона качается каменный шар — проскочи под ним',mat:'sand',hole:cap(bmp(800,150,42)),
@@ -127,7 +127,7 @@ const _hb=hzBuild;hzBuild=function(){_hb();const A=G.A;if(!A.cap||!G.hz.m)return
 const inPlay=()=>G.state==='play';
 const _hs=hzStep;hzStep=function(dt){const A=G.A,h=G.hz;if(A.cap&&h.m){ensure(A);if(G.state!=='count')h.mt+=dt;const t=h.mt;
   if(inPlay()&&!G.sdOn&&!G.noSD&&G.time>A.sdT&&!G.demo){G.sdOn=true;G.sdT=0;if(!G.pred){SFX.ko();SFX.splash();}}
-  if(G.sdOn){G.ceil=-9000;if(G.shake===2.5)G.shake=0.4;const L=G.parts[G.parts.length-1];if(L&&L.y<-5000)G.parts.pop();if(G.sdT>1.2)h.wl=Math.max(A.yT+70,h.wl-(A.liq.y>880&&h.wl>GF?70:26)*dt);}
+  if(G.sdOn){G.ceil=-9000;if(G.shake===2.5)G.shake=0.4;const L=G.parts[G.parts.length-1];if(L&&L.y<-5000)G.parts.pop();if(G.sdT>1.2)h.wl=Math.max((A.yc||A.yT)+10,h.wl-(A.liq.y>880&&h.wl>GF?70:26)*dt);}
   for(let i=0;i<MM.length;i++){const M=MM[i],s=h.m[i];
    if(M.t==='trap'){const [u]=cyc(M,t),op=u>M.T-M.on;s.wr=!op&&u>M.T-M.on-M.warn?1:0;if(op&&!s.o){s.o=1;if(!G.pred){SFX.clang();}}else if(!op&&s.o&&!carIn(M.x0,M.x1,M.y-4,M.bot)){s.o=0;if(!G.pred)SFX.wood();}s.a=cl(s.a+(s.o?5:-6)*dt,0,1);}
    else if(M.seesaw){let a=s.a/1000,w=s.w/100;w+=-a*5*dt;w*=1-0.9*dt;a+=w*dt;if(a>M.max){a=M.max;if(w>0)w*=-0.15;}if(a<-M.max){a=-M.max;if(w<0)w*=-0.15;}s.a=a*1000;s.w=cl(w,-5.5,5.5)*100;}
