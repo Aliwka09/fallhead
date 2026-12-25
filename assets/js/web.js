@@ -60,6 +60,9 @@ if(IS_WEB){
  document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
  let lastT=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastT<300&&e.target&&e.target.closest&&!e.target.closest('button,input,label,a,select,.pxbtn,canvas'))e.preventDefault();lastT=n;},{passive:false});
  // офлайн-кэш: второй запуск — мгновенно, без повторной загрузки 20+ МБ
+ // вкладка могла пролежать открытой неделю: вернулись в меню — проверяем, нет ли новой версии
+ let upAt=Date.now();document.addEventListener('visibilitychange',async()=>{if(document.hidden||Date.now()-upAt<600000||!window.FH_V)return;upAt=Date.now();const free=()=>!(window.NET&&NET.role)&&!$('menu').classList.contains('hide')&&!document.querySelector('.pop:not(.hide)');if(!free())return;
+  try{const h=await(await fetch(location.pathname,{cache:'no-store'})).text(),m=/net\.js\?v=(\d+)/.exec(h);if(m&&m[1]>FH_V&&free()){save();location.reload();}}catch(e){}});
  if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
 }
 })();

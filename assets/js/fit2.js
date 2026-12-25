@@ -89,8 +89,8 @@ if(typeof buttons==='function'){
  const DEF=defLayout();
  function isDef(key){const L=SAVE.layout[key],D=DEF[key];return L.b.length===D.b.length&&D.b.every(d=>{const x=L.b.find(q=>q.id===d.id);return x&&Math.abs(x.fx-d.fx)<1e-4&&Math.abs(x.fy-d.fy)<1e-4;});}
  // место кнопки в сетке: [столбец от края, ряд снизу]
- const CELL={bot:{F:[0,0],B:[0,1],P:[1,0],J:[1,0],A:[1,1],W0:[1,1],T:[2,0],W1:[2,0]},
-             pvp:{F:[0,0],B:[0,1],P:[1,1],J:[1,0],A:[2,1],W0:[1,1],T:[1,0],W1:[2,1]}};
+ const CELL={bot:{A:[0,0],J:[0,0],B:[0,1],P:[1,0],W0:[1,0],T:[1,1],W1:[1,1]},
+             pvp:{A:[0,0],J:[0,0],B:[0,1],P:[1,0],W0:[1,0],T:[1,1],W1:[1,1]}};
  const slotOf=b=>b.id[1]==='W'?b.id.slice(1):b.id[1];
  const minR=()=>Math.max(23,Math.min(Math.min(CW,CH)*0.06,CW*0.032)); // не меньше подушечки пальца (~44pt)
  const pauseZone=()=>(typeof pauseBtn==='function'&&G&&!G.demo&&!editMode)?pauseBtn():null;
@@ -99,12 +99,13 @@ if(typeof buttons==='function'){
  let FR=8;
  function place(a,key,S,r){
   const frame=G&&G.mode==='pvp'?FR:0; // цветная рамка снаружи кнопки
-  const dep=size(a,r),g=Math.max(8,r*0.34)+frame,ra=r*ARR,L=S.l+EDGE,R=CW-S.r-EDGE,bot=CH-S.b-EDGE; // bot — общая нижняя линия всех «ножек»
+  const dep=size(a,r),g=Math.max(8,r*0.34)+frame,ra=r*ARR,L=S.l+EDGE+(S.l>0?6:0),R=CW-S.r-EDGE,bot=CH-S.b-Math.max(EDGE,S.b>0?Math.min(16,CH*0.04):EDGE); // bot — общая нижняя линия всех «ножек»
   const px=2*r+g,py=2*r+dep+g,ap=2*ra+g,used=new Set(); // занятая ячейка — берём ближайшую свободную
   for(const b of a){const pl=+b.id[0],right=key==='bot'?true:pl===1;
    if(isArr(b)){b.y=bot-dep-ra;
     if(key==='bot'||!right)b.x=L+ra+(b.d>0?ap:0);else b.x=R-ra-(b.d<0?ap:0);continue;}
-   let c=CELL[key][slotOf(b)]||[2,1];if(used.has(pl+':'+c))c=[[1,0],[1,1],[2,0],[2,1],[3,0],[3,1]].find(q=>!used.has(pl+':'+q))||c;used.add(pl+':'+c);
+   let c=CELL[key][slotOf(b)]||[2,1];if(b.boost&&!a.some(q=>q.id[0]===b.id[0]&&(q.id[1]==='A'||q.id[1]==='J')))c=[0,0]; // оружие без кнопки — нитро внизу, под пальцем
+if(used.has(pl+':'+c))c=[[1,0],[1,1],[2,0],[2,1],[3,0],[3,1]].find(q=>!used.has(pl+':'+q))||c;used.add(pl+':'+c);
    // «вдвоём»: действия стоят рядом со стрелками, ближе к центру; ряд 0 — на одной линии со стрелками
    const off=key==='bot'?0:2*ap;b.y=bot-dep-r-c[1]*py;
    b.x=right?R-off-r-c[0]*px:L+off+r+c[0]*px;}}

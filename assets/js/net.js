@@ -81,7 +81,13 @@ function rtcDown(pc){if(!NET.on||NET.mode!=='rtc'||NET.rc||NET.pc!==pc)return;
 function rtcBack(){NET.rc=0;NET.away=false;NET.lastRx=performance.now();NET.ack=0;NET.snapN=0;netBan('');pjClose();if(G&&G.net)paused=NET.rcP;
  netSend(helloMsg());toast('Связь восстановлена ✔');
  if(NET.role==='host'){if(G&&G.net){netSend(startMsg());netSend({t:'pause',v:paused});}else{netSend({t:'lobby'});if($('wGone'))netLobby();}}else if($('wGone'))netGuestWait();}
-function helloMsg(){const o={t:'hello',name:myName(),type:SEL.cars[0],lo:playerLoadout(SEL.cars[0],0)};if(NET.role==='host')o.sid=NET.sid;return o;}
+/* версия игры: если у друга осталась открытой старая страница, управление и физика не совпадут — обновляем её сами */
+const FH_V=(()=>{const s=document.querySelector('script[src*="net.js"]'),m=s&&/v=(\d+)/.exec(s.src);return m?m[1]:'';})();window.FH_V=FH_V;
+function verCheck(m){if(!FH_V||NET.rc||(G&&G.net))return;if(!m.v){toast('У друга старая версия — пусть закроет вкладку и откроет игру заново');return;}if(m.v===FH_V)return;
+ if(m.v<FH_V){toast('Игра у друга обновляется…');return;}
+ let was='';try{was=sessionStorage.getItem('fh_up')||'';sessionStorage.setItem('fh_up',m.v);}catch(e){}if(was===m.v)return; // уже пробовали — не зацикливаемся
+ toast('Вышла новая версия — обновляю…');const g=NET.role==='guest',c=NET.code;try{save();}catch(e){}setTimeout(()=>{location.href=location.origin+location.pathname+(g&&c?'?join='+c:'');},900);}
+function helloMsg(){const o={t:'hello',v:FH_V,name:myName(),type:SEL.cars[0],lo:playerLoadout(SEL.cars[0],0)};if(NET.role==='host')o.sid=NET.sid;return o;}
 function startMsg(){return{t:'start',m:NET.m,arena:Object.keys(ARENAS).find(k=>ARENAS[k]===G.A),names:G.names};}
 
 function netReset(){IQ.q=[];IQ.base=null;IQ.dl=null;NET.away=false;NET.inN=0;netBan('');NET.rc=0;NET.ack=0;NET.on=false;NET.peer=null;NET.rin=null;NET.snap=null;NET.lastSeq=-1;NET.gm=-1;NET.sfx=[];NET.ended=false;window.netPre=null;}
@@ -220,7 +226,8 @@ function netGuestWait(){if(G&&G.net&&NET.gm===G.netM&&G.state!=='end')return; /*
 function netOnMsg(m){NET.lastRx=performance.now();
  switch(m.t){
   case 'ping':break;
-  case 'hello':NET.peer=m;if(NET.role==='guest'&&m.sid)NET.sid=m.sid;break;
+  case 'dg':NET.dg=m;NET.dgAt=performance.now();break; // как дела на телефоне друга
+  case 'hello':NET.peer=m;verCheck(m);if(NET.role==='guest'&&m.sid)NET.sid=m.sid;break;
   case 'away':NET.away=!!m.v;toast(m.v?'Друг свернул игру — ждём его… 📱':'Друг вернулся ✔');break;
   case 'leave':if(NET.role==='host'&&G&&G.net){netToMenu();toast('Друг вышел в меню');netLobby();}break;
   case 'lobby':if(NET.role==='guest'){if(G&&G.net){paused=false;hide('pause');hide('over');show('menu');try{refreshMain();}catch(e){}startMatch(true);}netGuestWait();}break;
@@ -317,7 +324,7 @@ function netGuestFrame(rdt){
  if(!G||!G.cars||!G.cars.length)return;
  // ввод: короткие нажатия держим минимум 120 мс, чтобы не потерялись
  const now=performance.now(),a=actionInput(0),p=perkInput(0);if(a)NET.hold.a=now+120;if(p)NET.hold.p=now+120;
- if(pressed('0T'))NET.hold.t=now+120;const inp={t:'in',k:NET.lastSeq,q:!paused&&(pressed('0T')||now<(NET.hold.t||0)),i:paused?0:playerInput(0),a:!paused&&(a||now<NET.hold.a),p:!paused&&(p||now<NET.hold.p),f:!paused&&flipInput(0),j:!paused&&!!(window.jumpInput&&jumpInput(0)),w0:!paused&&!!(window.FH_pwInput&&G&&G.gm==='ball'&&FH_pwInput(0,0)),w1:!paused&&!!(window.FH_pwInput&&G&&G.gm==='ball'&&FH_pwInput(0,1)),b:!paused&&boostInput(0)};if(window.FH_predInput)FH_predInput({i:inp.i,a:inp.a,p:inp.p,f:inp.f,j:inp.j,b:inp.b,q:inp.q});netInput(inp);
+ if(pressed('0T'))NET.hold.t=now+120;const inp={t:'in',k:NET.lastSeq,q:!paused&&(pressed('0T')||now<(NET.hold.t||0)),i:paused?0:playerInput(0),a:!paused&&(a||now<NET.hold.a),p:!paused&&(p||now<NET.hold.p),j:!paused&&!!(window.jumpInput&&jumpInput(0)),w0:!paused&&!!(window.FH_pwInput&&G&&G.gm==='ball'&&FH_pwInput(0,0)),w1:!paused&&!!(window.FH_pwInput&&G&&G.gm==='ball'&&FH_pwInput(0,1)),b:!paused&&boostInput(0)};if(window.FH_predInput)FH_predInput({i:inp.i,a:inp.a,p:inp.p,j:inp.j,b:inp.b,q:inp.q});netInput(inp);
  if(window.FH_predFrame)FH_predFrame(sn,rdt);else niStep();
  // искры и надписи живут сами между снимками
  for(let i=G.parts.length-1;i>=0;i--){const p=G.parts[i];p.vy+=(p.grav||0)*rdt;p.x+=p.vx*rdt;p.y+=p.vy*rdt;p.life-=rdt;if(!(p.life>0))G.parts.splice(i,1);}

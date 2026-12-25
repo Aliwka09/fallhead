@@ -90,7 +90,7 @@ function unstick(car,i,dt){const a=Math.abs(normA(car.a));if(G.state!=='play'||c
  if(car.unA>0){car.unA-=dt;const na=normA(car.a);if(Math.abs(na)<0.18&&car.unA<0.45){car.unA=0;car.w*=0.3;return;}
   car.w+=(clamp(-na*8,-10,10)-car.w)*Math.min(1,dt*16);if(car.inp)car.vx+=car.inp*900*dt;return;}
  if(car.unX===undefined||Math.hypot(car.x-car.unX,car.y-car.unY)>45){car.unX=car.x;car.unY=car.y;car.unT=0;return;}
- const roof=a>1.75,wall=a>0.8&&!car.flip,flat=car.touch>0||car.grounded>0;
+ const roof=a>1.75,wall=a>0.8,flat=car.touch>0||car.grounded>0;
  if(!((roof||(wall&&car.inp))&&flat)){car.unT=Math.max(0,(car.unT||0)-dt);return;}
  car.unT=(car.unT||0)+dt;if(car.unT<(car.inp||car.jw?0.22:0.8))return;
  car.unT=0;car.unX=undefined;car.unA=0.6;car.vy=Math.min(car.vy,-430);const mid=Math.sign(G.A.w/2-car.x)||1,edge=car.x<170||car.x>G.A.w-170;car.vx+=car.inp?car.inp*260:edge?mid*200:0;
