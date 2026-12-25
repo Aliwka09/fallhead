@@ -106,7 +106,7 @@ const segC=A=>A.__sg||(A.__sg=segsOf(roundPoly(A.hole),false));
 function floorAt(A,x){let b=0;for(const s of segC(A))if(s.ny<-0.3&&x>=s.minx&&x<=s.maxx){const y=s.ay+(s.by-s.ay)*(x-s.ax)/((s.bx-s.ax)||1);if(y>b)b=y;}return b;}
 function ceilAt(A,x){let b=1e4;for(const s of segC(A))if(s.ny>0.3&&x>=s.minx&&x<=s.maxx){const y=s.ay+(s.by-s.ay)*(x-s.ax)/((s.bx-s.ax)||1);if(y<b)b=y;}return b;}
 function rollTab(A,M){const T=[],S=segC(A);for(let i=0;i<=100;i++){const x=M.cx-M.A+M.A*2*i/100;let y=480;for(;y<900;y+=1.5){let hit=false;for(const s of S){if(x+M.r<s.minx||x-M.r>s.maxx||y+M.r<s.miny||y-M.r>s.maxy)continue;const q=closest(x,y,s);if((x-q[0])**2+(y-q[1])**2<M.r*M.r){hit=true;break;}}if(hit)break;}T.push(y);}return T;}
-const _hi=hzInit;hzInit=function(){_hi();const A=G.A;if(!A.cap)return;G.hz.mt=0;G.hz.wl=A.liq.y;G.hz.m=(A.mech||[]).map(M=>M.t==='trap'?{o:0,a:0}:M.seesaw?{a:0,w:0}:M.t==='mines'?{c:M.xs.map(()=>0)}:M.t==='drop'?{k:-1}:0);hzBuild();};
+const _hi=hzInit;hzInit=function(){_hi();const A=G.A;if(!A.cap)return;G.hz.mt=0;G.hz.wp=Math.round(Math.random()*600);G.hz.wl=A.liq.y;G.hz.m=(A.mech||[]).map(M=>M.t==='trap'?{o:0,a:0}:M.seesaw?{a:0,w:0}:M.t==='mines'?{c:M.xs.map(()=>0)}:M.t==='drop'?{k:-1}:0);hzBuild();};
 const cyc=(M,t)=>{const u=t+(M.ph||0),k=Math.floor(u/M.T);return [u-k*M.T,k];};
 /* где механизм в момент t (секунды боя): только формулы, без случайностей */
 function place(i,t){const M=MM[i],p=P[i];p.vx=p.vy=0;p.e=1;p.on=0;p.w=0;
@@ -174,7 +174,7 @@ const _hs=hzStep;hzStep=function(dt){const A=G.A,h=G.hz;if(A.cap&&h.m){ensure(A)
  }
  _hs(dt);if(A.cap&&h.m)for(const car of G.cars)carStep(car,dt);};
 /* волна: несколько бегущих синусов. Лава тяжёлая и медленная. Одна и та же и для физики, и для картинки */
-const wave=(x,t)=>curA&&curA.liq.k==='lava'?Math.sin(x*0.0085+t*0.7)*6+Math.sin(x*0.021-t*1.05)*3:Math.sin(x*0.0061+t*0.95)*4.5+Math.sin(x*0.0137-t*1.75)*4.5+Math.sin(x*0.031+t*2.7)*2.2;
+const wave=(x,t0)=>{const t=t0+(G&&G.hz&&G.hz.wp||0);return curA&&curA.liq.k==='lava'?Math.sin(x*0.0085+t*0.7)*6+Math.sin(x*0.021-t*1.05)*3:Math.sin(x*0.0061+t*0.95)*4.5+Math.sin(x*0.0137-t*1.75)*4.5+Math.sin(x*0.031+t*2.7)*2.2;}; // wp — случайный сдвиг раунда (от хозяина), чтобы волна не доставала всегда одну и ту же сторону
 const slope=(x,t)=>(wave(x+30,t)-wave(x-30,t))/60;
 window.FH_wave=wave;
 function carStep(car,dt){const h=G.hz,t=h.mt;car.wallT=0; // в капсуле едем по стене и потолку сами — без старого «броска» к центру
