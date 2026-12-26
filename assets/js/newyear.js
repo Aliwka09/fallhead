@@ -214,7 +214,7 @@ const st=document.createElement('style');st.textContent=`
 .pzrow{display:flex;align-items:stretch;justify-content:center;gap:14px;width:100%}
 .pzrow .pxbtn{display:flex;align-items:center;justify-content:center;gap:4px;padding:2px;overflow:hidden}
 .pzsq{flex:0 0 146px;height:124px;flex-direction:column;font-size:20px}.pzsq img{height:56px}html .pzgo{flex:1 1 auto;height:124px;font-size:23.5px;gap:12px!important;animation:pzpulse 1.4s ease-in-out infinite}.pzgo img{height:46px}
-@keyframes pzpulse{50%{filter:brightness(1.13) drop-shadow(0 0 10px #8cff5a)}}
+@keyframes pzpulse{50%{transform:scale(1.03)}}
 .pztg{display:flex;gap:12px;justify-content:center}html .pztb{position:relative;width:172px;height:76px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 4px;font-size:19px}.pztb img{height:34px}.pztb.no img{filter:grayscale(1) brightness(.6)}.pztb.no span{opacity:.5}.pztb.no i{position:absolute;left:12px;width:44px;top:46%;height:7px;background:#ff3b30;border:2px solid #0d0e18;transform:rotate(-38deg)}
 /* итоги */
 #over{overflow:hidden}
@@ -244,7 +244,7 @@ const st=document.createElement('style');st.textContent=`
 #resP .resscore i{font-style:italic;margin:0 12px 0 20px;opacity:.75}#resP.solo .ovside{display:none}
 #resP .resrew{margin:20px 0 12px;gap:14px;flex-wrap:nowrap}#resP .rr{border:0;border-radius:0;border-style:solid;border-width:10px 14px;border-image:url(${U}row.png) 34 40 fill/10px 14px stretch;background:none;padding:0 14px;font-size:28px;width:auto;white-space:nowrap}#resP .rr .uii{width:36px;height:36px}#resP .rr .xp{font-size:19px;background:#7ee35a;text-shadow:none}
 #resP .resbtns{gap:18px}#resP .rbtn{height:88px;min-width:250px;font-size:28px;padding:0 18px;display:flex;align-items:center;justify-content:center}#resP .rbtn .bi{height:44px;margin-right:10px}#resP #again{min-width:310px;font-size:32px}
-#resP #again{animation:fadeUp .4s .8s both,pzp2 1.5s 1.4s ease-in-out infinite}@keyframes pzp2{50%{filter:brightness(1.12) drop-shadow(0 0 8px #ffd23f)}}#resP #toMenu2{animation:fadeUp .4s .95s both}
+#resP #again{animation:fadeUp .4s .8s both,pzp2 1.5s 1.4s ease-in-out infinite}@keyframes pzp2{50%{transform:scale(1.03)}}#resP #toMenu2{animation:fadeUp .4s .95s both}
 @media (max-aspect-ratio:3/2){.ovcar canvas{width:216px;height:120px}.ovmid{gap:14px}#resP .resscore{font-size:86px;min-width:170px}}
 /* новогоднее меню */
 .nydeco{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:visible}.nysn{image-rendering:pixelated}

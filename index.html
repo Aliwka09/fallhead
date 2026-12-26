@@ -275,10 +275,14 @@ canvas{image-rendering:pixelated}
 @keyframes twinkle{0%,100%{opacity:.15}50%{opacity:.9}}
 .scr.full::before,.pop::before{content:'';position:fixed;inset:-60px 0 0 -60px;pointer-events:none;will-change:transform;
  background-image:radial-gradient(#ffffff2e 2px,transparent 2.6px),radial-gradient(#ffffff14 2px,transparent 2.6px),linear-gradient(115deg,transparent 0 40%,#ffffff08 40% 60%,transparent 60%);
- background-size:58px 58px,58px 58px,100% 100%;background-position:0 0,29px 29px,0 0;animation:bgmove 6s linear infinite;z-index:-1}
-.scr.full::after{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,#7b6cff40,transparent 60%);animation:glow 4s ease-in-out infinite;z-index:-1;will-change:opacity}
+ background-size:58px 58px,58px 58px,100% 100%;background-position:0 0,29px 29px,0 0;z-index:-1}
+.scr.full::after{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,#7b6cff40,transparent 60%);opacity:.8;z-index:-1}
+/* пока поверх меню открыто окно, украшения меню стоят: их всё равно почти не видно, а телефон не греется */
+body:has(.pop:not(.hide)) #menu,body:has(.pop:not(.hide)) #menu *,body:has(.pop:not(.hide)) #menu *::before,body:has(.pop:not(.hide)) #menu *::after{animation-play-state:paused!important}
 .pop{background-color:rgba(8,8,20,.55)}
-.pop:not(.hide) .popin{animation:popIn .38s cubic-bezier(.2,1.3,.4,1) both}
+.pop:not(.hide)>.popin{animation:winIn .2s cubic-bezier(.2,.8,.3,1) both;will-change:transform,opacity}
+@keyframes winIn{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+html.calm *,html.calm *::before,html.calm *::after{animation:none!important;transition:none!important}
 .popin{position:relative;border-radius:6px;border:4px solid #0d0e18;background:linear-gradient(#4a4f9a 0,#353a7a 46%,#2a2e66 47%,#1f2250 100%);
  box-shadow:0 0 0 3px #8f97e8 inset,0 0 0 6px #0d0e18 inset,0 10px 0 #0d0e18,0 18px 40px #0008}
 .ribbon{display:inline-flex;align-items:center;gap:10px;margin:-6px auto 12px;padding:8px 34px;font-weight:900;font-size:26px;font-style:italic;letter-spacing:1px;text-shadow:3px 3px 0 #0d0e18;
@@ -1893,11 +1897,12 @@ function matchEnd(){
  $('overSc').innerHTML='<span style="color:#7fb6ff">'+G.score[0]+'</span><i>:</i><span style="color:#ff7a7a">'+G.score[1]+'</span>';
  document.getElementById('overS').innerHTML='<div class="rr"><img class="uii" src="assets/ui/coin.png"><b data-n="'+G.earned+'">0</b></div><div class="rr"><span class="xp">XP</span><b data-n="'+xg+'">0</b></div>'+(lu?'<div class="rr lvl">⭐ УРОВЕНЬ '+SAVE.lvl+'! +'+(5*lu)+' <img class="uii" src="assets/ui/gem.png"></div>':'');
  setTimeout(()=>document.querySelectorAll('#overS b[data-n]').forEach(b=>{const N=+b.dataset.n,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/900);b.textContent='+'+Math.round(N*k);if(k<1)requestAnimationFrame(f);};requestAnimationFrame(f);}),450);
- show('over');{const myIdx=G.net&&G.net.role==='guest'?1:0,iLost=(G.mode==='bot'||G.net)&&wi!==myIdx;if(!(window.uiSnd&&uiSnd(iLost?'ui_lose':'ui_victory',0.55)))SFX.win();}
+ document.querySelectorAll('#overS b[data-n]').forEach(b=>{b.textContent='+'+b.dataset.n;});show('over');document.querySelectorAll('#overS b[data-n]').forEach(b=>{b.style.display='inline-block';b.style.width=(b.offsetWidth+2)+'px';b.style.textAlign='left';b.textContent='+0';}); /* место под итоговое число занято сразу — плашка не растёт, пока считает */{const myIdx=G.net&&G.net.role==='guest'?1:0,iLost=(G.mode==='bot'||G.net)&&wi!==myIdx;if(!(window.uiSnd&&uiSnd(iLost?'ui_lose':'ui_victory',0.55)))SFX.win();}
 }
 let fcount=0;
 function uiCover(){const v=id=>{const e=document.getElementById(id);return e&&!e.classList.contains('hide');};if(v('shop')||v('garage')||v('maps')||v('modes'))return 2;if(v('popg')||v('settings'))return 1;return 0;}
 const FH_CAP60=('ontouchstart' in window)||navigator.maxTouchPoints>0; // телефоны 90/120 Гц: рисуем 60 кадров — плавно и без перегрева
+let __was30=false,__skip30=false,__still=0,__stSz='';
 let __rawL=0,__rawA=16.7,__skipT=false;
 let __ferr=0;
 function frame(now){
@@ -1914,13 +1919,19 @@ function frameBody(now){
  {const ri=now-__rawL;__rawL=now;if(ri>0&&ri<60)__rawA+=(ri-__rawA)*0.05;} // частота экрана
  if(FH_CAP60&&__rawA<9.6){__skipT=!__skipT;if(__skipT)return;} // 120 Гц → рисуем через кадр (60); 60/90 Гц — каждый кадр
  if(window.FH_spin&&(!G||G.demo)){last=now;return;}
+ const demo=!G||G.demo,slow30=__rawA<25&&((demo&&!editMode)||window.FH_batt); // в меню и при «Экономии батареи» — 30 кадров; если телефон и так даёт 30, не режем дважды
+ if(slow30!==__was30){__was30=slow30;__per=(slow30?2:1)*(FH_CAP60&&__rawA<9.6?2:1)*__rawA;__clk=0;} // частота сменилась — ровные часы начинаем заново
+ if(slow30){__skip30=!__skip30;if(__skip30)return;}
  const raw=(now-last)/1000;last=now;const rdt=clkStep(now,raw*1000);
  if(window.netPump)netPump();
  if((G&&G.net&&G.net.role==='guest')||(window.NET&&NET.role==='guest'&&NET.on&&NET.snap)){netGuestFrame(rdt);}
  else if(G&&!paused&&G.state!=='end'&&!(G.demo&&window.FH_menuFrame))update(rdt);
  if(G&&G.net&&G.net.role==='host')netHostSend();
  if(window.FH_perfTick)FH_perfTick(raw,!!(G&&!G.demo&&!paused&&G.state!=='end'));
- if(G){const cov=G.demo&&uiCover();if(G.demo&&window.FH_menuFrame){if(cov!==2){FH_menuFrame(now);if(editMode){ctx.setTransform(DPR,0,0,DPR,0,0);try{editCars(()=>drawButtons(ctx));}catch(e){drawErr('кнопки',e,ctx);}ctx.setTransform(1,0,0,1,0,0);}}} /* редактор кнопок поверх заставки меню */ else if(cov!==2&&(cov!==1||(fcount++&3)===0))render();}
+ if(G){const cov=G.demo&&uiCover(),sz1='m'+cv.width+'x'+cv.height+G.A.key;if(G.demo&&window.FH_menuFrame){if(cov!==2&&(cov!==1||sz1!==__stSz||(fcount++%30)===0)){__stSz=sz1;FH_menuFrame(now);if(editMode){ctx.setTransform(DPR,0,0,DPR,0,0);try{editCars(()=>drawButtons(ctx));}catch(e){drawErr('кнопки',e,ctx);}ctx.setTransform(1,0,0,1,0,0);}}} /* редактор кнопок поверх заставки меню */ else if(cov!==2&&(cov!==1||(fcount++&3)===0)){
+   // пауза и таблица итогов: картинка стоит — рисуем несколько кадров и дальше только изредка (вдруг iPhone стёр холст)
+   const st=!G.demo&&!editMode&&(paused||G.state==='end'),sz=cv.width+'x'+cv.height+paused+G.state;if(!st||sz!==__stSz){__still=0;__stSz=sz;}
+   if(!st||__still<(paused?4:40)||__still%60===0)render();__still++;}}
 }
 
 /* ---------- ОТРИСОВКА ---------- */
