@@ -18,7 +18,7 @@ function inside(f){const R=G,mr=Math.random,sv=[hit,ko,damage,burnCar,explode,lo
  try{f();}finally{[hit,ko,damage,burnCar,explode,loseWheel,earn,stat,save,toast,matchEnd,newRound,spawnPickup,giveWeapon,ambStep,mapFx,burst]=sv;Math.random=mr;G=R;}}
 function simTo(t1){let h=0;while(h<H.length-1&&H[h+1].t<=simT+9)h++;
  while(simT<t1-0.5){const ms=Math.min(16.7,t1-simT),dt=ms/1000;while(h<H.length-1&&H[h+1].t<=simT+9)h++;
-  if(H[h]&&!W.cars[1].dead)netIn(W.cars[1],H[h].r);W.cars.forEach(c=>ctlTail(c,dt));
+  {const me=W.cars[netMe()];if(H[h]&&!me.dead)netIn(me,H[h].r);}W.cars.forEach(c=>ctlTail(c,dt));
   let s=dt*(W.timeScale||1);if(W.hitStop>0){W.hitStop-=dt;s*=0.08;}rem+=s;while(rem>=STEP){step(STEP);rem-=STEP;}simT+=ms;}
  W.parts.length=0;W.texts.length=0;}
 const okCar=c=>c&&isFinite(c.x+c.y+c.a+c.vx+c.vy+c.w);
@@ -46,7 +46,7 @@ function fail(e){W=null;slow+=1;if(window.FH_errs&&!FH_errs.seen['п'+e.message]
  Теперь у каждой машины, мяча и предмета есть поправка с местом И скоростью: на экране ничего не прыгает и не меняет скорость скачком, поправка мягко уходит сама */
 const LIM=1500;
 function spr(k){let o=SP.get(k);if(!o)SP.set(k,o={x:0,y:0,a:0,vx:0,vy:0,va:0,d:null,j:0});return o;}
-function each(f,cars,ball,hz){cars.forEach((c,i)=>f('c'+i,c,i===1?.13:.2));if(ball)f('b',ball,.17);if(hz&&hz.db)for(const o of hz.db)if(o.i)f('o'+o.i,o,.2);}
+function each(f,cars,ball,hz){cars.forEach((c,i)=>f('c'+i,c,i===netMe()?.13:.2));if(ball)f('b',ball,.17);if(hz&&hz.db)for(const o of hz.db)if(o.i)f('o'+o.i,o,.2);}
 function run(o,T,dt){const w=2/T,e=Math.exp(-w*dt);for(const [p,v] of AX){const x=o[p],u=o[v],q=u+w*x;o[p]=(x+q*dt)*e;o[v]=(u-w*q*dt)*e;}}
 const AX=[['x','vx'],['y','vy'],['a','va']];
 /* где объект был бы на экране прямо сейчас по старому предсказанию */

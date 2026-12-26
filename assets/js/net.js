@@ -16,7 +16,7 @@ function netSend(o){const s=JSON.stringify(o);try{if(NET.mode==='lan'){AB()&&AB(
 function netSendFast(o){netSendRaw(JSON.stringify(o));}
 function netSendRaw(s){try{if(NET.mode==='lan'){AB()&&AB().lanSend(s,true);return;}const ch=NET.st&&NET.st.readyState==='open'?NET.st:null;if(ch&&ch.bufferedAmount<200000)ch.send(s);}catch(e){}}
 /* нажатия гостя: через посредника шлём сразу при изменении, иначе не чаще 12 раз в секунду */
-let inKey='',inAt=0;function netInput(o){if(window.rlOn&&rlOn()){const k=JSON.stringify(Object.assign({},o,{k:0})),n=performance.now();if(k===inKey&&n-inAt<80)return;inKey=k;inAt=n;}o.n=NET.outN=(NET.outN||0)+1;o.c=Math.round(window.FH_clk?FH_clk():performance.now());/* время нажатия по часам гостя — хозяин вернёт его в снимке */netSendFast(o);}
+let inKey='',inAt=0;function netInput(o){if(NET.srv&&window.srvInput){srvInput(o);return;}if(window.rlOn&&rlOn()){const k=JSON.stringify(Object.assign({},o,{k:0})),n=performance.now();if(k===inKey&&n-inAt<80)return;inKey=k;inAt=n;}o.n=NET.outN=(NET.outN||0)+1;o.c=Math.round(window.FH_clk?FH_clk():performance.now());/* время нажатия по часам гостя — хозяин вернёт его в снимке */netSendFast(o);}
 function myName(){return (SAVE.name||'ИГРОК').toUpperCase().slice(0,14);}
 
 /* ---- приём из локальной сети (Android) ---- */
@@ -224,7 +224,7 @@ function netGuestWait(){if(G&&G.net&&NET.gm===G.netM&&G.state!=='end')return; /*
 /* «Назад» с выбора карты — в комнату к другу, а не разрыв связи */
 {const mb=$('mBack'),_mb=mb.onclick;mb.onclick=function(){if(mapMode==='net'&&NET.on){hide('maps');show('menu');refreshMain();netLobby();return;}return _mb.apply(this,arguments);};}
 /* «Меню» после матча по сети — назад в комнату, а не разрыв */
-{const _tm=toMenu;toMenu=function(){if(G&&G.net&&NET.on&&(NET.rc||NET.away)){NET.rc=0;netClose(true);netBan('');const r=_tm.apply(this,arguments);hide('popg');hide('maps');toast('Ты вышел из игры с другом');return r;} // друг ушёл — выходим сразу в главное меню
+{const _tm=toMenu;toMenu=function(){if(window.srvStop)srvStop();if(G&&G.net&&NET.on&&(NET.rc||NET.away)){NET.rc=0;netClose(true);netBan('');const r=_tm.apply(this,arguments);hide('popg');hide('maps');toast('Ты вышел из игры с другом');return r;} // друг ушёл — выходим сразу в главное меню
  if(G&&G.net&&NET.on){paused=false;hide('pause');hide('over');show('menu');refreshMain();startMatch(true);if(NET.role==='host')netLobby();else{NET.gm=-1;NET.snap=null;netSend({t:'leave'});netGuestWait();}return;}return _tm.apply(this,arguments);};}
 
 function netOnMsg(m){NET.lastRx=performance.now();
@@ -233,7 +233,7 @@ function netOnMsg(m){NET.lastRx=performance.now();
   case 'dg':NET.dg=m;NET.dgAt=performance.now();break; // как дела на телефоне друга
   case 'hello':NET.peer=m;verCheck(m);if(NET.role==='guest'&&m.sid)NET.sid=m.sid;break;
   case 'away':NET.away=!!m.v;toast(m.v?'Друг свернул игру — ждём его… 📱':'Друг вернулся ✔');break;
-  case 'leave':if(NET.role==='host'&&G&&G.net){netToMenu();toast('Друг вышел в меню');netLobby();}break;
+  case 'leave':if(NET.role==='host'&&G&&G.net){if(window.srvStop)srvStop();netToMenu();toast('Друг вышел в меню');netLobby();}break;
   case 'lobby':if(NET.role==='guest'){if(G&&G.net){paused=false;hide('pause');hide('over');show('menu');try{refreshMain();}catch(e){}startMatch(true);}netGuestWait();}break;
   case 'in':if(m.n&&NET.inN&&m.n<NET.inN)break;NET.inN=m.n||0;if(typeof m.c==='number')inPush(m);else NET.rin=m;if(m.k>0)NET.ack=m.k;break;
   case 's':if(NET.role==='guest'){if(m.m!==NET.gm||m.q<=NET.lastSeq)return;NET.lastSeq=m.q;NET.snap=m;niPush(m);}break;
@@ -247,11 +247,11 @@ function netOnMsg(m){NET.lastRx=performance.now();
 
 /* нажатия гостя применяем по ИХ часам: связь дрожит, но каждое нажатие действует ровно столько, сколько гость держал кнопку.
  Поэтому предсказание на телефоне гостя совпадает с боем хозяина, и машину не дёргает */
-const IQ={q:[],base:null,jit:0,dl:null,at:0};
-function inPush(m){const n=performance.now(),d=n-m.c;if(IQ.base===null||Math.abs(d-IQ.base)>3000||n-IQ.last>4000){IQ.q=[];IQ.base=d;IQ.jit=15;IQ.dl=d+15;IQ.at=n;}
- IQ.last=n;IQ.base=Math.min(IQ.base+0.05,d);IQ.jit=Math.max(IQ.jit*0.994,Math.min(130,d-IQ.base));IQ.q.push(m);if(IQ.q.length>80)IQ.q.shift();}
-function netRin(){const n=performance.now();if(IQ.dl===null)return NET.rin||{};const w=IQ.base+Math.min(130,IQ.jit*0.9+4),fd=Math.min(100,n-IQ.at);IQ.at=n;IQ.dl+=Math.max(-fd*0.03,Math.min(fd*0.08,w-IQ.dl));
- while(IQ.q.length&&IQ.q[0].c+IQ.dl<=n)NET.rin=IQ.q.shift();return NET.rin||{};}
+const IQN=()=>({q:[],base:null,jit:0,dl:null,at:0,rin:null}),IQ=IQN(),IQS=[IQN(),IQ]; // [создатель комнаты, друг]: на сервере нажатия обоих приходят одинаково
+function inPush(m,i){const Q=IQS[i==null?1:i],n=performance.now(),d=n-m.c;if(Q.base===null||Math.abs(d-Q.base)>3000||n-Q.last>4000){Q.q=[];Q.base=d;Q.jit=15;Q.dl=d+15;Q.at=n;}
+ Q.last=n;Q.base=Math.min(Q.base+0.05,d);Q.jit=Math.max(Q.jit*0.994,Math.min(130,d-Q.base));Q.q.push(m);if(Q.q.length>80)Q.q.shift();}
+function netRin(i){const Q=IQS[i==null?1:i],n=performance.now();if(Q.dl===null)return Q===IQ&&NET.rin||{};const w=Q.base+Math.min(130,Q.jit*0.9+4),fd=Math.min(100,n-Q.at);Q.at=n;Q.dl+=Math.max(-fd*0.03,Math.min(fd*0.08,w-Q.dl));
+ while(Q.q.length&&Q.q[0].c+Q.dl<=n)Q.rin=Q.q.shift();if(Q!==IQ)return Q.rin||{};NET.rin=Q.rin||NET.rin;return NET.rin||{};}
 window.netRin=netRin;
 
 /* ---- хозяин ---- */
@@ -263,13 +263,16 @@ function snapRep(k,v){if(k==='earned'||k==='xpg')return undefined;/* монет�
 function netHostStart(){
  if(NET.on&&NET.rc){toast('Друг отключился — ждём, пока вернётся');hide('maps');show('menu');netGone();return;}
  if(!NET.on||!NET.peer){toast('Друг не подключён');openWifi();return;}
+ if(window.srvStart&&srvStart())return; // бой считает сервер, оба телефона в равных условиях
+ netHostLocal();}
+function netHostLocal(){if(window.srvStop)srvStop();
  window.netPre=g=>{g.net={role:'host'};g.tut=false;g.names=[myName(),(NET.peer.name||'ДРУГ').toUpperCase()];if(g.names[0]===g.names[1])g.names=g.names.map((n,i)=>n+' '+(i+1)); // одинаковые имена — чтобы было ясно, кто победил
  
   if(NET.peer.type&&CARS[NET.peer.type]){g.carTypes[1]=NET.peer.type;g.loadout[1]=NET.peer.lo?JSON.parse(JSON.stringify(NET.peer.lo)):g.loadout[1];/* копия: футбол снимает оружие, а у друга оно должно остаться на следующий бой */}};
  NET.m++;NET.snapN=0;NET.rin=null;startGame('pvp');netSend(startMsg());
 }
 function netAgain(){
- if(NET.role==='host'){hide('over');NET.m++;NET.snapN=0;NET.rin=null;paused=false;startMatch(false);netSend(startMsg());}
+ if(NET.role==='host'){if(window.srvStart&&srvStart()){hide('over');return;}hide('over');if(NET.srv||(G&&G.net&&G.net.role!=='host')){netHostLocal();return;}NET.m++;NET.snapN=0;NET.rin=null;paused=false;startMatch(false);netSend(startMsg());}
  else{netSend({t:'again'});toast('Ждём друга… 📶');}
 }
 function netHostSend(){
@@ -288,7 +291,7 @@ function netHostSend(){
 
 /* ---- гость ---- */
 function netGuestStart(m){
- if(G&&G.net&&G.netM===m.m&&NET.gm===m.m){hide('popg');return;} // тот же матч после восстановления связи
+ if(window.srvStop&&!m.srv)srvStop();if(G&&G.net&&G.netM===m.m&&NET.gm===m.m){hide('popg');return;} // тот же матч после восстановления связи
  if(window.FH_pred)FH_pred.reset();NET.gm=m.m;NET.lastSeq=-1;NET.snap=null;NET.ended=false;NET.pendStart=m;
  paused=false;audio();goFull();['menu','popg','maps','over','pause','garage','shop','settings','modes'].forEach(i=>{if($(i))hide(i);});
 }
@@ -311,14 +314,14 @@ function niStep(){const B=NI.buf;if(!B.length||NI.off===null)return;const now=pe
 function applySnap(sn){
  const s=sn.g;{const o=G&&G.net&&G.netM===sn.m&&G.cars||[];if(!s.cars||s.cars.some((c,i)=>!c.circles&&!(o[i]&&o[i].type===c.type&&o[i].circles)))return;} // без формы машин рисовать нечего — ждём следующий снимок
  if(!G||!G.net||G.netM!==sn.m){const st=NET.pendStart||{};const A=ARENAS[st.arena]||ARENAS.stadium;
-  G={net:{role:'guest'},netM:sn.m,names:st.names||['ДРУГ','Я'],A,arena:buildArena(A),demo:false,mode:'pvp',cars:[],parts:[],texts:[],amb:[],flakes:[],earned:0,kos:0,xpg:0};NET.ended=false;['popg','pause','over','maps','menu'].forEach(hide);}
+  G={net:NET.srv?{role:'guest',me:NET.role==='host'?0:1}:{role:'guest'},netM:sn.m,names:st.names||['ДРУГ','Я'],A,arena:buildArena(A),demo:false,mode:'pvp',cars:[],parts:[],texts:[],amb:[],flakes:[],earned:0,kos:0,xpg:0};NET.ended=false;['popg','pause','over','maps','menu'].forEach(hide);}
  const old=G.cars||[];
  const cars=s.cars.map((c,i)=>{c.d=CARS[c.type];const o=old[i];if(o&&o.type===c.type){if(o.dOC){c.dOC=o.dOC;c.dOCv=o.dOCv;}if(!c.circles&&o.circles)c.circles=o.circles;}return c;});
  for(const k in s)if(k!=='cars')G[k]=s[k];
  G.cars=cars;G.demo=false;
  for(const e of G.w2||[])if(e&&typeof e.on==='number')e.on=cars[e.on]||null;
  // сальто своей машины: монеты получает тот, кто крутил
- {const c=cars[1],r=c?Math.abs(c.airRot||0):0,n=Math.floor((NET.air||0)/5.6);if(c&&!c.dead&&G.state==='play'&&r<1&&n>0&&c.touch>0){stat('flips',n);earn(n);}NET.air=r;}
+ {if(NET.srv)G.kos=(G.score||[0,0])[netMe()];const c=cars[netMe()],r=c?Math.abs(c.airRot||0):0,n=Math.floor((NET.air||0)/5.6);if(c&&!c.dead&&G.state==='play'&&r<1&&n>0&&c.touch>0){stat('flips',n);earn(n);}NET.air=r;}
  try{hzBuild();}catch(e){}
  if(!G.camInit){G.camInit=1;updateCam(0,true);}
  (sn.x||[]).forEach(([k,a])=>{try{SFX_RAW[k]&&SFX_RAW[k].apply(null,a);}catch(e){}});
@@ -340,7 +343,7 @@ function netGuestFrame(rdt){
 }
 /* звуки хозяина пересылаем гостю */
 const SFX_RAW={};
-Object.keys(SFX).forEach(k=>{const f=SFX[k];SFX_RAW[k]=f;if(k==='click'||k==='win')return;SFX[k]=function(...a){if(NET.on&&NET.role==='host'&&G&&G.net)NET.sfx.push([k,a.map(v=>typeof v==='number'?Math.round(v*100)/100:v)]);return f.apply(this,a);};});
+Object.keys(SFX).forEach(k=>{const f=SFX[k];SFX_RAW[k]=f;if(k==='click'||k==='win')return;SFX[k]=function(...a){if(NET.on&&NET.role==='host'&&G&&G.net&&G.net.role==='host')NET.sfx.push([k,a.map(v=>typeof v==='number'?Math.round(v*100)/100:v)]);return f.apply(this,a);};});
 
 $('toMenu1').onclick=()=>toMenu();$('toMenu2').onclick=()=>toMenu();
 $('resume').onclick=()=>{if(NET.rc&&G&&G.net){toast('Друг ещё не вернулся — подожди или выйди в меню');return;}paused=false;hide('pause');if(G&&G.net)netSend({t:'pause',v:false});};

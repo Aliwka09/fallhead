@@ -163,7 +163,7 @@ function jumpStep(dt){for(const car of G.cars){if(car.dead)continue;const want=c
   if(car.jCd>0)car.jCd-=dt;if(car.jumped>0)car.jumped-=dt;car.wantJump=false;if(car.bam>0)car.bam-=dt;}}
 window.jumpInput=function(p){if(!G||G.gm!=='ball')return false;let a=pressed(p+'J');if(p===0){a=a||keys.KeyW||((G.mode==='bot'||G.net)&&keys.ArrowUp);}else a=a||keys.ArrowUp;return !!a;};
 /* кнопка ПРЫЖОК в футболе (для каждого игрока) */
-const _bts=buttons;buttons=function(){const a=_bts();if(editMode||!G||G.demo||G.gm!=='ball'||!G.cars)return a;const key=(G.mode==='bot'||G.net)?'bot':'pvp',ME=G.net&&G.net.role==='guest'?1:0,L=SAVE.layout[key],R0=clamp(Math.min(CW,CH)*0.08,36,70)*L.s;
+const _bts=buttons;buttons=function(){const a=_bts();if(editMode||!G||G.demo||G.gm!=='ball'||!G.cars)return a;const key=(G.mode==='bot'||G.net)?'bot':'pvp',ME=netMe(),L=SAVE.layout[key],R0=clamp(Math.min(CW,CH)*0.08,36,70)*L.s;
  for(const pl of (key==='bot'?[0]:[0,1])){const fb=L.b.find(b=>b.id===pl+'A');if(!fb)continue;const fx=clamp(fb.fx,0,1)*CW,fy=clamp(fb.fy,0,1)*CH;let jx=fx,jy=fy;if(a.some(o=>Math.hypot(o.x-jx,o.y-jy)<R0*1.7))jy=fy+(fy>CH*0.5?-1:1)*R0*1.9;a.push({id:pl+'J',x:jx,y:jy,r:R0*0.95,jump:true,p:(pl+ME)%2});}return a;};
 const _db=drawBtn3D;drawBtn3D=function(c,b,on,edit){if(!b.jump)return _db(c,b,on,edit);const s=b.r,dep=btnDep(b),top=b.y+(on?dep*0.7:0);c.save();c.beginPath();c.arc(b.x,b.y+dep,s,0,7);c.fillStyle='#123a1a';c.fill();c.lineWidth=4;c.strokeStyle=INK;c.stroke();c.beginPath();c.arc(b.x,top,s,0,7);c.fillStyle=lgrad(c,top-s,top+s,[[0,'#b6ff8a'],[1,'#2f9e3a']]);c.fill();c.lineWidth=4;c.strokeStyle=INK;c.stroke();
  c.fillStyle='#fff';c.strokeStyle=INK;c.lineWidth=3;c.beginPath();c.moveTo(b.x,top-s*0.62);c.lineTo(b.x+s*0.42,top-s*0.08);c.lineTo(b.x+s*0.16,top-s*0.08);c.lineTo(b.x+s*0.16,top+s*0.3);c.lineTo(b.x-s*0.16,top+s*0.3);c.lineTo(b.x-s*0.16,top-s*0.08);c.lineTo(b.x-s*0.42,top-s*0.08);c.closePath();c.fill();c.stroke();
@@ -188,7 +188,7 @@ const _bt=botThink;botThink=function(me,foe){if(!G||G.demo)return _bt(me,foe);
  return _bt(me,foe);};
 const _uc=updateCam;updateCam=function(dt,snap){if(G&&G.ball&&G.cars&&G.cars.length){const cs=G.cars;G.cars=cs.concat([{x:G.ball.x,y:Math.max(G.ball.y,150)},{x:160,y:GYF-40},{x:G.A.w-160,y:GYF-40}]);try{_uc(dt,snap);}finally{G.cars=cs;}}else _uc(dt,snap);};
 /* быстрые раунды в режиме «на время» и конец выживания */
-const _up=update;update=function(rdt){if(G&&!G.demo&&G.gm==='ball'&&G.cars){G.cars.forEach(c=>{if(!c.bot&&!(G.net&&c.idx===1))c.jw=jumpInput(c.idx);});G.cheer=Math.max(0,(G.cheer||0)-rdt*0.35);}
+const _up=update;update=function(rdt){if(G&&!G.demo&&G.gm==='ball'&&G.cars){G.cars.forEach(c=>{if(!c.bot&&!(G.net&&(c.idx===1||G.net.srv)))c.jw=jumpInput(c.idx);});G.cheer=Math.max(0,(G.cheer||0)-rdt*0.35);}
  if(G&&!G.demo&&G.state==='ko'){if(G.gm==='time')G.koT+=rdt*0.9;if(G.gm==='survival'&&G.lives<=0&&G.koT>2.4){matchEnd();return;}}_up(rdt);};
 
 /* ---------- отрисовка ---------- */

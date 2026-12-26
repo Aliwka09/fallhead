@@ -82,7 +82,7 @@ let vibT=0;
 function vib(ms){if(SAVE.vib===false)return;const now=performance.now();if(now-vibT<70)return;vibT=now;ms=Math.round(Math.max(10,Math.min(400,ms)));
  try{if(window.AndroidBridge&&AndroidBridge.vibrate){AndroidBridge.vibrate(ms);return;}}catch(e){}try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){}}
 window.FH_vib=vib;
-const human=car=>car&&!car.bot&&!G.demo&&(!G.net||car.idx===(G.net.role==='guest'?1:0));
+const human=car=>car&&!car.bot&&!G.demo&&(!G.net||car.idx===netMe());
 const _hit=hit;hit=function(car){const was=car&&!car.dead&&G.state==='play';_hit(car);if(was&&G&&!G.demo&&car.pending)vib(human(car)?220:90);};
 const _dm=damage;damage=function(car,amt,px,py,kind){_dm(car,amt,px,py,kind);if(G&&!G.demo&&human(car))vib(20+amt*260);};
 const _ex=explode;explode=function(x,y,o,p){_ex(x,y,o,p);if(G&&!G.demo&&G.cars&&G.cars.some(c=>human(c)&&Math.hypot(c.x-x,c.y-y)<320))vib(140);};

@@ -5,7 +5,7 @@
 (function(){
 // свой сервер комнат (server/worker.js на Cloudflare); чужой бесплатный — только запасной
 const OWN_HOST='fallhead.abumukenoff.workers.dev',same=/\.workers\.dev$/.test(location.hostname)||location.port==='8787';
-const OWN=same?location.origin.replace(/^http/,'ws')+'/room/':'wss://'+OWN_HOST+'/room/';
+const OWN=window.FH_OWN?window.FH_OWN:same?location.origin.replace(/^http/,'ws')+'/room/':'wss://'+OWN_HOST+'/room/';
 const brokers=code=>window.FH_BROKERS||[OWN+code,'wss://broker.hivemq.com:8884/mqtt'],ROOT='fallhead/v3/';
 const TE=new TextEncoder(),TD=new TextDecoder(),rid=()=>Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,6);
 const force=/[?&]relay=1/.test(location.search);window.FH_FORCE_RELAY=force; // только для проверки
@@ -49,6 +49,7 @@ function link(c,out,inp,z){const L={relay:true,connectionState:'connected',c,clo
 /* сделать посредника основным каналом */
 function adopt(L){const old=NET.pc;NET.pc=L;NET.ctl=L.ctl;NET.st=L.st;if(old&&old!==L)try{old.close();}catch(e){}
  if(NET.on&&NET.rc)rtcBack();else if(!NET.on)netUse('rtc');}
+window.RL={mq,zip,unzip,canZ,OWN,ROOT,TE,TD};
 const J=(c,t,o)=>c.pub(t,TE.encode(JSON.stringify(o)));
 let H=null,Q=null; // комната хозяина / поиск гостя
 function stopH(keep){if(!H)return;const h=H;H=null;h.stop=true;h.cs.forEach(c=>{if(c!==keep)c.close();});}

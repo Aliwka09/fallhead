@@ -10,7 +10,7 @@ function devAll(){const S=SAVE;S.coins=999999;S.gems=999999;
 function devOn(){if(SAVE.dev)return;const bak=JSON.parse(JSON.stringify(SAVE));delete bak.devBak;SAVE.devBak=bak;SAVE.dev=true;devAll();save();toast('🛠 Режим разработчика включён');try{refreshMain();}catch(e){}}
 function devOff(){if(!SAVE.dev)return;const bak=SAVE.devBak;if(bak){const keep={name:SAVE.name,sound:SAVE.sound,music:SAVE.music,vol:SAVE.vol,shake:SAVE.shake,layout:SAVE.layout};SAVE=Object.assign(bak,keep);}SAVE.dev=false;delete SAVE.devBak;save();toast('Режим разработчика выключен — прогресс возвращён');try{refreshMain();}catch(e){}}
 /* небольшое преимущество: нитро тратится на 35% медленнее, способность заряжается быстрее */
-{const _eq=window.W2equip;window.W2equip=function(car,up){if(_eq)_eq(car,up);if(SAVE.dev&&!car.bot&&G&&!G.demo&&(!G.net||car.idx===(G.net.role==='guest'?1:0))&&(G.mode!=='pvp'||G.net||car.idx===0)){car.devB=true;car.chargeU=(car.chargeU||1)*0.75;}};}
+{const _eq=window.W2equip;window.W2equip=function(car,up){if(_eq)_eq(car,up);if(SAVE.dev&&!car.bot&&G&&!G.demo&&(!G.net||car.idx===netMe())&&(G.mode!=='pvp'||G.net||car.idx===0)){car.devB=true;car.chargeU=(car.chargeU||1)*0.75;}};}
 {const _ctl=window.W2ctl;window.W2ctl=function(car,dt){if(_ctl)_ctl(car,dt);if(car.devB&&car.boost&&car.nitro>0.03&&G.state==='play'){car.nitro=Math.min(1,car.nitro+dt/(1.7*car.d.nitro**0.5)*0.35);}};}
 function devPop(){const has=!!devKey();
  popg('<div class="ribbon">🛠 РАЗРАБОТЧИК</div>'+(SAVE.dev?

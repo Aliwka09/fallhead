@@ -27,7 +27,7 @@ function sLoop(id,n,vol,rate,pan){if(!AC)return;sndLoad();let L=SL[id];
   s.start(0,l0+Math.random()*(ln||b.duration)*.98);L=SL[id]={s,g,p};}
  const t=AC.currentTime;L.g.gain.setTargetAtTime(Math.max(0,vol*DV()),t,0.07);if(rate)L.s.playbackRate.setTargetAtTime(Math.max(0.3,Math.min(3.5,rate)),t,0.06);
  if(L.p&&pan!=null)L.p.pan.setTargetAtTime(pan,t,0.1);L.used=true;}
-function myCar(i){const car=G.cars[i];if(!car||car.bot)return false;if(G.net)return G.net.role==='guest'?i===1:i===0;return true;}
+function myCar(i){const car=G.cars[i];if(!car||car.bot)return false;if(G.net)return i===netMe();return true;}
 /* петли ловушек и стихии: зовут каждый кадр, пока звучит */
 const LQ={},LQN={water:['l_water',.34],lava:['l_lava',.42],saw:['l_saw',.26],spike:['l_spike',.26],belt:['l_belt',.12],beam:['hum',.22]};
 window.FH_loop=function(k,v,r){const d=LQN[k];if(!d||(G&&G.pred))return;const q=LQ[k]||(LQ[k]={});q.b=d[0];q.v=d[1]*Math.max(0,Math.min(1,v==null?1:v));q.r=r||1;q.t=performance.now();};

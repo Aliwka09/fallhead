@@ -1216,7 +1216,9 @@ function updateCam(dt,snap){
  const k=snap?1:1-Math.exp((F?-7:-5)*dt),kz=snap?1:1-Math.exp((z<cam.z?-9:-3)*dt);cam.x+=(cx-cam.x)*k;cam.y+=(cy-cam.y)*k;cam.z+=(z-cam.z)*kz;
  if(F&&!snap){const Z=cam.z,w2=W/(2*Z),m2=(0.5-CF)*H/Z,cl=(v,a,b)=>clamp(v,a,b);cam.x=cl(cam.x,F.x-w2*0.72,F.x+w2*0.72);cam.y=cl(cam.y,F.y+m2-(BB-CF)*H/Z*0.9,F.y+m2+(CF-BT)*H/Z*0.62);} // на большой скорости машина не убегает из кадра
 }
-function camMe(){if(!G||G.demo||!G.cars||G.cars.length<2)return null;if(G.net)return G.net.role==='guest'?1:0;return G.mode==='pvp'?null:0;}
+/* какая машина моя в сетевой игре: 0 — у того, кто создал комнату, 1 — у друга */
+function netMe(){return !G||!G.net?0:G.net.me!=null?G.net.me:G.net.role==='guest'?1:0;}
+function camMe(){if(!G||G.demo||!G.cars||G.cars.length<2)return null;if(G.net)return netMe();return G.mode==='pvp'?null:0;}
 const WEAPONS={
  cannon:{name:'ПУШКА!',icon:'💣',time:7},
  rocket:{name:'РАКЕТА!',icon:'🚀',time:5},
@@ -1253,7 +1255,7 @@ const pointers=new Map();
 let editMode=null; // {layout:'bot'|'pvp', drag:null}
 function buttons(){
  let key;if(editMode)key=editMode.layout;else{if(!G||G.demo)return[];key=(G.mode==='bot'||G.net)?'bot':'pvp';}
- const ME=G&&G.net&&G.net.role==='guest'?1:0,L=SAVE.layout[key],R=clamp(Math.min(CW,CH)*0.08,36,70)*L.s;
+ const ME=netMe(),L=SAVE.layout[key],R=clamp(Math.min(CW,CH)*0.08,36,70)*L.s;
  return L.b.filter(b=>editMode||(b.id[1]!=='A'||(G.cars[(+b.id[0]+ME)%2]&&ACTIVE[G.cars[(+b.id[0]+ME)%2].gadget]))&&(b.id[1]!=='P'||(G.cars[(+b.id[0]+ME)%2]&&G.cars[(+b.id[0]+ME)%2].perk&&G.cars[(+b.id[0]+ME)%2].perk!=='spin'))).map(b=>({id:b.id,x:clamp(b.fx,0,1)*CW,y:clamp(b.fy,0,1)*CH,perkB:b.id[1]==='P',r:b.id[1]==='A'||b.id[1]==='B'||b.id[1]==='P'?R*0.85:R,boost:b.id[1]==='B',p:(+b.id[0]+ME)%2,d:b.id[1]==='L'?-1:b.id[1]==='R'?1:0,act:b.id[1]==='A',ref:b})).concat(turBtns(key,ME,R));
 }
 function turBtns(key,ME,R){if(editMode||!G||!G.cars)return [];const L=SAVE.layout[key],out=[];for(const pl of (key==='bot'?[0]:[0,1])){const car=G.cars[(pl+ME)%2];if(!car||!car.turret||car.dead)continue;
@@ -1851,7 +1853,7 @@ function ctlTail(car,rdt){if(window.W2ctl)W2ctl(car,rdt);}
 function update(rdt){
  for(const car of G.cars){
   if(car.bot){car.bot.t-=rdt;if(car.bot.t<=0){car.bot.t=DIFF[G.diff].react;car.bot.cur=botThink(car,G.cars[1-car.idx]);}car.inp=car.bot.cur;}
-  else if(G.net&&car.idx===1)netIn(car,window.netRin?netRin():NET.rin||{});
+  else if(G.net&&(car.idx===1||G.net.srv))netIn(car,window.netRin?netRin(car.idx):NET.rin||{});
   else{const tq=pressed(car.idx+'T')||(car.idx===0&&keys.KeyQ);if(tq&&!car.tqPrev)car.turReq=true;car.tqPrev=tq;car.inp=playerInput(car.idx);const a=actionInput(car.idx);if(a&&!car.actPrev)useGadget(car);car.actPrev=a;car.boost=boostInput(car.idx);const pk=perkInput(car.idx);if(pk&&!car.pkPrev)usePerk(car);car.pkPrev=pk;}
   if(car.bot){const ang=normA(car.a),foe=G.cars[1-car.idx],fac=Math.sign(foe.x-car.x)===Math.sign(Math.cos(car.a)*car.f);
    if(car.bot.bT===undefined)car.bot.bT=0;car.bot.bT-=rdt;if(car.bot.bT<=0){car.bot.bT=rnd(0.3,0.9);car.boost=fac&&car.grounded>0&&Math.abs(ang)<0.5&&car.nitro>0.4&&Math.random()<[0.2,0.4,0.6][G.diff];
@@ -1893,7 +1895,7 @@ function matchEnd(){
  $('overSc').innerHTML='<span style="color:#7fb6ff">'+G.score[0]+'</span><i>:</i><span style="color:#ff7a7a">'+G.score[1]+'</span>';
  document.getElementById('overS').innerHTML='<div class="rr"><img class="uii" src="assets/ui/coin.png"><b data-n="'+G.earned+'">0</b></div><div class="rr"><span class="xp">XP</span><b data-n="'+xg+'">0</b></div>'+(lu?'<div class="rr lvl">⭐ УРОВЕНЬ '+SAVE.lvl+'! +'+(5*lu)+' <img class="uii" src="assets/ui/gem.png"></div>':'');
  setTimeout(()=>document.querySelectorAll('#overS b[data-n]').forEach(b=>{const N=+b.dataset.n,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/900);b.textContent='+'+Math.round(N*k);if(k<1)requestAnimationFrame(f);};requestAnimationFrame(f);}),450);
- show('over');{const myIdx=G.net&&G.net.role==='guest'?1:0,iLost=(G.mode==='bot'||G.net)&&wi!==myIdx;if(!(window.uiSnd&&uiSnd(iLost?'ui_lose':'ui_victory',0.55)))SFX.win();}
+ show('over');{const myIdx=netMe(),iLost=(G.mode==='bot'||G.net)&&wi!==myIdx;if(!(window.uiSnd&&uiSnd(iLost?'ui_lose':'ui_victory',0.55)))SFX.win();}
 }
 let fcount=0;
 function uiCover(){const v=id=>{const e=document.getElementById(id);return e&&!e.classList.contains('hide');};if(v('shop')||v('garage')||v('maps')||v('modes'))return 2;if(v('popg')||v('settings'))return 1;return 0;}
@@ -1916,7 +1918,7 @@ function frameBody(now){
  if(window.FH_spin&&(!G||G.demo)){last=now;return;}
  const raw=(now-last)/1000;last=now;const rdt=clkStep(now,raw*1000);
  if(window.netPump)netPump();
- if((G&&G.net&&G.net.role==='guest')||(window.NET&&NET.role==='guest'&&NET.on&&NET.snap)){netGuestFrame(rdt);}
+ if((G&&G.net&&G.net.role==='guest')||(window.NET&&(NET.role==='guest'||NET.srv)&&NET.on&&NET.snap)){netGuestFrame(rdt);}
  else if(G&&!paused&&G.state!=='end'&&!(G.demo&&window.FH_menuFrame))update(rdt);
  if(G&&G.net&&G.net.role==='host')netHostSend();
  if(window.FH_perfTick)FH_perfTick(raw,!!(G&&!G.demo&&!paused&&G.state!=='end'));
@@ -3101,7 +3103,7 @@ Object.defineProperty(window,'__G',{get:()=>G});
 <script src="assets/js/nycars.js?v=20261226123658"></script>
 <script src="assets/js/fit2.js?v=20261226123658"></script>
 <script src="assets/js/wpnfit.js?v=20261226123658"></script>
-<script src="assets/js/wpnplace.js?v=20261226123658"></script><script src="assets/js/stats.js?v=20261226123658"></script><script src="assets/js/menubg.js?v=20261226123658"></script><script src="assets/js/ui4.js?v=20261226123658"></script><script src="assets/js/mech.js?v=20261226123658"></script><script src="assets/js/stars.js?v=20261226123658"></script><script src="assets/js/ko.js?v=20261226123658"></script><script src="assets/js/arenaview.js?v=20261226123658"></script><script src="assets/js/liquid.js?v=20261226123658"></script><script src="assets/js/fallen.js?v=20261226123658"></script><script src="assets/js/predict.js?v=20261226123658"></script><script src="assets/js/account.js?v=20261226123658"></script>
+<script src="assets/js/wpnplace.js?v=20261226123658"></script><script src="assets/js/stats.js?v=20261226123658"></script><script src="assets/js/menubg.js?v=20261226123658"></script><script src="assets/js/ui4.js?v=20261226123658"></script><script src="assets/js/mech.js?v=20261226123658"></script><script src="assets/js/stars.js?v=20261226123658"></script><script src="assets/js/ko.js?v=20261226123658"></script><script src="assets/js/arenaview.js?v=20261226123658"></script><script src="assets/js/liquid.js?v=20261226123658"></script><script src="assets/js/fallen.js?v=20261226123658"></script><script src="assets/js/predict.js?v=20261226123658"></script><script src="assets/js/srv.js?v=20261226123658"></script><script src="assets/js/account.js?v=20261226123658"></script>
 <script src="assets/js/safe.js?v=20261226123658"></script>
 </body>
 </html>
