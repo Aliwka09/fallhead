@@ -20,7 +20,7 @@ function netSendRaw(s){try{if(NET.mode==='lan'){AB()&&AB().lanSend(s,true);retur
   ch.send(s);}}catch(e){}}
 let zBusy=0;
 /* нажатия гостя: через посредника шлём сразу при изменении, иначе не чаще 12 раз в секунду */
-let inKey='',inAt=0;function netInput(o){if(NET.srv&&window.srvInput){srvInput(o);return;}if(window.rlOn&&rlOn()){const k=JSON.stringify(Object.assign({},o,{k:0})),n=performance.now();if(k===inKey&&n-inAt<80)return;inKey=k;inAt=n;}else{const k=JSON.stringify(Object.assign({},o,{k:0})),n=performance.now();if(k===inKey&&n-inAt<30)return;inKey=k;inAt=n;}o.n=NET.outN=(NET.outN||0)+1;o.c=Math.round(window.FH_clk?FH_clk():performance.now());/* время нажатия по часам гостя — хозяин вернёт его в снимке */netSendFast(o);}
+let inKey='',inAt=0;function netInput(o){if(NET.srv&&window.srvInput){srvInput(o);return;}const g=window.FH_pred&&FH_pred.pose?FH_pred.pose():null;if(window.rlOn&&rlOn()){const k=JSON.stringify(Object.assign({},o,{k:0})),n=performance.now();if(k===inKey&&n-inAt<(g?48:80))return;inKey=k;inAt=n;}else{const k=JSON.stringify(Object.assign({},o,{k:0})),n=performance.now();if(k===inKey&&n-inAt<30)return;inKey=k;inAt=n;}if(g)o.g=g;o.n=NET.outN=(NET.outN||0)+1;o.c=Math.round(window.FH_clk?FH_clk():performance.now());/* время нажатия по часам гостя — хозяин вернёт его в снимке */netSendFast(o);}
 function myName(){return (SAVE.name||'ИГРОК').toUpperCase().slice(0,14);}
 
 /* ---- приём из локальной сети (Android) ---- */
@@ -257,6 +257,17 @@ function inPush(m,i){const Q=IQS[i==null?1:i],n=performance.now(),d=n-m.c;if(Q.b
 function netRin(i){const Q=IQS[i==null?1:i],n=performance.now();if(Q.dl===null)return Q===IQ&&NET.rin||{};const w=Q.base+Math.min(130,Q.jit*0.9+4),fd=Math.min(100,n-Q.at);Q.at=n;Q.dl+=Math.max(-fd*0.03,Math.min(fd*0.08,w-Q.dl));
  while(Q.q.length&&Q.q[0].c+Q.dl<=n)Q.rin=Q.q.shift();if(Q!==IQ)return Q.rin||{};NET.rin=Q.rin||NET.rin;return NET.rin||{};}
 window.netRin=netRin;
+/* хозяин принимает положение машины гостя: он сам её ведёт. Подтягиваем за 2–3 сообщения, чтобы и у хозяина она шла ровно */
+let gpD=null;const HS=NET.hs={x:0,y:0,a:0,vx:0,vy:0,va:0,t:0};
+window.FH_hs=()=>hsRun();function hsRun(){const n=performance.now(),dt=Math.min(.1,(n-HS.t)/1000);HS.t=n;if(!(dt>0))return;const w=2/.16,e=Math.exp(-w*dt);for(const [p,v] of [['x','vx'],['y','vy'],['a','va']]){const x=HS[p],u=HS[v],q=u+w*x;HS[p]=(x+q*dt)*e;HS[v]=(u-w*q*dt)*e;}}
+{const _r=render;render=function(){const c=G&&G.net&&G.net.role==='host'&&!NET.srv&&G.cars&&G.cars[1];if(!c||c.dead||G.state!=='play'){HS.x=HS.y=HS.a=HS.vx=HS.vy=HS.va=0;return _r.apply(this,arguments);}
+ hsRun();const x=c.x,y=c.y,a=c.a;c.x+=HS.x;c.y+=HS.y;c.a+=HS.a;try{return _r.apply(this,arguments);}finally{c.x=x;c.y=y;c.a=a;}};}
+window.netPose=function(car){const r=NET.rin,g=r&&r.g;if(!g||g===gpD||!car||car.dead||G.state!=='play'||NET.srv)return;gpD=g;if((g[7]|0)!==(car.ev|0))return;
+ const e=Math.max(0,Math.min(60,performance.now()-IQ.dl-g[0]))/1000,x=g[1]+g[4]*e,y=g[2]+g[5]*e,a=g[3]+g[6]*e,dx=x-car.x,dy=y-car.y,d=Math.hypot(dx,dy);if(!(d<230))return;
+ /* бой считаем по точному месту, а на экране разница тает мягко, вместе со скоростью (HS — поправка картинки) */
+ const da=Math.atan2(Math.sin(a-car.a),Math.cos(a-car.a));hsRun();HS.x-=dx;HS.y-=dy;HS.a-=da;HS.vx-=g[4]-car.vx;HS.vy-=g[5]-car.vy;HS.va-=g[6]-car.w;if(Math.hypot(HS.x,HS.y)>300)HS.x=HS.y=HS.vx=HS.vy=0;
+ car.x=x;car.y=y;car.a+=da;car.vx=g[4];car.vy=g[5];car.w=g[6];NET.gpE=(NET.gpE||0)*.97+d*.03;};
+{const _d=damage;let last=0;damage=function(car,amt){const r=_d.apply(this,arguments);if(amt>.05&&car&&G&&!G.pred&&G.net&&G.net.role==='host'&&car.idx===1&&!car.dead&&!(Math.abs(G.time-(car.evT==null?-9:car.evT))<.12)){car.evT=G.time;car.ev=(car.ev|0)+1;}return r;};}
 
 /* ---- хозяин ---- */
 const SNAP_SKIP=new Set(['on','d','dOC','dOCv','A','arena','kin','kc','bot','loadout','net','names','amb','flakes','tut','xpg','earned']);

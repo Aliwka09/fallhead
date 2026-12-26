@@ -14,7 +14,13 @@ export default{async fetch(req,env){
   const at=u.searchParams.get('at'),L=['weur','eeur','me','apac','apac-ne','apac-se','enam'].includes(at)?at:LOC;
   return env.ROOMS.get(env.ROOMS.idFromName(L+'-'+m[1]),L?{locationHint:L}:{}).fetch(req);}
  if(u.pathname.startsWith('/api/acc/'))return accApi(req,env,u,okOrigin(req.headers.get('Origin'),u.hostname));
- if(u.pathname==='/health')return new Response('ok',{headers:{'access-control-allow-origin':'*','cache-control':'no-store'}});
+ if(u.pathname==='/api/diag'){ // сводки «чёрного ящика»: последние 80 боёв, только цифры
+   const h={'content-type':'application/json; charset=utf-8','cache-control':'no-store'},box=env.ACC.get(env.ACC.idFromName('diag:1'));
+   if(req.method==='GET'){const r=await box.fetch('https://x/dget',{method:'POST',body:'{}'});return new Response(r.body,{headers:h});}
+   if(req.method!=='POST'||!okOrigin(req.headers.get('Origin'),u.hostname))return new Response('{}',{status:403,headers:h});
+   const t=await req.text();if(t.length>1500)return new Response('{}',{status:413,headers:h});let b;try{b=JSON.parse(t);}catch(e){return new Response('{}',{status:400,headers:h});}
+   const r=await box.fetch('https://x/dput',{method:'POST',body:JSON.stringify({b})});return new Response(r.body,{status:r.status,headers:h});}
+  if(u.pathname==='/health')return new Response('ok',{headers:{'access-control-allow-origin':'*','cache-control':'no-store'}});
  return env.ASSETS.fetch(req);}};
 
 const TD=new TextDecoder(),TE=new TextEncoder();

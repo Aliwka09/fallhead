@@ -16,13 +16,22 @@ const nop=()=>{};
 function inside(f){const R=G,mr=Math.random,sv=[hit,ko,damage,burnCar,explode,loseWheel,earn,stat,save,toast,matchEnd,newRound,spawnPickup,giveWeapon,ambStep,mapFx,burst];
  G=W;Math.random=()=>0.5;hit=ko=damage=burnCar=explode=loseWheel=earn=stat=save=toast=matchEnd=newRound=spawnPickup=giveWeapon=ambStep=mapFx=burst=nop;
  try{f();}finally{[hit,ko,damage,burnCar,explode,loseWheel,earn,stat,save,toast,matchEnd,newRound,spawnPickup,giveWeapon,ambStep,mapFx,burst]=sv;Math.random=mr;G=R;}}
+/* СВОЯ МАШИНА — МОЯ (26.12, как мяч в Party Golf). Раньше гость только угадывал свою машину и каждые 30–60 мс получал поправку — это и были рывки «у друга».
+ Теперь телефон гостя ведёт свою машину сам и отправляет хозяину её положение (pose), хозяин его принимает. Поправок нет вообще.
+ Исключение — удар, который решил хозяин (взрыв, попадание): у машины растёт счётчик ev, гость берёт положение хозяина один раз и снова ведёт сам */
+let PH=[],pin=0,evN=null,bad=0,own=false;
+const POSE=['x','y','a','vx','vy','w'],getP=(c,t)=>[t,c.x,c.y,c.a,c.vx,c.vy,c.w],setP=(c,p)=>{for(let i=0;i<6;i++)c[POSE[i]]=p[i+1];};
+function at(t){let i=PH.length-1;while(i>0&&PH[i-1][0]>=t)i--;const b=PH[i],a=PH[i-1]||b;if(!b)return null;if(b[0]<=t||a===b)return b;const q=(t-a[0])/(b[0]-a[0]);return q<=0?a:a.map((v,k)=>k===3?v+normD(b[3]-v)*q:v+(b[k]-v)*q);}
+function pinTick(){const me=W.cars[netMe()];if(!me)return;const L=PH[PH.length-1];
+ if(pin&&L&&simT<=L[0]+.5){if(!me.dead){const p=at(simT);if(p)setP(me,p);}}
+ else{PH.push(getP(me,simT));if(PH.length>260)PH.splice(0,60);}}
 function simTo(t1){let h=0;while(h<H.length-1&&H[h+1].t<=simT+9)h++;
  while(simT<t1-0.5){const ms=Math.min(16.7,t1-simT),dt=ms/1000;while(h<H.length-1&&H[h+1].t<=simT+9)h++;
   {const me=W.cars[netMe()];if(H[h]&&!me.dead)netIn(me,H[h].r);}W.cars.forEach(c=>ctlTail(c,dt));
-  let s=dt*(W.timeScale||1);if(W.hitStop>0){W.hitStop-=dt;s*=0.08;}rem+=s;while(rem>=STEP){step(STEP);rem-=STEP;}simT+=ms;}
+  let s=dt*(W.timeScale||1);if(W.hitStop>0){W.hitStop-=dt;s*=0.08;}rem+=s;while(rem>=STEP){step(STEP);rem-=STEP;}simT+=ms;pinTick();}
  W.parts.length=0;W.texts.length=0;}
 const okCar=c=>c&&isFinite(c.x+c.y+c.a+c.vx+c.vy+c.w);
-window.FH_pred={on:!/[?&]pred=0/.test(location.search),lead:0,err:[0,0],last:[0,0],get cost(){return cost;},get active(){return !!W;},reset(){W=null;df=null;H=[];SP.clear();}};
+window.FH_pred={on:!/[?&]pred=0/.test(location.search),lead:0,err:[0,0],last:[0,0],get cost(){return cost;},get active(){return !!W;},get own(){return own;},pose(){if(!own||!W||G.state!=='play')return null;const L=PH[PH.length-1];return L&&!W.cars[netMe()].dead?[Math.round(L[0]),...L.slice(1).map(v=>Math.round(v*100)/100),evN|0]:null;},reset(){PH=[];own=false;evN=null;bad=0;W=null;df=null;H=[];SP.clear();}};
 const NOW=()=>window.FH_clk?FH_clk():performance.now(); // ровные часы кадров: без дрожи в пару миллисекунд
 /* свои нажатия запоминаем с точным временем */
 window.FH_predInput=function(r){const n=NOW(),k=JSON.stringify(r),L=H[H.length-1];if(!L||L.k!==k)H.push({t:n,r:Object.assign({},r),k});while(H.length>2&&H[1].t<n-2600)H.shift();};
@@ -33,11 +42,13 @@ window.FH_predFrame=function(sn,rdt){const P=FH_pred;cut+=(Math.max(0,P.lead-DEE
  if(slow>=6&&!slowAt)slowAt=now;if(slowAt&&now-slowAt>20000){slow=3;slowAt=0;} // был слишком медленным — через 20 с пробуем снова
  const ok0=P.on&&!slowAt&&G.state==='play'&&!paused&&G.cars.length===2,can=ok0&&(sn?typeof sn.c==='number':!!W);
  let jump=false;
- if(!can){if(W){W=null;jump=true;}niStep();show(rdt,jump);return false;}
+ if(!can){own=false;PH=[];if(W){W=null;jump=true;}niStep();show(rdt,jump);return false;}
  if(sn){const ct=Math.max(now-DEEP-80,Math.min(now,sn.c));P.lead+=((now+cut-Math.min(now+cut,sn.c))-P.lead)*0.1;
   // старый предсказанный мир доводим до «сейчас», чтобы сравнивать положения в один и тот же момент
   if(W){unshow();try{inside(()=>simTo(now));mark(W.cars,W.ball,W.hz,rdt);W.cars.forEach((c,i)=>{pure[i]={x:c.x,y:c.y};});}catch(e){}}
   W=world(G);W.cars.forEach(c=>{c.invM=1/(c.m||1);c.invI=1/(c.I||1000);});simT=ct;ct0=now;rem=0;jump=true;
+  {const me=W.cars[netMe()],p=PH.length>2&&PH[0][0]<=ct?at(ct):null,far=p?Math.hypot(p[1]-me.x,p[2]-me.y):1e9;bad=far>230?bad+1:0;
+   pin=p&&!me.dead&&own&&(me.ev|0)===evN&&bad<4?1:0;if(pin){setP(me,p);}else{PH=[getP(me,ct)];bad=0;evN=me.ev|0;}own=!me.dead;const st=FH_pred.st=FH_pred.st||{n:0,pin:0,far:0,ev:0,noh:0};st.n++;if(pin)st.pin++;else if(!p)st.noh++;else if(far>230)st.far++;else st.ev++;}
   const t0=performance.now();try{inside(()=>{hzBuild();if(W.gm==='ball'&&window.FH_setBars)FH_setBars();simTo(now);});}catch(e){fail(e);niStep();show(rdt,true);return false;}
   const d=performance.now()-t0;cost+=(d-cost)*0.1;if(d>45)slow+=1;else if(slow>0)slow-=0.05;} // совсем слабый телефон — работаем по-старому
  else{unshow();if(now-ct0<1400)try{inside(()=>simTo(now));}catch(e){fail(e);niStep();show(rdt,true);return false;}else simT=now;}

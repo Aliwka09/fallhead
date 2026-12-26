@@ -29,6 +29,8 @@ export class Account{
  async fetch(req){const op=new URL(req.url).pathname.slice(1),b=await req.json();return this.ctx.blockConcurrencyWhile(()=>this.run(op,b));}
  async run(op,b){const out=(o,s=200)=>new Response(JSON.stringify(o),{status:s}),st=this.st,now=Date.now();
   if(op==='lim'){const n=(await st.get('n')||0)+1;if(n===1)await st.setAlarm(now+864e5);if(n>60)return out({},429);await st.put('n',n);return out({});}
+  if(op==='dput'){const L=await st.get('d')||[];if(!b.b||typeof b.b!=='object'||Array.isArray(b.b))return out({},400);if(L.filter(x=>now-x.at<60e3).length>=20)return out({},429);L.push(Object.assign({},b.b,{at:now}));while(L.length>80)L.shift();await st.put('d',L);return out({ok:1});}
+  if(op==='dget')return out(await st.get('d')||[]);
   const okSave=s=>{if(typeof s!=='string'||s.length>MAX)return false;try{const o=JSON.parse(s);return !!o&&typeof o==='object'&&typeof o.coins==='number';}catch(e){return false;}};
   const A=await st.get('a');
   const ses=async()=>{const t=rnd(32);A.tok=[{h:await sha(t),t:now},...(A.tok||[])].slice(0,DEVICES);return t;};
