@@ -14,7 +14,11 @@ function netTimers(){NET.tm.forEach(t=>{clearTimeout(t);clearInterval(t);});NET.
 /* ---- общий канал: отправка ---- */
 function netSend(o){const s=JSON.stringify(o);try{if(NET.mode==='lan'){AB()&&AB().lanSend(s,false);return;}if(NET.ctl&&NET.ctl.readyState==='open')NET.ctl.send(s);}catch(e){}}
 function netSendFast(o){netSendRaw(JSON.stringify(o));}
-function netSendRaw(s){try{if(NET.mode==='lan'){AB()&&AB().lanSend(s,true);return;}const ch=NET.st&&NET.st.readyState==='open'?NET.st:null;if(ch&&ch.bufferedAmount<200000)ch.send(s);}catch(e){}}
+function netSendRaw(s){try{if(NET.mode==='lan'){AB()&&AB().lanSend(s,true);return;}const ch=NET.st&&NET.st.readyState==='open'?NET.st:null;if(ch&&ch.bufferedAmount<200000){
+  /* прямое соединение: большой снимок сжимаем (6–8 КБ → ~1,5 КБ). Раньше он резался на 5–7 пакетов, и потеря любого губила весь снимок, а мобильная сеть забивалась */
+  if(s.length>1000&&NET.pc&&!NET.pc.relay&&window.RL&&RL.canZ&&window.FH_inflate){if(zBusy>1)return;zBusy++;RL.zip(s).then(b=>{if(ch.readyState==='open')ch.send(b);}).catch(()=>{}).finally(()=>zBusy--);return;}
+  ch.send(s);}}catch(e){}}
+let zBusy=0;
 /* нажатия гостя: через посредника шлём сразу при изменении, иначе не чаще 12 раз в секунду */
 let inKey='',inAt=0;function netInput(o){if(NET.srv&&window.srvInput){srvInput(o);return;}if(window.rlOn&&rlOn()){const k=JSON.stringify(Object.assign({},o,{k:0})),n=performance.now();if(k===inKey&&n-inAt<80)return;inKey=k;inAt=n;}o.n=NET.outN=(NET.outN||0)+1;o.c=Math.round(window.FH_clk?FH_clk():performance.now());/* время нажатия по часам гостя — хозяин вернёт его в снимке */netSendFast(o);}
 function myName(){return (SAVE.name||'ИГРОК').toUpperCase().slice(0,14);}
@@ -119,8 +123,8 @@ function waitIce(pc,ms){return new Promise(res=>{if(pc.iceGatheringState==='comp
 function rtcMake(){try{NET.pc&&NET.pc.close();}catch(e){}const pc=NET.pc=new RTCPeerConnection({iceServers:ICE});
  NET.ctl=pc.createDataChannel('ctl',{negotiated:true,id:0,ordered:true});
  NET.st=pc.createDataChannel('st',{negotiated:true,id:1,ordered:false,maxRetransmits:0});
- const onm=e=>{if(NET.pc===pc&&NET.mode==='rtc'){let m;try{m=JSON.parse(e.data);}catch(x){return;}netOnMsg(m);}};
- NET.ctl.onmessage=onm;NET.st.onmessage=onm;
+ const onm=e=>{if(NET.pc===pc&&NET.mode==='rtc'){let m;try{m=JSON.parse(typeof e.data==='string'?e.data:FH_inflate(new Uint8Array(e.data)));}catch(x){return;}netOnMsg(m);}};
+ NET.st.binaryType='arraybuffer';NET.ctl.onmessage=onm;NET.st.onmessage=onm;
  NET.ctl.onopen=()=>{if(NET.pc!==pc)return;if(NET.on&&NET.rc)rtcBack();else if(!NET.on)netUse('rtc');};
  NET.ctl.onclose=()=>{rtcDown(pc);};
  pc.onconnectionstatechange=()=>{if(NET.pc!==pc)return;const s=pc.connectionState;if(s==='failed'||s==='closed')rtcDown(pc);if(s==='failed'&&!NET.on&&NET.role==='guest')joinFail('Интернет-соединение не получилось. Попробуйте один Wi-Fi или точку доступа',1);};
@@ -277,7 +281,7 @@ function netAgain(){
 }
 function netHostSend(){
  if(!NET.on||NET.role!=='host'||NET.rc)return;const now=performance.now();
- const RL=window.rlOn&&rlOn();if(now-NET.lastSend<(RL?44:NET.mode==='lan'?32:20))return; // через посредника — 15 снимков в секунду, плавность дорисовывает гость
+ const RL=window.rlOn&&rlOn();if(now-NET.lastSend<(RL?62:32))return; // через посредника — 15 снимков в секунду, плавность дорисовывает гость
  // гость не успевает (слабый телефон / сеть) — ждём, пока догонит; раз в 250 мс шлём всё равно
  if(NET.ack&&NET.seq-NET.ack>(NET.mode==="rtc"?12:6)&&now-NET.lastSend<250)return;
  // связь просела и прошлые снимки ещё не ушли — новые не копим в очередь, иначе друг видит бой с нарастающим опозданием

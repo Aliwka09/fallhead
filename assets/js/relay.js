@@ -42,7 +42,7 @@ function link(c,out,inp,z){const L={relay:true,connectionState:'connected',c,clo
  L.t=setInterval(()=>{const n=performance.now();for(const w of wait.values())if(n-w.at>450){w.at=n;push(2,w.b);}},150);
  const give=s=>{if(L.shut||NET.pc!==L)return;let m;try{m=JSON.parse(s);}catch(e){return;}netOnMsg(m);};
  L.rx=(topic,b)=>{if(topic!==inp||L.shut)return;const k=b[0],d=b.subarray(1);
-  if(k===0)give(TD.decode(d));else if(k===1)unzip(d).then(give).catch(()=>{});
+  if(k===0)give(TD.decode(d));else if(k===1){let t=null;try{t=FH_inflate(d);}catch(x){}/* сразу, в том же кадре: на нагретом телефоне очередь распаковки не копится */if(t!==null)give(t);else unzip(d).then(give).catch(()=>{});}
   else if(k===3)wait.delete(+TD.decode(d));
   else if(k===2){const s=TD.decode(d),i=s.indexOf('|'),id=+s.slice(0,i);push(3,TE.encode(String(id)));if(id>=rq)got.set(id,s.slice(i+1));while(got.has(rq)){const v=got.get(rq);got.delete(rq);rq++;give(v);}}};
  return L;}

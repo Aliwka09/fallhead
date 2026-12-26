@@ -238,7 +238,7 @@ canvas{image-rendering:pixelated}
 @keyframes cbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 .case{position:relative;width:min(86vw,760px);height:150px;overflow:hidden;border:4px solid #0d0e18;border-radius:14px;background:linear-gradient(#141633,#25285a);box-shadow:inset 0 0 30px #000a;margin:10px auto}
 .case.gold{background:linear-gradient(#3a2a08,#6a4a10)}
-.caseStrip{position:absolute;left:50%;width:max-content;top:10px;display:flex;gap:8px;will-change:transform}.cwait{visibility:hidden}.cwait *{animation:none!important}#cWin{contain:layout size;height:208px;display:flex;align-items:center;justify-content:center}
+#cStrip{position:absolute;inset:0;width:100%;height:100%;display:block}.cwait{visibility:hidden}.cwait *{animation:none!important}#cWin{contain:layout size;height:208px;display:flex;align-items:center;justify-content:center}
 .citem{width:116px;height:126px;flex:none;border-radius:10px;border:4px solid #0d0e18;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:13px;text-shadow:1px 1px 0 #0d0e18;position:relative;overflow:hidden}
 .citem .ic{font-size:44px;line-height:1.1}.citem canvas{width:96px;height:64px}
 .citem::after{content:'';position:absolute;left:0;right:0;bottom:0;height:8px;background:var(--rc)}
@@ -387,13 +387,12 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
 .case.gold{background:linear-gradient(#3a2a08,#6a4a10);box-shadow:inset 0 0 0 3px #ffd23f66,inset 0 0 40px #000a,0 8px 0 #0d0e18}
 .case::before,.case::after{content:'';position:absolute;top:0;bottom:0;width:90px;z-index:3;pointer-events:none}
 .case::before{left:0;background:linear-gradient(90deg,#0d0e18,transparent)}.case::after{right:0;background:linear-gradient(-90deg,#0d0e18,transparent)}
-.caseStrip{top:12px;gap:8px}
 .citem{width:124px;height:142px;border-radius:6px;border:3px solid #0d0e18;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--rc) 45%,#1c1f48) 0,#1c1f48 70%);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--rc) 70%,transparent),inset 0 3px 0 #ffffff22;justify-content:flex-start;padding-top:8px;box-sizing:border-box}
 .citem .cimg{width:86px;height:86px;object-fit:contain;filter:drop-shadow(2px 3px 0 #0d0e18);position:relative;z-index:1}
 .citem .cnm{font-size:12px;line-height:1.05;text-align:center;padding:2px 4px;position:relative;z-index:1;max-height:28px;overflow:hidden}
 .citem .cglow{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--rc) 60%,transparent),transparent 60%);opacity:.55}
 .citem.r_l .cglow{animation:glow 1.4s ease-in-out infinite;opacity:.9}
-.caseStrip .cglow{animation:none!important}.caseStrip .cimg{filter:none}
+
 .citem::after{height:7px}
 .caseMark{width:4px;background:#ffd23f;box-shadow:0 0 14px #ffd23f,0 0 4px #fff;z-index:4}
 .chestBig{position:relative;font-size:0;width:190px;height:190px;margin:6px auto}
@@ -2854,7 +2853,7 @@ function rollItem(gold){const P=casePool(gold);let tot=P.reduce((a,b)=>a+b[0],0)
 function makeReward(it){const o={t:it.t,r:it.r};if(it.n)o.n=it.n[0]+Math.floor(Math.random()*(it.n[1]-it.n[0]+1));
  if(it.t==='skn')o.k=pickR(Object.keys(SKINS).filter(k=>k!=='std'));if(it.t==='acc')o.k=pickR(Object.keys(ACCS).filter(k=>k!=='none'));
  if(it.t==='drv')o.k=pickR(HEAD_IMGS.filter(k=>k!=='h_racer'));if(it.t==='w')o.k=pickR(GKEYS.filter(k=>GADGETS[k].price>=500));return o;}
-function rewLabel(o){return o.t==='c'?'+'+o.n+' 🪙':o.t==='g'?'+'+o.n+' 💎':o.t==='skn'?'Наклейка «'+SKINS[o.k].name+'»':o.t==='acc'?ACCS[o.k].name:o.t==='drv'?'Водитель '+DRIVERS[o.k].name:GADGETS[o.k].icon+' '+GADGETS[o.k].name;}
+function rewLabel(o){return o.t==='c'?'+'+o.n+' 🪙':o.t==='g'?'+'+o.n+' 💎':o.t==='skn'?'Наклейка «'+SKINS[o.k].name.replace(/[«»]/g,'')+'»':o.t==='acc'?ACCS[o.k].name:o.t==='drv'?'Водитель '+DRIVERS[o.k].name:GADGETS[o.k].icon+' '+GADGETS[o.k].name;}
 const WPN_IMG={ram:'ram',drill:'drill',mines:'mine',booster:'booster',magnet:'magnet',flame:'flame',cannon:'cannon',rocketl:'rocketl',laser:'laser',spring:'spring',wings:'wings'};
 function rewImg(o){if(o.t==='c')return 'assets/ui/c'+(o.n>=400?5:o.n>=200?4:o.n>=100?3:o.n>=50?2:1)+'.png';if(o.t==='g')return 'assets/ui/g'+(o.n>=40?5:o.n>=20?4:o.n>=10?3:o.n>=5?2:1)+'.png';
  if(o.t==='skn')return SKINS[o.k].img?'assets/stk/'+o.k+'.png':'assets/stk/s95.png';if(o.t==='acc')return ACCS[o.k].img?'assets/acc/'+o.k+'.png':null;if(o.t==='drv')return 'assets/drivers/'+(o.k==='h_ginger'?'h_khan':o.k)+'.png';
@@ -2877,23 +2876,34 @@ function openCase(gold){SFX.click();const title=gold?'🎁 ЕЖЕДНЕВНЫЙ 
   {const sb=big.previousElementSibling;if(sb)sb.style.visibility='hidden';}big.classList.add('boom');$('cBtns').innerHTML='';tone(300,0.3,'square',0.08,900);
   setTimeout(()=>{if(gone(big)){late();return;}big.remove();const wim=rewImg(win);
    // место под приз и кнопку занято заранее — окно не меняет размер, когда лента остановилась
-   $('cArea').innerHTML='<div class="case'+(gold?' gold':'')+'"><div class="caseMark"></div><div class="caseStrip" id="cStrip">'+items.map(rewHTML).join('')+'</div></div><div id="cWin" class="cwait"><div class="caseWin" style="--rc:'+RAR[win.r][1]+'">'+(wim?'<img class="cwimg" src="'+wim+'">':'')+'<div style="font-size:13px;color:'+RAR[win.r][1]+'">'+RAR[win.r][0].toUpperCase()+'</div><div style="font-size:26px;font-weight:900">'+emo(rewLabel(win))+'</div><div style="font-size:13px;opacity:.85">'+extra+'</div></div></div>';
+   $('cArea').innerHTML='<div class="case'+(gold?' gold':'')+'"><div class="caseMark"></div><canvas id="cStrip"></canvas></div><div id="cWin" class="cwait"><div class="caseWin" style="--rc:'+RAR[win.r][1]+'">'+(wim?'<img class="cwimg" src="'+wim+'">':'')+'<div style="font-size:13px;color:'+RAR[win.r][1]+'">'+RAR[win.r][0].toUpperCase()+'</div><div style="font-size:26px;font-weight:900">'+emo(rewLabel(win))+'</div><div style="font-size:13px;opacity:.85">'+extra+'</div></div></div>';
    $('cBtns').className='cwait';$('cBtns').innerHTML='<button class="pxbtn grn2 cgrab" disabled>✔ ЗАБРАТЬ</button>';
-   document.querySelectorAll('#cStrip canvas').forEach(cv=>drawRewThumb(cv,items[+cv.dataset.i]));
-   // лента: left:50% + сдвиг в % от своей ширины. Не зависит от масштаба окна (zoom), размера экрана и поворота; CSS-transition нет — после остановки двигать её нечему
-   const st=$('cStrip'),cw=$('cWin'),cb=$('cBtns'),btn=cb.firstChild,IW=132,TW=N*IW-8,target=WIN*IW+62+(Math.random()*70-35);
-   const put=x=>{st.style.transform='translateX('+(-x/TW*100).toFixed(4)+'%)';};let lastI=-1,t0=0;put(62);
-   const done=()=>{put(target);if(window.uiSnd)uiSnd('ui_reward',0.5);else buySnd();cw.className='';cb.className='';btn.disabled=false;btn.onclick=()=>{btn.onclick=null;closePop();};
+   /* ЛЕНТА НА ОДНОМ ХОЛСТЕ. Раньше это был слой из 30 карточек шириной ~12 000 точек: iPhone держит такой кусками и на ходу выбрасывает их — окно моргало.
+      Теперь холст размером с окошко, каждый кадр рисуем только 6–7 видимых карточек. Моргать нечему */
+   const st=$('cStrip'),cw=$('cWin'),cb=$('cBtns'),btn=cb.firstChild,IW=132,target=WIN*IW+62+(Math.random()*70-35),R=Math.min(3,Math.max(2,devicePixelRatio||1)),VW=st.parentNode.clientWidth,VH=st.parentNode.clientHeight;
+   st.width=Math.round(VW*R);st.height=Math.round(VH*R);const X=st.getContext('2d'),im={},card={};
+   const pic=o=>{const u=rewImg(o);if(u&&!im[u]){im[u]=new Image();im[u].src=u;}return u?im[u]:null;};items.forEach(pic);
+   const mk=(i)=>{const o=items[i],g=pic(o),lab=o.t==='c'||o.t==='g'?'+'+o.n:rewLabel(o).replace(/^Водитель /,'').replace(/^Наклейка /,''),k=o.t+(o.k||'')+lab;if(card[k])return card[k];if(g&&!(g.complete&&g.naturalWidth)&&!g.bad)return null;
+    const c=document.createElement('canvas');c.width=124*R;c.height=142*R;const x=c.getContext('2d'),q=RAR[o.r][1];x.scale(R,R);x.beginPath();x.roundRect?x.roundRect(1.5,1.5,121,139,6):x.rect(1.5,1.5,121,139);x.fillStyle='#1c1f48';x.fill();
+    const gr=x.createRadialGradient(62,60,4,62,60,86);gr.addColorStop(0,q+'cc');gr.addColorStop(.55,q+'44');gr.addColorStop(1,q+'00');x.fillStyle=gr;x.fill();x.lineWidth=2;x.strokeStyle=q;x.globalAlpha=.75;x.strokeRect(4,4,116,134);x.globalAlpha=1;x.lineWidth=3;x.strokeStyle='#0d0e18';x.stroke();
+    if(g&&g.naturalWidth){const z=Math.min(86/g.naturalWidth,86/g.naturalHeight),w=g.naturalWidth*z,h=g.naturalHeight*z;x.drawImage(g,62-w/2,54-h/2,w,h);}
+    else if(o.t==='acc'||o.t==='drv'){const t=document.createElement('canvas');t.width=96;t.height=64;drawRewThumb(t,o);x.drawImage(t,8,18,108,72);}
+    else{x.font='46px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(o.t==='c'?'🪙':o.t==='g'?'💎':o.t==='w'?GADGETS[o.k].icon:'🏷️',62,54);}
+    x.textAlign='center';x.textBaseline='middle';const big=o.t==='c'||o.t==='g';x.font='900 '+(big?20:13)+'px FHInter,system-ui,sans-serif';const L=[''];for(const w of lab.split(' ')){const y=(L[L.length-1]+' '+w).trim();if(L[L.length-1]&&x.measureText(y).width>110&&L.length<2)L.push(w);else L[L.length-1]=y;}
+    x.lineJoin='round';x.lineWidth=4;x.strokeStyle='#0d0e18';x.fillStyle='#fff';L.forEach((l,n)=>{const y=118+(n-(L.length-1)/2)*15;x.strokeText(l,62,y,112);x.fillText(l,62,y,112);});return card[k]=c;};
+   const put=(p,win)=>{X.setTransform(R,0,0,R,0,0);X.clearRect(0,0,VW,VH);const y=(VH-142)/2,a=Math.max(0,Math.floor((p-VW/2)/IW)),b=Math.min(N-1,Math.floor((p+VW/2)/IW));
+    for(let i=a;i<=b;i++){const c=mk(i),x=i*IW-p+VW/2;if(c)X.drawImage(c,x,y,124,142);if(win&&i===WIN){X.lineWidth=5;X.strokeStyle='#ffd23f';X.strokeRect(x+1,y+1,122,140);}}window.FH_caseX=p;};
+   let lastI=-1,t0=0;const free=()=>{window.FH_spin=0;for(const k in card)card[k].width=0;};put(62);
+   const done=()=>{put(target,1);free();if(window.uiSnd)uiSnd('ui_reward',0.5);else buySnd();cw.className='';cb.className='';btn.disabled=false;btn.onclick=()=>{btn.onclick=null;closePop();};
     for(let i=0;i<40;i++){const d=document.createElement('div');d.style.cssText='position:fixed;left:50%;top:55%;width:10px;height:10px;z-index:30;pointer-events:none;background:'+pickR(['#ffd23f','#ff4b4b','#3d8bff','#7cf29a','#a855ff'])+';transition:transform 1.1s cubic-bezier(.2,.8,.3,1),opacity 1.1s';document.body.appendChild(d);
      requestAnimationFrame(()=>{d.style.transform='translate('+rnd(-380,380)+'px,'+rnd(-320,180)+'px) rotate('+rnd(0,720)+'deg)';d.style.opacity='0';});setTimeout(()=>d.remove(),1200);}};
-   /* прокрутку ведёт сама система (отдельно от игры), меню позади на это время замирает — поэтому лента идёт ровно и с иконки на экране «Домой» */
-   const pc=x=>'translate3d('+(-x/TW*100).toFixed(4)+'%,0,0)';let an=null;window.FH_spin=1;const free=()=>{window.FH_spin=0;};
-   const step=now=>{if(gone(st)){free();late();return;}if(!t0)t0=now;const k=Math.min(1,(now-t0)/5200);if(k>=1&&(!an||an.playState==='finished'||now-t0>6500)){free();if(an)try{an.cancel();}catch(e){}done();return;}
-    let e=1-Math.pow(1-k,4);if(an)try{const q=an.effect.getComputedTiming().progress;if(q!=null)e=q;}catch(x){}const x=62+(target-62)*e;if(!an)put(x);const i=Math.floor(x/IW);if(i!==lastI){lastI=i;if(!(window.uiSnd&&uiSnd('ui_tick',0.3)))tone(900+Math.random()*200,0.03,'square',0.04);}requestAnimationFrame(step);};
-   // сначала все картинки ленты полностью готовы, потом крутим: подгрузка на ходу и была «зависанием»
-   const go=()=>{if(go.on)return;go.on=1;if(gone(st)){free();late();return;}
-    try{an=st.animate([{transform:pc(62)},{transform:pc(target)}],{duration:5200,easing:'cubic-bezier(.1,.58,.2,1)',fill:'forwards'});}catch(e){}requestAnimationFrame(step);};
-   setTimeout(go,900);Promise.all([...st.querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>0):0)).then(()=>requestAnimationFrame(()=>requestAnimationFrame(go)));},450);};}
+   /* меню позади на время прокрутки замирает — телефон занят только лентой */
+   window.FH_spin=1;
+   const step=now=>{if(gone(st)){free();late();return;}if(!t0)t0=now;const k=Math.min(1,(now-t0)/5200);if(k>=1){done();return;}
+    const x=62+(target-62)*(1-Math.pow(1-k,4));put(x);const i=Math.floor(x/IW);if(i!==lastI){lastI=i;if(!(window.uiSnd&&uiSnd('ui_tick',0.3)))tone(900+Math.random()*200,0.03,'square',0.04);}requestAnimationFrame(step);};
+   // сначала все картинки и карточки полностью готовы, потом крутим: подгрузка на ходу и была «зависанием»
+   const go=()=>{if(go.on)return;go.on=1;if(gone(st)){free();late();return;}for(const u in im)if(!im[u].naturalWidth)im[u].bad=1;for(let i=0;i<N;i++)mk(i);put(62);requestAnimationFrame(step);};
+   setTimeout(go,900);Promise.all(Object.values(im).map(i=>i.decode?i.decode().catch(()=>0):0)).then(()=>requestAnimationFrame(go));},450);};}
 
 $('openDaily').onclick=()=>openCase(true);
 const _oldDaily=()=>openGift('🎁 ЕЖЕДНЕВНЫЙ БОНУС','🎁',SAVE.bonusLast!==today(),()=>{SAVE.bonusLast=today();const c=40+Math.floor(Math.random()*41);SAVE.coins+=c;let r='+'+c+' 🪙';if(Math.random()<0.35){const g=5+Math.floor(Math.random()*6);SAVE.gems+=g;r+='  +'+g+' 💎';}return r;},'Приходи завтра!');
