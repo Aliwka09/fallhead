@@ -1032,7 +1032,7 @@ const GADGETS={
  hammer:{name:'Молот',icon:'🔨',price:900,desc:'Кнопка: удар молотом сверху',act:true},
  flame:{name:'Огнемёт',icon:'🔥',price:950,desc:'Сдувает врага пламенем'},
  cannon:{name:'Пушка',icon:'💥',price:1100,desc:'Кнопка: выстрел ядром',act:true},
- rocketl:{name:'Ракетница',icon:'🚀',price:1400,desc:'Кнопка: ракета с наведением',act:true},
+ rocketl:{name:'Ракетница',icon:'🚀',price:1400,desc:'Кнопка: залп из 3 ракет, сами находят врага',act:true},
  laser:{name:'Лазер',icon:'🔴',price:1800,desc:'Кнопка: луч точно в цель',act:true}
 };
 const GKEYS=Object.keys(GADGETS);
@@ -1043,7 +1043,7 @@ const PERKS={
  scoop:{name:'Ковш',icon:'🚜',cd:5,desc:'Подцепляет врага ковшом и швыряет назад'},
  minigun:{name:'Пулемёт',icon:'🔫',cd:8,desc:'2,5 сек строчит очередью — сбивает и бьёт по голове'},
  bomb:{name:'Бомба',icon:'💣',cd:6,desc:'Бросает бомбу дугой — взрыв подбрасывает соперника'},
- rocket:{name:'Ракета',icon:'🚀',cd:7,desc:'Самонаводящаяся ракета в голову'},
+ rocket:{name:'Ракета',icon:'🚀',cd:7,desc:'Две ракеты сами гонятся за соперником'},
  jump:{name:'Мега-прыжок',icon:'⏫',cd:5,desc:'Мощный прыжок вверх'},
  dash:{name:'Рывок',icon:'💨',cd:5,desc:'Резкий рывок вперёд'},
  shield:{name:'Щит',icon:'🛡️',cd:10,desc:'2,5 сек голова неуязвима'},
@@ -1070,7 +1070,7 @@ function usePerk(car){const P=car.perk;if(!P||P==='spin'/* «Акробат» р
  if(P==='antigrav'){car.pT=3.2;car.pKind='antigrav';burst(bx,by,22,'#7fe3ff',300,6,0.6,-100);tone(300,0.6,'sine',0.08,900);}
  else if(P==='minigun'){car.pT=2.5;car.pKind='minigun';car.mgT=0;}
  else if(P==='bomb'){const [px,py]=defToWorld(car,0,-60);G.proj.push({kind:'bomb',x:px,y:py,vx:fx*620+car.vx*0.5+ux*200,vy:fy*620+car.vy*0.5-420,r:13,owner:car.idx,life:1.6});SFX.shoot();}
- else if(P==='rocket'){const [px,py]=defToWorld(car,0,-50);G.proj.push({kind:'rocket',x:px,y:py,vx:fx*430+car.vx*.25,vy:fy*430-180,r:9,owner:car.idx,life:2.8,t:0,n:G.rkN=((G.rkN||0)+1)%1000});SFX.rocket();}
+ else if(P==='rocket'){car.rq=2;car.rqT=0;car.rqB=1;rocketStep(car,0);}
  else if(P==='jump'){car.vx+=ux*950;car.vy+=uy*950;burst(bx,by,18,'#ffe28a',320,6,0.5);SFX.boing();SFX.whoosh();}
  else if(P==='dash'){const k=P==='dash'&&car.type==='o_rocket'?1500:1100;car.vx+=fx*k;car.vy+=fy*k-120;car.boostT=Math.max(car.boostT,0.35);noise(0.3,0.25,1600);}
  else if(P==='shield'){car.inv=2.6;car.pShield=2.6;tone(600,0.4,'triangle',0.08,1200);}
@@ -1192,8 +1192,33 @@ function fireLaser(car){
  if(bc){if(bc.t==='head')hit(foe);burnCar(foe,0.3);damage(foe,0.12,ex,ey,'cut');foe.vx+=dx*420*foe.invM;foe.vy+=dy*420*foe.invM-160;burst(ex,ey,16,'#ff4b4b',380,6,0.4);G.shake=Math.max(G.shake,9);}
  SFX.laser();
 }
-function fireRocket(car){const [hx,hy]=car.d.head;const wp=car.wp?car.wp.deck:[hx-36,hy];const [px,py]=window.FHW&&car.d.sprite?FHW.muz(car,'rocketl'):defToWorld(car,wp[0]+10,wp[1]-24);const dx=Math.cos(car.a)*car.f,dy=Math.sin(car.a)*car.f;
- G.proj.push({kind:'rocket',x:px,y:py,vx:dx*430+car.vx*.25,vy:dy*430-150+car.vy*.15,r:9,owner:car.idx,life:2.8,t:0,n:G.rkN=((G.rkN||0)+1)%1000});SFX.rocket();}
+/* Ракетница: залп маленьких ракет по очереди. Каждая сама находит соперника и гонится за ним весь полёт, где бы он ни был.
+   Куда именно метит ракета (голова / корпус / впритирку), решает её номер p.n — без случайностей, чтобы у обоих телефонов вышло одинаково */
+const RK={gap:.12,n:3};
+function fireRocket(car,n){car.rq=n||RK.n;car.rqT=0;car.rqB=0;rocketStep(car,0);}
+function rocketStep(car,dt){if(!(car.rq>0))return;if(car.dead||car.out>0){car.rq=0;return;}car.rqT-=dt;if(car.rqT>0)return;car.rqT+=RK.gap;car.rq--;
+ const wp=car.wp?car.wp.deck:[car.d.head[0]-36,car.d.head[1]],n=G.rkN=((G.rkN||0)+1)%1000,big=car.rqB;let [px,py]=big?defToWorld(car,0,-50):window.FHW&&car.d.sprite&&car.gadget==='rocketl'?FHW.muz(car,'rocketl'):defToWorld(car,wp[0]+10,wp[1]-24);
+ for(const s of segsNear(px-20,px+20)){const [qx,qy]=closest(px,py,s);if(Math.hypot(px-qx,py-qy)<14||(px-qx)*s.nx+(py-qy)*s.ny<0&&Math.hypot(px-qx,py-qy)<60){px=car.x;py=car.y;break;}} // машина лежит на ракетнице — вылетает из-под неё, а не в землю
+ const dx=Math.cos(car.a)*car.f,dy=Math.sin(car.a)*car.f,up=[190,330,90][n%3];
+ G.proj.push({kind:'rocket',b:big?1:0,x:px,y:py,vx:dx*380+car.vx*.3,vy:dy*380-up+car.vy*.3,r:big?8:6,owner:car.idx,life:4.2,t:0,n});
+ burst(px,py,4,'#ffd9a0',160,4,.25);SFX.rocket();}
+function rocketAim(p,tgt){const f=x=>{x=Math.sin(x*12.9898+4.1)*43758.5453;return x-Math.floor(x);},h=f(p.n),k=f(p.n+500),cs=Math.cos(tgt.a),sn=Math.sin(tgt.a);
+ let c=null;if(p.q==null)p.q=h<RKH*(Math.hypot(tgt.vx,tgt.vy)>200?.42:1)?0:h<.82?1:2; // по стоящему целит в голову чаще, по едущему — реже
+ if(p.q===0)c=tgt.circles.find(q=>q.t==='head');
+ else if(p.q===1){const H=tgt.circles.find(q=>q.t==='head'),B=tgt.circles.filter(q=>(q.t==='body'||q.t==='wheel')&&(!H||Math.hypot(q.lx-H.lx,q.ly-H.ly)>H.r+q.r+8)),D=q=>(q.lx*cs-q.ly*sn)*(p.x-tgt.x)+(q.lx*sn+q.ly*cs)*(p.y-tgt.y);B.sort((a,b)=>D(b)-D(a));c=B.length?B[Math.floor(k*Math.min(3,B.length))]:H;} // в корпус — в ближний борт, чтобы не задеть голову по дороге
+ if(c&&c.t==='head'&&p.y>tgt.y+25){const u=c.lx*sn+c.ly*cs,X=p.x<tgt.x?-1:1;if(u<0)return [tgt.x+X*115,tgt.y+u-45,0];} // соперник выше — заходит сбоку и сверху на голову
+ if(c){const e=c.t==='head'?.2:0;return [tgt.x+c.lx*cs-c.ly*sn-clamp(tgt.vx,-600,600)*e,tgt.y+c.lx*sn+c.ly*cs-clamp(tgt.vy,-600,600)*e,0];} // по голове едущего попасть труднее
+ return [tgt.x+(k-.5)*150,tgt.y-95-k*35,1];} // впритирку: пролетит над самой машиной
+const RKH=.19;
+/* на пути полка или балка — ракета облетает её с ближнего края: возвращает точку, через которую лететь */
+function cutsBox(ax,ay,bx,by,x0,y0,x1,y1){let a=0,b=1;const dx=bx-ax,dy=by-ay;for(const [o,d,l,h] of [[ax,dx,x0,x1],[ay,dy,y0,y1]]){if(Math.abs(d)<1e-6){if(o<l||o>h)return false;continue;}let u=(l-o)/d,v=(h-o)/d;if(u>v)[u,v]=[v,u];a=Math.max(a,u);b=Math.min(b,v);if(a>b)return false;}return true;}
+function rocketWay(p,tx,ty){let best=null;for(const S of G.arena.solids||[]){if(!S.length)continue;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of S){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);}
+  if(!cutsBox(p.x,p.y,tx,ty,x0-12,y0-12,x1+12,y1+12))continue;
+  for(const [cx,cy] of [[x0-48,y0-48],[x1+48,y0-48],[x0-48,y1+48],[x1+48,y1+48]]){if(cx<90||cx>(G.A.w||1600)-90||cy>770||cutsBox(p.x,p.y,cx,cy,x0-12,y0-12,x1+12,y1+12))continue;const D=Math.hypot(p.x-cx,p.y-cy);if(D<30)continue;const L=D+Math.hypot(tx-cx,ty-cy)+(cutsBox(cx,cy,tx,ty,x0,y0,x1,y1)?120:0);if(!best||L<best[2])best=[cx,cy,L];}
+  if(best)break;}return best;}
+/* взрыв маленькой ракеты: толкает и мнёт, но не раскидывает всё вокруг */
+function rocketBoom(p){const tgt=G.cars[1-p.owner],P=p.b?430:300;if(!tgt.dead){const d=Math.hypot(tgt.x-p.x,tgt.y-p.y)||1;if(d<150){const k=(1-d/200)*P;damage(tgt,k/1900,p.x,p.y,'dent');burnCar(tgt,(1-d/150)*.06);tgt.vx+=(tgt.x-p.x)/d*k;tgt.vy+=(tgt.y-p.y)/d*k-k*.5;tgt.w+=((p.n%2)*2-1)*2.4*(k/300);}}
+ burst(p.x,p.y,9,'#ffb347',330,5,.4);burst(p.x,p.y,5,'#fff3b0',220,4,.3);G.shake=Math.max(G.shake,p.b?9:6);SFX.boom();}
 function explode(x,y,owner,power){const tgt=G.cars[1-owner];if(!tgt.dead){const d=Math.hypot(tgt.x-x,tgt.y-y)||1;if(d<190){const k=(1-d/190)*power;damage(tgt,(1-d/190)*power/1800,x,y,'dent');burnCar(tgt,(1-d/190)*0.15);tgt.vx+=(tgt.x-x)/d*k;tgt.vy+=(tgt.y-y)/d*k-k*0.6;tgt.w+=rnd(-4,4)*(k/500);}}
  burst(x,y,22,'#ffb347',480,8,0.55);burst(x,y,10,'#fff3b0',300,6,0.4);G.shake=Math.max(G.shake,12);SFX.boom();}
 function dropMine(car){SFX.click2();const rear=Math.min(...car.d.body.map(b=>b[0]-b[2]));const [x,y]=defToWorld(car,rear-12,window.FHW&&car.d.sprite&&car.gadget==='mines'?FHW.muzDef(car,'mines')[1]:-4);G.mines.push({x,y,vy:-100,owner:car.idx,arm:0.8,life:14,landed:false});}
@@ -1731,7 +1756,7 @@ function step(dt){
    if(car.wT<=0)dropWeapon(car);
   }
   if(car.inv>0)car.inv-=dt;
-  if(car.cd>0)car.cd-=dt;if(car.hopCd>0)car.hopCd-=dt;
+  rocketStep(car,dt);if(car.cd>0)car.cd-=dt;if(car.hopCd>0)car.hopCd-=dt;
   if(active&&!car.dead){
    const pitch=-normA(car.a)*car.f; // >0 — нос поднят
    // лежим на крыше/боку — нажми любую стрелку: машина мягко перевалится и встанет на колёса. Только по нажатию, сама не прыгает
@@ -1787,24 +1812,27 @@ function step(dt){
  for(let i=G.proj.length-1;i>=0;i--){
   const p=G.proj[i];let gone=false;const tgt=G.cars[1-p.owner];
   if(p.kind==='rocket'){
-   /* самонаведение с характером: ракета видит, где враг БЫЛ треть секунды назад, и поворачивает не мгновенно, а вблизи уже летит прямо.
-      Стоит на месте — прилетит в голову. Едет, прыгает, уворачивается — чаще мимо */
-   p.t=(p.t||0)+dt;const sp=Math.hypot(p.vx,p.vy)||1;let ang=Math.atan2(p.vy,p.vx);
-   if(!tgt.dead&&p.t>.14&&!p.fr){if(!(p.lk>0)){const hc=tgt.circles.find(q=>q.t==='head')||{lx:0,ly:0},cs=Math.cos(tgt.a),sn=Math.sin(tgt.a),v=Math.min(900,Math.hypot(tgt.vx,tgt.vy)),h=Math.sin((p.n||0)*12.9898+Math.floor(p.t*3)*4.1)*43758.5453,e=(h-Math.floor(h)-.5)*v*.55;
-      p.lk=.46;p.tx=tgt.x+hc.lx*cs-hc.ly*sn+e;p.ty=tgt.y+hc.lx*sn+hc.ly*cs-e*.4;}
-     p.lk-=dt;const da=normA(Math.atan2(p.ty-p.y,p.tx-p.x)-ang);ang+=clamp(da,-2.9*dt,2.9*dt);if(Math.hypot(p.tx-p.x,p.ty-p.y)<170&&Math.abs(da)<.35||p.t>2)p.fr=1;}
-   const ns=Math.min(720,sp+620*dt);p.vx=Math.cos(ang)*ns;p.vy=Math.sin(ang)*ns;
+   /* самонаведение: цель не теряем никогда. Поворот с каждой долей секунды круче, на развороте ракета притормаживает — выходит красивая дуга, а не круги вокруг машины */
+   p.t=(p.t||0)+dt;const sp=Math.hypot(p.vx,p.vy)||1;let ang=Math.atan2(p.vy,p.vx),slow=1;
+   if(!tgt.dead&&!(tgt.out>0)&&!p.fr&&p.t>.1){const [tx,ty,by]=rocketAim(p,tgt),L=Math.hypot(tx-p.x,ty-p.y),q=Math.min(.35,L/900);
+     const W=L>90?rocketWay(p,tx,ty):null;let da=normA((W?Math.atan2(W[1]-p.y,W[0]-p.x):Math.atan2(ty+tgt.vy*q*.6-p.y,tx+tgt.vx*q*.6-p.x))-ang);
+     if(Math.abs(da)>1.4){if(!p.sd)p.sd=Math.sin(ang+1.57)<Math.sin(ang-1.57)?1:-1;if(da*p.sd<0)da+=6.2832*p.sd;}else p.sd=0; // разворот назад — через верх и в одну сторону, не мечется
+     slow=.62+.38*Math.max(0,Math.cos(da));
+     if(L>150){const ax=p.x+Math.cos(ang)*70,ay=p.y+Math.sin(ang)*70;let m=46,N=null;for(const s2 of segsNear(ax-50,ax+50)){const [qx,qy]=closest(ax,ay,s2),d=(ax-qx)*s2.nx+(ay-qy)*s2.ny,r=Math.hypot(ax-qx,ay-qy);if(r<60&&d<m){m=d;N=s2;}} // впереди земля или стена — огибает
+      if(N){const u=normA(Math.atan2(N.ny,N.nx)-ang);da=Math.abs(u)>.5?Math.sign(u)*Math.max(.5,Math.abs(da)):da;}}
+     const near=W&&Math.hypot(W[0]-p.x,W[1]-p.y)<230,w=(near?9:Math.min(8.5,3.2+p.t*4))*dt;if(near)slow=Math.min(slow,.72);ang+=clamp(da,-w,w);if(by&&L<46)p.fr=1;}
+   const want=(p.b?600:660)*slow,ns=sp<want?Math.min(want,sp+900*dt):Math.max(want,sp-1300*dt);p.vx=Math.cos(ang)*ns;p.vy=Math.sin(ang)*ns;
   }else if(p.kind==='bullet')p.vy+=120*dt;else p.vy+=(p.kind==='bomb'?1100:450)*dt;
-  p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.life<=0){gone=true;if(p.kind==='rocket'||p.kind==='bomb')explode(p.x,p.y,p.owner,p.kind==='bomb'?560:420);}
+  p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.life<=0){gone=true;if(p.kind==='rocket')rocketBoom(p);else if(p.kind==='bomb')explode(p.x,p.y,p.owner,560);}
   if(!gone)for(const s2 of G.arena.segs){const [qx,qy]=closest(p.x,p.y,s2);const dx=p.x-qx,dy=p.y-qy,d=Math.hypot(dx,dy);if(d<p.r){
-   if(p.kind==='rocket'){explode(p.x,p.y,p.owner,520);gone=true;break;}
+   if(p.kind==='rocket'){rocketBoom(p);gone=true;break;}
    if(p.kind==='bullet'){burst(p.x,p.y,3,'#ffe28a',200,3,0.2);gone=true;break;}
    const nx=d>1e-4?dx/d:s2.nx,ny=d>1e-4?dy/d:s2.ny;const vn=p.vx*nx+p.vy*ny;if(vn<0){p.vx-=1.5*vn*nx;p.vy-=1.5*vn*ny;p.life-=0.5;}p.x=qx+nx*p.r;p.y=qy+ny*p.r;}}
   if(!gone&&!tgt.dead){const cs=Math.cos(tgt.a),sn=Math.sin(tgt.a);
    for(const c of tgt.circles){const wx=tgt.x+c.lx*cs-c.ly*sn,wy=tgt.y+c.lx*sn+c.ly*cs;
     if(Math.hypot(p.x-wx,p.y-wy)<c.r+p.r){
      if(c.t==='head')hit(tgt);if(G.gm==='ball'&&window.FH_ballHit)FH_ballHit(tgt,p.kind==='bullet'?1:3,p.x,p.y);
-     if(p.kind==='rocket'||p.kind==='bomb')explode(p.x,p.y,p.owner,650);
+     if(p.kind==='rocket')rocketBoom(p);else if(p.kind==='bomb')explode(p.x,p.y,p.owner,650);
      else if(p.kind==='bullet'){const rx=p.x-tgt.x,ry=p.y-tgt.y,Jx=p.vx*0.05,Jy=p.vy*0.05;tgt.vx+=Jx*tgt.invM;tgt.vy+=Jy*tgt.invM;tgt.w+=tgt.invI*(rx*Jy-ry*Jx)*0.6;if(p.dm)damage(tgt,p.dm,p.x,p.y,'dent');else if(Math.random()<0.25)damage(tgt,0.03,p.x,p.y,'dent');burst(p.x,p.y,4,'#ffe28a',260,3,0.25);}
      else{damage(tgt,0.2,p.x,p.y,'dent');const Jx=p.vx*0.2,Jy=p.vy*0.2,rx=p.x-tgt.x,ry=p.y-tgt.y;tgt.vx+=Jx*tgt.invM;tgt.vy+=Jy*tgt.invM;tgt.w+=tgt.invI*(rx*Jy-ry*Jx);
       burst(p.x,p.y,14,'#ffb347',380,7,0.45);G.shake=Math.max(G.shake,8);SFX.boom();}

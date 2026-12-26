@@ -54,7 +54,7 @@ function outStep(dt){for(const car of G.cars){if(car.bhT>0&&(car.bhT-=dt)<=0)car
   const d=makeCar(G.carTypes[car.idx],car.idx?-1:1,X,GYF-330,car.idx);equipCar(d,G.loadout[car.idx].g,G.loadout[car.idx].up);d.gadget=null;d.perk=null;d.pcd=1e9;d.turret=false;d.mirror=false;d.armor=0;d.bot=car.bot;d.inv=1.6;d.out=0;d.actPrev=true;G.cars[car.idx]=d;
   burst(X,GYF-330,24,'#bfefff',420,7,.7);SFX.power&&SFX.power('wall');}}
 function fireWeapons(car,dt){if(car.weapon==='mgun'){car.mgF=(car.mgF||0)-dt;if(car.mgF<=0){car.mgF=0.085;const [px,py]=defToWorld(car,car.d.head[0]+40,car.d.head[1]-6),dx=Math.cos(car.a)*car.f,dy=Math.sin(car.a)*car.f;G.proj.push({kind:'bullet',x:px,y:py,vx:dx*1450+car.vx*0.3+rnd(-30,30),vy:dy*1450+car.vy*0.3+rnd(-50,50)-40,r:6,owner:car.idx,life:0.9});if(Math.random()<0.5)SFX.mg?SFX.mg():tone(180,0.03,'square',0.03);}}
- if(car.weapon==='rlaunch'){car.rlF=(car.rlF||0)-dt;if(car.rlF<=0){car.rlF=1.1;fireRocket(car);}}}
+ if(car.weapon==='rlaunch'){car.rlF=(car.rlF||0)-dt;if(car.rlF<=0){car.rlF=1.1;fireRocket(car,1);}}}
 
 /* ---------- ворота: увеличение и стена ---------- */
 function bars(){return G.arena.segs.filter(s=>s.bar!=null);}
