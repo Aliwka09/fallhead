@@ -8,7 +8,7 @@ export function makeEnv(clock){const no=()=>0,ls={getItem:()=>null,setItem:no,re
 
 export function makeGame(ENV){
  const {window,document,navigator,location,localStorage,sessionStorage,performance,Image,Audio,setTimeout,setInterval,clearTimeout,clearInterval,requestAnimationFrame,cancelAnimationFrame,addEventListener,removeEventListener,HTMLCanvasElement,HTMLImageElement,alert,innerWidth,innerHeight,devicePixelRatio,getComputedStyle,matchMedia,screen,visualViewport,history}=ENV;
- var FH_MOVED,FH_tch,FH_clk,__tvc,FH_caseX,FH_spin,_quiet,__wipe,FH_snd,FH_loop,FH_mus,__appHidden,__appPause,__appResume,FH_sndFix,FH_sndMade,W2head,W2equip,W2ctl,W2thaw,W2use,W2EXT,W2step,FH_boom,W2bot,W2car,W2world,MODEhit,jumpInput,MODEstep,FH_warmBall,MODEdraw,MODEhud,MODEhudTop,openModes,FH_IC,FH_myPowers,FH_ballHit,FH_setBars,FH_goalSize,FH_usePower,FH_pwInput,FH_GI,FH_crowd,carBoom,openPowers,FH_carCanvas,netPre,FH_preCode,__androidBack,FH_NY,FH_pxText,FH_nyPack,FH_NYCARS,FH_solves,FHW,FH_wave,FH_camL,FH_camMax,MECH,FALLEN,rlOn;
+ var FH_MOVED,FH_tch,FH_clk,__tvc,FH_caseX,FH_spin,_quiet,__wipe,FH_snd,FH_loop,FH_mus,__appHidden,__appPause,__appResume,FH_sndFix,FH_sndMade,W2head,W2equip,W2ctl,W2thaw,W2use,W2EXT,W2step,FH_boom,W2bot,W2car,W2world,MODEhit,jumpInput,MODEstep,FH_warmBall,MODEdraw,MODEhud,MODEhudTop,openModes,FH_IC,FH_myPowers,FH_ballHit,FH_setBars,FH_goalSize,FH_usePower,FH_pwInput,FH_GI,FH_crowd,carBoom,openPowers,FH_carCanvas,netPre,FH_preCode,FH_hs,netPose,__androidBack,FH_NY,FH_pxText,FH_nyPack,FH_NYCARS,FH_solves,FHW,FH_diag,FH_wave,FH_camL,FH_camMax,MECH,FALLEN,rlOn;
 
 'use strict';
 /* =========================================================
@@ -1180,7 +1180,12 @@ function fire(car){
 }
 
 /* упёрлась и буксует (кнопка нажата, а машина стоит): плавно добавляем сцепление, бампер скользит вверх; через 2 с — маленький подскок. Соперника так не продавить */
-function stallStep(car,inp,dt){if(car.ctc>0)car.ctc-=dt;
+/* зацепилась за соперника, встала на бок или на нос, колёса не достают до земли: тяги нет, а игрок жмёт. Через четверть секунды кузов сам начинает сползать туда, куда жмут */
+function unhook(car,inp,dt){const foe=G.cars[1-car.idx],na=normA(car.a),away=!foe||Math.sign(foe.x-car.x)!==inp,v=Math.hypot(car.vx,car.vy);
+ const on=inp&&G.state==='play'&&!car.sink&&!(car.frozenT>0)&&!(car.upT>0)&&(car.touch>0||car.ctc>0)&&((car.ctc>0&&away&&car.grounded<3)||(Math.abs(na)>1.05&&car.grounded<2))&&v<170;
+ car.uhT=clamp((car.uhT||0)+(on?dt:-dt*2.5),0,.7);if(!(car.uhT>.22)||!inp)return;const k=Math.min(1,(car.uhT-.22)/.2);
+ if(car.vx*inp<230)car.vx+=inp*1900*k*dt;if(car.vy>-90)car.vy-=(G.A.g*.55+350)*k*dt;const w=clamp(-na*2.6,-2.8,2.8);car.w+=(w-car.w)*Math.min(1,dt*5)*k;}
+function stallStep(car,inp,dt){unhook(car,inp,dt);if(car.ctc>0)car.ctc-=dt;
  const on=inp&&G.state==='play'&&G.gm!=='ball'&&!car.sink&&!(car.frozenT>0)&&!(car.ctc>0);
  if(!on||inp!==car.stI||car.stX===undefined||Math.hypot(car.x-car.stX,car.y-car.stY)>25){car.stX=car.x;car.stY=car.y;car.stT=0;car.stI=inp;}
  else if(car.touch>0)car.stT+=dt;
@@ -1196,7 +1201,7 @@ function step(dt){
   const inp=active&&!car.dead?car.inp:0;car.inp=inp;
   {const spd=Math.hypot(car.vx,car.vy); // разгон по стене → лёгкий «полёт» на платформы
    if(car.grounded>0&&car.gny>-0.55&&spd>380&&car.vy<-120)car.wallT=0.22;else if(car.wallT>0)car.wallT-=dt;
-   if(car.prevG>0&&car.grounded===0&&car.wallT>0&&car.vy<-250&&!car.dead){car.vy=Math.max(car.vy*1.1,-1900);const WWc=(G.A.w||1600)/2,ge=g*0.76;let tvx=car.vx*0.2+Math.sign(WWc-car.x)*140,bd=1e9;
+   if(!G.A.cap&&car.prevG>0&&car.grounded===0&&car.wallT>0&&car.vy<-250&&!car.dead){/* на закруглённых картах стена сама переходит в потолок — траекторию за игрока не меняем */car.vy=Math.max(car.vy*1.1,-1900);const WWc=(G.A.w||1600)/2,ge=g*0.76;let tvx=car.vx*0.2+Math.sign(WWc-car.x)*140,bd=1e9;
     for(const P of (G.A.plats||[])){const py=P[2]-40,D=car.vy*car.vy-2*ge*(car.y-py);if(D<=0||car.y<py)continue;const t=(-car.vy+Math.sqrt(D))/ge,px=(P[0]+P[1])/2,dx=Math.abs(px-car.x);const need=(px-car.x)/t;if(dx<bd&&dx<800&&Math.abs(need)<400&&Math.sign(px-car.x)===Math.sign(WWc-car.x)){bd=dx;tvx=need;}}
     car.vx=tvx;car.floatT=1.0;car.wallT=0;if(G.state==='play')SFX.whoosh();}
    car.prevG=car.grounded;if(car.floatT>0){car.floatT-=dt;if(car.grounded>0)car.floatT=0;}}
@@ -1217,22 +1222,15 @@ function step(dt){
   // ВАЖНО: крутит только НОВОЕ нажатие, сделанное уже в воздухе. Газ, зажатый ещё на земле, машину не вертит — пока игрок не отпустит и не нажмёт снова
   {const up=freeRot||Math.abs(normA(car.a))-Math.acos(clamp(-car.gny,-1,1))>0.4; // в воздухе или нос/корма задраны над землёй (поднял соперник, стоит на двух колёсах)
    if(!up||!inp)car.tiA=0;else if(inp!==car.inP)car.tiA=1;}
-  /* ЛЕТИМ ВНИЗ ГОЛОВОЙ (сорвались с потолка, слетели со стены): держишь ◀ — переворот налево, ▶ — направо, и машина сама останавливается колёсами вниз.
-     Считается и та стрелка, что была зажата ещё на потолке. Скорости хватает перевернуться за время падения */
-  const naF=normA(car.a);if(!freeRot||!inp||car.upT>0||(car.flD&&car.flD!==inp)||(car.flE&&car.flE!==inp))car.flD=car.flE=0;
-  if(!car.flD&&!car.flE&&freeRot&&inp&&Math.abs(naF)>1.6&&!(car.touch>0)&&car.airT>(inp!==car.inP?0:.12)&&!car.dead)car.flD=inp;
-  if(car.flD&&Math.abs(naF)<.28){car.flE=car.flD;car.flD=0;}
-  if(car.flD||car.flE)car.tiA=0;
   const til=car.tiA?inp:0;
   if(til){if(inp!==car.inP)car.inT=0;car.inT=(car.inT||0)+dt;car.tiltT=0.35;}else{car.inT=0;if(car.tiltT>0)car.tiltT-=dt;}
   // оторвалась от земли сама (кочка, трамплин, толчок колёсами) — не уносим с собой вращение от газа
   if(freeRot&&car.airT>=0.05&&car.airT-dt<0.05&&!(car.touch>0)&&!til&&!(car.upT>0))car.w=clamp(car.w,-1.2,1.2);
   if(car.upT>0){car.upT-=dt;const na=normA(car.a);if(car.upT<=0&&freeRot&&inp===car.upI&&car.airT<1.4)car.upT=0.05;/* держит ту же стрелку — ровно до земли */if((!freeRot&&Math.abs(na)<1.2)||(inp&&inp!==car.upI))car.upT=0;car.w+=((Math.abs(na)>2?car.upD*5.2:clamp(-na*5,-5.2,5.2))-car.w)*Math.min(1,dt*10);} // встаём с крыши сами, куда бы игрок ни жал
-  else if(car.flD||car.flE){let wt;if(car.flD){const R=Math.PI*2,rem=car.flD>0?((-car.a%R)+R)%R:((car.a%R)+R)%R;wt=car.flD*6.6*clamp(rem/1.1,.4,1);}else wt=clamp(-naF*7,-4,4);car.w+=(wt-car.w)*Math.min(1,dt*(car.flD?13:16));}
   else if(freeRot){const k0=car.touch>0?1:clamp((car.airT-0.05)/0.12,0,1); // мелкая кочка — не полёт
    const boost=(car.pKind==='antigrav'?1.4:1)*(car.gadget==='wings'?1.3:1)*(car.perk==='spin'?1.35:1);
-   if(til){const wmax=FEEL.w*(2.3+1.5*clamp((Math.min(car.inT,car.airT)-0.5)/0.6,0,1))*boost,wt=-til*wmax; // плавно: ~130° в секунду, долго держишь — до 220°
-    if(car.w*wt<0||Math.abs(car.w)<wmax)car.w+=(wt-car.w)*Math.min(1,dt*FEEL.wg*Math.min(7,car.d.air*0.45))*k0;} // уже крутит быстрее (удар, нитро) — не тормозим
+   if(til){const wmax=(2.8+3.2*clamp((car.inT-0.06)/0.25,0,1))*boost,wt=til*wmax; // ◀ крутит налево, ▶ направо, только пока держишь. Коротко нажал — чуть довернул, держишь — до ~300° в секунду: с потолка успеваешь перевернуться
+    if(car.w*wt<0||Math.abs(car.w)<wmax)car.w+=(wt-car.w)*Math.min(1,dt*13)*k0;} // уже крутит быстрее (удар, нитро) — не тормозим
    else car.w*=Math.exp(-(car.tiltT>0?5:Math.abs(car.w)>1.6?9:3.2)*dt)/* толчок, удар, стена — сама не раскручивается */;}
   if(car.weapon){
    car.wT-=dt;
@@ -1384,7 +1382,7 @@ function ctlTail(car,rdt){if(W2ctl)W2ctl(car,rdt);}
 function update(rdt){
  for(const car of G.cars){
   if(car.bot){car.bot.t-=rdt;if(car.bot.t<=0){car.bot.t=DIFF[G.diff].react;car.bot.cur=botThink(car,G.cars[1-car.idx]);}car.inp=car.bot.cur;}
-  else if(G.net&&(car.idx===1||G.net.srv))netIn(car,netRin?netRin(car.idx):NET.rin||{});
+  else if(G.net&&(car.idx===1||G.net.srv)){netIn(car,netRin?netRin(car.idx):NET.rin||{});if(car.idx===1&&netPose)netPose(car);}
   else{const tq=pressed(car.idx+'T')||(car.idx===0&&keys.KeyQ);if(tq&&!car.tqPrev)car.turReq=true;car.tqPrev=tq;car.inp=playerInput(car.idx);const a=actionInput(car.idx);if(a&&!car.actPrev)useGadget(car);car.actPrev=a;car.boost=boostInput(car.idx);const pk=perkInput(car.idx);if(pk&&!car.pkPrev)usePerk(car);car.pkPrev=pk;}
   if(car.bot){const ang=normA(car.a),foe=G.cars[1-car.idx],fac=Math.sign(foe.x-car.x)===Math.sign(Math.cos(car.a)*car.f);
    if(car.bot.bT===undefined)car.bot.bT=0;car.bot.bT-=rdt;if(car.bot.bT<=0){car.bot.bT=rnd(0.3,0.9);car.boost=fac&&car.grounded>0&&Math.abs(ang)<0.5&&car.nitro>0.4&&Math.random()<[0.2,0.4,0.6][G.diff];
@@ -3580,7 +3578,7 @@ function netSendRaw(s){try{if(NET.mode==='lan'){AB()&&AB().lanSend(s,true);retur
   ch.send(s);}}catch(e){}}
 let zBusy=0;
 /* нажатия гостя: через посредника шлём сразу при изменении, иначе не чаще 12 раз в секунду */
-let inKey='',inAt=0;function netInput(o){if(NET.srv&&window.srvInput){srvInput(o);return;}if(rlOn&&rlOn()){const k=JSON.stringify(Object.assign({},o,{k:0})),n=performance.now();if(k===inKey&&n-inAt<80)return;inKey=k;inAt=n;}else{const k=JSON.stringify(Object.assign({},o,{k:0})),n=performance.now();if(k===inKey&&n-inAt<30)return;inKey=k;inAt=n;}o.n=NET.outN=(NET.outN||0)+1;o.c=Math.round(FH_clk?FH_clk():performance.now());/* время нажатия по часам гостя — хозяин вернёт его в снимке */netSendFast(o);}
+let inKey='',inAt=0;function netInput(o){if(NET.srv&&window.srvInput){srvInput(o);return;}const g=window.FH_pred&&FH_pred.pose?FH_pred.pose():null;if(rlOn&&rlOn()){const k=JSON.stringify(Object.assign({},o,{k:0})),n=performance.now();if(k===inKey&&n-inAt<(g?48:80))return;inKey=k;inAt=n;}else{const k=JSON.stringify(Object.assign({},o,{k:0})),n=performance.now();if(k===inKey&&n-inAt<30)return;inKey=k;inAt=n;}if(g)o.g=g;o.n=NET.outN=(NET.outN||0)+1;o.c=Math.round(FH_clk?FH_clk():performance.now());/* время нажатия по часам гостя — хозяин вернёт его в снимке */netSendFast(o);}
 function myName(){return (SAVE.name||'ИГРОК').toUpperCase().slice(0,14);}
 
 /* ---- приём из локальной сети (Android) ---- */
@@ -3817,6 +3815,17 @@ function inPush(m,i){const Q=IQS[i==null?1:i],n=performance.now(),d=n-m.c;if(Q.b
 function netRin(i){const Q=IQS[i==null?1:i],n=performance.now();if(Q.dl===null)return Q===IQ&&NET.rin||{};const w=Q.base+Math.min(130,Q.jit*0.9+4),fd=Math.min(100,n-Q.at);Q.at=n;Q.dl+=Math.max(-fd*0.03,Math.min(fd*0.08,w-Q.dl));
  while(Q.q.length&&Q.q[0].c+Q.dl<=n)Q.rin=Q.q.shift();if(Q!==IQ)return Q.rin||{};NET.rin=Q.rin||NET.rin;return NET.rin||{};}
 void 0;
+/* хозяин принимает положение машины гостя: он сам её ведёт. Подтягиваем за 2–3 сообщения, чтобы и у хозяина она шла ровно */
+let gpD=null;const HS=NET.hs={x:0,y:0,a:0,vx:0,vy:0,va:0,t:0};
+FH_hs=()=>hsRun();function hsRun(){const n=performance.now(),dt=Math.min(.1,(n-HS.t)/1000);HS.t=n;if(!(dt>0))return;const w=2/.16,e=Math.exp(-w*dt);for(const [p,v] of [['x','vx'],['y','vy'],['a','va']]){const x=HS[p],u=HS[v],q=u+w*x;HS[p]=(x+q*dt)*e;HS[v]=(u-w*q*dt)*e;}}
+{const _r=render;render=function(){const c=G&&G.net&&G.net.role==='host'&&!NET.srv&&G.cars&&G.cars[1];if(!c||c.dead||G.state!=='play'){HS.x=HS.y=HS.a=HS.vx=HS.vy=HS.va=0;return _r.apply(this,arguments);}
+ hsRun();const x=c.x,y=c.y,a=c.a;c.x+=HS.x;c.y+=HS.y;c.a+=HS.a;try{return _r.apply(this,arguments);}finally{c.x=x;c.y=y;c.a=a;}};}
+netPose=function(car){const r=NET.rin,g=r&&r.g;if(!g||g===gpD||!car||car.dead||G.state!=='play'||NET.srv)return;gpD=g;if((g[7]|0)!==(car.ev|0))return;
+ const e=Math.max(0,Math.min(60,performance.now()-IQ.dl-g[0]))/1000,x=g[1]+g[4]*e,y=g[2]+g[5]*e,a=g[3]+g[6]*e,dx=x-car.x,dy=y-car.y,d=Math.hypot(dx,dy);if(!(d<230))return;
+ /* бой считаем по точному месту, а на экране разница тает мягко, вместе со скоростью (HS — поправка картинки) */
+ const da=Math.atan2(Math.sin(a-car.a),Math.cos(a-car.a));hsRun();HS.x-=dx;HS.y-=dy;HS.a-=da;HS.vx-=g[4]-car.vx;HS.vy-=g[5]-car.vy;HS.va-=g[6]-car.w;if(Math.hypot(HS.x,HS.y)>300)HS.x=HS.y=HS.vx=HS.vy=0;
+ car.x=x;car.y=y;car.a+=da;car.vx=g[4];car.vy=g[5];car.w=g[6];NET.gpE=(NET.gpE||0)*.97+d*.03;};
+{const _d=damage;let last=0;damage=function(car,amt){const r=_d.apply(this,arguments);if(amt>.05&&car&&G&&!G.pred&&G.net&&G.net.role==='host'&&car.idx===1&&!car.dead&&!(Math.abs(G.time-(car.evT==null?-9:car.evT))<.12)){car.evT=G.time;car.ev=(car.ev|0)+1;}return r;};}
 
 /* ---- хозяин ---- */
 const SNAP_SKIP=new Set(['on','d','dOC','dOCv','A','arena','kin','kc','bot','loadout','net','names','amb','flakes','tut','xpg','earned']);
@@ -4571,6 +4580,23 @@ const _st=W2step;let wq=0;W2step=function(dt){
  if(G&&G.cars)for(const car of G.cars)if(car&&!car.dead&&(ZG[car.gadget]||car.weapon==='saw'))sync(car);return _st(dt);};
 })();
 
+;/* ==== diag ==== */
+/* ===== «чёрный ящик» сетевого боя: где и когда дёргалось. Только цифры, без имён. Уходит на наш же сервер после матча ===== */
+(function(){
+let D=null,lf=0,seq=-1,sT=0;const vis=()=>!document.hidden;
+const _f=frameBody;frameBody=function(now){const t=performance.now();_f(now);const w=performance.now()-t;
+ const on=G&&G.net&&!G.demo&&NET&&NET.on;if(!on){if(D)send();lf=0;return;}
+ const id=NET.m||G.netM;if(!D||D.id!==id){if(D)send();D={id,t0:now,n:0,ms:0,w:0,wx:0,bad:0,gap:0,ev:[],h:new Array(6).fill(0),nn:0,ng:0,nx:0,nb:0,lead:0,ln:0};lf=0;seq=-1;sT=0;}
+ if(G.state==='end'){if(!D.sent)send();return;}if(paused||!vis()){lf=0;sT=0;return;}
+ const s=Math.round((now-D.t0)/1000);
+ if(lf){const d=now-lf;if(d<5000){D.n++;D.ms+=d;D.w+=w;D.wx=Math.max(D.wx,w);D.gap=Math.max(D.gap,d);D.h[d<20?0:d<28?1:d<37?2:d<60?3:d<150?4:5]++;if(d>150){D.bad++;if(D.ev.length<14)D.ev.push('к'+s+':'+Math.round(d));}}}lf=now;
+ const q=NET.role==='guest'?NET.lastSeq:NET.inN;if(q!==seq){if(sT){const d=now-sT;D.nn++;D.ng+=d;D.nx=Math.max(D.nx,d);if(d>300){D.nb++;if(D.ev.length<14)D.ev.push('с'+s+':'+Math.round(d));}}seq=q;sT=now;}
+ if(window.FH_pred&&FH_pred.active){D.lead+=FH_pred.lead;D.ln++;}};
+function send(){const d=D;if(!d||d.sent||d.n<300){D=d&&d.n<300?null:d;return;}d.sent=1;const r=x=>Math.round(x*10)/10;
+ const o={v:(document.querySelector('script[src*="net.js"]').src.match(/v=(\d+)/)||[])[1],r:NET.role,c:NET.mode==='lan'?'wifi':rlOn&&rlOn()?'relay':'direct',gm:G&&G.gm,ar:G&&G.A&&G.A.key,sec:Math.round(d.ms/1000),fps:r(1000*d.n/d.ms),h:d.h,gap:Math.round(d.gap),bad:d.bad,cpu:r(d.w/d.n),cpux:Math.round(d.wx),net:d.nn?Math.round(d.ng/d.nn):0,netx:Math.round(d.nx),netb:d.nb,lead:d.ln?Math.round(d.lead/d.ln):0,a30:window.FH_auto30?1:0,q:window.FH_quality?FH_quality.lvl:-1,scr:screen.width+'x'+screen.height+'@'+devicePixelRatio,ios:(navigator.userAgent.match(/(?:OS|Version)[ \/](\d+[_.]\d+)/)||[])[1]||'',err:FH_errs?FH_errs.n+' '+(FH_errs.last||'').slice(0,90):'',ev:d.ev.join(' ')};
+ FH_diag=o;if(!/^https/.test(location.protocol)&&!window.FH_DIAG_TEST)return;try{fetch('/api/diag',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o),keepalive:true}).catch(()=>{});}catch(e){}}
+})();
+
 ;/* ==== mech ==== */
 /* ===== FALL HEAD — КОМПАКТНЫЕ АРЕНЫ И МЕХАНИЗМЫ =====
  Арена — «капсула»: дыра с круглыми стенами в сплошной породе, вся видна на экране. Описание арены — только данные:
@@ -4609,7 +4635,7 @@ const _ba=buildArena;buildArena=function(A){if(!A.cap)return _ba(A);
 function convex(P){const n=P.length;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n],c=P[(i+2)%n];if((b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0])<-0.5)return false;}return true;}
 
 /* ---------- АРЕНЫ ---------- */
-const X0=68,X1=1532,Y0=248; // арены стали шире на 12% и выше на 10%
+const X0=4,X1=1596,Y0=122; // 26.12: крыша выше на 126, стены шире ещё на 128
 const cap=(fl,ce)=>[[X0,GF,260],...(fl||[]),[X1,GF,260],[X1,Y0,260],...(ce||[]),[X0,Y0,260]];
 const bmp=(x,w,h,r)=>[[x-w,GF,r||w],[x,GF-h,r||w*0.8],[x+w,GF,r||w]];
 const lens=(x,y,w,h)=>[[x-w,y,h],[x,y-h*0.7,w],[x+w,y,h],[x+w,y+h*1.6,h],[x,y+h*1.9,w],[x-w,y+h*1.6,h]];
@@ -4625,14 +4651,14 @@ const D={
  lava:{desc:'Вулкан в центре: дрожит — и бьёт столбом лавы до потолка',mat:'basalt',hole:cap([[590,GF,90],[722,738,26],[756,738,8],[772,772,8],[828,772,8],[844,738,8],[878,738,26],[1010,GF,90]]),
   mech:[{t:'beam',x:800,w:78,y:772,T:8.5,on:2,warn:1.6,ph:2,skin:'lava'}],liq:'lava'},
  hill:{desc:'Волны, а с боков на рычагах выезжают две огромные пилы',mat:'clay',hole:[[X0,800,230],[450,762,190],[640,838,170],[800,796,130],[960,838,170],[1150,762,190],[X1,800,230],[X1,Y0,230],[X0,Y0,230]],spawn:[600,1000],
-  mech:[{t:'saw',arm:-1,x:40,ax:360,y:512,r:70,T:8.5,ph:0.6},{t:'saw',arm:1,x:1560,ax:-360,y:512,r:70,T:8.5,ph:4.85}],liq:'water'},
- ramps:{desc:'Остров в море: трамплин посередине, плавучие мины, шипы по краям. Вода прибывает!',mat:'stone',sx:40,spawn:[460,1140],hole:[[40,1120,0],[1560,1120,0],[1560,262,90],[40,262,90]],
+  mech:[{t:'saw',arm:-1,x:-24,ax:424,y:512,r:70,T:8.5,ph:0.6},{t:'saw',arm:1,x:1624,ax:-424,y:512,r:70,T:8.5,ph:4.85}],liq:'water'},
+ ramps:{desc:'Остров в море: трамплин посередине, плавучие мины, шипы по краям. Вода прибывает!',mat:'stone',sx:40,spawn:[460,1140],hole:[[40,1120,0],[1560,1120,0],[1560,136,90],[40,136,90]],
   isl:[[[335,700,60],[670,700,60],[800,648,26],[930,700,60],[1265,700,60],[1465,850,80],[1465,1110,0],[135,1110,0],[135,850,80]]],
-  mech:[{t:'mines',xs:[92,1508,170,1430],T:14},{t:'spikes',x:40,y:330,w:420,d:'r'},{t:'spikes',x:1560,y:330,w:420,d:'l'}],liq:'water',ly:806,yc:262},
+  mech:[{t:'mines',xs:[92,1508,170,1430],T:14},{t:'spikes',x:40,y:330,w:420,d:'r'},{t:'spikes',x:1560,y:330,w:420,d:'l'}],liq:'water',ly:806,yc:136},
  mesa:{desc:'Плато с люком: створки распахнутся — и полетишь на шипы',mat:'clay',spawn:[420,1180],hole:cap([[470,GF,80],[570,742,60],[690,742,6],[700,908,6],[900,908,6],[910,742,6],[1030,742,60],[1130,GF,80]]),
   mech:[{t:'trap',x0:693,x1:907,y:742,T:8,on:2.6,warn:1.4,bot:905,ph:1},{t:'spikes',x:702,y:908,w:196,d:'u'}],liq:'lava',ly:960},
  canyon:{desc:'С потолка каньона качается чугунный шар — проскочи под ним',mat:'sand',hole:cap(bmp(800,150,42)),
-  mech:[{t:'ball',px:800,py:252,L:390,A:0.95,T:3.8,r:46,skin:'rock'}],liq:'acid'},
+  mech:[{t:'ball',px:800,py:126,L:516,A:0.95,T:3.8,r:46,skin:'rock'}],liq:'acid'},
  city:{desc:'Неоновые лучи по очереди поднимают машины к потолку, наверху — полка',mat:'crystal',hole:cap([]),shelf:'shelfn',isl:[[[635,548,12],[965,548,12],[965,576,12],[635,576,12]]],
   mech:[{t:'beam',x:562,w:108,y:GF,T:7,on:2.6,warn:1.2,ph:3.2,skin:'neon'},{t:'beam',x:1038,w:108,y:GF,T:7,on:2.6,warn:1.2,ph:-0.3,skin:'neon'}],liq:'acid'},
  jungle:{desc:'Яма с кислотой, а по ней плавает бревно. Не касайся зелёного!',mat:'moss',hole:cap([[600,GF,40],[660,915,40],[940,915,40],[1000,GF,40]]),
@@ -4646,27 +4672,27 @@ const D={
  ny_village:{desc:'Ледяная мельница: проезжай под лопастями или катайся на них',mat:'snow',snow:true,surf:x=>x>560&&x<1040?0.5:1,hole:cap([...bmp(560,100,30),...bmp(1040,100,30)]),
   mech:[{t:'bar',x:800,y:535,L:166,h:20,n:4,om:0.62,skin:'mill',hub:29}],liq:'water'},
  ny_castle:{desc:'Ворота замка падают с грохотом — не стой под решёткой',mat:'ice',snow:true,hole:cap([[520,GF,40],[560,782,30],[640,782,30],[680,GF,40],[920,GF,40],[960,782,30],[1040,782,30],[1080,GF,40]]),
-  mech:[{t:'press',x:800,w:150,y0:266,y1:712,T:7.5,warn:1.4,ph:1,skin:'gate'}],liq:'water'},
+  mech:[{t:'press',x:800,w:150,y0:140,y1:712,T:7.5,warn:1.4,ph:1,skin:'gate'}],liq:'water'},
  sawmill:{name:'Лесопилка',desc:'По щели в полу разъезжает большая пила, спасайся на бревне',mat:'wood',nw:1,g:1500,shelf:'shelfw',hole:cap([]),isl:[[[640,566,17],[960,566,17],[960,600,17],[640,600,17]]],
   mech:[{t:'saw',x:800,x0:610,x1:990,y:830,r:66,T:11,on:4,warn:1.5,ph:0}],liq:'water'},
  circus:{name:'Цирк',desc:'Большие качели: прыгни на край — и соперник улетит под купол, а там качается шар',mat:'cloth',nw:1,g:1500,hole:cap([[558,GF,8],[566,905,24],[1034,905,24],[1042,GF,8]]),
-  mech:[{t:'bar',x:800,y:830,L:231,h:20,n:1,seesaw:1,max:0.27,sy:905,skin:'plank'},{t:'ball',px:800,py:252,L:253,A:0.95,T:3,r:36,skin:'circus'}],liq:'water'},
+  mech:[{t:'bar',x:800,y:830,L:231,h:20,n:1,seesaw:1,max:0.27,sy:905,skin:'plank'},{t:'ball',px:800,py:126,L:379,A:0.95,T:3,r:36,skin:'circus'}],liq:'water'},
  junk:{name:'Завод',desc:'Ленты тянут под пресс, а под прессом из пола выскакивает пила — жми против хода!',mat:'metal',nw:1,g:1500,hole:cap([]),
-  mech:[{t:'belt',x0:430,x1:712,y:GF,v:270,rev:12},{t:'belt',x0:888,x1:1170,y:GF,v:-270,rev:12},{t:'saw',x:800,y:828,r:58,T:11,on:3.4,warn:1.4,ph:-.6},{t:'press',x:800,w:140,y0:266,y1:690,T:9,warn:1.4,ph:2}],liq:'acid'}};
+  mech:[{t:'belt',x0:430,x1:712,y:GF,v:270,rev:12},{t:'belt',x0:888,x1:1170,y:GF,v:-270,rev:12},{t:'saw',x:800,y:828,r:58,T:11,on:3.4,warn:1.4,ph:-.6},{t:'press',x:800,w:140,y0:140,y1:690,T:9,warn:1.4,ph:2}],liq:'acid'}};
 /* НОВЫЕ АРЕНЫ (26.12): at — секунда боя, с которой механизм просыпается */
 const N6={
  lab:{name:'Лаборатория',desc:'Между катушками бьют молнии, по потолку ездит лазер. Под конец с боков сходятся лазерные стены',mat:'crystal',nw:1,shelf:'shelfn',hole:cap([]),isl:[[[640,548,12],[960,548,12],[960,576,12],[640,576,12]]],
-  mech:[{t:'tesla',x0:640,x1:960,y:GF,h:78,T:8.5,on:2,warn:1,at:6},{t:'laser',x0:300,x1:1300,T:10,on:3.6,warn:1.2,at:13}],liq:'acid',sds:['lwall']},
+  mech:[{t:'tesla',x0:640,x1:960,y:GF,h:78,T:8.5,on:2,warn:1,at:6},{t:'laser',x0:230,x1:1370,T:10,on:3.6,warn:1.2,at:13}],liq:'acid',sds:['lwall']},
  dungeon:{name:'Подземелье',desc:'Два топора-маятника и огонь из пола. Замешкаетесь — стены с шипами раздавят обоих',mat:'stone',nw:1,hole:cap(bmp(800,120,44)),
-  mech:[{t:'axe',px:540,L:455,A:.78,T:3.7,r:40,at:5},{t:'axe',px:1060,L:455,A:.78,T:3.7,r:40,at:9,ph:1.85},{t:'flame',x:800,y:776,w:54,len:250,T:7,on:2,warn:.9,at:12}],liq:'water',sds:['swall','ceil']},
+  mech:[{t:'axe',px:540,L:581,A:.78,T:3.7,r:40,at:5},{t:'axe',px:1060,L:581,A:.78,T:3.7,r:40,at:9,ph:1.85},{t:'flame',x:800,y:776,w:54,len:250,T:7,on:2,warn:.9,at:12}],liq:'water',sds:['swall','ceil']},
  scrap:{name:'Шредер',desc:'Ленты тянут к люку, а под люком крутятся зубья. Провалился — в металлолом!',mat:'metal',nw:1,spawn:[330,1270],hole:cap([[600,GF,8],[612,960,30],[988,960,30],[1000,GF,8]]),
   mech:[{t:'trap',x0:603,x1:997,y:GF,T:9,on:2,warn:1.3,bot:940,ph:0,at:14},{t:'grind',x:710,y:930,r:78,dir:1},{t:'grind',x:890,y:930,r:78,dir:-1},{t:'belt',x0:330,x1:590,y:GF,v:170},{t:'belt',x0:1010,x1:1270,y:GF,v:-170}],liq:'water',sds:['saws']},
  metro:{name:'Метро',desc:'По путям с грохотом проносится поезд. Услышал гул — прыгай на полку или на стену!',mat:'stone',nw:1,shelf:'shelfw',hole:cap([]),isl:[[[560,566,17],[1040,566,17],[1040,600,17],[560,600,17]]],
   mech:[{t:'train',y:GF,L:540,h:148,T:12,run:2.2,warn:1.6,at:9}],liq:'water',sds:['swall']},
  dragon:{name:'Логово дракона',desc:'Из пола бьют струи пламени, под потолком качается топор, а лава медленно поднимается',mat:'basalt',nw:1,hole:cap([...bmp(560,95,30),...bmp(1040,95,30)]),
-  mech:[{t:'flame',x:560,y:792,w:58,len:300,T:7,on:2.2,warn:.9,at:5},{t:'flame',x:1040,y:792,w:58,len:300,T:7,on:2.2,warn:.9,at:5,ph:3.5},{t:'axe',px:800,L:440,A:.7,T:3.9,r:40,at:12}],liq:'lava'},
+  mech:[{t:'flame',x:560,y:792,w:58,len:300,T:7,on:2.2,warn:.9,at:5},{t:'flame',x:1040,y:792,w:58,len:300,T:7,on:2.2,warn:.9,at:5,ph:3.5},{t:'axe',px:800,L:566,A:.7,T:3.9,r:40,at:12}],liq:'lava'},
  gym:{name:'Боксёрский зал',desc:'Из стен вылетают огромные перчатки и отправляют в полёт через весь ринг',mat:'cloth',nw:1,hole:cap(bmp(800,130,36)),
-  mech:[{t:'fist',s:1,x:112,y:712,r:44,ext:330,T:5.5,at:4},{t:'fist',s:-1,x:1488,y:712,r:44,ext:330,T:5.5,at:4,ph:2.75},{t:'fist',s:1,x:80,y:470,r:44,ext:300,T:6.5,at:13,ph:1},{t:'fist',s:-1,x:1520,y:470,r:44,ext:300,T:6.5,at:13,ph:4.2}],liq:'water',sds:['swall']}};
+  mech:[{t:'fist',s:1,x:48,y:712,r:44,ext:330,T:5.5,at:4},{t:'fist',s:-1,x:1552,y:712,r:44,ext:330,T:5.5,at:4,ph:2.75},{t:'fist',s:1,x:16,y:440,r:44,ext:300,T:6.5,at:13,ph:1},{t:'fist',s:-1,x:1584,y:440,r:44,ext:300,T:6.5,at:13,ph:4.2}],liq:'water',sds:['swall']}};
 Object.assign(D,N6);
 /* арены режимов: в список карт не входят, внезапной смерти там нет (noSD).
    картинки фона: assets/arena/koth.jpg и soccer.jpg */
@@ -4676,7 +4702,7 @@ Object.assign(D,{
 /* ТРИ ВИДА КАРТ. L — вода/лава: медленно поднимается, больше ничего. F — с неба падают предметы и остаются лежать препятствиями. S — пилы: снизу, с боков, а под конец сходятся и сужают дорогу */
 const KIND={L:['ny_square','ice','ramps','lava','jungle','dragon'],F:['moon','mesa','canyon','valley','ny_village','city','circus'],S:['stadium','hill','sawmill','junk','ny_castle','ny_workshop','lab','dungeon','scrap','metro','gym']};
 for(const z in KIND)for(const k of KIND[z]){const d=D[k];d.kind=z;d.sds=d.sds||(z==='L'?[d.liq]:z==='F'?['rain']:k==='ny_castle'?['saws','ceil']:['saws']);d.mech=d.mech.filter(m=>m.t!=='drop');if(z!=='L')d.ly=3000;}
-const side=(y,r,T,ax)=>[{t:'saw',arm:-1,x:0,ax:(ax||340)+60,y,r,T,sl:5.5,ph:2},{t:'saw',arm:1,x:1600,ax:-(ax||340)-60,y,r,T,sl:5.5,ph:2+T/2}];
+const side=(y,r,T,ax)=>[{t:'saw',arm:-1,x:-64,ax:(ax||340)+124,y,r,T,sl:5.5,ph:2},{t:'saw',arm:1,x:1664,ax:-(ax||340)-124,y,r,T,sl:5.5,ph:2+T/2}];
 const rain=(skin,T,xs)=>({t:'drop',ph:T-1.2,xs:xs||[470,630,800,970,1130],T,skin});
 const floorSaw=(x,x0,x1,r,T,on,ph)=>({t:'saw',x,x0,x1,y:828,r,T,on,warn:1.4,ph});
 const PLUS={stadium:side(520,62,15),sawmill:side(470,56,17,300),junk:side(500,58,14,330),ny_castle:side(560,58,13,320),ny_workshop:[floorSaw(800,800,800,56,11,3.4,.4),...side(660,50,17,280)],
@@ -4684,12 +4710,18 @@ const PLUS={stadium:side(520,62,15),sawmill:side(470,56,17,300),junk:side(500,58
 const DESC={stadium:'Песчаная чаша: пила выскакивает из пола, ещё две — с боков. Под конец они сходятся!',ice:'Ледяная полынья с плавучей льдиной. Долго не можете решить, кто сильнее, — придёт вода',ny_square:'Сцена под главной ёлкой. Затянете бой — площадь медленно уйдёт под воду',ny_workshop:'Ленты в цехе Деда Мороза меняют ход, между ними — пила. Не дай себя распилить',ny_castle:'Ворота замка падают с грохотом, а из стен выезжают пилы',lava:'Вулкан в центре бьёт столбом лавы. Медлить нельзя: лава поднимается',jungle:'Яма с кислотой и плавучее бревно. Кислота медленно прибывает',ny_village:'Ледяная мельница, а с неба валятся ёлочные шары и подарки — и остаются на дороге',city:'Неоновые лучи поднимают машины, сверху падают покрышки, бочки и кондиционеры',valley:'По долине катается снежный ком, а сверху сыплются ледяные глыбы',moon:'Слабая гравитация, спутник и метеориты: каждый упавший камень — новое препятствие',mesa:'Плато с люком над шипами. С неба летят камни и бетонные блоки',canyon:'Чугунный шар на цепи и камнепад: дорога быстро зарастает валунами',circus:'Большие качели, шар под куполом и цирковой реквизит, который падает прямо на арену',hill:'Волны, а с боков на рычагах выезжают две огромные пилы и потихоньку сходятся'};
 for(const k in DESC)D[k].desc=DESC[k];
 for(const k in PLUS)D[k].mech.push(...PLUS[k]);
+/* с потолка опускаются пилы, из пола бьёт пар, кран с магнитом: просыпаются не сразу (at — секунда боя) */
+const ds=(x,at,T,o)=>Object.assign({t:'dsaw',x,r:62,T,at,hold:1.3},o),st=(x,at,T)=>({t:'steam',x,w:96,len:470,T,on:1.7,warn:1,at}),mg=(x,at,T)=>({t:'magnet',x,R:640,T,on:2.4,warn:1,at});
+const MORE={stadium:[ds(440,16,11),ds(1160,21.5,11)],ny_workshop:[ds(400,17,12),ds(1200,23,12)],ny_castle:[ds(390,15,11),ds(1210,20.5,11)],gym:[ds(800,18,9,{bot:790})],metro:[ds(330,18,12),ds(1270,24,12)],lab:[ds(470,22,13),ds(1130,28.5,13)],hill:[ds(800,17,10,{bot:800})],
+ canyon:[st(420,9,8),st(1180,13,8)],valley:[st(430,10,8),st(1170,14,8)],ny_village:[st(380,10,9),st(1220,14.5,9)],mesa:[ds(330,17,11,{sw:90}),ds(1270,22.5,11,{sw:-90})],moon:[ds(330,18,12),ds(1270,24,12)],circus:[{t:'flame',x:470,y:GF,w:54,len:260,T:7,on:1.8,warn:.9,at:9},{t:'flame',x:1130,y:GF,w:54,len:260,T:7,on:1.8,warn:.9,at:12.5}],
+ scrap:[mg(400,10,10),mg(1200,15,10)],junk:[mg(420,9,10),mg(1180,14,10)],jungle:[st(360,8,8),st(1240,12,8)],city:[mg(800,11,11)],lava:[{t:'flame',x:380,y:GF,w:54,len:300,T:7,on:1.8,warn:.9,at:8},{t:'flame',x:1220,y:GF,w:54,len:300,T:7,on:1.8,warn:.9,at:11.5}],ice:[st(330,9,8),st(1270,13,8)],ny_square:[st(400,9,8),st(1200,13,8)]};
+for(const k in MORE)D[k].mech.push(...MORE[k]);
 const NEWK=[];
 /* за главным меню остаются прежние широкие виды (там едут две машины, боя нет) */
 const MENU=(FH_NY?['ny_square','ny_workshop','ny_village','ny_castle']:['stadium','ramps','hill','mesa','city','valley']).filter(k=>ARENAS[k]).map(k=>{ARENAS['menu_'+k]=Object.assign({},ARENAS[k]);delete ARENAS['menu_'+k].__key;return 'menu_'+k;});
 {let i=Math.floor(Math.random()*MENU.length);CAR_ARENA_DEMO=function(){return MENU[i++%MENU.length];};}
 for(const k in D){const d=D[k],A=ARENAS[k]||(ARENAS[k]={});['plats','pads','balls','wind','lavaSD','ny','liquid','surf','stand','tint','beam'].forEach(q=>delete A[q]);
- Object.assign(A,{g:A.g||1500,deco:'img',w:1600,shape:'cap_'+k,cap:1,spawn:[390,1210],yT:Y0,yB:GF,sky:['#0a0818','#181230']},d,{key:k,bg:'../arena/'+(d.art||k),liq:{k:d.liq||'water',y:d.ly||908}});
+ Object.assign(A,{g:A.g||1500,deco:'img',w:1600,shape:'cap_'+k,cap:1,spawn:[360,1240],yT:Y0,yB:GF,sky:['#0a0818','#181230']},d,{key:k,bg:'../arena/'+(d.art||k),liq:{k:d.liq||'water',y:d.ly||908}});
  if(d.liq==='lava')A.liquid='lava';A.ground=COL[d.mat];A.ground2=COL[d.mat];A.top=RIM[d.mat][0];if(!A.snow)delete A.snow;BG_JPG.add(A.bg);[A.bg+'_sky',A.bg+'_top'].forEach(q=>{BGS[q]=null;BGF[q]=1;});
  if(!d.hid&&!ARENA_KEYS.includes(k))NEWK.push(k);}
 ARENA_KEYS.splice(FH_NY?4:0,0,...NEWK);
@@ -4715,6 +4747,11 @@ function place(i,t){const M=MM[i],p=P[i];p.vx=p.vy=0;p.e=1;p.on=0;p.w=0;
  case 'saw':{let x=M.x,y=M.y;if(M.on){const [u,k]=cyc(M,t),off=M.T-M.on,x0=M.x0||M.x,x1=M.x1||M.x,A=k&1?x1:x0,B=k&1?x0:x1;p.on=u>off?2:u>off-M.warn?1:0;p.e=p.on===2?Math.min(sm((u-off)/0.3),sm((M.T-u)/0.4)):0;const q=sm((u-off-0.5)/(M.on-1.1));x=A+(B-A)*q;p.vx=q>0&&q<1?(B-A)/(M.on-1.1):0;y+=(1-p.e)*(M.r*2+16);}
    else if(M.sl){const [u]=cyc(M,t),v=u-(M.T-M.sl),q=v>0&&t-v>2?TAU*v/M.sl:0,b=away('saws');x+=M.ax*(0.5-0.5*Math.cos(q))*b;p.vx=M.ax*0.5*Math.sin(q)*TAU/M.sl*b;p.on=2;p.e=q>0?b*Math.min(1,Math.abs(x-M.x)/60):0;}
    else if(M.ax){const f=TAU/M.T,q=f*(t+M.ph),b=away('saws');x+=M.ax*(0.5-0.5*Math.cos(q))*b-(1-b)*Math.sign(M.ax)*M.r;p.vx=M.ax*0.5*Math.sin(q)*f*b;p.on=2;p.e=b;}else p.on=2;p.x=x;p.y=y;break;}
+ /* пила на цепи: опускается с потолка до пола, пилит и уезжает обратно */
+ case 'dsaw':{p.x=M.x;p.y=Y0-M.r-30;p.e=0;p.a=t*14;if(t<M.at)break;const [u,k]=cyc(M,t-M.at),b=away('ceil')*away('swall')*away('saws'),bot=(M.bot||GF)-M.r+14,H=bot-p.y;let q=0,v=0;
+  if(u<.9)q=.13*sm(u/.5);else if(u<1.75){const z=(u-.9)/.85;q=.13+.87*z*z;v=H*1.74*z/.85;}else if(u<1.75+M.hold)q=1;else if(u<3.35+M.hold)q=1-sm((u-1.75-M.hold)/1.6);
+  p.x=M.x+(M.sw||0)*sm((u-1.75)/M.hold)*(k&1?-1:1)*(q>.02?1:0);p.y+=H*q*b;p.vy=v*b;p.e=q*b;p.on=q>0?2:0;break;}
+ case 'steam':case 'magnet':{p.x=M.x;p.e=0;if(t<M.at)break;const [u]=cyc(M,t-M.at+M.T-M.on-M.warn),off=M.T-M.on;p.on=u>off?2:u>off-M.warn?1:0;p.e=p.on===2?Math.min(sm((u-off)/.2),sm((M.T-u)/.3)):0;break;}
  case 'grind':p.x=M.x;p.y=M.y;p.on=2;p.a=t*M.dir*3.2;break;
  case 'axe':{const b=sm((t-M.at)/1.6)*away('ceil')*away('swall'),f=TAU/M.T,q=f*(t+(M.ph||0)),L=(M.L+90)*b-90,th=M.A*Math.sin(q)*b,om=M.A*f*Math.cos(q)*b;p.e=b;p.a=th;p.x=M.px+L*Math.sin(th);p.y=Y0+L*Math.cos(th);p.vx=L*Math.cos(th)*om;p.vy=-L*Math.sin(th)*om;p.on=b>.2?2:0;break;}
  case 'tesla':case 'flame':case 'laser':{if(t<M.at){p.x=M.x0||M.x;p.e=0;break;}const [u,k]=cyc(M,t-M.at+M.T-M.on-M.warn),off=M.T-M.on;p.on=u>off?2:u>off-M.warn?1:0;p.e=p.on===2?Math.min(sm((u-off)/.18),sm((M.T-u)/.25)):p.on===1?0:0;p.k=k;
@@ -4782,7 +4819,7 @@ const _hs=hzStep;hzStep=function(dt){const A=G.A,h=G.hz;if(A.cap&&h.m){ensure(A)
   if(inPlay()&&FALLEN)for(let i=0;i<MM.length;i++){const M=MM[i];if(M.t!=='drop'||t<1.4||!at(M,t,dt,1.3)||(G.sdOn&&h.sd==='ceil'))continue;const p=place(i,t-dt),z=hash(p.k*13+5)-.5;FALLEN.add(FALLEN.pick(M.skin,p.n),p.x,M.cy[p.j]+24,z*(M.skin==='ice'?0:170),30,0,M.skin==='ice'?0:z*5);}
   if(inPlay()&&!G.pred&&!G.demo)for(const M of MM){ // звуки механизмов — в тот самый миг цикла
    if(M.t==='press'&&at(M,t,dt,M.T-2.28)&&away('ceil')>0.9){snd('press');G.shake=Math.max(G.shake,5);}else if(M.t==='belt'&&M.rev&&Math.floor(t/M.rev)!==Math.floor((t-dt)/M.rev))snd('belt');
-   else if(M.t==='beam'&&at(M,t,dt,M.T-M.on))snd('beam');else if((M.t==='tesla'||M.t==='laser')&&P[MM.indexOf(M)].on===2&&G.hz['z'+MM.indexOf(M)]!==P[MM.indexOf(M)].k){G.hz['z'+MM.indexOf(M)]=P[MM.indexOf(M)].k;snd('beam');}else if(M.t==='train'&&t>M.at){const u=(t-M.at+M.T-M.run-M.warn)%M.T,o=M.T-M.run-M.warn;if(u>=o&&u-dt<o){snd('belt');}if(u>=o+M.warn&&u-dt<o+M.warn){snd('press');}if(u>o)G.shake=Math.max(G.shake,u>o+M.warn?7:2);}else if(M.t==='trap'&&at(M,t,dt,M.T-M.on-M.warn))snd('creak');}
+   else if(M.t==='beam'&&at(M,t,dt,M.T-M.on))snd('beam');else if(M.t==='dsaw'&&t>M.at&&at(M,t-M.at,dt,.9))snd('sawIn');else if((M.t==='steam'||M.t==='magnet')&&t>M.at&&at(M,t-M.at+M.T-M.on-M.warn,dt,M.T-M.on))snd('beam');else if((M.t==='tesla'||M.t==='laser')&&P[MM.indexOf(M)].on===2&&G.hz['z'+MM.indexOf(M)]!==P[MM.indexOf(M)].k){G.hz['z'+MM.indexOf(M)]=P[MM.indexOf(M)].k;snd('beam');}else if(M.t==='train'&&t>M.at){const u=(t-M.at+M.T-M.run-M.warn)%M.T,o=M.T-M.run-M.warn;if(u>=o&&u-dt<o){snd('belt');}if(u>=o+M.warn&&u-dt<o+M.warn){snd('press');}if(u>o)G.shake=Math.max(G.shake,u>o+M.warn?7:2);}else if(M.t==='trap'&&at(M,t,dt,M.T-M.on-M.warn))snd('creak');}
   if(G.loose&&A.liq.k!=='water')for(const o of G.loose)if(o.y>h.wl+8)o.life=Math.min(o.life,0.2); // обломки в лаве и кислоте сгорают
   for(let i=0;i<MM.length;i++){const M=MM[i],s=h.m[i];
    if(M.t==='trap'){const [u]=cyc(M,t),op=u>M.T-M.on&&t>(M.at||0);s.wr=!op&&t>(M.at||0)-1&&u>M.T-M.on-M.warn?1:0;if(op&&!s.o){s.o=1;if(!G.pred){SFX.clang();}}else if(!op&&s.o&&!carIn(M.x0,M.x1,M.y-4,M.bot)){s.o=0;if(!G.pred)SFX.wood();}s.a=cl(s.a+(s.o?5:-6)*dt,0,1);}
@@ -4797,7 +4834,7 @@ FH_wave=wave;
 function carStep(car,dt){const h=G.hz,t=h.mt;car.wallT=0; // в капсуле едем по стене и потолку сами — без старого «броска» к центру
  if(car.mcd>0)car.mcd-=dt;const cs=Math.cos(car.a),sn=Math.sin(car.a);
  // прижим: на скорости колёса держатся за круглую стену и потолок (медленно едешь — сорвёшься вниз)
- if(!G.A.flat&&car.grounded>0&&car.inp&&!car.dead&&car.gny>-0.72){const sp=Math.hypot(car.vx,car.vy),F=cl((sp-330)/260,0,1)*(G.A.g||1500)*1.15;if(F>0){const cx=cl(car.x,330,1270);let nx=cx-car.x,ny=car.y<560?560-car.y:0;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;car.vx-=nx*F*dt;car.vy-=ny*F*dt;if(sp>1150){const q=1-1.6*dt;car.vx*=q;car.vy*=q;}}}
+ if(!G.A.flat&&car.inp&&!car.dead&&((car.grounded>0&&car.gny>-0.72)||(car.grounded===0&&!car.tiA&&car.y<G.A.yT+58&&car.airT<.3&&Math.abs(normA(car.a))>2.5))){/* второе — едем по потолку на газу: мелкая кочка не отрывает. Отпустил газ или нажал заново — падаешь */const sp=Math.hypot(car.vx,car.vy),F=cl((sp-270)/230,0,1)*(G.A.g||1500)*1.4;if(F>0){const cx=cl(car.x,264,1336);let nx=cx-car.x,ny=car.y<Y0+260?Y0+260-car.y:0;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;car.vx-=nx*F*dt;car.vy-=ny*F*dt;if(sp>1150){const q=1-1.6*dt;car.vx*=q;car.vy*=q;}}}
  // жидкость
  let sub=0,tot=0,headIn=0;const wl=h.wl+wave(car.x,t),kind=G.A.liq.k;
  if(car.y+140>wl){for(const c of car.circles){if(c.tmp)continue;const wy=car.y+c.lx*sn+c.ly*cs,r2=c.r*c.r;tot+=r2;const s=cl((wy+c.r-wl)/(2*c.r),0,1);sub+=s*r2;if(c.t==='head'&&s>0.75)headIn=1;}sub/=tot||1;}
@@ -4831,15 +4868,19 @@ const _kc=kinCollide;kinCollide=function(car){const A=G.A;if(!A.cap||!G.hz.m){_k
  for(let i=0;i<MM.length;i++){const M=MM[i],p=P[i];let R=0;
   switch(M.t){
   case 'saw':if(p.e<0.05)continue;R=M.r;break;case 'ball':if(p.e<0.1)continue;case 'roll':R=M.r;break;case 'drop':if(p.on!==2||G.hz.m[i].k===p.k)continue;R=M.skin==='ice'?15:26;break;
-  case 'bar':barHit(car,M,p,i);continue;case 'grind':R=M.r;break;case 'axe':axeHit(car,M,p);continue;case 'fist':if(p.e<.03)continue;R=M.r;break;case 'tesla':case 'laser':case 'flame':case 'train':zapHit(car,M,p);continue;case 'mines':minesHit(car,M,G.hz.m[i]);continue;case 'spikes':spikesHit(car,M);continue;default:continue;}
+  case 'bar':barHit(car,M,p,i);continue;case 'dsaw':if(p.e<.06)continue;R=M.r;break;case 'steam':case 'magnet':pullHit(car,M,p);continue;case 'grind':R=M.r;break;case 'axe':axeHit(car,M,p);continue;case 'fist':if(p.e<.03)continue;R=M.r;break;case 'tesla':case 'laser':case 'flame':case 'train':zapHit(car,M,p);continue;case 'mines':minesHit(car,M,G.hz.m[i]);continue;case 'spikes':spikesHit(car,M);continue;default:continue;}
   const ddx=car.x-p.x,ddy=car.y-p.y,far=R+170;if(ddx*ddx+ddy*ddy>far*far)continue;const cs=Math.cos(car.a),sn=Math.sin(car.a);
   for(const c of car.circles){const wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs;let dx=wx-p.x,dy=wy-p.y;const d2=dx*dx+dy*dy,rr=c.r+R;if(d2>=rr*rr)continue;const d=Math.sqrt(d2)||1e-3,nx=dx/d,ny=dy/d,pen=rr-d,px=p.x+nx*R,py=p.y+ny*R;
    if(M.t==='fist'){const go=p.on===2;if(c.t==='head'&&go){car.mk=1;hit(car);}kick(car,wx,wy,c,nx,ny,pen,p.vx*.4,0,.2,0);if(go&&!(car.fsT>G.time)){car.fsT=G.time+.8;if(car.fsT>1e8)car.fsT=0;car.vx=M.s*1050;car.vy=Math.min(car.vy,-430);car.w+=M.s*2.2;if(!G.pred){damage(car,.22,px,py,'dent');burst(px,py,18,'#ffd23f',620,6,.45);G.rings.push({x:px,y:py,r:14,life:.35});G.shake=Math.max(G.shake,14);SFX.hit(1);SFX.boom();}}break;}
-   else if(M.t==='saw'||M.t==='grind'||M.t==='axe'){if(c.tmp)continue;slice(car,px,py);
+   else if(M.t==='saw'||M.t==='grind'||M.t==='dsaw'){if(c.tmp)continue;slice(car,px,py);
      const cut=!(car.mcd>0);kick(car,wx,wy,c,nx,ny,pen,p.vx,p.vy,0.3,cut?(M.safe?200:330):0);if(cut){const dr=M.dir||(p.vx<0?-1:1);car.vx+=-ny*dr*(M.safe?150:210);car.vy+=nx*dr*(M.safe?150:210);ouch(car,M.safe?0.03:0.1,px,py,'cut');car.sawCutT=G.time;if(!G.pred){burst(px,py,7,'#ffe28a',420,3,0.35);SFX.hit(0.5);}}}
    else if(M.t==='drop'){G.hz.m[i].k=p.k;if(c.t==='head'){car.mk=1;hit(car);}kick(car,wx,wy,c,nx,ny,0,0,p.vy,0.1,0);if(!G.pred){damage(car,0.14,px,py,'dent');SFX.hit(1);M.skin==='ice'?SFX.ice():SFX.glass();burst(p.x,p.y,16,M.skin==='ice'?'#dff4ff':'#ffd23f',360,6,0.5);G.shake=Math.max(G.shake,8);}break;}
    else{const sp=Math.hypot(p.vx,p.vy);if(c.t==='head'&&sp>60){car.mk=1;hit(car);}const vn=kick(car,wx,wy,c,nx,ny,pen,p.vx,p.vy,0.25,0);if(vn<-220&&ouch(car,Math.min(0.22,-vn/4500),px,py,'dent')&&!G.pred)SFX.hit(1);}
   }}};
+/* гейзер подбрасывает к потолку, магнит притягивает и через пару секунд роняет */
+function pullHit(car,M,p){if(p.on!==2||p.e<.2||car.sink)return;const g=(G.A.g||1500),dx=car.x-M.x;
+ if(M.t==='steam'){if(Math.abs(dx)>M.w*.75||car.y<GF-M.len)return;const k=cl(1-(GF-car.y)/M.len,0,1);if(car.vy>-980)car.vy-=(g*1.1+3600*k)*p.e*DT;car.vx-=dx*1.2*DT;return;}
+ const dy=car.y-(Y0+120),d=Math.hypot(dx,dy);if(Math.abs(dx)>230||d>M.R)return;const f=(g*1.25+900*(1-d/M.R))*p.e;if(car.vy>-620)car.vy-=f*DT;car.vx-=cl(dx*7,-900,900)*DT;if(dy<70){car.vy*=1-6*DT;car.vx*=1-3*DT;}}
 /* топор режет всем лезвием: середина и два рога */
 const AXP=[[0,4,34],[-52,-10,26],[52,-10,26],[-92,-44,16],[92,-44,16]];
 function axeHit(car,M,p){if(p.e<.35||car.dead)return;const dx=car.x-p.x,dy=car.y-p.y;if(dx*dx+dy*dy>300*300)return;const ca=Math.cos(-p.a),sa=Math.sin(-p.a),cs=Math.cos(car.a),sn=Math.sin(car.a);
@@ -4876,18 +4917,18 @@ const _bt=botThink;botThink=function(me,foe){let d=_bt(me,foe);
  if(G.A.cap&&!me.dead){if(me.wet>0.25&&G.A.liq.k==='water')return Math.abs(foe.x-me.x)<40?0:Math.sign(foe.x-me.x); // в воде — плывём к сопернику
   if(G.sdOn&&SIDE[G.hz.sd]&&me.grounded>0){const e=sawX(G.sdT)+150+Math.abs(me.vx)*0.2;if(me.x<e&&d<0)return 1;if(me.x>1600-e&&d>0)return -1;}}
  if(!G.A.cap||!G.hz.m||me.grounded===0||!d)return d;ensure(G.A);const v=Math.abs(me.vx);
- for(let i=0;i<MM.length;i++){const M=MM[i],p=P[i];let x=null,r=0;if(M.t==='saw'&&!M.safe&&!M.arm&&p.on){x=p.x;r=M.r+110;}else if(M.t==='trap'&&(G.hz.m[i].o||G.hz.m[i].wr)){x=800;r=(M.x1-M.x0)/2+95;}else if(M.t==='press'&&p.on){x=M.x;r=M.w/2+100;}else if(M.t==='beam'&&M.skin==='lava'&&p.on){x=M.x;r=170;}else if(M.t==='ball'&&M.L>300&&Math.abs(p.a)<0.55){x=M.px;r=250;}else if(M.t==='drop'&&p.on===1){x=p.x;r=110;}else if(M.t==='tesla'&&p.on){x=(M.x0+M.x1)/2;r=(M.x1-M.x0)/2+90;}else if(M.t==='flame'&&p.on){x=M.x;r=120;}else if(M.t==='laser'&&p.on===2){x=p.x;r=130;}else if(M.t==='axe'&&p.e>.5&&Math.abs(p.a)<.4){x=M.px;r=170;}
+ for(let i=0;i<MM.length;i++){const M=MM[i],p=P[i];let x=null,r=0;if(M.t==='saw'&&!M.safe&&!M.arm&&p.on){x=p.x;r=M.r+110;}else if(M.t==='trap'&&(G.hz.m[i].o||G.hz.m[i].wr)){x=800;r=(M.x1-M.x0)/2+95;}else if(M.t==='press'&&p.on){x=M.x;r=M.w/2+100;}else if(M.t==='beam'&&M.skin==='lava'&&p.on){x=M.x;r=170;}else if(M.t==='ball'&&M.L>300&&Math.abs(p.a)<0.55){x=M.px;r=250;}else if(M.t==='drop'&&p.on===1){x=p.x;r=110;}else if(M.t==='tesla'&&p.on){x=(M.x0+M.x1)/2;r=(M.x1-M.x0)/2+90;}else if(M.t==='flame'&&p.on){x=M.x;r=120;}else if(M.t==='laser'&&p.on===2){x=p.x;r=130;}else if(M.t==='dsaw'&&p.e>0){x=p.x;r=130;}else if(M.t==='axe'&&p.e>.5&&Math.abs(p.a)<.4){x=M.px;r=170;}
   if(x===null)continue;const dx=x-me.x;if(Math.abs(dx)<r+v*0.25&&dx*d>0)return Math.abs(dx)<r*0.6?-d:v>150?-d:0;}
  return d;};
 /* бонусы — только внутри капсулы */
-const _sp=spawnPickup;spawnPickup=function(){const n=G.crates.length;_sp();if(!G.A.cap||G.crates.length===n)return;const k=G.crates[n];for(let q=0;q<12;q++){if(k.y>G.A.yT+60&&k.y<G.hz.wl-30&&!MM.some((M,i)=>(M.t==='bar'&&Math.hypot(k.x-M.x,k.y-M.y)<M.L+20)||(M.t==='press'&&Math.abs(k.x-M.x)<110)||(M.t==='grind'&&Math.abs(k.x-M.x)<130)||(M.t==='flame'&&Math.abs(k.x-M.x)<60)))return;k.x=rnd(380,(G.A.w||1600)-380);k.y=floorAt(G.A,k.x)-(Math.random()<0.5?55:rnd(150,300));}};
+const _sp=spawnPickup;spawnPickup=function(){const n=G.crates.length;_sp();if(!G.A.cap||G.crates.length===n)return;const k=G.crates[n];for(let q=0;q<12;q++){if(k.y>G.A.yT+60&&k.y<G.hz.wl-30&&!MM.some((M,i)=>(M.t==='bar'&&Math.hypot(k.x-M.x,k.y-M.y)<M.L+20)||(M.t==='press'&&Math.abs(k.x-M.x)<110)||(M.t==='grind'&&Math.abs(k.x-M.x)<130)||(M.t==='dsaw'&&Math.abs(k.x-M.x)<95)||(M.t==='flame'&&Math.abs(k.x-M.x)<60)))return;k.x=rnd(380,(G.A.w||1600)-380);k.y=floorAt(G.A,k.x)-(Math.random()<0.5?55:rnd(150,300));}};
 
 /* ================= КАМЕРА: ближе к машинам, плавно идёт за ними ================= */
 const _uc=updateCam;let kz=0,CV={x:0,y:0,z:0},mL=0,VX=0,VY=0,FN=0;
 /* пружина без перелёта: скорость камеры меняется плавно — ни рывков, ни дрожи */
 const glide=(k,to,T,dt)=>{const w=2/T,x=w*dt,e=1/(1+x+.48*x*x+.235*x*x*x),d=cam[k]-to,v=(CV[k]+w*d)*dt;CV[k]=(CV[k]-w*v)*e;cam[k]=to+(d+v)*e;};
 updateCam=function(dt,snap){if(!G||!G.A||!G.A.cap||G.demo||!G.cars||G.cars.length<2){_uc(dt,snap);return;}
- const A=G.A,W2=cv.width/SC,H2=cv.height/SC,WW=A.w||1600,L=Math.min(W2/(A.wide||1580),H2/(A.yB-A.yT+185)),me=camMe(),bl=G.ball,vw=c=>bl&&c.out>0?{x:bl.x,y:Math.max(bl.y,A.yT+150),vx:0,vy:0,dead:true,out:1}:c/* подбит в футболе: сама машина спрятана высоко в небе — смотрим за мячом */,a=vw(G.cars[0]),b=vw(G.cars[1]),F=me===null?null:me?b:a,O=F?(me?a:b):null;
+ const A=G.A,W2=cv.width/SC,H2=cv.height/SC,WW=A.w||1600,L=Math.min(W2/(A.wide||1710),H2/(A.yB-A.yT+185)),me=camMe(),bl=G.ball,vw=c=>bl&&c.out>0?{x:bl.x,y:Math.max(bl.y,A.yT+150),vx:0,vy:0,dead:true,out:1}:c/* подбит в футболе: сама машина спрятана высоко в небе — смотрим за мячом */,a=vw(G.cars[0]),b=vw(G.cars[1]),F=me===null?null:me?b:a,O=F?(me?a:b):null;
  const ko_=G.state==='ko'&&G.heads.length?1:0;kz+=(ko_-kz)*(snap?1:1-Math.exp(-4*dt));const H=ko_?G.heads[0]:null;
  let x0=Math.min(a.x,b.x),x1=Math.max(a.x,b.x),y0=Math.min(a.y,b.y),y1=Math.max(a.y,b.y);if(bl){x0=Math.min(x0,bl.x);x1=Math.max(x1,bl.x);y0=Math.min(y0,Math.max(bl.y,A.yT));y1=Math.max(y1,bl.y);}
  // как в прежней версии: своя машина всегда крупно (видно 720–880 единиц в ширину), соперник далеко — на краю экрана стрелка
@@ -4902,7 +4943,7 @@ updateCam=function(dt,snap){if(!G||!G.A||!G.A.cap||G.demo||!G.cars||G.cars.lengt
  if(F&&!(F.out||bl&&F.inv>.9)){const mx=w1*.86,my=h1*.76,nx=cl(cam.x,F.x-mx,F.x+mx),ny=cl(cam.y,F.y-my,F.y+my);if(nx!==cam.x){cam.x=nx;CV.x+=(F.vx-CV.x)*Math.min(1,dt*14);}if(ny!==cam.y){cam.y=ny;CV.y+=(F.vy-CV.y)*Math.min(1,dt*14);}}
  lim(cam,h1,w1);
  FH_camL=L;};
-FH_camMax=()=>{const A=G&&G.A;if(!A||!A.cap)return 1.6;const W2=cv.width/SC,L=Math.min(W2/(A.wide||1580),cv.height/SC/(A.yB-A.yT+185));return camMe()===null?L*1.5:Math.max(L*1.12,W2/(A.wide?1180:1010));};
+FH_camMax=()=>{const A=G&&G.A;if(!A||!A.cap)return 1.6;const W2=cv.width/SC,L=Math.min(W2/(A.wide||1710),cv.height/SC/(A.yB-A.yT+185));return camMe()===null?L*1.5:Math.max(L*1.12,W2/(A.wide?1180:1010));};
 
 MECH={away,P:()=>P,M:()=>MM,D,ensure,place,wave,mineAt,RIM,COL,floorAt,hash,NEWK:Object.keys(N6),roundPoly};
 })();
