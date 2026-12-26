@@ -274,7 +274,7 @@ const _uc=updateCam;let kz=0,CV={x:0,y:0,z:0},mL=0,VX=0,VY=0,FN=0;
 /* пружина без перелёта: скорость камеры меняется плавно — ни рывков, ни дрожи */
 const glide=(k,to,T,dt)=>{const w=2/T,x=w*dt,e=1/(1+x+.48*x*x+.235*x*x*x),d=cam[k]-to,v=(CV[k]+w*d)*dt;CV[k]=(CV[k]-w*v)*e;cam[k]=to+(d+v)*e;};
 updateCam=function(dt,snap){if(!G||!G.A||!G.A.cap||G.demo||!G.cars||G.cars.length<2){_uc(dt,snap);return;}
- const A=G.A,W2=cv.width/SC,H2=cv.height/SC,WW=A.w||1600,L=Math.min(W2/(A.wide||1420),H2/(A.yB-A.yT+185)),me=camMe(),a=G.cars[0],b=G.cars[1],F=me===null?null:G.cars[me],O=F?G.cars[1-me]:null,bl=G.ball;
+ const A=G.A,W2=cv.width/SC,H2=cv.height/SC,WW=A.w||1600,L=Math.min(W2/(A.wide||1420),H2/(A.yB-A.yT+185)),me=camMe(),bl=G.ball,vw=c=>bl&&c.out>0?{x:bl.x,y:Math.max(bl.y,A.yT+150),vx:0,vy:0,dead:true,out:1}:c/* подбит в футболе: сама машина спрятана высоко в небе — смотрим за мячом */,a=vw(G.cars[0]),b=vw(G.cars[1]),F=me===null?null:me?b:a,O=F?(me?a:b):null;
  const ko_=G.state==='ko'&&G.heads.length?1:0;kz+=(ko_-kz)*(snap?1:1-Math.exp(-4*dt));const H=ko_?G.heads[0]:null;
  let x0=Math.min(a.x,b.x),x1=Math.max(a.x,b.x),y0=Math.min(a.y,b.y),y1=Math.max(a.y,b.y);if(bl){x0=Math.min(x0,bl.x);x1=Math.max(x1,bl.x);y0=Math.min(y0,Math.max(bl.y,A.yT));y1=Math.max(y1,bl.y);}
  // как в прежней версии: своя машина всегда крупно (видно 720–880 единиц в ширину), соперник далеко — на краю экрана стрелка
@@ -286,7 +286,7 @@ updateCam=function(dt,snap){if(!G||!G.A||!G.A.cap||G.demo||!G.cars||G.cars.lengt
  if(snap){cam.x=cx;cam.y=cy;cam.z=z;CV.x=CV.y=CV.z=0;kz=0;FN=0;return;}dt=Math.min(dt,.05);if(dt<=0)return;
  {const on=G.sdOn&&G.state==='play'&&(G.hz.sd==='saws'||G.hz.sd==='ceil')?1:0;FN+=(on-FN)*(1-Math.exp(-1.6*dt));} // пилы с боков или шипы сверху — отъезжаем чуть-чуть, чтобы видеть их заранее
  glide('z',z,z<cam.z?.6:1.1,dt);const h1=H2/(2*cam.z),w1=W2/(2*cam.z),ey=F?cl((Math.abs(F.y-cam.y)/h1-.45)/.4,0,1):0,ex1=F?cl((Math.abs(F.x-cam.x)/w1-.64)/.25,0,1):0;glide('x',cx,.42-.2*ex1,dt);glide('y',cy,.42-.24*ey,dt);
- if(F){const mx=w1*.86,my=h1*.76,nx=cl(cam.x,F.x-mx,F.x+mx),ny=cl(cam.y,F.y-my,F.y+my);if(nx!==cam.x){cam.x=nx;CV.x+=(F.vx-CV.x)*Math.min(1,dt*14);}if(ny!==cam.y){cam.y=ny;CV.y+=(F.vy-CV.y)*Math.min(1,dt*14);}}
+ if(F&&!(F.out||bl&&F.inv>.9)){const mx=w1*.86,my=h1*.76,nx=cl(cam.x,F.x-mx,F.x+mx),ny=cl(cam.y,F.y-my,F.y+my);if(nx!==cam.x){cam.x=nx;CV.x+=(F.vx-CV.x)*Math.min(1,dt*14);}if(ny!==cam.y){cam.y=ny;CV.y+=(F.vy-CV.y)*Math.min(1,dt*14);}}
  lim(cam,h1,w1);
  window.FH_camL=L;};
 window.FH_camMax=()=>{const A=G&&G.A;if(!A||!A.cap)return 1.6;const W2=cv.width/SC,L=Math.min(W2/(A.wide||1420),cv.height/SC/(A.yB-A.yT+185));return camMe()===null?L*1.5:Math.max(L*1.12,W2/(A.wide?1180:1010));};

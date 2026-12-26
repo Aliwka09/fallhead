@@ -2885,7 +2885,7 @@ function rewLabel(o){return o.t==='c'?'+'+o.n+' 🪙':o.t==='g'?'+'+o.n+' 💎':
 const WPN_IMG={ram:'ram',drill:'drill',mines:'mine',booster:'booster',magnet:'magnet',flame:'flame',cannon:'cannon',rocketl:'rocketl',laser:'laser',spring:'spring',wings:'wings'};
 function rewImg(o){if(o.t==='c')return 'assets/ui/c'+(o.n>=400?5:o.n>=200?4:o.n>=100?3:o.n>=50?2:1)+'.png';if(o.t==='g')return 'assets/ui/g'+(o.n>=40?5:o.n>=20?4:o.n>=10?3:o.n>=5?2:1)+'.png';
  if(o.t==='skn')return SKINS[o.k].img?'assets/stk/'+o.k+'.png':'assets/stk/s95.png';if(o.t==='acc')return ACCS[o.k].img?'assets/acc/'+o.k+'.png':null;if(o.t==='drv')return 'assets/drivers/'+(o.k==='h_ginger'?'h_khan':o.k)+'.png';
- if(o.t==='w')return WPN_IMG[o.k]?'assets/wpn/'+WPN_IMG[o.k]+'.png':null;return null;}
+ if(o.t==='w')return WPN_IMG[o.k]?'assets/wpn/'+WPN_IMG[o.k]+'.png':o.k==='saw'||o.k==='hammer'?'assets/icons/i_'+o.k+'.png':null;return null;}
 function rewHTML(o,i){const im=rewImg(o);if(im)return '<div class="citem r_'+o.r+'" style="--rc:'+RAR[o.r][1]+'"><div class="cglow"></div><img class="cimg" src="'+im+'"><div class="cnm">'+(o.t==='c'||o.t==='g'?'+'+o.n:rewLabel(o).replace(/^Водитель /,'').replace(/^Наклейка /,''))+'</div></div>';
  return rewHTML0(o,i);}
 function rewHTML0(o,i){const ic=o.t==='c'?'🪙':o.t==='g'?'💎':o.t==='skn'?'🏷️':o.t==='w'?GADGETS[o.k].icon:'';
@@ -2911,7 +2911,7 @@ function openCase(gold){SFX.click();const title=gold?'🎁 ЕЖЕДНЕВНЫЙ 
    const st=$('cStrip'),cw=$('cWin'),cb=$('cBtns'),btn=cb.firstChild,IW=132,target=WIN*IW+62+(Math.random()*70-35),R=Math.min(3,Math.max(2,devicePixelRatio||1)),VW=st.parentNode.clientWidth,VH=st.parentNode.clientHeight;
    st.width=Math.round(VW*R);st.height=Math.round(VH*R);const X=st.getContext('2d'),im={},card={};
    const pic=o=>{const u=rewImg(o);if(u&&!im[u]){im[u]=new Image();im[u].src=u;}return u?im[u]:null;};items.forEach(pic);
-   const mk=(i)=>{const o=items[i],g=pic(o),lab=o.t==='c'||o.t==='g'?'+'+o.n:rewLabel(o).replace(/^Водитель /,'').replace(/^Наклейка /,''),k=o.t+(o.k||'')+lab;if(card[k])return card[k];if(g&&!(g.complete&&g.naturalWidth)&&!g.bad)return null;
+   const mk=(i)=>{const o=items[i],g=pic(o),lab=o.t==='c'||o.t==='g'?'+'+o.n:o.t==='w'?GADGETS[o.k].name:rewLabel(o).replace(/^Водитель /,'').replace(/^Наклейка /,''),k=o.t+(o.k||'')+lab;if(card[k])return card[k];if(g&&!(g.complete&&g.naturalWidth)&&!g.bad)return null;
     const c=document.createElement('canvas');c.width=124*R;c.height=142*R;const x=c.getContext('2d'),q=RAR[o.r][1];x.scale(R,R);x.beginPath();x.roundRect?x.roundRect(1.5,1.5,121,139,6):x.rect(1.5,1.5,121,139);x.fillStyle='#1c1f48';x.fill();
     const gr=x.createRadialGradient(62,60,4,62,60,86);gr.addColorStop(0,q+'cc');gr.addColorStop(.55,q+'44');gr.addColorStop(1,q+'00');x.fillStyle=gr;x.fill();x.lineWidth=2;x.strokeStyle=q;x.globalAlpha=.75;x.strokeRect(4,4,116,134);x.globalAlpha=1;x.lineWidth=3;x.strokeStyle='#0d0e18';x.stroke();
     if(g&&g.naturalWidth){const z=Math.min(86/g.naturalWidth,86/g.naturalHeight),w=g.naturalWidth*z,h=g.naturalHeight*z;x.drawImage(g,62-w/2,54-h/2,w,h);}
