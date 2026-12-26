@@ -134,11 +134,12 @@ if(used.has(pl+':'+c))c=[[1,0],[1,1],[2,0],[2,1],[3,0],[3,1]].find(q=>!used.has(
  function grid(a,key,S){const m=minR();for(FR of [8,5,2,0]){let r=baseR(key);for(let i=0;i<30;i++){place(a,key,S,r);if(gridOk(a,key,S))return true;if(r<=m)break;r=Math.max(m,r*0.96);}}
   return gridOk(a,key,S);} // совсем тесный экран — запас под рамку меньше, но сетка остаётся ровной
  /* --- своя раскладка игрока: только расталкиваем --- */
- function bounds(b,S){const e=b.r+EDGE;return[S.l+e,CW-S.r-e,S.t+e+CH*0.13,CH-S.b-e-foot(b)];}
+ let FREE=false; // игрок расставил кнопки сам — весь экран его, от края до края
+ function bounds(b,S){const e=b.r+(FREE&&b.ref?4:EDGE);return[S.l+e,CW-S.r-e,S.t+e+(FREE&&b.ref?0:CH*0.13),CH-S.b-e-foot(b)];}
  function clampB(b,S){const[x0,x1,y0,y1]=bounds(b,S);b.x=x1>x0?Math.min(x1,Math.max(x0,b.x)):CW/2;b.y=y1>y0?Math.min(y1,Math.max(y0,b.y)):CH/2;}
  const ext=(b,ux,uy)=>isSq(b)?b.r*Math.min(1.36,1/Math.max(Math.abs(ux),Math.abs(uy),0.01)):b.r;
  function overlap(a,b){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),ux=d<0.5?1:dx/d,uy=d<0.5?0:dy/d;
-  return{dx,dy,d,need:ext(a,ux,uy)+ext(b,ux,uy)+foot(a)*Math.min(1,Math.abs(uy)*1.5)+Math.max(7,Math.min(a.r,b.r)*0.2)};}
+  return{dx,dy,d,need:ext(a,ux,uy)+ext(b,ux,uy)+foot(a)*Math.min(1,Math.abs(uy)*1.5)+(FREE&&a.ref&&b.ref?0:Math.max(7,Math.min(a.r,b.r)*0.2))};}
  function solve(a,S){
   let r=Math.max(...a.map(b=>isArr(b)?b.r/ARR:b.r));const PB=pauseZone(),m=minR();
   for(let pass=0;pass<7;pass++){
@@ -146,7 +147,8 @@ if(used.has(pl+':'+c))c=[[1,0],[1,1],[2,0],[2,1],[3,0],[3,1]].find(q=>!used.has(
    for(let it=0;it<200;it++){let moved=false;
     for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){const A=a[i],B=a[j],o=overlap(A,B);if(o.d>=o.need)continue;moved=true;
      let ux,uy;if(o.d<0.5){ux=A.x<CW/2?1:-1;uy=0;}else{ux=o.dx/o.d;uy=o.dy/o.d;}
-     const push=(o.need-o.d)/2+0.5;A.x-=ux*push*1.2;A.y-=uy*push*0.8;B.x+=ux*push*1.2;B.y+=uy*push*0.8;clampB(A,S);clampB(B,S);}
+     const push=(o.need-o.d)/2+0.5;if(FREE&&!!A.ref!==!!B.ref){const M=A.ref?B:A,k=A.ref?1:-1;M.x+=ux*push*2.2*k;M.y+=uy*push*2*k;clampB(M,S);continue;} // свои места не трогаем — отодвигается добавочная кнопка
+     A.x-=ux*push*1.2;A.y-=uy*push*0.8;B.x+=ux*push*1.2;B.y+=uy*push*0.8;clampB(A,S);clampB(B,S);}
     if(PB)for(const B of a){const dx=B.x-PB.x,dy=B.y-PB.y,d=Math.hypot(dx,dy),need=PB.r*1.6+ext(B,d<0.5?1:dx/d,d<0.5?0:dy/d)+6;
      if(d<need){moved=true;const ux=d<0.5?-1:dx/d,uy=d<0.5?1:dy/d;B.x=PB.x+ux*need;B.y=PB.y+uy*need;clampB(B,S);}}
     if(!moved)return true;}
@@ -157,6 +159,7 @@ if(used.has(pl+':'+c))c=[[1,0],[1,1],[2,0],[2,1],[3,0],[3,1]].find(q=>!used.has(
   const S=window.FH_SAFE||{l:0,r:0,t:0,b:0},key=layKey(),def=isDef(key);
   // кэш: раскладка пересчитывается только когда меняются кнопки или размер экрана (без дрожания и лишней нагрузки)
   const sig=CW+'x'+CH+'|'+S.l+','+S.r+','+S.t+','+S.b+'|'+key+(def?'D':'C')+(editMode?'E':'')+SAVE.layout[key].s+'|'+a.map(b=>b.id+':'+(b.x|0)+','+(b.y|0)).join(';');
+  FREE=!def;
   if(sig!==cS){
    if(def&&!grid(a,key,S)&&!editMode){solve(a,S);}
    else if(!def){size(a,baseR(key));if(editMode)for(const b of a)clampB(b,S);else if(!solve(a,S))grid(a,key,S);} // свои места физически не помещаются — ровная сетка

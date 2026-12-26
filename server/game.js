@@ -3,7 +3,7 @@
 class MutationObserver{observe(){}disconnect(){}}const ResizeObserver=MutationObserver;
 const Path2D=function(){return U;};
 const U=(()=>{const t=function(){};const h={get(o,k){if(k===Symbol.toPrimitive)return ()=>0;if(k===Symbol.iterator)return function*(){};if(k==='length'||k==='width'||k==='height'||k==='naturalWidth'||k==='naturalHeight')return 0;if(k==='then'||k==='toJSON')return undefined;if(k==='contains')return ()=>false;if(k==='forEach'||k==='map'||k==='filter')return ()=>[];if(k==='data')return new Uint8Array(4);if(k==='value'||k==='textContent'||k==='innerHTML'||k==='className'||k==='id'||k==='src')return '';if(k==='prototype')return {};return U;},set(){return true;},apply(){return U;},construct(){return U;},has(){return true;},deleteProperty(){return true;}};return new Proxy(t,h);})();
-export function makeEnv(clock){const no=()=>0,ls={getItem:()=>null,setItem:no,removeItem:no,clear:no};class El{};const window={performance:clock,devicePixelRatio:1,innerWidth:844,innerHeight:390};
+export function makeEnv(clock){const no=()=>0,ls={getItem:()=>null,setItem:no,removeItem:no,clear:no};class El{};const window={FH_SRV:1,performance:clock,devicePixelRatio:1,innerWidth:844,innerHeight:390};
  const E={window,document:new Proxy({hidden:false,documentElement:U,body:U,head:U,readyState:'complete',visibilityState:'visible',addEventListener:no,removeEventListener:no,getElementById:()=>U,querySelector:()=>U,querySelectorAll:()=>[],createElement:()=>U,cookie:''},{get:(o,k)=>k in o?o[k]:U}),navigator:{userAgent:'server',language:'ru',vibrate:no},location:{search:'',hash:'',href:'https://x/',origin:'https://x',protocol:'https:',hostname:'x',pathname:'/',port:''},localStorage:ls,sessionStorage:ls,performance:clock,Image:function(){return {addEventListener:no,set onload(f){},naturalWidth:0,naturalHeight:0,width:0,height:0,complete:false,getAttribute:()=>''};},Audio:function(){return U;},setTimeout:no,setInterval:no,clearTimeout:no,clearInterval:no,requestAnimationFrame:no,cancelAnimationFrame:no,addEventListener:no,removeEventListener:no,HTMLCanvasElement:El,HTMLImageElement:El,alert:no,innerWidth:844,innerHeight:390,devicePixelRatio:1,getComputedStyle:()=>U,matchMedia:()=>({matches:false,addEventListener:no}),screen:{width:844,height:390,orientation:U},visualViewport:null,history:{replaceState:no,pushState:no}};for(const k in E)if(k!=='window')window[k]=E[k];window.window=window;return E;}
 
 export function makeGame(ENV){
@@ -741,10 +741,10 @@ function btnAt(x,y){const bs=buttons();let best=null,bd=1e9;for(const b of bs){c
 function ptr(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*CW/Math.max(1,r.width),y:(e.clientY-r.top)*CH/Math.max(1,r.height)};}
 cv.addEventListener('pointerdown',e=>{audio();e.preventDefault();const P=ptr(e);
  if(editMode){let best=null,bd=1e9;for(const b of buttons()){const d=Math.hypot(P.x-b.x,P.y-b.y);if(d<b.r*1.4&&d<bd){bd=d;best=b;}}
-  if(best){editMode.drag={pid:e.pointerId,ref:best.ref,dx:best.x-P.x,dy:best.y-P.y};try{cv.setPointerCapture(e.pointerId);}catch(_){}}return;}const pb=pauseBtn();if(G&&!G.demo&&Math.hypot(P.x-pb.x,P.y-pb.y)<pb.r*1.6){togglePause();return;}if(e.pointerType==='touch'&&FH_TE)return;pointers.set(e.pointerId,btnAt(P.x,P.y));});
+  if(best){editMode.drag={pid:e.pointerId,ref:best.ref,dx:best.x-P.x,dy:best.y-P.y};edBar();try{cv.setPointerCapture(e.pointerId);}catch(_){}}return;}const pb=pauseBtn();if(G&&!G.demo&&Math.hypot(P.x-pb.x,P.y-pb.y)<pb.r*1.6){togglePause();return;}if(e.pointerType==='touch'&&FH_TE)return;pointers.set(e.pointerId,btnAt(P.x,P.y));});
 cv.addEventListener('pointermove',e=>{const P=ptr(e);
- if(editMode&&editMode.drag&&editMode.drag.pid===e.pointerId){const D=editMode.drag;const [sx,sy]=snapBtn(clamp((P.x+D.dx)/CW,0.03,0.97),clamp((P.y+D.dy)/CH,0.05,0.97),D.ref);D.ref.fx=sx;D.ref.fy=sy;return;}if(pointers.has(e.pointerId))pointers.set(e.pointerId,btnAt(P.x,P.y));});
-['pointerup','pointercancel','pointerleave'].forEach(ev=>cv.addEventListener(ev,e=>{pointers.delete(e.pointerId);if(editMode&&editMode.drag&&editMode.drag.pid===e.pointerId){editMode.drag=null;save();}}));
+ if(editMode&&editMode.drag&&editMode.drag.pid===e.pointerId){const D=editMode.drag;const [sx,sy]=snapBtn((P.x+D.dx)/CW,(P.y+D.dy)/CH,D.ref);D.ref.fx=sx;D.ref.fy=sy;return;}if(pointers.has(e.pointerId))pointers.set(e.pointerId,btnAt(P.x,P.y));});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>cv.addEventListener(ev,e=>{pointers.delete(e.pointerId);if(editMode&&editMode.drag&&editMode.drag.pid===e.pointerId){editMode.drag=null;save();edBar();}}));
 /* пальцы: на каждое касание берём у браузера ПОЛНЫЙ список пальцев на экране. Если Safari «потерял» отпускание
  (жест от края, шторка, второй палец), кнопка не залипает: пальца нет в списке — кнопка отпущена */
 const FH_TE='ontouchstart' in window;
@@ -758,21 +758,26 @@ function inputClear(){pointers.clear();for(const k in keys)keys[k]=false;}
 addEventListener('blur',inputClear);addEventListener('pagehide',inputClear);document.addEventListener('visibilitychange',()=>{if(document.hidden)inputClear();});
 /* нажаты обе стрелки — едем туда, куда нажали позже (раньше машина просто вставала) */
 const btnT={};let btnN=0;function btnStamp(){const now=new Set(pointers.values());for(const k in btnT)if(!now.has(k))delete btnT[k];now.forEach(k=>{if(k&&!btnT[k])btnT[k]=++btnN;});}
-// привязка кнопок: к краям экрана (дорожка по периметру), к линиям других кнопок и к сетке
-const SNAP={L:0.075,R:0.925,T:0.14,B:0.86,band:0.1,grid:1/40,al:0.018};
-function snapBtn(fx,fy,ref){editMode.guides=[];
- const lay=SAVE.layout[editMode.layout].b.filter(b=>b!==ref);
- let ex=null,ey=null;if(fx<SNAP.L+SNAP.band)ex=SNAP.L;else if(fx>SNAP.R-SNAP.band)ex=SNAP.R;if(fy>SNAP.B-SNAP.band)ey=SNAP.B;else if(fy<SNAP.T+SNAP.band*0.6)ey=SNAP.T;
- let x=ex??Math.round(fx/SNAP.grid)*SNAP.grid,y=ey??Math.round(fy/SNAP.grid)*SNAP.grid;
- if(ex===null){const o=lay.find(b=>Math.abs(b.fx-fx)<SNAP.al);if(o){x=o.fx;editMode.guides.push(['v',x]);}}else editMode.guides.push(['v',x]);
- if(ey===null){const o=lay.find(b=>Math.abs(b.fy-fy)<SNAP.al);if(o){y=o.fy;editMode.guides.push(['h',y]);}}else editMode.guides.push(['h',y]);
- return [clamp(x,0.03,0.97),clamp(y,0.05,0.97)];}
-function drawEditGuides(c){c.save();c.setLineDash([10,8]);c.lineWidth=3;c.strokeStyle='rgba(255,210,63,.45)';
- c.strokeRect(SNAP.L*CW,SNAP.T*CH,(SNAP.R-SNAP.L)*CW,(SNAP.B-SNAP.T)*CH);c.setLineDash([]);
- c.fillStyle='rgba(255,255,255,.12)';for(let i=1;i<40;i++){const x=i/40*CW;for(const yy of [SNAP.T,SNAP.B])c.fillRect(x-1.5,yy*CH-1.5,3,3);}
- for(let i=1;i<40;i++){const y=i/40*CH;for(const xx of [SNAP.L,SNAP.R])c.fillRect(xx*CW-1.5,y-1.5,3,3);}
- if(editMode.drag&&editMode.guides){c.strokeStyle='#59d7ff';c.lineWidth=2;editMode.guides.forEach(([k,v])=>{c.beginPath();if(k==='v'){c.moveTo(v*CW,0);c.lineTo(v*CW,CH);}else{c.moveTo(0,v*CH);c.lineTo(CW,v*CH);}c.stroke();});}
+/* редактор: кнопка идёт за пальцем куда угодно. Магнит срабатывает только вплотную (несколько точек): к уровню соседней кнопки, к её столбцу, к краю экрана и к середине */
+const EDM={px:9,edge:10};
+function snapBtn(fx,fy,ref){const all=buttons(),me=all.find(b=>b.ref===ref)||{r:30},S=window.FH_SAFE||{l:0,r:0,t:0,b:0},r=me.r,dep=me.dep||0,E=EDM.edge;editMode.guides=[];editMode.pos=null;let x=fx*CW,y=fy*CH;
+ const lay=all.filter(b=>b.ref&&b.ref!==ref),pick=(v,L)=>{let q=null,d=EDM.px;for(const o of L){const k=Math.abs(o[0]-v);if(k<d){d=k;q=o;}}return q;};
+ const X=pick(x,lay.map(b=>[b.x,b.x,b]).concat([[S.l+E+r,S.l+E],[CW-S.r-E-r,CW-S.r-E],[CW/2,CW/2]])),
+  Y=pick(y,lay.map(b=>[b.y,b.y,b]).concat(lay.map(b=>[b.y+b.r+(b.dep||0)-r-dep,b.y+b.r+(b.dep||0),b]),lay.map(b=>[b.y-b.r+r,b.y-b.r,b]),[[S.t+E+r,S.t+E],[CH-S.b-E-r-dep,CH-S.b-E],[CH/2,CH/2]]));
+ if(X){x=X[0];editMode.guides.push(['v',X[1],X[2]]);}if(Y){y=Y[0];editMode.guides.push(['h',Y[1],Y[2]]);}
+ const x0=S.l+r+4,x1=CW-S.r-r-4,y0=S.t+r+4,y1=CH-S.b-r-dep-4;x=clamp(x,x0,Math.max(x0,x1));y=clamp(y,y0,Math.max(y0,y1));editMode.pos=[x,y,r];return [x/CW,y/CH];}
+function drawEditGuides(c){const S=window.FH_SAFE||{l:0,r:0,t:0,b:0},T=13;c.save(); // линейки по четырём краям экрана
+ c.fillStyle='rgba(12,14,34,.62)';c.fillRect(0,0,CW,T);c.fillRect(0,CH-T,CW,T);c.fillRect(0,T,T,CH-2*T);c.fillRect(CW-T,T,T,CH-2*T);
+ c.fillStyle='#ffd23f';for(let i=0,n=Math.floor(CW/10);i<=n;i++){const h=i%10===0?10:i%5===0?7:4;c.globalAlpha=i%10===0?1:.6;c.fillRect(i*10,0,1.2,h);c.fillRect(i*10,CH-h,1.2,h);}
+ for(let i=0,n=Math.floor(CH/10);i<=n;i++){const h=i%10===0?10:i%5===0?7:4;c.globalAlpha=i%10===0?1:.6;c.fillRect(0,i*10,h,1.2);c.fillRect(CW-h,i*10,h,1.2);}c.globalAlpha=1;
+ if(editMode.drag&&editMode.pos){const [x,y]=editMode.pos;c.fillStyle='#59d7ff';for(const [a,b,p,q] of [[x,T,0,1],[x,CH-T,0,-1],[T,y,1,0],[CW-T,y,-1,0]]){c.beginPath();if(q){c.moveTo(a,b);c.lineTo(a-6,b-q*9);c.lineTo(a+6,b-q*9);}else{c.moveTo(a,b);c.lineTo(a-p*9,b-6);c.lineTo(a-p*9,b+6);}c.closePath();c.fill();} // где сейчас кнопка
+  for(const [k,v,o] of editMode.guides){c.strokeStyle='#14141f';c.lineWidth=4.5;const L=()=>{c.beginPath();if(k==='v'){c.moveTo(v,0);c.lineTo(v,CH);}else{c.moveTo(0,v);c.lineTo(CW,v);}c.stroke();};c.globalAlpha=.5;L();c.globalAlpha=1;c.strokeStyle=o?'#7cf29a':'#59d7ff';c.lineWidth=2.2;L();
+   if(o){c.lineWidth=3;c.strokeStyle='#7cf29a';c.beginPath();c.arc(o.x,o.y,o.r*1.32,0,7);c.stroke();}}}
  c.restore();}
+/* панель сама уходит туда, где не закрывает кнопки, а пока двигаешь — почти исчезает */
+function edBar(){const e=document.getElementById('ctrlbar');if(!e||!editMode)return;e.classList.toggle('drag',!!editMode.drag);if(editMode.drag)return;const h=e.offsetHeight*(e.getBoundingClientRect().height/Math.max(1,e.offsetHeight)),R=e.getBoundingClientRect(),W2=R.width/2,B=buttons();let best=18,bs=1e9;
+ for(const t of [18,CH*.5-h/2,CH*.32-h/2,CH-h-20]){let n=0;for(const b of B)if(Math.abs(b.x-CW/2)<W2+b.r+4&&b.y+b.r+(b.dep||0)>t-4&&b.y-b.r<t+h+4)n++;if(n<bs-.01){bs=n;best=t;}}
+ const k=R.height/Math.max(1,e.offsetHeight);e.style.top=Math.round(best/(+getComputedStyle(e).zoom||1))+'px';}
 function pressed(id){for(const v of pointers.values())if(v===id)return true;return false;}
 function actionInput(p){let a=pressed(p+'A');if(p===0){a=a||keys.KeyS||keys.Space;if((G.mode==='bot'||G.net))a=a||keys.ArrowDown;}else a=a||keys.ArrowDown||keys.Enter;return !!a;}
 function perkInput(p){let a=pressed(p+'P');if(p===0)a=a||keys.KeyQ;else a=a||keys.KeyL||keys.Numpad1;return !!a;}
@@ -2548,16 +2553,16 @@ $('openSet2').onclick=openSettings;$('mapChip').onclick=()=>openMaps('bot');
 $('setDone').onclick=()=>{hide('settings');refreshMain();};
 makeLogo($('logo'));makeLogo($('logo2'));try{makeLogo($('bootLogo'));}catch(e){}
 /* ----- РЕДАКТОР УПРАВЛЕНИЯ ----- */
-function openCtrl(){editMode={layout:SEL.mode==='pvp'?'pvp':'bot',drag:null};hide('menu');hide('settings');show('ctrlbar');
+function openCtrl(){editMode={layout:SEL.mode==='pvp'?'pvp':'bot',drag:null};hide('menu');hide('settings');show('ctrlbar');setTimeout(edBar,30);setTimeout(edBar,250);
  document.querySelectorAll('#ctrlSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===editMode.layout));}
 document.getElementById('openCtrl').onclick=openCtrl;
-document.querySelectorAll('#ctrlSeg button').forEach(b=>b.onclick=()=>{editMode.layout=b.dataset.v;document.querySelectorAll('#ctrlSeg button').forEach(x=>x.classList.toggle('on',x===b));});
-document.getElementById('cSm').onclick=()=>{const L=SAVE.layout[editMode.layout];L.s=clamp(L.s-0.1,0.6,1.6);save();};
-document.getElementById('cBg').onclick=()=>{const L=SAVE.layout[editMode.layout];L.s=clamp(L.s+0.1,0.6,1.6);save();};
-document.getElementById('cReset').onclick=()=>{SAVE.layout[editMode.layout]=defLayout()[editMode.layout];save();};
+document.querySelectorAll('#ctrlSeg button').forEach(b=>b.onclick=()=>{editMode.layout=b.dataset.v;document.querySelectorAll('#ctrlSeg button').forEach(x=>x.classList.toggle('on',x===b));edBar();});
+document.getElementById('cSm').onclick=()=>{const L=SAVE.layout[editMode.layout];L.s=clamp(L.s-0.1,0.6,1.6);save();edBar();};
+document.getElementById('cBg').onclick=()=>{const L=SAVE.layout[editMode.layout];L.s=clamp(L.s+0.1,0.6,1.6);save();edBar();};
+document.getElementById('cReset').onclick=()=>{SAVE.layout[editMode.layout]=defLayout()[editMode.layout];save();edBar();};
 // «Шире»: стрелки дальше друг от друга, остальные кнопки (нитро, оружие, прыжок…) остаются — раньше они пропадали
 document.getElementById('cWide').onclick=()=>{const k=editMode.layout,L=defLayout()[k];L.s=SAVE.layout[k].s;const now=buttons();now.forEach(b=>{const q=L.b.find(x=>x.id===b.id);if(q){q.fx=b.x/CW;q.fy=b.y/CH;}});
- const step=(now[0]?now[0].r:34)*0.55/CW;L.b.forEach(q=>{const pl=+q.id[0],right=k==='pvp'&&pl===1,far=right?q.id[1]==='L':q.id[1]==='R';if(far)q.fx+=right?-step:step;else if(k==='pvp'&&q.id[1]!=='L'&&q.id[1]!=='R')q.fx+=right?-step:step;});SAVE.layout[k]=L;save();};
+ const step=(now[0]?now[0].r:34)*0.55/CW;L.b.forEach(q=>{const pl=+q.id[0],right=k==='pvp'&&pl===1,far=right?q.id[1]==='L':q.id[1]==='R';if(far)q.fx+=right?-step:step;else if(k==='pvp'&&q.id[1]!=='L'&&q.id[1]!=='R')q.fx+=right?-step:step;});SAVE.layout[k]=L;save();edBar();};
 document.getElementById('cDone').onclick=()=>{editMode=null;save();hide('ctrlbar');show('menu');refreshMain();};
 
 
@@ -3531,7 +3536,7 @@ function verCheck(m){if(!FH_V||NET.rc||(G&&G.net))return;if(!m.v){toast('У др
   return;}
  let was='';try{was=sessionStorage.getItem('fh_up')||'';sessionStorage.setItem('fh_up',m.v);}catch(e){return;}if(was===m.v)return; // уже пробовали — не зацикливаемся
  toast('Вышла новая версия — обновляю…');const g=NET.role==='guest',c=NET.code;try{save();}catch(e){}setTimeout(()=>{if(G&&G.net){try{sessionStorage.removeItem('fh_up');}catch(e){}return;}/* друг успел начать бой — не выдёргиваем, обновимся в следующий раз */if(!g&&c)try{sessionStorage.setItem('fh_host',c);}catch(e){}location.href=location.origin+location.pathname+(g&&c?'?join='+c:'');},900);}
-function helloMsg(){const o={t:'hello',v:FH_V,name:myName(),type:SEL.cars[0],lo:playerLoadout(SEL.cars[0],0)};if(NET.role==='host')o.sid=NET.sid;return o;}
+function helloMsg(){const o={t:'hello',v:FH_V,name:myName(),type:SEL.cars[0],lo:playerLoadout(SEL.cars[0],0)};if(FHW&&FHW.pack)o.mt=FHW.pack(o.type,o.lo);if(NET.role==='host')o.sid=NET.sid;return o;}
 function startMsg(){return{t:'start',srv:NET.srv?1:0,m:NET.srv?NET.gm:NET.m,arena:Object.keys(ARENAS).find(k=>ARENAS[k]===G.A),names:G.names};}
 
 function netReset(){IQ.q=[];IQ.base=null;IQ.dl=null;NET.away=false;NET.inN=0;netBan('');NET.rc=0;NET.ack=0;NET.on=false;NET.peer=null;NET.rin=null;NET.snap=null;NET.lastSeq=-1;NET.gm=-1;NET.sfx=[];NET.ended=false;netPre=null;}
@@ -4251,7 +4256,7 @@ function contour(P){if(P.ct)return P.ct;const g=8,W=P.W+2*g,H=P.H+2*g,M=new Uint
  const out=[],seen=new Set();for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const n=j*W+i;if(!M[n]||!(O[n-1]||O[n+1]||O[n-W]||O[n+W]))continue;const x=P.x0+(i-g)/Q,y=P.y0+(j-g)/Q;if(y>P.ground-12)continue;const b=Math.round(x/1.6)+'|'+Math.round(y/1.6);if(seen.has(b))continue;seen.add(b);
   let nx=0,ny=0;for(let v=-8;v<=8;v+=2)for(let u=-8;u<=8;u+=2){if(u*u+v*v>70)continue;const a=i+u,q=j+v,s=a<0||q<0||a>=W||q>=H||!M[q*W+a]?1:-1;nx+=u*s;ny+=v*s;}const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;
   out.push([Math.round(x*10)/10,Math.round(y*10)/10,ny<-0.55?'t':ny>0.62?'h':nx>0?'f':'r']);}
- if(P.real)P.ct=out;return out;}
+ if(P.real||window.FH_SRV)P.ct=out;return out;}
 /* не пересекается ли оружие с машиной: рогом, кузовом, шлемом, колёсами, землёй */
 function clean(P,m){const pts=shape(m.k),n=pts.length||1,[hx,hy]=P.d.head,cs=Math.cos(m.rot),sn=Math.sin(m.rot);let b=0,h=0,w=0;const hit=CUT[P.type]&&m.k==='jet'?P.at:P.hit; // турбина Ракеты стоит на месте нарисованного пламени, целиком перед ним
  const B=n*0.004,HH=n*0.01,WW=n*0.03;
@@ -4274,7 +4279,7 @@ function near(type,k,x,y){const P=prof(type),r=RM.get(type+'|'+k),D=q=>(q[0]-x)*
  for(const q of contour(P).map(q=>[D(q),q]).sort((a,b)=>a[0]-b[0])){const m=place(P,k,q[1]);if(m)return m;}return null;}
 /* ---------- силуэт оружия: редкая сетка непрозрачных точек ---------- */
 const WS={};
-function shape(k){const s=S[k];if(s.pts&&s.pts.ok)return s.pts;const im=s.im&&IMG[s.im];const iw=s.iw||(im?im.width:200),ih=s.ih||(im?im.height:140);const b=[0,0,iw,ih],out=[];const n=26,st=Math.max(iw,ih)/n;let a=null;
+function shape(k){const s=S[k];if(s.pts&&(s.pts.ok||window.FH_SRV))return s.pts;const im=s.im&&IMG[s.im];const iw=s.iw||(im?im.width:200),ih=s.ih||(im?im.height:140);const b=[0,0,iw,ih],out=[];const n=26,st=Math.max(iw,ih)/n;let a=null;
  const cw=Math.ceil(iw/st),ch=Math.ceil(ih/st);if(im){try{const o=document.createElement('canvas');o.width=cw;o.height=ch;const x=o.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,cw,ch);if(s.ex&&IMG[s.ex])x.drawImage(IMG[s.ex],0,0,cw,ch);a=x.getImageData(0,0,cw,ch).data;}catch(e){a=null;}}
  for(let j=0;j<ch;j++)for(let i=0;i<cw;i++){const x=(i+.5)*st,y=(j+.5)*st;if(x<b[0]||x>b[2]||y<b[1]||y>b[3])continue;const D=WART.saw;if(a&&a[(j*cw+i)*4+3]<110&&!(s.ex==='disc'&&Math.hypot(x-D.disc[0],y-D.disc[1])<D.R))continue;out.push([x,y]);}
  out.iw=iw;out.ih=ih;out.ok=!!im||!s.im;s.pts=out;return out;}
@@ -4363,9 +4368,14 @@ function places(type,g){const d=CARS[type],o={},n=v=>Math.round(v*10)/10;if(!d||
  return safe(o);}
 function safe(o){const r={};if(!o||typeof o!=='object')return r;for(const k of ['w','t','m']){const v=o[k];if(Array.isArray(v)&&Number.isFinite(v[0])&&Number.isFinite(v[1])&&Math.abs(v[0])<500&&Math.abs(v[1])<500)r[k]=[v[0],v[1]];}if(r.w&&typeof o.g==='string'&&S[o.g])r.g=o.g;else delete r.w;return r;}
 function fixOf(car,k){const L=car.wpl;if(!L)return null;return k==='#turret'?L.t:k==='#mirror'?L.m:L.g===k?L.w:null;}
-function get(type,k,occ,okey,fix){const key=type+'|'+k+'|'+(okey||'')+'|'+(fix?fix[0]+','+fix[1]:'');let m=MC.get(key);if(m&&m.real)return m;m=solve(type,k,occ||[],fix);if(MC.size>1500)MC.clear();MC.set(key,m);return m;}
+function get(type,k,occ,okey,fix){const key=type+'|'+k+'|'+(okey||'')+'|'+(fix?fix[0]+','+fix[1]:'');let m=MC.get(key);if(m&&(m.real||window.FH_SRV))return m;m=solve(type,k,occ||[],fix);if(MC.size>1500)MC.clear();MC.set(key,m);return m;}
 // что стоит на машине и где; занятые места не пересекаются
-function mount(car,k){const g=car.gadget&&S[car.gadget]?car.gadget:null,fx=fixOf(car,k);if(k===g||!g&&k==='#turret')return get(car.type,k,null,'',fx);
+/* бой на сервере: картинок там нет, поэтому каждый телефон сам считает места своего оружия и отдаёт готовые числа */
+const NUM=['x','y','rot','s','mir','ox','oy'];
+function pack(type,lo){const o={};try{const u=lo&&lo.up||{},g=lo&&lo.g||null,U=u.ug||{},car={type,d:CARS[type],gadget:g,turret:!!U.turret,mirror:!!U.mirror,wpl:safe(u.wpl)};if(!car.d||!car.d.sprite)return o;
+ for(const k of [g,'#cannon','#saw','#rocket','#mini',U.turret?'#turret':0,U.mirror?'#mirror':0]){if(!k||!S[k])continue;const m=mount(car,k),q={mode:m.mode,top:!!m.top};for(const n of NUM)q[n]=Math.round(m[n]*1e4)/1e4;q.box=m.box.map(v=>Math.round(v*10)/10);o[k]=q;}}catch(e){}return o;}
+function unpack(o){const r={};if(o&&typeof o==='object')for(const k in o){const m=o[k];if(!S[k]||!m||!NUM.every(n=>Number.isFinite(m[n]))||!Array.isArray(m.box))continue;const q={k,mode:String(m.mode),top:!!m.top,real:true,br:[],box:m.box.slice(0,4).map(Number)};for(const n of NUM)q[n]=m[n];r[k]=q;}return r;}
+function mount(car,k){if(window.FH_SRV&&G&&G.loadout){const L=G.loadout[car.idx],m=L&&L.mt&&L.mt[k];if(m)return m;}const g=car.gadget&&S[car.gadget]?car.gadget:null,fx=fixOf(car,k);if(k===g||!g&&k==='#turret')return get(car.type,k,null,'',fx);
  const base=g?[mount(car,g)]:[];if(k!=='#turret'&&car.turret)base.push(mount(car,'#turret'));if(k!=='#turret'&&k!=='#mirror'&&car.mirror)base.push(mount(car,'#mirror'));
  let key='';for(const m of base)key+=m.k+(m.x|0)+','+(m.y|0)+';';return get(car.type,k,base.map(m=>m.box),key,fx);}
 /* кузов качается на подвеске и проседает от повреждений — оружие едет вместе с ним */
@@ -4429,7 +4439,7 @@ function draw(c,car,t,layer){const d=car.d,g=car.gadget;if(!d.sprite)return;
  if(g&&S[g])L.push(g);const w=car.weapon;if(w==='cannon'&&g!=='cannon')L.push('#cannon');if(w==='rocket'&&g!=='booster')L.push('#rocket');if(w==='saw'&&g!=='saw')L.push('#saw');
  // оружие нигде не проходит сквозь рога и трубы, поэтому рисуется целиком перед кузовом
  if(layer==='under')return;for(const k of L)if(has(k)&&layer===(fr(k)?'over':'mid'))item(c,car,k,t);}
-FHW={S,aim,aimA,get,mount,muz,muzDef,sync,draw,prof,belly,bodyMap,pt,item,has,clear(){MC.clear();RM.clear();},
+FHW={pack,unpack,S,aim,aimA,get,mount,muz,muzDef,sync,draw,prof,belly,bodyMap,pt,item,has,clear(){MC.clear();RM.clear();},
  places,safe,rim,near,contour:t=>contour(prof(t))};
 /* кузов качнулся, помялся, картинка догрузилась — зоны удара остаются на нарисованном оружии */
 const ZG={ram:1,drill:1,saw:1,hammer:1,flame:1};
@@ -4819,16 +4829,16 @@ FALLEN={K,SETS,add,draw,pose,pick:(skin,n)=>{const S=SETS[skin]||SETS.junk;retur
 /* бой на сервере: оба игрока присылают нажатия, сервер считает физику и рассылает одно и то же состояние обоим */
 NET.on=true;NET.role='host';NET.mode='rtc';rlOn=()=>true;let seq=0;NET.srvIn=[null,null];
 const nm=(s,d)=>String(s||d).slice(0,24).toUpperCase();
-return {ARENAS,CARS,get G(){return G;},
+return {ARENAS,CARS,ARENA_KEYS,GK:Object.keys(GADGETS),get G(){return G;},
  start(o){const P=o.p||[];if(o.sv){SAVE.turPos=o.sv.turPos||{};if(o.sv.turLvl)SAVE.turLvl=o.sv.turLvl;}
   NET.m=o.m;NET.snapN=0;NET.rin=null;NET.sfx=[];IQS.forEach(q=>{q.q=[];q.base=q.dl=null;q.rin=null;});NET.srvIn=[null,null];paused=false;
   SEL.gm=o.gm||'classic';SEL.arena=ARENAS[o.ar]||o.ar==='random'?o.ar:'stadium';SEL.cars=[0,1].map(i=>P[i]&&CARS[P[i].type]?P[i].type:CAR_ORDER[0]);
-  netPre=g=>{g.net={role:'host',srv:1};g.tut=false;g.names=[nm(P[0]&&P[0].name,'ИГРОК'),nm(P[1]&&P[1].name,'ДРУГ')];if(g.names[0]===g.names[1])g.names=g.names.map((n,i)=>n+' '+(i+1));[0,1].forEach(i=>{if(P[i]&&P[i].lo)g.loadout[i]=JSON.parse(JSON.stringify(P[i].lo));});};
+  netPre=g=>{g.net={role:'host',srv:1};g.tut=false;g.names=[nm(P[0]&&P[0].name,'ИГРОК'),nm(P[1]&&P[1].name,'ДРУГ')];if(g.names[0]===g.names[1])g.names=g.names.map((n,i)=>n+' '+(i+1));[0,1].forEach(i=>{if(P[i]&&P[i].lo){g.loadout[i]=JSON.parse(JSON.stringify(P[i].lo));g.loadout[i].mt=FHW.unpack(P[i].mt);}});};
   startGame('pvp');if(o.sc){G.score=o.sc.slice(0,2).map(Number);if(o.mt>0)G.mtime=o.mt;}
   return {arena:Object.keys(ARENAS).find(k=>ARENAS[k]===G.A),names:G.names};},
  input(i,m){inPush(m,i);},
  tick(dt){for(let i=0;i<2;i++)NET.srvIn[i]=netRin(i);if(G.state!=='end')update(dt);G.parts.length=Math.min(G.parts.length,60);},
- snap(){NET.snapN++;const g=JSON.stringify(G,snapRep),x=JSON.stringify(NET.sfx.slice(-24)),n=performance.now();NET.sfx=[];
-  return '{"t":"s","m":'+NET.m+',"T":'+Math.round(n)+',"c":['+IQS.map(q=>q.dl===null?'null':Math.round(n-q.dl)).join(',')+'],"q":'+(++seq)+',"x":'+x+',"g":'+g+'}';}};
+ snap(sim,z){NET.snapN++;const g=JSON.stringify(G,snapRep),x=JSON.stringify(NET.sfx.slice(-24)),n=performance.now();NET.sfx=[];
+  return '{"t":"s","m":'+NET.m+',"T":'+Math.round(n)+',"c":['+IQS.map(q=>q.dl===null?'null':Math.round(n-q.dl)).join(',')+'],"q":'+(++seq)+',"sim":'+Math.round(sim*1000)+',"z":'+z+',"x":'+x+',"g":'+g+'}';}};
 
 }

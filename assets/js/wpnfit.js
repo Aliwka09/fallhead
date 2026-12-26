@@ -91,7 +91,7 @@ function contour(P){if(P.ct)return P.ct;const g=8,W=P.W+2*g,H=P.H+2*g,M=new Uint
  const out=[],seen=new Set();for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const n=j*W+i;if(!M[n]||!(O[n-1]||O[n+1]||O[n-W]||O[n+W]))continue;const x=P.x0+(i-g)/Q,y=P.y0+(j-g)/Q;if(y>P.ground-12)continue;const b=Math.round(x/1.6)+'|'+Math.round(y/1.6);if(seen.has(b))continue;seen.add(b);
   let nx=0,ny=0;for(let v=-8;v<=8;v+=2)for(let u=-8;u<=8;u+=2){if(u*u+v*v>70)continue;const a=i+u,q=j+v,s=a<0||q<0||a>=W||q>=H||!M[q*W+a]?1:-1;nx+=u*s;ny+=v*s;}const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;
   out.push([Math.round(x*10)/10,Math.round(y*10)/10,ny<-0.55?'t':ny>0.62?'h':nx>0?'f':'r']);}
- if(P.real)P.ct=out;return out;}
+ if(P.real||window.FH_SRV)P.ct=out;return out;}
 /* не пересекается ли оружие с машиной: рогом, кузовом, шлемом, колёсами, землёй */
 function clean(P,m){const pts=shape(m.k),n=pts.length||1,[hx,hy]=P.d.head,cs=Math.cos(m.rot),sn=Math.sin(m.rot);let b=0,h=0,w=0;const hit=CUT[P.type]&&m.k==='jet'?P.at:P.hit; // турбина Ракеты стоит на месте нарисованного пламени, целиком перед ним
  const B=n*0.004,HH=n*0.01,WW=n*0.03;
@@ -114,7 +114,7 @@ function near(type,k,x,y){const P=prof(type),r=RM.get(type+'|'+k),D=q=>(q[0]-x)*
  for(const q of contour(P).map(q=>[D(q),q]).sort((a,b)=>a[0]-b[0])){const m=place(P,k,q[1]);if(m)return m;}return null;}
 /* ---------- силуэт оружия: редкая сетка непрозрачных точек ---------- */
 const WS={};
-function shape(k){const s=S[k];if(s.pts&&s.pts.ok)return s.pts;const im=s.im&&IMG[s.im];const iw=s.iw||(im?im.width:200),ih=s.ih||(im?im.height:140);const b=[0,0,iw,ih],out=[];const n=26,st=Math.max(iw,ih)/n;let a=null;
+function shape(k){const s=S[k];if(s.pts&&(s.pts.ok||window.FH_SRV))return s.pts;const im=s.im&&IMG[s.im];const iw=s.iw||(im?im.width:200),ih=s.ih||(im?im.height:140);const b=[0,0,iw,ih],out=[];const n=26,st=Math.max(iw,ih)/n;let a=null;
  const cw=Math.ceil(iw/st),ch=Math.ceil(ih/st);if(im){try{const o=document.createElement('canvas');o.width=cw;o.height=ch;const x=o.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,cw,ch);if(s.ex&&IMG[s.ex])x.drawImage(IMG[s.ex],0,0,cw,ch);a=x.getImageData(0,0,cw,ch).data;}catch(e){a=null;}}
  for(let j=0;j<ch;j++)for(let i=0;i<cw;i++){const x=(i+.5)*st,y=(j+.5)*st;if(x<b[0]||x>b[2]||y<b[1]||y>b[3])continue;const D=WART.saw;if(a&&a[(j*cw+i)*4+3]<110&&!(s.ex==='disc'&&Math.hypot(x-D.disc[0],y-D.disc[1])<D.R))continue;out.push([x,y]);}
  out.iw=iw;out.ih=ih;out.ok=!!im||!s.im;s.pts=out;return out;}
@@ -203,9 +203,14 @@ function places(type,g){const d=CARS[type],o={},n=v=>Math.round(v*10)/10;if(!d||
  return safe(o);}
 function safe(o){const r={};if(!o||typeof o!=='object')return r;for(const k of ['w','t','m']){const v=o[k];if(Array.isArray(v)&&Number.isFinite(v[0])&&Number.isFinite(v[1])&&Math.abs(v[0])<500&&Math.abs(v[1])<500)r[k]=[v[0],v[1]];}if(r.w&&typeof o.g==='string'&&S[o.g])r.g=o.g;else delete r.w;return r;}
 function fixOf(car,k){const L=car.wpl;if(!L)return null;return k==='#turret'?L.t:k==='#mirror'?L.m:L.g===k?L.w:null;}
-function get(type,k,occ,okey,fix){const key=type+'|'+k+'|'+(okey||'')+'|'+(fix?fix[0]+','+fix[1]:'');let m=MC.get(key);if(m&&m.real)return m;m=solve(type,k,occ||[],fix);if(MC.size>1500)MC.clear();MC.set(key,m);return m;}
+function get(type,k,occ,okey,fix){const key=type+'|'+k+'|'+(okey||'')+'|'+(fix?fix[0]+','+fix[1]:'');let m=MC.get(key);if(m&&(m.real||window.FH_SRV))return m;m=solve(type,k,occ||[],fix);if(MC.size>1500)MC.clear();MC.set(key,m);return m;}
 // что стоит на машине и где; занятые места не пересекаются
-function mount(car,k){const g=car.gadget&&S[car.gadget]?car.gadget:null,fx=fixOf(car,k);if(k===g||!g&&k==='#turret')return get(car.type,k,null,'',fx);
+/* бой на сервере: картинок там нет, поэтому каждый телефон сам считает места своего оружия и отдаёт готовые числа */
+const NUM=['x','y','rot','s','mir','ox','oy'];
+function pack(type,lo){const o={};try{const u=lo&&lo.up||{},g=lo&&lo.g||null,U=u.ug||{},car={type,d:CARS[type],gadget:g,turret:!!U.turret,mirror:!!U.mirror,wpl:safe(u.wpl)};if(!car.d||!car.d.sprite)return o;
+ for(const k of [g,'#cannon','#saw','#rocket','#mini',U.turret?'#turret':0,U.mirror?'#mirror':0]){if(!k||!S[k])continue;const m=mount(car,k),q={mode:m.mode,top:!!m.top};for(const n of NUM)q[n]=Math.round(m[n]*1e4)/1e4;q.box=m.box.map(v=>Math.round(v*10)/10);o[k]=q;}}catch(e){}return o;}
+function unpack(o){const r={};if(o&&typeof o==='object')for(const k in o){const m=o[k];if(!S[k]||!m||!NUM.every(n=>Number.isFinite(m[n]))||!Array.isArray(m.box))continue;const q={k,mode:String(m.mode),top:!!m.top,real:true,br:[],box:m.box.slice(0,4).map(Number)};for(const n of NUM)q[n]=m[n];r[k]=q;}return r;}
+function mount(car,k){if(window.FH_SRV&&G&&G.loadout){const L=G.loadout[car.idx],m=L&&L.mt&&L.mt[k];if(m)return m;}const g=car.gadget&&S[car.gadget]?car.gadget:null,fx=fixOf(car,k);if(k===g||!g&&k==='#turret')return get(car.type,k,null,'',fx);
  const base=g?[mount(car,g)]:[];if(k!=='#turret'&&car.turret)base.push(mount(car,'#turret'));if(k!=='#turret'&&k!=='#mirror'&&car.mirror)base.push(mount(car,'#mirror'));
  let key='';for(const m of base)key+=m.k+(m.x|0)+','+(m.y|0)+';';return get(car.type,k,base.map(m=>m.box),key,fx);}
 /* кузов качается на подвеске и проседает от повреждений — оружие едет вместе с ним */
@@ -269,7 +274,7 @@ function draw(c,car,t,layer){const d=car.d,g=car.gadget;if(!d.sprite)return;
  if(g&&S[g])L.push(g);const w=car.weapon;if(w==='cannon'&&g!=='cannon')L.push('#cannon');if(w==='rocket'&&g!=='booster')L.push('#rocket');if(w==='saw'&&g!=='saw')L.push('#saw');
  // оружие нигде не проходит сквозь рога и трубы, поэтому рисуется целиком перед кузовом
  if(layer==='under')return;for(const k of L)if(has(k)&&layer===(fr(k)?'over':'mid'))item(c,car,k,t);}
-window.FHW={S,aim,aimA,get,mount,muz,muzDef,sync,draw,prof,belly,bodyMap,pt,item,has,clear(){MC.clear();RM.clear();},
+window.FHW={pack,unpack,S,aim,aimA,get,mount,muz,muzDef,sync,draw,prof,belly,bodyMap,pt,item,has,clear(){MC.clear();RM.clear();},
  places,safe,rim,near,contour:t=>contour(prof(t))};
 /* кузов качнулся, помялся, картинка догрузилась — зоны удара остаются на нарисованном оружии */
 const ZG={ram:1,drill:1,saw:1,hammer:1,flame:1};

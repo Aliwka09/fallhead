@@ -57,8 +57,8 @@ export class Room{
  tick(){const n=Date.now(),g=this.g;if(!this.run)return;let dt=(n-this.last)/1000;this.last=n;
   if(n-Math.max(...this.in)>20000){this.halt();return;} // никого нет
   const stop=this.pz[0]||this.pz[1]||n-this.in[0]>1500||n-this.in[1]>1500; // пауза, свёрнутая игра, обрыв
-  if(!stop){dt=Math.min(dt,.25);while(dt>1e-4){const q=Math.min(dt,1/60);g.tick(q);dt-=q;}}
-  if(n-this.sn<(stop?250:32))return;this.sn=n;const s=g.snap(),q=++this.q;
+  if(!stop){dt=Math.min(dt,.25);while(dt>1e-4){const q=Math.min(dt,1/60);g.tick(q);dt-=q;this.sim=(this.sim||0)+q;}}
+  if(n-this.sn<(stop?250:32))return;this.sn=n;const s=g.snap(this.sim||0,stop?1:0),q=++this.q;
   const L=[0,1].filter(i=>this.pl&&this.pl[i]&&(this.ack[i]<0||q-this.ack[i]<24||q%8===0)); // телефон не успевает принимать — не копим очередь, иначе опоздание растёт
   const rest=L.filter(i=>!this.zz[i]);for(const i of rest)this.to(this.pl[i],i,s);
   const zl=L.filter(i=>this.zz[i]);if(zl.length){const cs=new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();this.zc=(this.zc||Promise.resolve()).then(()=>cs).then(b=>{const u=new Uint8Array(b);for(const i of zl)if(this.pl[i])this.to(this.pl[i],i,null,u);}).catch(()=>{});}

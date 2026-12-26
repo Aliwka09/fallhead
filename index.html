@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-title" content="FALL HEAD">
 <link rel="apple-touch-icon" href="web/icon-180.png">
 <link rel="icon" href="web/icon-192.png">
-<script src="assets/js/uiscale.js?v=20261226134040"></script>
-<script src="assets/js/perf.js?v=20261226134040"></script>
+<script src="assets/js/uiscale.js?v=20261226144558"></script>
+<script src="assets/js/perf.js?v=20261226144558"></script>
 <meta name="theme-color" content="#0d0e18">
 <link rel="preload" as="image" href="assets/boot/key.jpg">
 <title>FALL HEAD</title>
@@ -513,16 +513,15 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
  <div class="srow"><span class="ico ico-snd"></span><div class="stx"><b>Музыка</b><small>Саундтрек в меню</small></div><label class="tog"><input type="checkbox" id="setMusic"><i></i></label></div>
  <div class="srow"><span class="ico ico-vol"></span><div class="stx"><b>Громкость</b><small id="volT">80%</small></div><input type="range" id="setVol" class="pxrange" min="0" max="100" step="5"></div>
  <div class="srow"><span class="ico ico-shake"></span><div class="stx"><b>Тряска экрана</b><small>При ударах и взрывах</small></div><label class="tog"><input type="checkbox" id="setShake"><i></i></label></div>
- <div class="srow"><span class="ico ico-pad"></span><div class="stx"><b>Кнопки боя</b><small>Двигай кнопки по краю экрана</small></div><button class="pxbtn blu2 sbtn" id="openCtrl">Настроить</button></div>
+ <div class="srow"><span class="ico ico-pad"></span><div class="stx"><b>Кнопки боя</b><small>Ставь кнопки куда удобно</small></div><button class="pxbtn blu2 sbtn" id="openCtrl">Настроить</button></div>
  <div class="srow danger"><span class="ico ico-trash"></span><div class="stx"><b>Сбросить прогресс</b><small>Удалит монеты, машины и покупки</small></div><button class="pxbtn red2 sbtn" id="resetAll">Сбросить</button></div>
  <button class="pxbtn yel2 sdone" id="setDone">✔ Готово</button>
 </div></div>
 <div id="popg" class="pop hide"><div class="popin" id="popgIn"></div></div>
 <div id="ctrlbar" class="hide">
- <div class="seg" id="ctrlSeg"><button data-v="bot" class="on">🤖 Один игрок</button><button data-v="pvp">👥 Вдвоём</button></div>
- <button class="btn" id="cSm">− Меньше</button><button class="btn" id="cBg">+ Больше</button>
- <button class="btn" id="cWide">↔ Шире</button><button class="btn" id="cReset">Сброс</button><button class="btn yel" id="cDone">✔ Готово</button>
- <div class="hint">Перетаскивай кнопки пальцем куда удобно. Сохраняется само.</div>
+ <div class="seg" id="ctrlSeg"><button data-v="bot" class="on"><img src="assets/ui/ed_one.png">Один</button><button data-v="pvp"><img src="assets/ui/ed_two.png">Вдвоём</button></div>
+ <button class="edt" id="cSm" aria-label="Меньше"><img src="assets/ui/ed_minus.png"></button><button class="edt" id="cBg" aria-label="Больше"><img src="assets/ui/ed_plus.png"></button><button class="edt" id="cWide" aria-label="Стрелки шире"><img src="assets/ui/ed_wide.png"></button><button class="edt" id="cReset" aria-label="Сбросить"><img src="assets/ui/ed_reset.png"></button>
+ <button class="edt ok" id="cDone"><img src="assets/ui/ed_ok.png">Готово</button>
 </div>
 <div id="pause" class="ov hide"><div class="panel" style="max-width:420px">
  <div class="title2">ПАУЗА</div>
@@ -1270,10 +1269,10 @@ function btnAt(x,y){const bs=buttons();let best=null,bd=1e9;for(const b of bs){c
 function ptr(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*CW/Math.max(1,r.width),y:(e.clientY-r.top)*CH/Math.max(1,r.height)};}
 cv.addEventListener('pointerdown',e=>{audio();e.preventDefault();const P=ptr(e);
  if(editMode){let best=null,bd=1e9;for(const b of buttons()){const d=Math.hypot(P.x-b.x,P.y-b.y);if(d<b.r*1.4&&d<bd){bd=d;best=b;}}
-  if(best){editMode.drag={pid:e.pointerId,ref:best.ref,dx:best.x-P.x,dy:best.y-P.y};try{cv.setPointerCapture(e.pointerId);}catch(_){}}return;}const pb=pauseBtn();if(G&&!G.demo&&Math.hypot(P.x-pb.x,P.y-pb.y)<pb.r*1.6){togglePause();return;}if(e.pointerType==='touch'&&FH_TE)return;pointers.set(e.pointerId,btnAt(P.x,P.y));});
+  if(best){editMode.drag={pid:e.pointerId,ref:best.ref,dx:best.x-P.x,dy:best.y-P.y};edBar();try{cv.setPointerCapture(e.pointerId);}catch(_){}}return;}const pb=pauseBtn();if(G&&!G.demo&&Math.hypot(P.x-pb.x,P.y-pb.y)<pb.r*1.6){togglePause();return;}if(e.pointerType==='touch'&&FH_TE)return;pointers.set(e.pointerId,btnAt(P.x,P.y));});
 cv.addEventListener('pointermove',e=>{const P=ptr(e);
- if(editMode&&editMode.drag&&editMode.drag.pid===e.pointerId){const D=editMode.drag;const [sx,sy]=snapBtn(clamp((P.x+D.dx)/CW,0.03,0.97),clamp((P.y+D.dy)/CH,0.05,0.97),D.ref);D.ref.fx=sx;D.ref.fy=sy;return;}if(pointers.has(e.pointerId))pointers.set(e.pointerId,btnAt(P.x,P.y));});
-['pointerup','pointercancel','pointerleave'].forEach(ev=>cv.addEventListener(ev,e=>{pointers.delete(e.pointerId);if(editMode&&editMode.drag&&editMode.drag.pid===e.pointerId){editMode.drag=null;save();}}));
+ if(editMode&&editMode.drag&&editMode.drag.pid===e.pointerId){const D=editMode.drag;const [sx,sy]=snapBtn((P.x+D.dx)/CW,(P.y+D.dy)/CH,D.ref);D.ref.fx=sx;D.ref.fy=sy;return;}if(pointers.has(e.pointerId))pointers.set(e.pointerId,btnAt(P.x,P.y));});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>cv.addEventListener(ev,e=>{pointers.delete(e.pointerId);if(editMode&&editMode.drag&&editMode.drag.pid===e.pointerId){editMode.drag=null;save();edBar();}}));
 /* пальцы: на каждое касание берём у браузера ПОЛНЫЙ список пальцев на экране. Если Safari «потерял» отпускание
  (жест от края, шторка, второй палец), кнопка не залипает: пальца нет в списке — кнопка отпущена */
 const FH_TE='ontouchstart' in window;
@@ -1287,21 +1286,26 @@ function inputClear(){pointers.clear();for(const k in keys)keys[k]=false;}
 addEventListener('blur',inputClear);addEventListener('pagehide',inputClear);document.addEventListener('visibilitychange',()=>{if(document.hidden)inputClear();});
 /* нажаты обе стрелки — едем туда, куда нажали позже (раньше машина просто вставала) */
 const btnT={};let btnN=0;function btnStamp(){const now=new Set(pointers.values());for(const k in btnT)if(!now.has(k))delete btnT[k];now.forEach(k=>{if(k&&!btnT[k])btnT[k]=++btnN;});}
-// привязка кнопок: к краям экрана (дорожка по периметру), к линиям других кнопок и к сетке
-const SNAP={L:0.075,R:0.925,T:0.14,B:0.86,band:0.1,grid:1/40,al:0.018};
-function snapBtn(fx,fy,ref){editMode.guides=[];
- const lay=SAVE.layout[editMode.layout].b.filter(b=>b!==ref);
- let ex=null,ey=null;if(fx<SNAP.L+SNAP.band)ex=SNAP.L;else if(fx>SNAP.R-SNAP.band)ex=SNAP.R;if(fy>SNAP.B-SNAP.band)ey=SNAP.B;else if(fy<SNAP.T+SNAP.band*0.6)ey=SNAP.T;
- let x=ex??Math.round(fx/SNAP.grid)*SNAP.grid,y=ey??Math.round(fy/SNAP.grid)*SNAP.grid;
- if(ex===null){const o=lay.find(b=>Math.abs(b.fx-fx)<SNAP.al);if(o){x=o.fx;editMode.guides.push(['v',x]);}}else editMode.guides.push(['v',x]);
- if(ey===null){const o=lay.find(b=>Math.abs(b.fy-fy)<SNAP.al);if(o){y=o.fy;editMode.guides.push(['h',y]);}}else editMode.guides.push(['h',y]);
- return [clamp(x,0.03,0.97),clamp(y,0.05,0.97)];}
-function drawEditGuides(c){c.save();c.setLineDash([10,8]);c.lineWidth=3;c.strokeStyle='rgba(255,210,63,.45)';
- c.strokeRect(SNAP.L*CW,SNAP.T*CH,(SNAP.R-SNAP.L)*CW,(SNAP.B-SNAP.T)*CH);c.setLineDash([]);
- c.fillStyle='rgba(255,255,255,.12)';for(let i=1;i<40;i++){const x=i/40*CW;for(const yy of [SNAP.T,SNAP.B])c.fillRect(x-1.5,yy*CH-1.5,3,3);}
- for(let i=1;i<40;i++){const y=i/40*CH;for(const xx of [SNAP.L,SNAP.R])c.fillRect(xx*CW-1.5,y-1.5,3,3);}
- if(editMode.drag&&editMode.guides){c.strokeStyle='#59d7ff';c.lineWidth=2;editMode.guides.forEach(([k,v])=>{c.beginPath();if(k==='v'){c.moveTo(v*CW,0);c.lineTo(v*CW,CH);}else{c.moveTo(0,v*CH);c.lineTo(CW,v*CH);}c.stroke();});}
+/* редактор: кнопка идёт за пальцем куда угодно. Магнит срабатывает только вплотную (несколько точек): к уровню соседней кнопки, к её столбцу, к краю экрана и к середине */
+const EDM={px:9,edge:10};
+function snapBtn(fx,fy,ref){const all=buttons(),me=all.find(b=>b.ref===ref)||{r:30},S=window.FH_SAFE||{l:0,r:0,t:0,b:0},r=me.r,dep=me.dep||0,E=EDM.edge;editMode.guides=[];editMode.pos=null;let x=fx*CW,y=fy*CH;
+ const lay=all.filter(b=>b.ref&&b.ref!==ref),pick=(v,L)=>{let q=null,d=EDM.px;for(const o of L){const k=Math.abs(o[0]-v);if(k<d){d=k;q=o;}}return q;};
+ const X=pick(x,lay.map(b=>[b.x,b.x,b]).concat([[S.l+E+r,S.l+E],[CW-S.r-E-r,CW-S.r-E],[CW/2,CW/2]])),
+  Y=pick(y,lay.map(b=>[b.y,b.y,b]).concat(lay.map(b=>[b.y+b.r+(b.dep||0)-r-dep,b.y+b.r+(b.dep||0),b]),lay.map(b=>[b.y-b.r+r,b.y-b.r,b]),[[S.t+E+r,S.t+E],[CH-S.b-E-r-dep,CH-S.b-E],[CH/2,CH/2]]));
+ if(X){x=X[0];editMode.guides.push(['v',X[1],X[2]]);}if(Y){y=Y[0];editMode.guides.push(['h',Y[1],Y[2]]);}
+ const x0=S.l+r+4,x1=CW-S.r-r-4,y0=S.t+r+4,y1=CH-S.b-r-dep-4;x=clamp(x,x0,Math.max(x0,x1));y=clamp(y,y0,Math.max(y0,y1));editMode.pos=[x,y,r];return [x/CW,y/CH];}
+function drawEditGuides(c){const S=window.FH_SAFE||{l:0,r:0,t:0,b:0},T=13;c.save(); // линейки по четырём краям экрана
+ c.fillStyle='rgba(12,14,34,.62)';c.fillRect(0,0,CW,T);c.fillRect(0,CH-T,CW,T);c.fillRect(0,T,T,CH-2*T);c.fillRect(CW-T,T,T,CH-2*T);
+ c.fillStyle='#ffd23f';for(let i=0,n=Math.floor(CW/10);i<=n;i++){const h=i%10===0?10:i%5===0?7:4;c.globalAlpha=i%10===0?1:.6;c.fillRect(i*10,0,1.2,h);c.fillRect(i*10,CH-h,1.2,h);}
+ for(let i=0,n=Math.floor(CH/10);i<=n;i++){const h=i%10===0?10:i%5===0?7:4;c.globalAlpha=i%10===0?1:.6;c.fillRect(0,i*10,h,1.2);c.fillRect(CW-h,i*10,h,1.2);}c.globalAlpha=1;
+ if(editMode.drag&&editMode.pos){const [x,y]=editMode.pos;c.fillStyle='#59d7ff';for(const [a,b,p,q] of [[x,T,0,1],[x,CH-T,0,-1],[T,y,1,0],[CW-T,y,-1,0]]){c.beginPath();if(q){c.moveTo(a,b);c.lineTo(a-6,b-q*9);c.lineTo(a+6,b-q*9);}else{c.moveTo(a,b);c.lineTo(a-p*9,b-6);c.lineTo(a-p*9,b+6);}c.closePath();c.fill();} // где сейчас кнопка
+  for(const [k,v,o] of editMode.guides){c.strokeStyle='#14141f';c.lineWidth=4.5;const L=()=>{c.beginPath();if(k==='v'){c.moveTo(v,0);c.lineTo(v,CH);}else{c.moveTo(0,v);c.lineTo(CW,v);}c.stroke();};c.globalAlpha=.5;L();c.globalAlpha=1;c.strokeStyle=o?'#7cf29a':'#59d7ff';c.lineWidth=2.2;L();
+   if(o){c.lineWidth=3;c.strokeStyle='#7cf29a';c.beginPath();c.arc(o.x,o.y,o.r*1.32,0,7);c.stroke();}}}
  c.restore();}
+/* панель сама уходит туда, где не закрывает кнопки, а пока двигаешь — почти исчезает */
+function edBar(){const e=document.getElementById('ctrlbar');if(!e||!editMode)return;e.classList.toggle('drag',!!editMode.drag);if(editMode.drag)return;const h=e.offsetHeight*(e.getBoundingClientRect().height/Math.max(1,e.offsetHeight)),R=e.getBoundingClientRect(),W2=R.width/2,B=buttons();let best=18,bs=1e9;
+ for(const t of [18,CH*.5-h/2,CH*.32-h/2,CH-h-20]){let n=0;for(const b of B)if(Math.abs(b.x-CW/2)<W2+b.r+4&&b.y+b.r+(b.dep||0)>t-4&&b.y-b.r<t+h+4)n++;if(n<bs-.01){bs=n;best=t;}}
+ const k=R.height/Math.max(1,e.offsetHeight);e.style.top=Math.round(best/(+getComputedStyle(e).zoom||1))+'px';}
 function pressed(id){for(const v of pointers.values())if(v===id)return true;return false;}
 function actionInput(p){let a=pressed(p+'A');if(p===0){a=a||keys.KeyS||keys.Space;if((G.mode==='bot'||G.net))a=a||keys.ArrowDown;}else a=a||keys.ArrowDown||keys.Enter;return !!a;}
 function perkInput(p){let a=pressed(p+'P');if(p===0)a=a||keys.KeyQ;else a=a||keys.KeyL||keys.Numpad1;return !!a;}
@@ -3077,16 +3081,16 @@ $('openSet2').onclick=openSettings;$('mapChip').onclick=()=>openMaps('bot');
 $('setDone').onclick=()=>{hide('settings');refreshMain();};
 makeLogo($('logo'));makeLogo($('logo2'));try{makeLogo($('bootLogo'));}catch(e){}
 /* ----- РЕДАКТОР УПРАВЛЕНИЯ ----- */
-function openCtrl(){editMode={layout:SEL.mode==='pvp'?'pvp':'bot',drag:null};hide('menu');hide('settings');show('ctrlbar');
+function openCtrl(){editMode={layout:SEL.mode==='pvp'?'pvp':'bot',drag:null};hide('menu');hide('settings');show('ctrlbar');setTimeout(edBar,30);setTimeout(edBar,250);
  document.querySelectorAll('#ctrlSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===editMode.layout));}
 document.getElementById('openCtrl').onclick=openCtrl;
-document.querySelectorAll('#ctrlSeg button').forEach(b=>b.onclick=()=>{editMode.layout=b.dataset.v;document.querySelectorAll('#ctrlSeg button').forEach(x=>x.classList.toggle('on',x===b));});
-document.getElementById('cSm').onclick=()=>{const L=SAVE.layout[editMode.layout];L.s=clamp(L.s-0.1,0.6,1.6);save();};
-document.getElementById('cBg').onclick=()=>{const L=SAVE.layout[editMode.layout];L.s=clamp(L.s+0.1,0.6,1.6);save();};
-document.getElementById('cReset').onclick=()=>{SAVE.layout[editMode.layout]=defLayout()[editMode.layout];save();};
+document.querySelectorAll('#ctrlSeg button').forEach(b=>b.onclick=()=>{editMode.layout=b.dataset.v;document.querySelectorAll('#ctrlSeg button').forEach(x=>x.classList.toggle('on',x===b));edBar();});
+document.getElementById('cSm').onclick=()=>{const L=SAVE.layout[editMode.layout];L.s=clamp(L.s-0.1,0.6,1.6);save();edBar();};
+document.getElementById('cBg').onclick=()=>{const L=SAVE.layout[editMode.layout];L.s=clamp(L.s+0.1,0.6,1.6);save();edBar();};
+document.getElementById('cReset').onclick=()=>{SAVE.layout[editMode.layout]=defLayout()[editMode.layout];save();edBar();};
 // «Шире»: стрелки дальше друг от друга, остальные кнопки (нитро, оружие, прыжок…) остаются — раньше они пропадали
 document.getElementById('cWide').onclick=()=>{const k=editMode.layout,L=defLayout()[k];L.s=SAVE.layout[k].s;const now=buttons();now.forEach(b=>{const q=L.b.find(x=>x.id===b.id);if(q){q.fx=b.x/CW;q.fy=b.y/CH;}});
- const step=(now[0]?now[0].r:34)*0.55/CW;L.b.forEach(q=>{const pl=+q.id[0],right=k==='pvp'&&pl===1,far=right?q.id[1]==='L':q.id[1]==='R';if(far)q.fx+=right?-step:step;else if(k==='pvp'&&q.id[1]!=='L'&&q.id[1]!=='R')q.fx+=right?-step:step;});SAVE.layout[k]=L;save();};
+ const step=(now[0]?now[0].r:34)*0.55/CW;L.b.forEach(q=>{const pl=+q.id[0],right=k==='pvp'&&pl===1,far=right?q.id[1]==='L':q.id[1]==='R';if(far)q.fx+=right?-step:step;else if(k==='pvp'&&q.id[1]!=='L'&&q.id[1]!=='R')q.fx+=right?-step:step;});SAVE.layout[k]=L;save();edBar();};
 document.getElementById('cDone').onclick=()=>{editMode=null;save();hide('ctrlbar');show('menu');refreshMain();};
 
 refreshMain();
@@ -3095,26 +3099,26 @@ requestAnimationFrame(frame);
 // для тестов: window.__G
 Object.defineProperty(window,'__G',{get:()=>G});
 </script>
-<script src="assets/js/sfx.js?v=20261226134040"></script>
-<script src="assets/js/audio2.js?v=20261226134040"></script>
-<script src="assets/js/weapons2.js?v=20261226134040"></script>
-<script src="assets/js/garage2.js?v=20261226134040"></script>
-<script src="assets/js/devkey.js?v=20261226134040"></script>
-<script src="assets/js/dev.js?v=20261226134040"></script>
-<script src="assets/js/modes.js?v=20261226134040"></script>
-<script src="assets/js/ball2.js?v=20261226134040"></script>
-<script src="assets/js/relay.js?v=20261226134040"></script>
-<script src="assets/js/net.js?v=20261226134040"></script>
-<script src="assets/js/fx3.js?v=20261226134040"></script>
-<script src="assets/js/ui3.js?v=20261226134040"></script>
-<script src="assets/js/garage3.js?v=20261226134040"></script>
-<script src="assets/js/fit.js?v=20261226134040"></script>
-<script src="assets/js/web.js?v=20261226134040"></script>
-<script src="assets/js/newyear.js?v=20261226134040"></script>
-<script src="assets/js/nycars.js?v=20261226134040"></script>
-<script src="assets/js/fit2.js?v=20261226134040"></script>
-<script src="assets/js/wpnfit.js?v=20261226134040"></script>
-<script src="assets/js/wpnplace.js?v=20261226134040"></script><script src="assets/js/stats.js?v=20261226134040"></script><script src="assets/js/menubg.js?v=20261226134040"></script><script src="assets/js/ui4.js?v=20261226134040"></script><script src="assets/js/mech.js?v=20261226134040"></script><script src="assets/js/stars.js?v=20261226134040"></script><script src="assets/js/ko.js?v=20261226134040"></script><script src="assets/js/arenaview.js?v=20261226134040"></script><script src="assets/js/liquid.js?v=20261226134040"></script><script src="assets/js/fallen.js?v=20261226134040"></script><script src="assets/js/predict.js?v=20261226134040"></script><script src="assets/js/srv.js?v=20261226134040"></script><script src="assets/js/account.js?v=20261226134040"></script>
-<script src="assets/js/safe.js?v=20261226134040"></script>
+<script src="assets/js/sfx.js?v=20261226144558"></script>
+<script src="assets/js/audio2.js?v=20261226144558"></script>
+<script src="assets/js/weapons2.js?v=20261226144558"></script>
+<script src="assets/js/garage2.js?v=20261226144558"></script>
+<script src="assets/js/devkey.js?v=20261226144558"></script>
+<script src="assets/js/dev.js?v=20261226144558"></script>
+<script src="assets/js/modes.js?v=20261226144558"></script>
+<script src="assets/js/ball2.js?v=20261226144558"></script>
+<script src="assets/js/relay.js?v=20261226144558"></script>
+<script src="assets/js/net.js?v=20261226144558"></script>
+<script src="assets/js/fx3.js?v=20261226144558"></script>
+<script src="assets/js/ui3.js?v=20261226144558"></script>
+<script src="assets/js/garage3.js?v=20261226144558"></script>
+<script src="assets/js/fit.js?v=20261226144558"></script>
+<script src="assets/js/web.js?v=20261226144558"></script>
+<script src="assets/js/newyear.js?v=20261226144558"></script>
+<script src="assets/js/nycars.js?v=20261226144558"></script>
+<script src="assets/js/fit2.js?v=20261226144558"></script>
+<script src="assets/js/wpnfit.js?v=20261226144558"></script>
+<script src="assets/js/wpnplace.js?v=20261226144558"></script><script src="assets/js/stats.js?v=20261226144558"></script><script src="assets/js/menubg.js?v=20261226144558"></script><script src="assets/js/ui4.js?v=20261226144558"></script><script src="assets/js/mech.js?v=20261226144558"></script><script src="assets/js/stars.js?v=20261226144558"></script><script src="assets/js/ko.js?v=20261226144558"></script><script src="assets/js/arenaview.js?v=20261226144558"></script><script src="assets/js/liquid.js?v=20261226144558"></script><script src="assets/js/fallen.js?v=20261226144558"></script><script src="assets/js/predict.js?v=20261226144558"></script><script src="assets/js/srv.js?v=20261226144558"></script><script src="assets/js/account.js?v=20261226144558"></script>
+<script src="assets/js/safe.js?v=20261226144558"></script>
 </body>
 </html>

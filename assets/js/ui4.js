@@ -271,10 +271,16 @@ html #pause .pztb{height:max(76px,46r);font-size:max(19px,12.5r)!important;width
 html #resP .rbtn{height:max(88px,47r)!important}html #resP .rr .xp{font-size:max(19px,12r)!important}html #resP .ovside>b{font-size:max(19px,12r)}
 
 /* ---------- редактор кнопок управления ---------- */
-html #ctrlbar{zoom:var(--uk,1)!important;gap:4u!important;padding:4u!important;border-width:2u;border-radius:11u;max-width:calc(var(--sw)/var(--uk) - 8u)!important;width:max-content;flex-wrap:wrap!important;top:4u}
-html #ctrlbar .hint{display:none}
-html #ctrlbar .seg{padding:0;margin:0;gap:3u;background:none}
-html #ctrlbar .btn,html #ctrlbar .seg button{height:44u;min-height:44r;padding:0 10u!important;font-size:13u!important;border-radius:8u;white-space:nowrap}
+html #ctrlbar{zoom:var(--uk,1)!important;gap:5u!important;padding:9u 20u!important;border:0!important;background:none!important;border-image:url(assets/ui/ed_panel.png) 58 66 58 66 fill/22u 25u/0 stretch!important;border-style:solid!important;border-width:0;border-radius:0;max-width:calc(var(--sw)/var(--uk) - 8u)!important;width:max-content;flex-wrap:nowrap!important;top:18u;transition:opacity .15s}
+html #ctrlbar #cSm img{height:13u}
+html #ctrlbar.drag{opacity:.12;pointer-events:none}
+html #ctrlbar .seg{padding:0;margin:0 5u 0 0;gap:4u;background:none}
+html #ctrlbar .edt,html #ctrlbar .seg button{display:inline-flex;align-items:center;justify-content:center;gap:5u;height:40u;min-height:42r;min-width:42u;padding:0 7u!important;font:900 12.5u/1 FHInter,system-ui,sans-serif!important;color:#fff;text-shadow:0 1.5u 0 #0d0e18;border:2.5u solid #0d0e18!important;border-radius:8u!important;background:linear-gradient(#5a86ff,#2f55d8 55%,#2443b4)!important;box-shadow:inset 0 2u 0 #ffffff55,inset 0 -4u 0 #0003,0 3u 0 #0d0e18!important;white-space:nowrap}
+html #ctrlbar .edt:active,html #ctrlbar .seg button:active{transform:translateY(2u);box-shadow:inset 0 2u 0 #ffffff33,0 1u 0 #0d0e18!important}
+html #ctrlbar .seg button{background:linear-gradient(#4a4f8c,#2c3068)!important;opacity:.85}
+html #ctrlbar .seg button.on{background:linear-gradient(#ffe680,#ffc21f 55%,#f09a10)!important;color:#2a1600;text-shadow:0 1u 0 #fff6;opacity:1}
+html #ctrlbar .edt.ok{background:linear-gradient(#8cf06a,#3fbf38 55%,#2b9a2a)!important;padding:0 11u 0 8u!important;margin-left:5u}
+html #ctrlbar img{height:26u;width:auto;max-width:44u;pointer-events:none;filter:drop-shadow(0 1.5u 0 #0d0e18aa)}
 `);
 document.head.appendChild(st);
 
