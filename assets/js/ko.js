@@ -30,7 +30,7 @@ function stp(p,g,dt){p.vy+=g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;}
 function solid(p,r,e){for(const s of segsNear(p.x-r-4,p.x+r+4)){if(p.x+r<s.minx||p.x-r>s.maxx||p.y+r<s.miny||p.y-r>s.maxy)continue;const dx=s.bx-s.ax,dy=s.by-s.ay,u=cl(((p.x-s.ax)*dx+(p.y-s.ay)*dy)/(dx*dx+dy*dy),0,1),ex=p.x-s.ax-dx*u,ey=p.y-s.ay-dy*u,d=Math.hypot(ex,ey),o=ex*s.nx+ey*s.ny;
    if(d>=r&&!(o<0&&d<26))continue;let nx=s.nx,ny=s.ny,pen=r-o;if(o>0&&d>1e-3){nx=ex/d;ny=ey/d;pen=r-d;}p.x+=nx*pen;p.y+=ny*pen;const vn=p.vx*nx+p.vy*ny;if(vn<0){p.vx-=(1+e)*vn*nx;p.vy-=(1+e)*vn*ny;const f=0.93;p.vx=p.vx*f;p.vy=ny<-.5?p.vy:p.vy*f;p.hit=1;}}
  if(G.A.cap&&window.MECH&&G.hz&&G.hz.m){const M=MECH.M(),P=MECH.P();for(let i=0;i<M.length;i++){const m=M[i],q=P[i];
-   if((m.t==='saw'&&q.e>.3)||m.t==='ball'||m.t==='roll'){const dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy)||1;if(d<m.r+r){const nx=dx/d,ny=dy/d;p.x=q.x+nx*(m.r+r);p.y=q.y+ny*(m.r+r);const k=m.t==='saw'?620:360;p.vx=nx*k-ny*300*(m.dir||1)+(q.vx||0)*.5;p.vy=ny*k+nx*300*(m.dir||1)-120;p.hit=2;}}
+   if(((m.t==='saw'||m.t==='dsaw')&&q.e>.3)||m.t==='ball'||m.t==='roll'){const dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy)||1;if(d<m.r+r){const nx=dx/d,ny=dy/d;p.x=q.x+nx*(m.r+r);p.y=q.y+ny*(m.r+r);const k=m.t==='saw'?620:360;p.vx=nx*k-ny*300*(m.dir||1)+(q.vx||0)*.5;p.vy=ny*k+nx*300*(m.dir||1)-120;p.hit=2;}}
    else if(m.t==='beam'&&q.e>.3&&Math.abs(p.x-m.x)<m.w/2&&p.y<m.y)p.vy+=(-700-p.vy)*.05;
    else if(m.t==='lift'){if(p.x>q.x-m.w/2&&p.x<q.x+m.w/2&&p.y+r>q.y&&p.y<q.y+m.h){p.y=q.y-r;if(p.vy>0)p.vy*=-.35;p.vx*=.95;}}}}}
 function water(p,r,dt){if(!G.A.cap||!G.hz||G.hz.wl===undefined)return 0;const y=G.hz.wl+MECH.wave(p.x,AV.T||0);if(p.y+r<y)return 0;const k=cl((p.y+r-y)/(2*r),0,1);p.vy-=(G.A.g*1.55)*k*dt;p.vx*=1-2.2*k*dt;p.vy*=1-4.5*k*dt;return k;}
