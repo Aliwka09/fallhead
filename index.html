@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-title" content="FALL HEAD">
 <link rel="apple-touch-icon" href="web/icon-180.png">
 <link rel="icon" href="web/icon-192.png">
-<script src="assets/js/uiscale.js?v=20261226193337"></script>
-<script src="assets/js/perf.js?v=20261226193337"></script>
+<script src="assets/js/uiscale.js?v=20261226201902"></script>
+<script src="assets/js/perf.js?v=20261226201902"></script>
 <meta name="theme-color" content="#0d0e18">
 <link rel="preload" as="image" href="assets/boot/key.jpg">
 <title>FALL HEAD</title>
@@ -238,6 +238,7 @@ canvas{image-rendering:pixelated}
 @keyframes cbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 .case{position:relative;width:min(86vw,760px);height:150px;overflow:hidden;border:4px solid #0d0e18;border-radius:14px;background:linear-gradient(#141633,#25285a);box-shadow:inset 0 0 30px #000a;margin:10px auto}
 .case.gold{background:linear-gradient(#3a2a08,#6a4a10)}
+.waitPic{position:relative;width:260px;height:172px;margin:6px auto 2px;display:flex;align-items:center;justify-content:center}.waitPic i{position:absolute;inset:-14px;background:radial-gradient(closest-side,#ffd23f55,#ffd23f00)}.waitPic img{position:relative;max-width:100%;max-height:100%;filter:none}.waitT b{color:#ffd23f}
 #cStrip{position:absolute;inset:0;width:100%;height:100%;display:block}.cwait{visibility:hidden}.cwait *{animation:none!important}#cWin{contain:layout size;height:208px;display:flex;align-items:center;justify-content:center}
 .citem{width:116px;height:126px;flex:none;border-radius:10px;border:4px solid #0d0e18;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:13px;text-shadow:1px 1px 0 #0d0e18;position:relative;overflow:hidden}
 .citem .ic{font-size:44px;line-height:1.1}.citem canvas{width:96px;height:64px}
@@ -1737,11 +1738,18 @@ function step(dt){
   // ВАЖНО: крутит только НОВОЕ нажатие, сделанное уже в воздухе. Газ, зажатый ещё на земле, машину не вертит — пока игрок не отпустит и не нажмёт снова
   {const up=freeRot||Math.abs(normA(car.a))-Math.acos(clamp(-car.gny,-1,1))>0.4; // в воздухе или нос/корма задраны над землёй (поднял соперник, стоит на двух колёсах)
    if(!up||!inp)car.tiA=0;else if(inp!==car.inP)car.tiA=1;}
+  /* ЛЕТИМ ВНИЗ ГОЛОВОЙ (сорвались с потолка, слетели со стены): держишь ◀ — переворот налево, ▶ — направо, и машина сама останавливается колёсами вниз.
+     Считается и та стрелка, что была зажата ещё на потолке. Скорости хватает перевернуться за время падения */
+  const naF=normA(car.a);if(!freeRot||!inp||car.upT>0||(car.flD&&car.flD!==inp)||(car.flE&&car.flE!==inp))car.flD=car.flE=0;
+  if(!car.flD&&!car.flE&&freeRot&&inp&&Math.abs(naF)>1.6&&!(car.touch>0)&&car.airT>(inp!==car.inP?0:.12)&&!car.dead)car.flD=inp;
+  if(car.flD&&Math.abs(naF)<.28){car.flE=car.flD;car.flD=0;}
+  if(car.flD||car.flE)car.tiA=0;
   const til=car.tiA?inp:0;
   if(til){if(inp!==car.inP)car.inT=0;car.inT=(car.inT||0)+dt;car.tiltT=0.35;}else{car.inT=0;if(car.tiltT>0)car.tiltT-=dt;}
   // оторвалась от земли сама (кочка, трамплин, толчок колёсами) — не уносим с собой вращение от газа
   if(freeRot&&car.airT>=0.05&&car.airT-dt<0.05&&!(car.touch>0)&&!til&&!(car.upT>0))car.w=clamp(car.w,-1.2,1.2);
   if(car.upT>0){car.upT-=dt;const na=normA(car.a);if(car.upT<=0&&freeRot&&inp===car.upI&&car.airT<1.4)car.upT=0.05;/* держит ту же стрелку — ровно до земли */if((!freeRot&&Math.abs(na)<1.2)||(inp&&inp!==car.upI))car.upT=0;car.w+=((Math.abs(na)>2?car.upD*5.2:clamp(-na*5,-5.2,5.2))-car.w)*Math.min(1,dt*10);} // встаём с крыши сами, куда бы игрок ни жал
+  else if(car.flD||car.flE){let wt;if(car.flD){const R=Math.PI*2,rem=car.flD>0?((-car.a%R)+R)%R:((car.a%R)+R)%R;wt=car.flD*6.6*clamp(rem/1.1,.4,1);}else wt=clamp(-naF*7,-4,4);car.w+=(wt-car.w)*Math.min(1,dt*(car.flD?13:16));}
   else if(freeRot){const k0=car.touch>0?1:clamp((car.airT-0.05)/0.12,0,1); // мелкая кочка — не полёт
    const boost=(car.pKind==='antigrav'?1.4:1)*(car.gadget==='wings'?1.3:1)*(car.perk==='spin'?1.35:1);
    if(til){const wmax=FEEL.w*(2.3+1.5*clamp((Math.min(car.inT,car.airT)-0.5)/0.6,0,1))*boost,wt=-til*wmax; // плавно: ~130° в секунду, долго держишь — до 220°
@@ -1958,7 +1966,7 @@ function frameBody(now){
  {const ri=now-__rawL;__rawL=now;if(ri>0&&ri<60)__rawA+=(ri-__rawA)*0.05;} // частота экрана
  if(FH_CAP60&&__rawA<9.6){__skipT=!__skipT;if(__skipT)return;} // 120 Гц → рисуем через кадр (60); 60/90 Гц — каждый кадр
  if(window.FH_spin&&(!G||G.demo)){last=now;return;}
- const demo=!G||G.demo,slow30=__rawA<25&&((demo&&!editMode)||window.FH_batt); // в меню и при «Экономии батареи» — 30 кадров; если телефон и так даёт 30, не режем дважды
+ const demo=!G||G.demo,slow30=__rawA<25&&((demo&&!editMode)||window.FH_batt||window.FH_auto30); // в меню и при «Экономии батареи» — 30 кадров; если телефон и так даёт 30, не режем дважды
  if(slow30!==__was30){__was30=slow30;__per=(slow30?2:1)*(FH_CAP60&&__rawA<9.6?2:1)*__rawA;__clk=0;} // частота сменилась — ровные часы начинаем заново
  if(slow30){__skip30=!__skip30;if(__skip30)return;}
  const raw=(now-last)/1000;last=now;const rdt=clkStep(now,raw*1000);
@@ -2894,7 +2902,8 @@ function drawRewThumb(cv,o){const c=cv.getContext('2d');c.clearRect(0,0,96,64);i
 function giveReward(o){if(o.t==='c')SAVE.coins+=o.n;else if(o.t==='g')SAVE.gems+=o.n;
  else{const bag=o.t==='skn'?SAVE.skn:o.t==='acc'?SAVE.acc:o.t==='drv'?SAVE.drv:SAVE.owned;if(bag[o.k]){SAVE.coins+=60;return' (уже было → +60 🪙)';}bag[o.k]=true;}return'';}
 function openCase(gold){SFX.click();const title=gold?'🎁 ЕЖЕДНЕВНЫЙ БОНУС':'🧰 БЕСПЛАТНЫЙ СУНДУК',can=gold?SAVE.bonusLast!==today():Date.now()>=SAVE.chestNext;
- if(!can){popg('<div class="ribbon"><img class="uii" src="assets/ui/'+(gold?'gift':'chest')+'.png">'+title.replace(/^\S+ /,'')+'</div><div class="chestBig" style="animation:none;opacity:.55;filter:grayscale(.6)"><img src="assets/ui/'+(gold?'gift':'chest')+'.png"></div><div class="rew">'+(gold?'Приходи завтра!':'Откроется через '+timeLeft(SAVE.chestNext))+'</div><button class="pxbtn red2" style="padding:8px 18px" onclick="closePop()">Закрыть</button>');return;}
+ if(!can){popg('<div class="ribbon"><img class="uii" src="assets/ui/'+(gold?'gift':'chest')+'.png">'+title.replace(/^\S+ /,'')+'</div><div class="waitPic"><i></i><img src="assets/ui/'+(gold?'gift':'chest')+'_wait.png"></div><div class="rew waitT">'+(gold?'Новый подарок — завтра!':'Откроется через <b id="cLeft">'+timeLeft(SAVE.chestNext)+'</b>')+'</div><button class="pxbtn grn2" style="padding:8px 30px" onclick="closePop()">Хорошо</button>');
+  if(!gold){const el=$('cLeft'),tm=setInterval(()=>{if(!el||!el.isConnected||$('popg').classList.contains('hide')){clearInterval(tm);return;}if(Date.now()>=SAVE.chestNext){clearInterval(tm);openCase(false);return;}el.textContent=timeLeft(SAVE.chestNext);},500);}return;}
  popg('<div class="ribbon"><img class="uii" src="assets/ui/'+(gold?'gift':'chest')+'.png">'+title.replace(/^\S+ /,'')+'</div><div class="sub">Нажми на '+(gold?'подарок':'сундук')+', чтобы открыть!</div><div class="chestBig" id="cBig"><div class="chray"></div><img src="assets/ui/'+(gold?'gift':'chest')+'.png"></div><div id="cArea"></div><div id="cBtns"><button class="pxbtn red2" style="padding:8px 18px" onclick="closePop()">Закрыть</button></div>');
  // Приз определяется и сохраняется СРАЗУ, прокрутка — только показ. Поэтому закрытие окна/вкладки не теряет и не удваивает приз.
  const big=$('cBig');big.onclick=()=>{big.onclick=null;if(gold?SAVE.bonusLast===today():Date.now()<SAVE.chestNext)return;
@@ -3144,26 +3153,26 @@ requestAnimationFrame(frame);
 // для тестов: window.__G
 Object.defineProperty(window,'__G',{get:()=>G});
 </script>
-<script src="assets/js/sfx.js?v=20261226193337"></script>
-<script src="assets/js/audio2.js?v=20261226193337"></script>
-<script src="assets/js/weapons2.js?v=20261226193337"></script>
-<script src="assets/js/garage2.js?v=20261226193337"></script>
-<script src="assets/js/devkey.js?v=20261226193337"></script>
-<script src="assets/js/dev.js?v=20261226193337"></script>
-<script src="assets/js/modes.js?v=20261226193337"></script>
-<script src="assets/js/ball2.js?v=20261226193337"></script>
-<script src="assets/js/relay.js?v=20261226193337"></script>
-<script src="assets/js/net.js?v=20261226193337"></script>
-<script src="assets/js/fx3.js?v=20261226193337"></script>
-<script src="assets/js/ui3.js?v=20261226193337"></script>
-<script src="assets/js/garage3.js?v=20261226193337"></script>
-<script src="assets/js/fit.js?v=20261226193337"></script>
-<script src="assets/js/web.js?v=20261226193337"></script>
-<script src="assets/js/newyear.js?v=20261226193337"></script>
-<script src="assets/js/nycars.js?v=20261226193337"></script>
-<script src="assets/js/fit2.js?v=20261226193337"></script>
-<script src="assets/js/wpnfit.js?v=20261226193337"></script>
-<script src="assets/js/wpnplace.js?v=20261226193337"></script><script src="assets/js/stats.js?v=20261226193337"></script><script src="assets/js/menubg.js?v=20261226193337"></script><script src="assets/js/ui4.js?v=20261226193337"></script><script src="assets/js/mech.js?v=20261226193337"></script><script src="assets/js/stars.js?v=20261226193337"></script><script src="assets/js/ko.js?v=20261226193337"></script><script src="assets/js/arenaview.js?v=20261226193337"></script><script src="assets/js/liquid.js?v=20261226193337"></script><script src="assets/js/fallen.js?v=20261226193337"></script><script src="assets/js/predict.js?v=20261226193337"></script><script src="assets/js/srv.js?v=20261226193337"></script><script src="assets/js/account.js?v=20261226193337"></script><script src="assets/js/shots.js?v=20261226193337"></script>
-<script src="assets/js/safe.js?v=20261226193337"></script>
+<script src="assets/js/sfx.js?v=20261226201902"></script>
+<script src="assets/js/audio2.js?v=20261226201902"></script>
+<script src="assets/js/weapons2.js?v=20261226201902"></script>
+<script src="assets/js/garage2.js?v=20261226201902"></script>
+<script src="assets/js/devkey.js?v=20261226201902"></script>
+<script src="assets/js/dev.js?v=20261226201902"></script>
+<script src="assets/js/modes.js?v=20261226201902"></script>
+<script src="assets/js/ball2.js?v=20261226201902"></script>
+<script src="assets/js/relay.js?v=20261226201902"></script>
+<script src="assets/js/net.js?v=20261226201902"></script>
+<script src="assets/js/fx3.js?v=20261226201902"></script>
+<script src="assets/js/ui3.js?v=20261226201902"></script>
+<script src="assets/js/garage3.js?v=20261226201902"></script>
+<script src="assets/js/fit.js?v=20261226201902"></script>
+<script src="assets/js/web.js?v=20261226201902"></script>
+<script src="assets/js/newyear.js?v=20261226201902"></script>
+<script src="assets/js/nycars.js?v=20261226201902"></script>
+<script src="assets/js/fit2.js?v=20261226201902"></script>
+<script src="assets/js/wpnfit.js?v=20261226201902"></script>
+<script src="assets/js/wpnplace.js?v=20261226201902"></script><script src="assets/js/stats.js?v=20261226201902"></script><script src="assets/js/menubg.js?v=20261226201902"></script><script src="assets/js/ui4.js?v=20261226201902"></script><script src="assets/js/mech.js?v=20261226201902"></script><script src="assets/js/stars.js?v=20261226201902"></script><script src="assets/js/ko.js?v=20261226201902"></script><script src="assets/js/arenaview.js?v=20261226201902"></script><script src="assets/js/liquid.js?v=20261226201902"></script><script src="assets/js/fallen.js?v=20261226201902"></script><script src="assets/js/predict.js?v=20261226201902"></script><script src="assets/js/srv.js?v=20261226201902"></script><script src="assets/js/account.js?v=20261226201902"></script><script src="assets/js/shots.js?v=20261226201902"></script>
+<script src="assets/js/safe.js?v=20261226201902"></script>
 </body>
 </html>

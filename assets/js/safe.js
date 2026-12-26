@@ -21,7 +21,7 @@ window.FH_canCheck=check;
 let rp=0;function repaint(){clearTimeout(rp);rp=setTimeout(()=>{document.querySelectorAll('#popg,#menu,#garage,#shop,#maps,#over,#pause,#settings,#modes').forEach(e=>{if(e.classList.contains('hide'))return;const v=e.style.willChange;e.style.willChange='transform';void e.offsetHeight;requestAnimationFrame(()=>requestAnimationFrame(()=>{e.style.willChange=v;}));});},180);}
 window.FH_repaint=repaint;['focus','pageshow','resize'].forEach(k=>addEventListener(k,repaint));document.addEventListener('visibilitychange',()=>{if(!document.hidden)repaint();});
 /* проверяем на границах: начало раунда, меню, возвращение во вкладку — и изредка между ними */
-let st='',dm=null,last=0;setInterval(()=>{if(!G)return;const s=G.state,d=!!G.demo,t=performance.now();if(s!==st||d!==dm||t-last>5000){if(dm!==null&&d!==dm)trim(d);st=s;dm=d;last=t;check();}},700);
+let st='',dm=null,last=0;setInterval(()=>{if(!G)return;const s=G.state,d=!!G.demo,t=performance.now();if(((s!==st||d!==dm)&&!(s==='play'&&!d))||(s!=='play'&&t-last>5000)||t-last>40000){/* проверка заставляет видеочип всё бросить и отчитаться — посреди боя это заминка, делаем её между раундами */if(dm!==null&&d!==dm)trim(d);st=s;dm=d;last=t;check();}},700);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(check,300);});
 for(const c of [cv,B])c.addEventListener&&c.addEventListener('contextrestored',()=>{setTimeout(()=>drop('контекст'),50);});
 /* вошли в бой — картинки меню не нужны, вышли в меню — не нужна боевая карта */

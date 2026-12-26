@@ -20,7 +20,7 @@ function netSendRaw(s){try{if(NET.mode==='lan'){AB()&&AB().lanSend(s,true);retur
   ch.send(s);}}catch(e){}}
 let zBusy=0;
 /* нажатия гостя: через посредника шлём сразу при изменении, иначе не чаще 12 раз в секунду */
-let inKey='',inAt=0;function netInput(o){if(NET.srv&&window.srvInput){srvInput(o);return;}if(window.rlOn&&rlOn()){const k=JSON.stringify(Object.assign({},o,{k:0})),n=performance.now();if(k===inKey&&n-inAt<80)return;inKey=k;inAt=n;}o.n=NET.outN=(NET.outN||0)+1;o.c=Math.round(window.FH_clk?FH_clk():performance.now());/* время нажатия по часам гостя — хозяин вернёт его в снимке */netSendFast(o);}
+let inKey='',inAt=0;function netInput(o){if(NET.srv&&window.srvInput){srvInput(o);return;}if(window.rlOn&&rlOn()){const k=JSON.stringify(Object.assign({},o,{k:0})),n=performance.now();if(k===inKey&&n-inAt<80)return;inKey=k;inAt=n;}else{const k=JSON.stringify(Object.assign({},o,{k:0})),n=performance.now();if(k===inKey&&n-inAt<30)return;inKey=k;inAt=n;}o.n=NET.outN=(NET.outN||0)+1;o.c=Math.round(window.FH_clk?FH_clk():performance.now());/* время нажатия по часам гостя — хозяин вернёт его в снимке */netSendFast(o);}
 function myName(){return (SAVE.name||'ИГРОК').toUpperCase().slice(0,14);}
 
 /* ---- приём из локальной сети (Android) ---- */
@@ -281,9 +281,10 @@ function netAgain(){
 }
 function netHostSend(){
  if(!NET.on||NET.role!=='host'||NET.rc)return;const now=performance.now();
- const RL=window.rlOn&&rlOn();if(now-NET.lastSend<(RL?62:32))return; // через посредника — 15 снимков в секунду, плавность дорисовывает гость
- // гость не успевает (слабый телефон / сеть) — ждём, пока догонит; раз в 250 мс шлём всё равно
- if(NET.ack&&NET.seq-NET.ack>(NET.mode==="rtc"?12:6)&&now-NET.lastSend<250)return;
+ const RL=window.rlOn&&rlOn();if(now-NET.lastSend<(RL?58:28))return; // через посредника — 15 снимков в секунду, плавность дорисовывает гость
+ /* далёкий друг или мобильная сеть: снимки ещё в пути, и это нормально. Раньше уже при 6–12 неподтверждённых (задержка ~0,37 с) поток падал до 4 снимков в секунду —
+    у друга «моментами» всё дёргалось и замирало. Теперь по-настоящему притормаживаем, только если друг отстал больше чем на секунду, и то до 8 в секунду */
+ if(NET.ack&&NET.seq-NET.ack>(RL?18:34)&&now-NET.lastSend<125)return;
  // связь просела и прошлые снимки ещё не ушли — новые не копим в очередь, иначе друг видит бой с нарастающим опозданием
  if(NET.st&&NET.st.bufferedAmount>(RL?6000:40000)&&now-NET.lastSend<600)return;
  NET.lastSend=now;NET.snapN=(NET.snapN||0)+1;

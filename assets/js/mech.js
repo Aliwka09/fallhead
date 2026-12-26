@@ -35,7 +35,7 @@ const _ba=buildArena;buildArena=function(A){if(!A.cap)return _ba(A);
 function convex(P){const n=P.length;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n],c=P[(i+2)%n];if((b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0])<-0.5)return false;}return true;}
 
 /* ---------- АРЕНЫ ---------- */
-const X0=150,X1=1450,Y0=300;
+const X0=68,X1=1532,Y0=248; // арены стали шире на 12% и выше на 10%
 const cap=(fl,ce)=>[[X0,GF,260],...(fl||[]),[X1,GF,260],[X1,Y0,260],...(ce||[]),[X0,Y0,260]];
 const bmp=(x,w,h,r)=>[[x-w,GF,r||w],[x,GF-h,r||w*0.8],[x+w,GF,r||w]];
 const lens=(x,y,w,h)=>[[x-w,y,h],[x,y-h*0.7,w],[x+w,y,h],[x+w,y+h*1.6,h],[x,y+h*1.9,w],[x-w,y+h*1.6,h]];
@@ -51,14 +51,14 @@ const D={
  lava:{desc:'Вулкан в центре: дрожит — и бьёт столбом лавы до потолка',mat:'basalt',hole:cap([[590,GF,90],[722,738,26],[756,738,8],[772,772,8],[828,772,8],[844,738,8],[878,738,26],[1010,GF,90]]),
   mech:[{t:'beam',x:800,w:78,y:772,T:8.5,on:2,warn:1.6,ph:2,skin:'lava'}],liq:'lava'},
  hill:{desc:'Волны, а с боков на рычагах выезжают две огромные пилы',mat:'clay',hole:[[X0,800,230],[450,762,190],[640,838,170],[800,796,130],[960,838,170],[1150,762,190],[X1,800,230],[X1,Y0,230],[X0,Y0,230]],spawn:[600,1000],
-  mech:[{t:'saw',arm:-1,x:120,ax:330,y:512,r:70,T:8.5,ph:0.6},{t:'saw',arm:1,x:1480,ax:-330,y:512,r:70,T:8.5,ph:4.85}],liq:'water'},
+  mech:[{t:'saw',arm:-1,x:40,ax:360,y:512,r:70,T:8.5,ph:0.6},{t:'saw',arm:1,x:1560,ax:-360,y:512,r:70,T:8.5,ph:4.85}],liq:'water'},
  ramps:{desc:'Остров в море: трамплин посередине, плавучие мины, шипы по краям. Вода прибывает!',mat:'stone',sx:40,spawn:[460,1140],hole:[[40,1120,0],[1560,1120,0],[1560,262,90],[40,262,90]],
   isl:[[[335,700,60],[670,700,60],[800,648,26],[930,700,60],[1265,700,60],[1465,850,80],[1465,1110,0],[135,1110,0],[135,850,80]]],
   mech:[{t:'mines',xs:[92,1508,170,1430],T:14},{t:'spikes',x:40,y:330,w:420,d:'r'},{t:'spikes',x:1560,y:330,w:420,d:'l'}],liq:'water',ly:806,yc:262},
  mesa:{desc:'Плато с люком: створки распахнутся — и полетишь на шипы',mat:'clay',spawn:[420,1180],hole:cap([[470,GF,80],[570,742,60],[690,742,6],[700,908,6],[900,908,6],[910,742,6],[1030,742,60],[1130,GF,80]]),
   mech:[{t:'trap',x0:693,x1:907,y:742,T:8,on:2.6,warn:1.4,bot:905,ph:1},{t:'spikes',x:702,y:908,w:196,d:'u'}],liq:'lava',ly:960},
  canyon:{desc:'С потолка каньона качается чугунный шар — проскочи под ним',mat:'sand',hole:cap(bmp(800,150,42)),
-  mech:[{t:'ball',px:800,py:304,L:338,A:0.95,T:3.8,r:46,skin:'rock'}],liq:'acid'},
+  mech:[{t:'ball',px:800,py:252,L:390,A:0.95,T:3.8,r:46,skin:'rock'}],liq:'acid'},
  city:{desc:'Неоновые лучи по очереди поднимают машины к потолку, наверху — полка',mat:'crystal',hole:cap([]),shelf:'shelfn',isl:[[[635,548,12],[965,548,12],[965,576,12],[635,576,12]]],
   mech:[{t:'beam',x:562,w:108,y:GF,T:7,on:2.6,warn:1.2,ph:3.2,skin:'neon'},{t:'beam',x:1038,w:108,y:GF,T:7,on:2.6,warn:1.2,ph:-0.3,skin:'neon'}],liq:'acid'},
  jungle:{desc:'Яма с кислотой, а по ней плавает бревно. Не касайся зелёного!',mat:'moss',hole:cap([[600,GF,40],[660,915,40],[940,915,40],[1000,GF,40]]),
@@ -72,22 +72,37 @@ const D={
  ny_village:{desc:'Ледяная мельница: проезжай под лопастями или катайся на них',mat:'snow',snow:true,surf:x=>x>560&&x<1040?0.5:1,hole:cap([...bmp(560,100,30),...bmp(1040,100,30)]),
   mech:[{t:'bar',x:800,y:535,L:166,h:20,n:4,om:0.62,skin:'mill',hub:29}],liq:'water'},
  ny_castle:{desc:'Ворота замка падают с грохотом — не стой под решёткой',mat:'ice',snow:true,hole:cap([[520,GF,40],[560,782,30],[640,782,30],[680,GF,40],[920,GF,40],[960,782,30],[1040,782,30],[1080,GF,40]]),
-  mech:[{t:'press',x:800,w:150,y0:318,y1:712,T:7.5,warn:1.4,ph:1,skin:'gate'}],liq:'water'},
+  mech:[{t:'press',x:800,w:150,y0:266,y1:712,T:7.5,warn:1.4,ph:1,skin:'gate'}],liq:'water'},
  sawmill:{name:'Лесопилка',desc:'По щели в полу разъезжает большая пила, спасайся на бревне',mat:'wood',nw:1,g:1500,shelf:'shelfw',hole:cap([]),isl:[[[640,566,17],[960,566,17],[960,600,17],[640,600,17]]],
   mech:[{t:'saw',x:800,x0:610,x1:990,y:830,r:66,T:11,on:4,warn:1.5,ph:0}],liq:'water'},
  circus:{name:'Цирк',desc:'Большие качели: прыгни на край — и соперник улетит под купол, а там качается шар',mat:'cloth',nw:1,g:1500,hole:cap([[558,GF,8],[566,905,24],[1034,905,24],[1042,GF,8]]),
-  mech:[{t:'bar',x:800,y:830,L:231,h:20,n:1,seesaw:1,max:0.27,sy:905,skin:'plank'},{t:'ball',px:800,py:304,L:201,A:0.95,T:3,r:36,skin:'circus'}],liq:'water'},
+  mech:[{t:'bar',x:800,y:830,L:231,h:20,n:1,seesaw:1,max:0.27,sy:905,skin:'plank'},{t:'ball',px:800,py:252,L:253,A:0.95,T:3,r:36,skin:'circus'}],liq:'water'},
  junk:{name:'Завод',desc:'Ленты тянут под пресс, а под прессом из пола выскакивает пила — жми против хода!',mat:'metal',nw:1,g:1500,hole:cap([]),
-  mech:[{t:'belt',x0:430,x1:712,y:GF,v:270,rev:12},{t:'belt',x0:888,x1:1170,y:GF,v:-270,rev:12},{t:'saw',x:800,y:828,r:58,T:11,on:3.4,warn:1.4,ph:-.6},{t:'press',x:800,w:140,y0:318,y1:690,T:9,warn:1.4,ph:2}],liq:'acid'}};
+  mech:[{t:'belt',x0:430,x1:712,y:GF,v:270,rev:12},{t:'belt',x0:888,x1:1170,y:GF,v:-270,rev:12},{t:'saw',x:800,y:828,r:58,T:11,on:3.4,warn:1.4,ph:-.6},{t:'press',x:800,w:140,y0:266,y1:690,T:9,warn:1.4,ph:2}],liq:'acid'}};
+/* НОВЫЕ АРЕНЫ (26.12): at — секунда боя, с которой механизм просыпается */
+const N6={
+ lab:{name:'Лаборатория',desc:'Между катушками бьют молнии, по потолку ездит лазер. Под конец с боков сходятся лазерные стены',mat:'crystal',nw:1,shelf:'shelfn',hole:cap([]),isl:[[[640,548,12],[960,548,12],[960,576,12],[640,576,12]]],
+  mech:[{t:'tesla',x0:640,x1:960,y:GF,h:78,T:8.5,on:2,warn:1,at:6},{t:'laser',x0:300,x1:1300,T:10,on:3.6,warn:1.2,at:13}],liq:'acid',sds:['lwall']},
+ dungeon:{name:'Подземелье',desc:'Два топора-маятника и огонь из пола. Замешкаетесь — стены с шипами раздавят обоих',mat:'stone',nw:1,hole:cap(bmp(800,120,44)),
+  mech:[{t:'axe',px:540,L:455,A:.78,T:3.7,r:40,at:5},{t:'axe',px:1060,L:455,A:.78,T:3.7,r:40,at:9,ph:1.85},{t:'flame',x:800,y:776,w:54,len:250,T:7,on:2,warn:.9,at:12}],liq:'water',sds:['swall','ceil']},
+ scrap:{name:'Шредер',desc:'Ленты тянут к люку, а под люком крутятся зубья. Провалился — в металлолом!',mat:'metal',nw:1,spawn:[330,1270],hole:cap([[600,GF,8],[612,960,30],[988,960,30],[1000,GF,8]]),
+  mech:[{t:'trap',x0:603,x1:997,y:GF,T:9,on:2,warn:1.3,bot:940,ph:0,at:14},{t:'grind',x:710,y:930,r:78,dir:1},{t:'grind',x:890,y:930,r:78,dir:-1},{t:'belt',x0:330,x1:590,y:GF,v:170},{t:'belt',x0:1010,x1:1270,y:GF,v:-170}],liq:'water',sds:['saws']},
+ metro:{name:'Метро',desc:'По путям с грохотом проносится поезд. Услышал гул — прыгай на полку или на стену!',mat:'stone',nw:1,shelf:'shelfw',hole:cap([]),isl:[[[560,566,17],[1040,566,17],[1040,600,17],[560,600,17]]],
+  mech:[{t:'train',y:GF,L:540,h:148,T:12,run:2.2,warn:1.6,at:9}],liq:'water',sds:['swall']},
+ dragon:{name:'Логово дракона',desc:'Из пола бьют струи пламени, под потолком качается топор, а лава медленно поднимается',mat:'basalt',nw:1,hole:cap([...bmp(560,95,30),...bmp(1040,95,30)]),
+  mech:[{t:'flame',x:560,y:792,w:58,len:300,T:7,on:2.2,warn:.9,at:5},{t:'flame',x:1040,y:792,w:58,len:300,T:7,on:2.2,warn:.9,at:5,ph:3.5},{t:'axe',px:800,L:440,A:.7,T:3.9,r:40,at:12}],liq:'lava'},
+ gym:{name:'Боксёрский зал',desc:'Из стен вылетают огромные перчатки и отправляют в полёт через весь ринг',mat:'cloth',nw:1,hole:cap(bmp(800,130,36)),
+  mech:[{t:'fist',s:1,x:112,y:712,r:44,ext:330,T:5.5,at:4},{t:'fist',s:-1,x:1488,y:712,r:44,ext:330,T:5.5,at:4,ph:2.75},{t:'fist',s:1,x:80,y:470,r:44,ext:300,T:6.5,at:13,ph:1},{t:'fist',s:-1,x:1520,y:470,r:44,ext:300,T:6.5,at:13,ph:4.2}],liq:'water',sds:['swall']}};
+Object.assign(D,N6);
 /* арены режимов: в список карт не входят, внезапной смерти там нет (noSD).
    картинки фона: assets/arena/koth.jpg и soccer.jpg */
 Object.assign(D,{
  koth:{hid:1,mat:'clay',spawn:[330,1270],hole:cap([[455,GF,100],[585,715,70],[1015,715,70],[1145,GF,100]]),mech:[],liq:'water'},
  soccer:{hid:1,mat:'moss',shape:'soccer',flat:1,w:1900,wide:1900,yT:150,spawn:[620,1280],hole:[[40,GF,60],[1860,GF,60],[1860,150,150],[40,150,150]],mech:[],liq:'water',ly:3000}});
 /* ТРИ ВИДА КАРТ. L — вода/лава: медленно поднимается, больше ничего. F — с неба падают предметы и остаются лежать препятствиями. S — пилы: снизу, с боков, а под конец сходятся и сужают дорогу */
-const KIND={L:['ny_square','ice','ramps','lava','jungle'],F:['moon','mesa','canyon','valley','ny_village','city','circus'],S:['stadium','hill','sawmill','junk','ny_castle','ny_workshop']};
-for(const z in KIND)for(const k of KIND[z]){const d=D[k];d.kind=z;d.sds=z==='L'?[d.liq]:z==='F'?['rain']:k==='ny_castle'?['saws','ceil']:['saws'];d.mech=d.mech.filter(m=>m.t!=='drop');if(z!=='L')d.ly=3000;}
-const side=(y,r,T,ax)=>[{t:'saw',arm:-1,x:80,ax:ax||340,y,r,T,sl:5.5,ph:2},{t:'saw',arm:1,x:1520,ax:-(ax||340),y,r,T,sl:5.5,ph:2+T/2}];
+const KIND={L:['ny_square','ice','ramps','lava','jungle','dragon'],F:['moon','mesa','canyon','valley','ny_village','city','circus'],S:['stadium','hill','sawmill','junk','ny_castle','ny_workshop','lab','dungeon','scrap','metro','gym']};
+for(const z in KIND)for(const k of KIND[z]){const d=D[k];d.kind=z;d.sds=d.sds||(z==='L'?[d.liq]:z==='F'?['rain']:k==='ny_castle'?['saws','ceil']:['saws']);d.mech=d.mech.filter(m=>m.t!=='drop');if(z!=='L')d.ly=3000;}
+const side=(y,r,T,ax)=>[{t:'saw',arm:-1,x:0,ax:(ax||340)+60,y,r,T,sl:5.5,ph:2},{t:'saw',arm:1,x:1600,ax:-(ax||340)-60,y,r,T,sl:5.5,ph:2+T/2}];
 const rain=(skin,T,xs)=>({t:'drop',ph:T-1.2,xs:xs||[470,630,800,970,1130],T,skin});
 const floorSaw=(x,x0,x1,r,T,on,ph)=>({t:'saw',x,x0,x1,y:828,r,T,on,warn:1.4,ph});
 const PLUS={stadium:side(520,62,15),sawmill:side(470,56,17,300),junk:side(500,58,14,330),ny_castle:side(560,58,13,320),ny_workshop:[floorSaw(800,800,800,56,11,3.4,.4),...side(660,50,17,280)],
@@ -100,10 +115,11 @@ const NEWK=[];
 const MENU=(window.FH_NY?['ny_square','ny_workshop','ny_village','ny_castle']:['stadium','ramps','hill','mesa','city','valley']).filter(k=>ARENAS[k]).map(k=>{ARENAS['menu_'+k]=Object.assign({},ARENAS[k]);delete ARENAS['menu_'+k].__key;return 'menu_'+k;});
 {let i=Math.floor(Math.random()*MENU.length);CAR_ARENA_DEMO=function(){return MENU[i++%MENU.length];};}
 for(const k in D){const d=D[k],A=ARENAS[k]||(ARENAS[k]={});['plats','pads','balls','wind','lavaSD','ny','liquid','surf','stand','tint','beam'].forEach(q=>delete A[q]);
- Object.assign(A,{g:A.g||1500,deco:'img',w:1600,shape:'cap_'+k,cap:1,spawn:[430,1170],yT:Y0,yB:GF,sky:['#0a0818','#181230']},d,{key:k,bg:'../arena/'+(d.art||k),liq:{k:d.liq||'water',y:d.ly||908}});
+ Object.assign(A,{g:A.g||1500,deco:'img',w:1600,shape:'cap_'+k,cap:1,spawn:[390,1210],yT:Y0,yB:GF,sky:['#0a0818','#181230']},d,{key:k,bg:'../arena/'+(d.art||k),liq:{k:d.liq||'water',y:d.ly||908}});
  if(d.liq==='lava')A.liquid='lava';A.ground=COL[d.mat];A.ground2=COL[d.mat];A.top=RIM[d.mat][0];if(!A.snow)delete A.snow;BG_JPG.add(A.bg);[A.bg+'_sky',A.bg+'_top'].forEach(q=>{BGS[q]=null;BGF[q]=1;});
  if(!d.hid&&!ARENA_KEYS.includes(k))NEWK.push(k);}
 ARENA_KEYS.splice(window.FH_NY?4:0,0,...NEWK);
+{const F=Object.keys(N6);const r=ARENA_KEYS.filter(k=>!F.includes(k));ARENA_KEYS.length=0;ARENA_KEYS.push(...F,...r);} // свежие карты — первыми
 Object.assign(CEIL_OF,{sawmill:'factory',circus:'stadium'});
 const _pk=perkOf;perkOf=function(t){return PERK_OF[t]==='antigrav'&&typeof G!=='undefined'&&G&&G.A&&G.A.moon?'antigrav':_pk(t);};
 
@@ -125,6 +141,12 @@ function place(i,t){const M=MM[i],p=P[i];p.vx=p.vy=0;p.e=1;p.on=0;p.w=0;
  case 'saw':{let x=M.x,y=M.y;if(M.on){const [u,k]=cyc(M,t),off=M.T-M.on,x0=M.x0||M.x,x1=M.x1||M.x,A=k&1?x1:x0,B=k&1?x0:x1;p.on=u>off?2:u>off-M.warn?1:0;p.e=p.on===2?Math.min(sm((u-off)/0.3),sm((M.T-u)/0.4)):0;const q=sm((u-off-0.5)/(M.on-1.1));x=A+(B-A)*q;p.vx=q>0&&q<1?(B-A)/(M.on-1.1):0;y+=(1-p.e)*(M.r*2+16);}
    else if(M.sl){const [u]=cyc(M,t),v=u-(M.T-M.sl),q=v>0&&t-v>2?TAU*v/M.sl:0,b=away('saws');x+=M.ax*(0.5-0.5*Math.cos(q))*b;p.vx=M.ax*0.5*Math.sin(q)*TAU/M.sl*b;p.on=2;p.e=q>0?b*Math.min(1,Math.abs(x-M.x)/60):0;}
    else if(M.ax){const f=TAU/M.T,q=f*(t+M.ph),b=away('saws');x+=M.ax*(0.5-0.5*Math.cos(q))*b-(1-b)*Math.sign(M.ax)*M.r;p.vx=M.ax*0.5*Math.sin(q)*f*b;p.on=2;p.e=b;}else p.on=2;p.x=x;p.y=y;break;}
+ case 'grind':p.x=M.x;p.y=M.y;p.on=2;p.a=t*M.dir*3.2;break;
+ case 'axe':{const b=sm((t-M.at)/1.6)*away('ceil')*away('swall'),f=TAU/M.T,q=f*(t+(M.ph||0)),L=(M.L+90)*b-90,th=M.A*Math.sin(q)*b,om=M.A*f*Math.cos(q)*b;p.e=b;p.a=th;p.x=M.px+L*Math.sin(th);p.y=Y0+L*Math.cos(th);p.vx=L*Math.cos(th)*om;p.vy=-L*Math.sin(th)*om;p.on=b>.2?2:0;break;}
+ case 'tesla':case 'flame':case 'laser':{if(t<M.at){p.x=M.x0||M.x;p.e=0;break;}const [u,k]=cyc(M,t-M.at+M.T-M.on-M.warn),off=M.T-M.on;p.on=u>off?2:u>off-M.warn?1:0;p.e=p.on===2?Math.min(sm((u-off)/.18),sm((M.T-u)/.25)):p.on===1?0:0;p.k=k;
+  if(M.t==='laser'){const A=k&1?M.x1:M.x0,B=k&1?M.x0:M.x1,q=sm((u-off+.2)/(M.on-.2));p.x=A+(B-A)*q;p.yb=topAt(p.x);}else p.x=M.x;break;}
+ case 'fist':{let q=0,v=0;if(t>M.at){const [u]=cyc(M,t-M.at);if(u<.45)q=-.08*Math.sin(u/.45*Math.PI);else if(u<.59){q=(u-.45)/.14;v=M.ext/.14;}else if(u<.95)q=1;else if(u<2){q=1-sm((u-.95)/1.05);}p.on=u>.4&&u<.95?2:0;}q*=away('swall');p.x=M.x+M.s*M.ext*q;p.y=M.y;p.vx=M.s*v;p.e=q;break;}
+ case 'train':{p.y=M.y;p.e=0;p.x=-3000;if(t<M.at)break;const [u,k]=cyc(M,t-M.at+M.T-M.run-M.warn),off=M.T-M.run,d=k&1?-1:1;p.k=d;if(u>off){const w=1600+M.L+400,q=(u-off)/M.run;p.on=2;p.e=1;p.x=800+d*(q-.5)*w;p.vx=d*w/M.run;}else p.on=u>off-M.warn?1:0;break;}
  case 'belt':{const f=cl((t-0.2)/0.8,0,1);if(M.rev){const u=t/M.rev,k=Math.floor(u),r=(u-k)*M.rev,s=k&1?-1:1;p.on=r>M.rev-1.3?1:0;p.vx=M.v*s*f*cl((M.rev-r)/0.35,0,1)*cl(r/0.35+(k?0:1),0,1);}else p.vx=M.v*f;break;}
  case 'lift':{const f=TAU/M.T,q=f*t+(M.ph||0);p.x=M.x+(M.ax||0)*Math.sin(q);p.y=M.y+(M.ay||0)*Math.sin(q*1.7);p.vx=(M.ax||0)*f*Math.cos(q);p.vy=(M.ay||0)*f*1.7*Math.cos(q*1.7);if(M.skin==='ice'||M.skin==='log'){const o=G.hz.wl-M_L(G.A);if(o<0){p.y+=o;if(G.sdOn&&G.sdT>SDW&&G.hz.wl>G.A.yT+10)p.vy-=liqV(G.sdT-SDW);}}break;}
  case 'ball':{const f=TAU/M.T,q=f*t,b=away('ceil'),L=M.L*b,th=M.A*Math.sin(q),om=M.A*f*Math.cos(q);p.e=b;p.a=th;p.x=M.px+L*Math.sin(th);p.y=M.py+L*Math.cos(th)-(1-b)*M.r*2;p.vx=L*Math.cos(th)*om;p.vy=-L*Math.sin(th)*om;break;}
@@ -135,14 +157,17 @@ function place(i,t){const M=MM[i],p=P[i];p.vx=p.vy=0;p.e=1;p.on=0;p.w=0;
  case 'drop':{const [u,k]=cyc(M,t),n=M.xs.length,sd=Math.floor((G&&G.hz&&G.hz.wp||0)*10),j=Math.floor(hash(k*7+n+sd*31)*n)%n,W=1.3;p.k=k;p.n=k+sd;p.j=j;p.x=M.xs[j];const y0=M.cy[j]+14;p.a=0;if(t<1||k<0){p.on=0;break;}if(u<W){p.on=1;p.y=y0;p.a=Math.sin(u/W*TAU*2)*.1*sm(u/.3);p.e=sm(u/.4);}else p.on=0;break;}
  }return p;}
 const M_L=A=>A.liq.y;
+/* куда упрётся луч сверху: полка или пол */
+let tA=null,tT=null;function topAt(x){if(tA!==curA){tA=curA;tT=[];const S=segC(curA),I=(curA.isl||[]).map(v=>[Math.min(...v.map(p=>p[0])),Math.max(...v.map(p=>p[0])),Math.min(...v.map(p=>p[1]))]);for(let i=0;i<=160;i++){const X=i*10;let y=floorAt(curA,X)||GF;for(const q of I)if(X>q[0]&&X<q[1])y=Math.min(y,q[2]);tT.push(y);}}return tT[cl(Math.round(x/10),0,160)];}
 /* ---------- ВНЕЗАПНАЯ СМЕРТЬ: сирена → 2,6 с на подготовку → ловушка идёт, раунд всегда кончается ---------- */
-const SDW=2.6,SAWR=215,SDEND={rain:55,saws:62,ceil:50,L:85};
+const SDW=2.6,SAWR=215,SDEND={rain:55,saws:62,lwall:62,swall:62,ceil:50,L:85};
+const SIDE={saws:1,lwall:1,swall:1};
 const away=k=>G.sdOn&&G.hz.sd===k?1-sm(G.sdT/2):1; // то, что мешало бы ловушке, втягивается
 const liqV=u=>6.5+Math.min(9,u*.16); // скорость подъёма жидкости
 /* передний край левой пилы (правая — зеркально) и высота острия шипов: только от времени */
 function sawX(sT){const u=sT-SDW,w=G&&G.A&&G.A.sx||X0;if(u<0)return w-60;const d=150+X0-w,T=d/62,a=sm(u/T)*d,v=Math.max(0,u-T);return Math.min(930,w-60+a+v*9+v*v*0.16);}
 function ceilY(sT){const u=sT-SDW;if(u<0)return Y0-30+sm(sT/1.2)*14;const v=Math.max(0,u-1.2);return Math.min(758,Y0-16+sm(u/1.2)*52+v*8+v*v*0.2);}
-const FH_SD=window.FH_SD={W:SDW,R:SAWR,sawX,ceilY,sawY:A=>A.sawY||572,on:()=>!!(G&&G.A&&G.A.cap&&G.sdOn),act:()=>G.sdT>SDW};
+const FH_SD=window.FH_SD={W:SDW,R:SAWR,sawX,ceilY,sawY:A=>A.sawY||572,side:k=>!!SIDE[k],on:()=>!!(G&&G.A&&G.A.cap&&G.sdOn),act:()=>G.sdT>SDW};
 const snd=(k,a)=>{if(!G.pred&&SFX[k])SFX[k](a);};
 const at=(M,t,dt,u0)=>{const [u]=cyc(M,t);return u>=u0&&u-dt<u0;}; // цикл механизма только что прошёл отметку u0
 /* пила коснулась машины — разрубила: взрыв, раунд проигран. Шлем и щит не спасают */
@@ -151,13 +176,14 @@ function slice(car,x,y){if(car.dead||G.state!=='play'||G.pred||G.demo||car.pendi
 function sdHit(car,q){if(car.dead)return;if(q&&G.sdT>14){car.armor=0;car.inv=0;if(car.weapon==='shield')dropWeapon(car);}car.mk=1;hit(car);}
 function sdStep(dt){const A=G.A,h=G.hz,T0=G.sdT,k=h.sd;
  G.ceil=-9000;if(G.shake===2.5||G.shake===6)G.shake=T0<SDW?1.5:0.5;const L=G.parts[G.parts.length-1];if(L&&L.y<-5000)G.parts.pop();
- if(T0<SDW)return;const u=T0-SDW;if(u<dt*1.5&&!h.sa){h.sa=1;if(k!=='rain')snd(k==='water'?'water':k==='saws'?'sawIn':k==='ceil'?'spike':'lava',1);G.shake=Math.max(G.shake,9);}
+ if(T0<SDW)return;const u=T0-SDW;if(u<dt*1.5&&!h.sa){h.sa=1;if(k!=='rain')snd(k==='water'?'water':k==='swall'?'press':SIDE[k]?'sawIn':k==='ceil'?'spike':'lava',1);G.shake=Math.max(G.shake,9);}
  if(k==='rain'){const n=Math.max(.45,1.6-u*.03);h.rn=(h.rn||0)+dt;if(h.rn>n&&window.FALLEN){h.rn-=n;h.rk=(h.rk||0)+1;const q=h.rk*31+(h.sT|0)*7,x=360+hash(q)*880,M=MM.find(m=>m.t==='drop');FALLEN.add(FALLEN.pick(M?M.skin:'junk',Math.floor(hash(q+3)*97)),x,ceilAt(A,x)+20,(hash(q+5)-.5)*260,60,0,(hash(q+9)-.5)*7);}}
- else if(k!=='saws'&&k!=='ceil')h.wl=Math.max((A.yc||A.yT)+10,h.wl-liqV(u)*dt);
+ else if(!SIDE[k]&&k!=='ceil')h.wl=Math.max((A.yc||A.yT)+10,h.wl-liqV(u)*dt);
  if(T0>(SDEND[k]||SDEND.L)&&!G.pred)for(const c of G.cars)sdHit(c,1);} // страховка: дольше раунд не длится
 /* гигантские пилы и потолок с шипами против машины */
-function sdCollide(car){const A=G.A,k=G.hz.sd,sT=G.sdT;if(sT<SDW||(k!=='saws'&&k!=='ceil'))return;const cs=Math.cos(car.a),sn=Math.sin(car.a);
- if(k==='saws'){const f=sawX(sT),v=(sawX(sT+0.02)-f)/0.02,y=FH_SD.sawY(A);
+function sdCollide(car){const A=G.A,k=G.hz.sd,sT=G.sdT;if(sT<SDW||(!SIDE[k]&&k!=='ceil'))return;const cs=Math.cos(car.a),sn=Math.sin(car.a);
+ if(k==='lwall'||k==='swall'){const f=sawX(sT);for(const c of car.circles){if(c.tmp)continue;const wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs;if(wx-c.r*.8<f||wx+c.r*.8>1600-f){const s=wx<800?1:-1;car.vx=Math.max(Math.abs(car.vx),260)*s;slice(car,s>0?f:1600-f,wy);break;}}}
+ else if(k==='saws'){const f=sawX(sT),v=(sawX(sT+0.02)-f)/0.02,y=FH_SD.sawY(A);
   for(const s of [-1,1]){const x=s<0?f-SAWR:1600-f+SAWR;if(Math.abs(car.x-x)>SAWR+190)continue;
    for(const c of car.circles){const wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs,dx=wx-x,dy=wy-y,d2=dx*dx+dy*dy,rr=c.r+SAWR;if(d2>=rr*rr)continue;if(c.tmp)continue;const d=Math.sqrt(d2)||1e-3,nx=dx/d,ny=dy/d,px=x+nx*SAWR,py=y+ny*SAWR;
     slice(car,px,py);const cut=!(car.mcd>0);kick(car,wx,wy,c,nx,ny,rr-d,-s*v,0,0.3,cut?360:0);
@@ -182,10 +208,10 @@ const _hs=hzStep;hzStep=function(dt){const A=G.A,h=G.hz;if(A.cap&&h.m){ensure(A)
   if(inPlay()&&window.FALLEN)for(let i=0;i<MM.length;i++){const M=MM[i];if(M.t!=='drop'||t<1.4||!at(M,t,dt,1.3)||(G.sdOn&&h.sd==='ceil'))continue;const p=place(i,t-dt),z=hash(p.k*13+5)-.5;FALLEN.add(FALLEN.pick(M.skin,p.n),p.x,M.cy[p.j]+24,z*(M.skin==='ice'?0:170),30,0,M.skin==='ice'?0:z*5);}
   if(inPlay()&&!G.pred&&!G.demo)for(const M of MM){ // звуки механизмов — в тот самый миг цикла
    if(M.t==='press'&&at(M,t,dt,M.T-2.28)&&away('ceil')>0.9){snd('press');G.shake=Math.max(G.shake,5);}else if(M.t==='belt'&&M.rev&&Math.floor(t/M.rev)!==Math.floor((t-dt)/M.rev))snd('belt');
-   else if(M.t==='beam'&&at(M,t,dt,M.T-M.on))snd('beam');else if(M.t==='trap'&&at(M,t,dt,M.T-M.on-M.warn))snd('creak');}
+   else if(M.t==='beam'&&at(M,t,dt,M.T-M.on))snd('beam');else if((M.t==='tesla'||M.t==='laser')&&P[MM.indexOf(M)].on===2&&G.hz['z'+MM.indexOf(M)]!==P[MM.indexOf(M)].k){G.hz['z'+MM.indexOf(M)]=P[MM.indexOf(M)].k;snd('beam');}else if(M.t==='train'&&t>M.at){const u=(t-M.at+M.T-M.run-M.warn)%M.T,o=M.T-M.run-M.warn;if(u>=o&&u-dt<o){snd('belt');}if(u>=o+M.warn&&u-dt<o+M.warn){snd('press');}if(u>o)G.shake=Math.max(G.shake,u>o+M.warn?7:2);}else if(M.t==='trap'&&at(M,t,dt,M.T-M.on-M.warn))snd('creak');}
   if(G.loose&&A.liq.k!=='water')for(const o of G.loose)if(o.y>h.wl+8)o.life=Math.min(o.life,0.2); // обломки в лаве и кислоте сгорают
   for(let i=0;i<MM.length;i++){const M=MM[i],s=h.m[i];
-   if(M.t==='trap'){const [u]=cyc(M,t),op=u>M.T-M.on;s.wr=!op&&u>M.T-M.on-M.warn?1:0;if(op&&!s.o){s.o=1;if(!G.pred){SFX.clang();}}else if(!op&&s.o&&!carIn(M.x0,M.x1,M.y-4,M.bot)){s.o=0;if(!G.pred)SFX.wood();}s.a=cl(s.a+(s.o?5:-6)*dt,0,1);}
+   if(M.t==='trap'){const [u]=cyc(M,t),op=u>M.T-M.on&&t>(M.at||0);s.wr=!op&&t>(M.at||0)-1&&u>M.T-M.on-M.warn?1:0;if(op&&!s.o){s.o=1;if(!G.pred){SFX.clang();}}else if(!op&&s.o&&!carIn(M.x0,M.x1,M.y-4,M.bot)){s.o=0;if(!G.pred)SFX.wood();}s.a=cl(s.a+(s.o?5:-6)*dt,0,1);}
    else if(M.seesaw){let a=s.a/1000,w=s.w/100;w+=-a*5*dt;w*=1-0.9*dt;a+=w*dt;if(a>M.max){a=M.max;if(w>0)w*=-0.15;}if(a<-M.max){a=-M.max;if(w<0)w*=-0.15;}s.a=a*1000;s.w=cl(w,-5.5,5.5)*100;}
    else if(M.t==='mines')for(let j=0;j<s.c.length;j++)if(s.c[j]>0)s.c[j]-=dt;}
  }
@@ -197,7 +223,7 @@ window.FH_wave=wave;
 function carStep(car,dt){const h=G.hz,t=h.mt;car.wallT=0; // в капсуле едем по стене и потолку сами — без старого «броска» к центру
  if(car.mcd>0)car.mcd-=dt;const cs=Math.cos(car.a),sn=Math.sin(car.a);
  // прижим: на скорости колёса держатся за круглую стену и потолок (медленно едешь — сорвёшься вниз)
- if(!G.A.flat&&car.grounded>0&&car.inp&&!car.dead&&car.gny>-0.72){const sp=Math.hypot(car.vx,car.vy),F=cl((sp-330)/260,0,1)*(G.A.g||1500)*1.15;if(F>0){const cx=cl(car.x,410,1190);let nx=cx-car.x,ny=car.y<560?560-car.y:0;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;car.vx-=nx*F*dt;car.vy-=ny*F*dt;if(sp>1150){const q=1-1.6*dt;car.vx*=q;car.vy*=q;}}}
+ if(!G.A.flat&&car.grounded>0&&car.inp&&!car.dead&&car.gny>-0.72){const sp=Math.hypot(car.vx,car.vy),F=cl((sp-330)/260,0,1)*(G.A.g||1500)*1.15;if(F>0){const cx=cl(car.x,330,1270);let nx=cx-car.x,ny=car.y<560?560-car.y:0;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;car.vx-=nx*F*dt;car.vy-=ny*F*dt;if(sp>1150){const q=1-1.6*dt;car.vx*=q;car.vy*=q;}}}
  // жидкость
  let sub=0,tot=0,headIn=0;const wl=h.wl+wave(car.x,t),kind=G.A.liq.k;
  if(car.y+140>wl){for(const c of car.circles){if(c.tmp)continue;const wy=car.y+c.lx*sn+c.ly*cs,r2=c.r*c.r;tot+=r2;const s=cl((wy+c.r-wl)/(2*c.r),0,1);sub+=s*r2;if(c.t==='head'&&s>0.75)headIn=1;}sub/=tot||1;}
@@ -231,14 +257,27 @@ const _kc=kinCollide;kinCollide=function(car){const A=G.A;if(!A.cap||!G.hz.m){_k
  for(let i=0;i<MM.length;i++){const M=MM[i],p=P[i];let R=0;
   switch(M.t){
   case 'saw':if(p.e<0.05)continue;R=M.r;break;case 'ball':if(p.e<0.1)continue;case 'roll':R=M.r;break;case 'drop':if(p.on!==2||G.hz.m[i].k===p.k)continue;R=M.skin==='ice'?15:26;break;
-  case 'bar':barHit(car,M,p,i);continue;case 'mines':minesHit(car,M,G.hz.m[i]);continue;case 'spikes':spikesHit(car,M);continue;default:continue;}
+  case 'bar':barHit(car,M,p,i);continue;case 'grind':R=M.r;break;case 'axe':axeHit(car,M,p);continue;case 'fist':if(p.e<.03)continue;R=M.r;break;case 'tesla':case 'laser':case 'flame':case 'train':zapHit(car,M,p);continue;case 'mines':minesHit(car,M,G.hz.m[i]);continue;case 'spikes':spikesHit(car,M);continue;default:continue;}
   const ddx=car.x-p.x,ddy=car.y-p.y,far=R+170;if(ddx*ddx+ddy*ddy>far*far)continue;const cs=Math.cos(car.a),sn=Math.sin(car.a);
   for(const c of car.circles){const wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs;let dx=wx-p.x,dy=wy-p.y;const d2=dx*dx+dy*dy,rr=c.r+R;if(d2>=rr*rr)continue;const d=Math.sqrt(d2)||1e-3,nx=dx/d,ny=dy/d,pen=rr-d,px=p.x+nx*R,py=p.y+ny*R;
-   if(M.t==='saw'){if(c.tmp)continue;slice(car,px,py);
+   if(M.t==='fist'){const go=p.on===2;if(c.t==='head'&&go){car.mk=1;hit(car);}kick(car,wx,wy,c,nx,ny,pen,p.vx*.4,0,.2,0);if(go&&!(car.fsT>G.time)){car.fsT=G.time+.8;if(car.fsT>1e8)car.fsT=0;car.vx=M.s*1050;car.vy=Math.min(car.vy,-430);car.w+=M.s*2.2;if(!G.pred){damage(car,.22,px,py,'dent');burst(px,py,18,'#ffd23f',620,6,.45);G.rings.push({x:px,y:py,r:14,life:.35});G.shake=Math.max(G.shake,14);SFX.hit(1);SFX.boom();}}break;}
+   else if(M.t==='saw'||M.t==='grind'||M.t==='axe'){if(c.tmp)continue;slice(car,px,py);
      const cut=!(car.mcd>0);kick(car,wx,wy,c,nx,ny,pen,p.vx,p.vy,0.3,cut?(M.safe?200:330):0);if(cut){const dr=M.dir||(p.vx<0?-1:1);car.vx+=-ny*dr*(M.safe?150:210);car.vy+=nx*dr*(M.safe?150:210);ouch(car,M.safe?0.03:0.1,px,py,'cut');car.sawCutT=G.time;if(!G.pred){burst(px,py,7,'#ffe28a',420,3,0.35);SFX.hit(0.5);}}}
    else if(M.t==='drop'){G.hz.m[i].k=p.k;if(c.t==='head'){car.mk=1;hit(car);}kick(car,wx,wy,c,nx,ny,0,0,p.vy,0.1,0);if(!G.pred){damage(car,0.14,px,py,'dent');SFX.hit(1);M.skin==='ice'?SFX.ice():SFX.glass();burst(p.x,p.y,16,M.skin==='ice'?'#dff4ff':'#ffd23f',360,6,0.5);G.shake=Math.max(G.shake,8);}break;}
    else{const sp=Math.hypot(p.vx,p.vy);if(c.t==='head'&&sp>60){car.mk=1;hit(car);}const vn=kick(car,wx,wy,c,nx,ny,pen,p.vx,p.vy,0.25,0);if(vn<-220&&ouch(car,Math.min(0.22,-vn/4500),px,py,'dent')&&!G.pred)SFX.hit(1);}
   }}};
+/* топор режет всем лезвием: середина и два рога */
+const AXP=[[0,4,34],[-52,-10,26],[52,-10,26],[-92,-44,16],[92,-44,16]];
+function axeHit(car,M,p){if(p.e<.35||car.dead)return;const dx=car.x-p.x,dy=car.y-p.y;if(dx*dx+dy*dy>300*300)return;const ca=Math.cos(-p.a),sa=Math.sin(-p.a),cs=Math.cos(car.a),sn=Math.sin(car.a);
+ for(const [bx,by,r] of AXP){const X=p.x+bx*ca-by*sa,Y=p.y+bx*sa+by*ca;for(const c of car.circles){if(c.tmp)continue;const wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs,ex=wx-X,ey=wy-Y,q=c.r*.9+r;if(ex*ex+ey*ey>=q*q)continue;car.vx+=p.vx*.8;car.vy=Math.min(car.vy,-240);slice(car,X,Y);return;}}}
+/* молния, лазер, огонь, поезд */
+function zapHit(car,M,p){if(p.on!==2||(p.e<.4&&M.t!=='train'))return;const cs=Math.cos(car.a),sn=Math.sin(car.a);let x0,x1,y0,y1;
+ if(M.t==='tesla'){x0=M.x0;x1=M.x1;y0=M.y-M.h-5;y1=M.y-M.h+5;}else if(M.t==='laser'){x0=p.x-6;x1=p.x+6;y0=Y0;y1=p.yb;}else if(M.t==='flame'){x0=M.x-M.w*.42;x1=M.x+M.w*.42;y0=M.y-M.len*p.e;y1=M.y+10;}else{x0=p.x-M.L/2;x1=p.x+M.L/2;y0=M.y-M.h;y1=M.y+20;}
+ if(car.x<x0-150||car.x>x1+150||car.y<y0-150||car.y>y1+150)return;
+ for(const c of car.circles){if(c.tmp)continue;const wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs,qx=cl(wx,x0,x1),qy=cl(wy,y0,y1),dx=wx-qx,dy=wy-qy,r=c.r*.85;if(dx*dx+dy*dy>=r*r)continue;
+  if(M.t==='flame'){if(!car.dead){burnCar(car,1.15*DT);car.vy-=900*DT;if(!G.pred&&hash((G.time*60)|0)<.04)SFX.sizzle();}return;}
+  if(M.t==='train'){const s=Math.sign(p.vx)||1;if(!car.dead){car.vx=s*1150;car.vy=-620;car.w+=s*5;if(!G.pred){SFX.boom();G.shake=Math.max(G.shake,22);}}else if(car.y>y0){car.vx=s*900;car.vy=Math.min(car.vy,-300);}slice(car,qx,qy);return;}
+  if(!car.dead){car.vy=Math.min(car.vy,-260);if(!G.pred)burst(qx,qy,20,M.t==='tesla'?'#8fe6ff':'#ff5a5a',520,5,.5);}slice(car,qx,qy);return;}}
 function barHit(car,M,p,i){const L=M.L,dx=car.x-M.x,dy=car.y-M.y,far=L+170;if(dx*dx+dy*dy>far*far)return;
  if(M.hub)for(const c of car.circles){const cs=Math.cos(car.a),sn=Math.sin(car.a),wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs,ex=wx-M.x,ey=wy-M.y,d=Math.hypot(ex,ey);if(d>=c.r+M.hub||d<1e-3)continue;
   const nx=ex/d,ny=ey/d,bx=-p.w*ny*M.hub,by=p.w*nx*M.hub;car.vx-=bx;car.vy-=by;staticContact(car,c,wx,wy,nx,ny,Math.min(8,c.r+M.hub-d));car.vx+=bx;car.vy+=by;}
@@ -261,20 +300,20 @@ function spikesHit(car,M){const v=M.d==='l'||M.d==='r',x0=v?(M.d==='r'?M.x:M.x-2
 /* ---------- бот не лезет под механизм ---------- */
 const _bt=botThink;botThink=function(me,foe){let d=_bt(me,foe);
  if(G.A.cap&&!me.dead){if(me.wet>0.25&&G.A.liq.k==='water')return Math.abs(foe.x-me.x)<40?0:Math.sign(foe.x-me.x); // в воде — плывём к сопернику
-  if(G.sdOn&&G.hz.sd==='saws'&&me.grounded>0){const e=sawX(G.sdT)+150+Math.abs(me.vx)*0.2;if(me.x<e&&d<0)return 1;if(me.x>1600-e&&d>0)return -1;}}
+  if(G.sdOn&&SIDE[G.hz.sd]&&me.grounded>0){const e=sawX(G.sdT)+150+Math.abs(me.vx)*0.2;if(me.x<e&&d<0)return 1;if(me.x>1600-e&&d>0)return -1;}}
  if(!G.A.cap||!G.hz.m||me.grounded===0||!d)return d;ensure(G.A);const v=Math.abs(me.vx);
- for(let i=0;i<MM.length;i++){const M=MM[i],p=P[i];let x=null,r=0;if(M.t==='saw'&&!M.safe&&!M.arm&&p.on){x=p.x;r=M.r+110;}else if(M.t==='trap'&&(G.hz.m[i].o||G.hz.m[i].wr)){x=800;r=(M.x1-M.x0)/2+95;}else if(M.t==='press'&&p.on){x=M.x;r=M.w/2+100;}else if(M.t==='beam'&&M.skin==='lava'&&p.on){x=M.x;r=170;}else if(M.t==='ball'&&M.L>300&&Math.abs(p.a)<0.55){x=M.px;r=250;}else if(M.t==='drop'&&p.on===1){x=p.x;r=110;}
+ for(let i=0;i<MM.length;i++){const M=MM[i],p=P[i];let x=null,r=0;if(M.t==='saw'&&!M.safe&&!M.arm&&p.on){x=p.x;r=M.r+110;}else if(M.t==='trap'&&(G.hz.m[i].o||G.hz.m[i].wr)){x=800;r=(M.x1-M.x0)/2+95;}else if(M.t==='press'&&p.on){x=M.x;r=M.w/2+100;}else if(M.t==='beam'&&M.skin==='lava'&&p.on){x=M.x;r=170;}else if(M.t==='ball'&&M.L>300&&Math.abs(p.a)<0.55){x=M.px;r=250;}else if(M.t==='drop'&&p.on===1){x=p.x;r=110;}else if(M.t==='tesla'&&p.on){x=(M.x0+M.x1)/2;r=(M.x1-M.x0)/2+90;}else if(M.t==='flame'&&p.on){x=M.x;r=120;}else if(M.t==='laser'&&p.on===2){x=p.x;r=130;}else if(M.t==='axe'&&p.e>.5&&Math.abs(p.a)<.4){x=M.px;r=170;}
   if(x===null)continue;const dx=x-me.x;if(Math.abs(dx)<r+v*0.25&&dx*d>0)return Math.abs(dx)<r*0.6?-d:v>150?-d:0;}
  return d;};
 /* бонусы — только внутри капсулы */
-const _sp=spawnPickup;spawnPickup=function(){const n=G.crates.length;_sp();if(!G.A.cap||G.crates.length===n)return;const k=G.crates[n];for(let q=0;q<12;q++){if(k.y>G.A.yT+60&&k.y<G.hz.wl-30&&!MM.some((M,i)=>(M.t==='bar'&&Math.hypot(k.x-M.x,k.y-M.y)<M.L+20)||(M.t==='press'&&Math.abs(k.x-M.x)<110)))return;k.x=rnd(380,(G.A.w||1600)-380);k.y=floorAt(G.A,k.x)-(Math.random()<0.5?55:rnd(150,300));}};
+const _sp=spawnPickup;spawnPickup=function(){const n=G.crates.length;_sp();if(!G.A.cap||G.crates.length===n)return;const k=G.crates[n];for(let q=0;q<12;q++){if(k.y>G.A.yT+60&&k.y<G.hz.wl-30&&!MM.some((M,i)=>(M.t==='bar'&&Math.hypot(k.x-M.x,k.y-M.y)<M.L+20)||(M.t==='press'&&Math.abs(k.x-M.x)<110)||(M.t==='grind'&&Math.abs(k.x-M.x)<130)||(M.t==='flame'&&Math.abs(k.x-M.x)<60)))return;k.x=rnd(380,(G.A.w||1600)-380);k.y=floorAt(G.A,k.x)-(Math.random()<0.5?55:rnd(150,300));}};
 
 /* ================= КАМЕРА: ближе к машинам, плавно идёт за ними ================= */
 const _uc=updateCam;let kz=0,CV={x:0,y:0,z:0},mL=0,VX=0,VY=0,FN=0;
 /* пружина без перелёта: скорость камеры меняется плавно — ни рывков, ни дрожи */
 const glide=(k,to,T,dt)=>{const w=2/T,x=w*dt,e=1/(1+x+.48*x*x+.235*x*x*x),d=cam[k]-to,v=(CV[k]+w*d)*dt;CV[k]=(CV[k]-w*v)*e;cam[k]=to+(d+v)*e;};
 updateCam=function(dt,snap){if(!G||!G.A||!G.A.cap||G.demo||!G.cars||G.cars.length<2){_uc(dt,snap);return;}
- const A=G.A,W2=cv.width/SC,H2=cv.height/SC,WW=A.w||1600,L=Math.min(W2/(A.wide||1420),H2/(A.yB-A.yT+185)),me=camMe(),bl=G.ball,vw=c=>bl&&c.out>0?{x:bl.x,y:Math.max(bl.y,A.yT+150),vx:0,vy:0,dead:true,out:1}:c/* подбит в футболе: сама машина спрятана высоко в небе — смотрим за мячом */,a=vw(G.cars[0]),b=vw(G.cars[1]),F=me===null?null:me?b:a,O=F?(me?a:b):null;
+ const A=G.A,W2=cv.width/SC,H2=cv.height/SC,WW=A.w||1600,L=Math.min(W2/(A.wide||1580),H2/(A.yB-A.yT+185)),me=camMe(),bl=G.ball,vw=c=>bl&&c.out>0?{x:bl.x,y:Math.max(bl.y,A.yT+150),vx:0,vy:0,dead:true,out:1}:c/* подбит в футболе: сама машина спрятана высоко в небе — смотрим за мячом */,a=vw(G.cars[0]),b=vw(G.cars[1]),F=me===null?null:me?b:a,O=F?(me?a:b):null;
  const ko_=G.state==='ko'&&G.heads.length?1:0;kz+=(ko_-kz)*(snap?1:1-Math.exp(-4*dt));const H=ko_?G.heads[0]:null;
  let x0=Math.min(a.x,b.x),x1=Math.max(a.x,b.x),y0=Math.min(a.y,b.y),y1=Math.max(a.y,b.y);if(bl){x0=Math.min(x0,bl.x);x1=Math.max(x1,bl.x);y0=Math.min(y0,Math.max(bl.y,A.yT));y1=Math.max(y1,bl.y);}
  // как в прежней версии: своя машина всегда крупно (видно 720–880 единиц в ширину), соперник далеко — на краю экрана стрелка
@@ -282,14 +321,14 @@ updateCam=function(dt,snap){if(!G||!G.A||!G.A.cap||G.demo||!G.cars||G.cars.lengt
  const hw=W2/(2*z),hh=H2/(2*z),sv=snap?0:1-Math.exp(-12*dt);if(F){VX+=((F.dead?0:cl(F.vx,-1100,1100))-VX)*sv;VY+=((F.dead?0:cl(F.vy,-1100,1100))-VY)*sv;}else VX=VY=0;if(snap)VX=VY=0;let cx=(x0+x1)/2,cy=(y0+y1)/2-hh*.02;if(H){cx+=(H.x-cx)*.35;cy+=(H.y-cy)*.25;}
  if(F){if(FN>0&&G.hz.sd==='ceil')cy-=hh*.35*FN;const px=F.x+VX*.2,py=F.y+VY*.3;cx=cl(cx,px-hw*.6,px+hw*.6);cy=cl(cy,py-hh*.36,py+hh*.36);} // смотрим чуть вперёд по ходу — быстрая машина не вылетает из кадра
  // не показываем пустоту за скалой; пол держим выше кнопок
- const ex=A.wide?20:95,lim=(q,h,w)=>{const lx=(A.wide?0:150)-ex+w,rx=(A.wide?WW:1450)+ex-w,ty=A.yT-70+h,by=A.yB+(A.wide?150:165)-h;q.x=lx>rx?WW/2:cl(q.x,lx,rx);q.y=ty>by?(ty+by)/2:cl(q.y,ty,by);},q={x:cx,y:cy};lim(q,hh,hw);cx=q.x;cy=q.y;
+ const ex=A.wide?20:95,lim=(q,h,w)=>{const lx=(A.wide?0:X0)-ex+w,rx=(A.wide?WW:X1)+ex-w,ty=A.yT-70+h,by=A.yB+(A.wide?150:165)-h;q.x=lx>rx?WW/2:cl(q.x,lx,rx);q.y=ty>by?(ty+by)/2:cl(q.y,ty,by);},q={x:cx,y:cy};lim(q,hh,hw);cx=q.x;cy=q.y;
  if(snap){cam.x=cx;cam.y=cy;cam.z=z;CV.x=CV.y=CV.z=0;kz=0;FN=0;return;}dt=Math.min(dt,.05);if(dt<=0)return;
- {const on=G.sdOn&&G.state==='play'&&(G.hz.sd==='saws'||G.hz.sd==='ceil')?1:0;FN+=(on-FN)*(1-Math.exp(-1.6*dt));} // пилы с боков или шипы сверху — отъезжаем чуть-чуть, чтобы видеть их заранее
+ {const on=G.sdOn&&G.state==='play'&&(SIDE[G.hz.sd]||G.hz.sd==='ceil')?1:0;FN+=(on-FN)*(1-Math.exp(-1.6*dt));} // пилы с боков или шипы сверху — отъезжаем чуть-чуть, чтобы видеть их заранее
  glide('z',z,z<cam.z?.6:1.1,dt);const h1=H2/(2*cam.z),w1=W2/(2*cam.z),ey=F?cl((Math.abs(F.y-cam.y)/h1-.45)/.4,0,1):0,ex1=F?cl((Math.abs(F.x-cam.x)/w1-.64)/.25,0,1):0;glide('x',cx,.42-.2*ex1,dt);glide('y',cy,.42-.24*ey,dt);
  if(F&&!(F.out||bl&&F.inv>.9)){const mx=w1*.86,my=h1*.76,nx=cl(cam.x,F.x-mx,F.x+mx),ny=cl(cam.y,F.y-my,F.y+my);if(nx!==cam.x){cam.x=nx;CV.x+=(F.vx-CV.x)*Math.min(1,dt*14);}if(ny!==cam.y){cam.y=ny;CV.y+=(F.vy-CV.y)*Math.min(1,dt*14);}}
  lim(cam,h1,w1);
  window.FH_camL=L;};
-window.FH_camMax=()=>{const A=G&&G.A;if(!A||!A.cap)return 1.6;const W2=cv.width/SC,L=Math.min(W2/(A.wide||1420),cv.height/SC/(A.yB-A.yT+185));return camMe()===null?L*1.5:Math.max(L*1.12,W2/(A.wide?1180:1010));};
+window.FH_camMax=()=>{const A=G&&G.A;if(!A||!A.cap)return 1.6;const W2=cv.width/SC,L=Math.min(W2/(A.wide||1580),cv.height/SC/(A.yB-A.yT+185));return camMe()===null?L*1.5:Math.max(L*1.12,W2/(A.wide?1180:1010));};
 
-window.MECH={away,P:()=>P,M:()=>MM,D,ensure,place,wave,mineAt,RIM,COL,floorAt,hash,NEWK,roundPoly};
+window.MECH={away,P:()=>P,M:()=>MM,D,ensure,place,wave,mineAt,RIM,COL,floorAt,hash,NEWK:Object.keys(N6),roundPoly};
 })();

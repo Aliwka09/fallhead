@@ -25,11 +25,20 @@
  // замер плавности только во время самой игры
  let n=0,sum=0,good=0,bad=0,cool=0,probe=null,noDrop=false,top=0;
  const go=l=>{lvl=l;good=bad=0;cool=30;applyLvl();},keep=()=>ls(KEY,lvl);
+ /* РОВНЫЙ ХОД. Нагретый телефон начинает скакать между 60 и 40 кадрами — глазу это «лаги», а смена чёткости посреди боя пересобирала карту и давала замирание.
+    Теперь на телефоне в бою чёткость не трогаем совсем: если 60 кадров не держатся ~2,5 с — переходим на ровные 30 (как в энергосбережении) и даём телефону остыть.
+    Через 6 минут, между матчами, пробуем 60 снова. Чёткость, если надо, снижаем только в меню */
+ let rough=0,at30=0,want=0;window.FH_auto30=0;
+ setInterval(()=>{if(!G||!G.demo)return;if(window.FH_auto30&&performance.now()-at30>360000){window.FH_auto30=0;rough=0;}
+  if(want&&mode==='auto'&&lvl<4){want=0;go(lvl+1);keep();}},1500);
  window.FH_perfTick=function(rdt,active){
   if(mode!=='auto'||!active||window.FH_batt||document.hidden){n=0;sum=0;return;}
   if(rdt>0.25)return;                              // сворачивание — не считаем
   if(cool>0){cool--;n=0;sum=0;return;}
   sum+=rdt;n++;if(n<60)return;const avg=sum/n*1000;n=0;sum=0;
+  if(touch){if(window.FH_auto30){if(avg>43&&!want){want=1;}return;} // даже 30 не держит — после матча снизим чёткость
+   if(avg>29&&avg<37)return; // телефон сам держит 30 (энергосбережение) — это ровно, ничего не меняем
+   if(avg>19.4){if(++rough>=2){window.FH_auto30=1;at30=performance.now();}}else if(rough>0)rough-=.5;return;}
   if(probe){const P=probe;probe=null;
    if(P.up){if(avg>20.5){top=P.from;go(P.from);keep();return;}keep();}      // повысили — не тянет: назад и больше не пробуем (без дёрганья туда-сюда)
    else if(avg>P.avg*0.88){noDrop=true;go(P.from);return;}                  // снизили — плавнее не стало (энергосбережение держит 30 кадров): возвращаем чёткость

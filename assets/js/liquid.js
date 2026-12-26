@@ -54,7 +54,7 @@ function tick(T){const n=performance.now();dtF=cl((n-last)/1000,0,.05);last=n;if
  for(let i=0;i<dn;i++){const o=i*7;dp[o+5]-=dtF;if(dp[o+5]<=0||(dp[o+3]>0&&dp[o+1]>vW+8)){if(dp[o+3]>0&&dp[o+5]>0)push(dp[o],-dp[o+4]*3,0);dn--;for(let k=0;k<7;k++)dp[o+k]=dp[dn*7+k];i--;continue;}dp[o+3]+=(lava?900:1250)*dtF;dp[o]+=dp[o+2]*dtF;dp[o+1]+=dp[o+3]*dtF;}
  for(let i=0;i<RN;i++)if(ring[i*4+1]>0){ring[i*4+1]+=dtF;if(ring[i*4+1]>1.1)ring[i*4+1]=0;}
  if(!paused&&window.FH_loop&&G.state==='play'&&!G.demo)loops();}
-function loops(){const k=G.A.liq.k;if(G.sdOn&&vS>S.W){const a=cl((vS-S.W)/1.5,0,1);if(G.hz.sd==='saws')FH_loop('saw',.5*a,.9+vS*.012);else if(G.hz.sd==='ceil')FH_loop('spike',.4*a,1);else FH_loop(k==='water'?'water':'lava',.45*a,k==='acid'?1.25:1);}
+function loops(){const k=G.A.liq.k;if(G.sdOn&&vS>S.W){const a=cl((vS-S.W)/1.5,0,1);if(S.side(G.hz.sd))FH_loop('saw',.5*a,.9+vS*.012);else if(G.hz.sd==='ceil')FH_loop('spike',.4*a,1);else FH_loop(k==='water'?'water':'lava',.45*a,k==='acid'?1.25:1);}
  else if(k==='lava')FH_loop('lava',.14,1);
  const ms=M.M(),P=M.P();for(let i=0;i<ms.length;i++){if(ms[i].t==='belt'){FH_loop('belt',.08,.8+Math.abs(P[i].vx)/900);break;}}
  for(let i=0;i<ms.length;i++)if(ms[i].t==='beam'&&P[i].on===2){FH_loop('beam',.3*P[i].e,ms[i].skin==='lava'?.7:1);break;}}
@@ -127,7 +127,7 @@ const bigSaw=()=>role('saw',Math.ceil((2*S.R+30)*SAWK),Math.ceil((2*S.R+30)*SAWK
  // запёкшаяся ржавчина и царапины
  x.globalAlpha=.35;x.strokeStyle='#ffffff';x.lineWidth=2;for(let i=0;i<14;i++){const a=hash(i)*TAU,r=R*(.45+.32*hash(i+40));x.beginPath();x.arc(0,0,r,a,a+.18+.3*hash(i+9));x.stroke();}});
 function saws(c,A,t){const f=S.sawX(vS),y=S.sawY(A),R=S.R,P=window.AV&&AV.pic,bs=P&&P('bigsaw'),o=bs||bigSaw(),D=bs?2*R+14:(2*R+30),u=vS-S.W,ar=G.arena;c.save();if(ar.hole)c.clip(ar.hole);
- for(const s of [-1,1]){const x=s<0?f-R:1600-f+R,w=s<0?(A.sx||150)-30:1630-(A.sx||150),l=Math.min(w,x),L=Math.abs(x-w);
+ for(const s of [-1,1]){const x=s<0?f-R:1600-f+R,w=s<0?(A.sx||68)-30:1630-(A.sx||68),l=Math.min(w,x),L=Math.abs(x-w);
   // телескопическая штанга
   if((s<0?x>w:x<w)&&!(window.GEAR&&GEAR.girder(c,w,y,x,y,70))){c.fillStyle=INK;c.fillRect(l,y-31,L,62);c.fillStyle='#565e72';c.fillRect(l,y-25,L,50);c.fillStyle='#8b94a8';c.fillRect(l,y-25,L,15);c.fillStyle='rgba(255,255,255,.55)';c.fillRect(l,y-22,L,4);c.fillStyle='rgba(10,10,24,.35)';c.fillRect(l,y+12,L,13);for(let q=0;q<L;q+=74){const X=s<0?w+q:w-q;c.fillStyle=INK;c.fillRect(X-9,y-37,18,74);c.fillStyle='#ffd23f';c.fillRect(X-5,y-33,10,66);}}
   c.save();c.translate(x,y);c.rotate(-s*t*(u>0?9.5:3));c.drawImage(o,-D/2,-D/2,D,D);c.restore();
@@ -152,5 +152,11 @@ function ceil(c,A,t){const y=S.ceilY(vS),u=vS-S.W,gm=window.AV&&AV.pic('ceil'),o
  c.restore();}
 /* сцена до машин: штанги/пилы идут поверх механизмов, но под водителями не прячемся — рисуем впереди */
 // предупреждений нет: вода, лава, пилы и потолок приходят сами
-window.LIQ={back,front,sd(c,A,t){if(!S.on()||c.canvas!==cv)return;if(G.hz.sd==='saws')saws(c,A,t);else if(G.hz.sd==='ceil')ceil(c,A,t);},get y(){return vW;},surf,splash};
+/* сходящиеся стены: с шипами или лазерные */
+function wall(c,A,t){const f=S.sawX(vS),y0=A.yT-20,y1=A.yB+60;c.save();if(G.arena.hole)c.clip(G.arena.hole);for(const s of [-1,1]){c.save();c.translate(s<0?f:1600-f,0);if(s>0)c.scale(-1,1);
+  if(G.hz.sd==='swall'){const q=window.GEAR&&wIm();const h=250;c.save();c.fillStyle='#14141f';c.fillRect(-1000,y0,940,y1-y0);if(q){const w=h*q.width/q.height;for(let y=y0;y<y1;y+=h-2)c.drawImage(q,-w+6,y,w,h);}c.restore();}
+  else{c.fillStyle='rgba(120,0,20,.32)';c.fillRect(-1000,y0,1000,y1-y0);c.globalCompositeOperation='lighter';for(const [w,col] of [[46,'rgba(255,40,60,.16)'],[20,'rgba(255,50,70,.5)'],[6,'#fff']]){const k=w*(1+.1*Math.sin(t*38+s));c.fillStyle=col;c.fillRect(-k/2,y0,k,y1-y0);}c.fillStyle='rgba(255,120,130,.5)';for(let i=0;i<9;i++){const y=y0+((i*97+t*160)%(y1-y0));c.fillRect(-160+((i*53)%120),y,2,46);}}
+  c.restore();}c.restore();}
+let wI=null;const wIm=()=>{if(!wI){wI=new Image();wI.src='assets/arena/m_wallsp.png';}return wI.complete&&wI.naturalWidth?wI:null;};
+window.LIQ={back,front,sd(c,A,t){if(!S.on()||c.canvas!==cv)return;if(G.hz.sd==='saws')saws(c,A,t);else if(G.hz.sd==='ceil')ceil(c,A,t);else if(G.hz.sd==='swall'||G.hz.sd==='lwall')wall(c,A,t);},get y(){return vW;},surf,splash};
 })();
