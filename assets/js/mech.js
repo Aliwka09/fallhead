@@ -263,7 +263,7 @@ const _bt=botThink;botThink=function(me,foe){let d=_bt(me,foe);
 const _sp=spawnPickup;spawnPickup=function(){const n=G.crates.length;_sp();if(!G.A.cap||G.crates.length===n)return;const k=G.crates[n];for(let q=0;q<12;q++){if(k.y>G.A.yT+60&&k.y<G.hz.wl-30&&!MM.some((M,i)=>(M.t==='bar'&&Math.hypot(k.x-M.x,k.y-M.y)<M.L+20)||(M.t==='press'&&Math.abs(k.x-M.x)<110)))return;k.x=rnd(380,(G.A.w||1600)-380);k.y=floorAt(G.A,k.x)-(Math.random()<0.5?55:rnd(150,300));}};
 
 /* ================= КАМЕРА: ближе к машинам, плавно идёт за ними ================= */
-const _uc=updateCam;let kz=0,CV={x:0,y:0,z:0},mL=0;
+const _uc=updateCam;let kz=0,CV={x:0,y:0,z:0},mL=0,VX=0,VY=0,FN=0;
 /* пружина без перелёта: скорость камеры меняется плавно — ни рывков, ни дрожи */
 const glide=(k,to,T,dt)=>{const w=2/T,x=w*dt,e=1/(1+x+.48*x*x+.235*x*x*x),d=cam[k]-to,v=(CV[k]+w*d)*dt;CV[k]=(CV[k]-w*v)*e;cam[k]=to+(d+v)*e;};
 updateCam=function(dt,snap){if(!G||!G.A||!G.A.cap||G.demo||!G.cars||G.cars.length<2){_uc(dt,snap);return;}
@@ -271,12 +271,16 @@ updateCam=function(dt,snap){if(!G||!G.A||!G.A.cap||G.demo||!G.cars||G.cars.lengt
  const ko_=G.state==='ko'&&G.heads.length?1:0;kz+=(ko_-kz)*(snap?1:1-Math.exp(-4*dt));const H=ko_?G.heads[0]:null;
  let x0=Math.min(a.x,b.x),x1=Math.max(a.x,b.x),y0=Math.min(a.y,b.y),y1=Math.max(a.y,b.y);if(bl){x0=Math.min(x0,bl.x);x1=Math.max(x1,bl.x);y0=Math.min(y0,Math.max(bl.y,A.yT));y1=Math.max(y1,bl.y);}
  // как в прежней версии: своя машина всегда крупно (видно 720–880 единиц в ширину), соперник далеко — на краю экрана стрелка
- const zF=Math.min(W2/(x1-x0+430),H2/(y1-y0+230)),far=F?Math.max(L*1.12,W2/(bl?1260:940)):L,near=Math.max(far,F?W2/(bl?1000:780):L*1.5);let z=cl(zF,far,near);if(ko_)z=Math.max(z,far*1.06);
- const hw=W2/(2*z),hh=H2/(2*z);let cx=(x0+x1)/2,cy=(y0+y1)/2-hh*.02;if(H){cx+=(H.x-cx)*.35;cy+=(H.y-cy)*.25;}
- if(F){cx=cl(cx,F.x-hw*.62,F.x+hw*.62);cy=cl(cy,F.y-hh*.42,F.y+hh*.42);}
+ const zF=Math.min(W2/(x1-x0+430),H2/(y1-y0+230)),far=(F?Math.max(L*1.12,W2/(bl?1260:940)):L)*(F?1-.13*FN:1),near=Math.max(far,F?W2/(bl?1000:780):L*1.5);let z=cl(zF,far,near);if(ko_)z=Math.max(z,far*1.06);
+ const hw=W2/(2*z),hh=H2/(2*z),sv=snap?0:1-Math.exp(-12*dt);if(F){VX+=((F.dead?0:cl(F.vx,-1100,1100))-VX)*sv;VY+=((F.dead?0:cl(F.vy,-1100,1100))-VY)*sv;}else VX=VY=0;if(snap)VX=VY=0;let cx=(x0+x1)/2,cy=(y0+y1)/2-hh*.02;if(H){cx+=(H.x-cx)*.35;cy+=(H.y-cy)*.25;}
+ if(F){if(FN>0&&G.hz.sd==='ceil')cy-=hh*.35*FN;const px=F.x+VX*.2,py=F.y+VY*.3;cx=cl(cx,px-hw*.6,px+hw*.6);cy=cl(cy,py-hh*.36,py+hh*.36);} // смотрим чуть вперёд по ходу — быстрая машина не вылетает из кадра
  // не показываем пустоту за скалой; пол держим выше кнопок
- const ex=A.wide?40:95,lx=(A.wide?0:150)-ex+hw,rx=(A.wide?WW:1450)+ex-hw;cx=lx>rx?WW/2:cl(cx,lx,rx);const ty=A.yT-70+hh,by=A.yB+(A.wide?150:165)-hh;cy=ty>by?(ty+by)/2:cl(cy,ty,by);
- if(snap){cam.x=cx;cam.y=cy;cam.z=z;CV.x=CV.y=CV.z=0;kz=0;return;}dt=Math.min(dt,.05);if(dt<=0)return;glide('x',cx,.42,dt);glide('y',cy,.5,dt);glide('z',z,z<cam.z?.6:1.1,dt);
+ const ex=A.wide?20:95,lim=(q,h,w)=>{const lx=(A.wide?0:150)-ex+w,rx=(A.wide?WW:1450)+ex-w,ty=A.yT-70+h,by=A.yB+(A.wide?150:165)-h;q.x=lx>rx?WW/2:cl(q.x,lx,rx);q.y=ty>by?(ty+by)/2:cl(q.y,ty,by);},q={x:cx,y:cy};lim(q,hh,hw);cx=q.x;cy=q.y;
+ if(snap){cam.x=cx;cam.y=cy;cam.z=z;CV.x=CV.y=CV.z=0;kz=0;FN=0;return;}dt=Math.min(dt,.05);if(dt<=0)return;
+ {const on=G.sdOn&&G.state==='play'&&(G.hz.sd==='saws'||G.hz.sd==='ceil')?1:0;FN+=(on-FN)*(1-Math.exp(-1.6*dt));} // пилы с боков или шипы сверху — отъезжаем чуть-чуть, чтобы видеть их заранее
+ glide('z',z,z<cam.z?.6:1.1,dt);const h1=H2/(2*cam.z),w1=W2/(2*cam.z),ey=F?cl((Math.abs(F.y-cam.y)/h1-.45)/.4,0,1):0,ex1=F?cl((Math.abs(F.x-cam.x)/w1-.64)/.25,0,1):0;glide('x',cx,.42-.2*ex1,dt);glide('y',cy,.42-.24*ey,dt);
+ if(F){const mx=w1*.86,my=h1*.76,nx=cl(cam.x,F.x-mx,F.x+mx),ny=cl(cam.y,F.y-my,F.y+my);if(nx!==cam.x){cam.x=nx;CV.x+=(F.vx-CV.x)*Math.min(1,dt*14);}if(ny!==cam.y){cam.y=ny;CV.y+=(F.vy-CV.y)*Math.min(1,dt*14);}}
+ lim(cam,h1,w1);
  window.FH_camL=L;};
 window.FH_camMax=()=>{const A=G&&G.A;if(!A||!A.cap)return 1.6;const W2=cv.width/SC,L=Math.min(W2/(A.wide||1420),cv.height/SC/(A.yB-A.yT+185));return camMe()===null?L*1.5:Math.max(L*1.12,W2/(A.wide?1000:780));};
 

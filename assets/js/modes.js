@@ -207,8 +207,7 @@ window.MODEdraw=function(c,t){if(!G||!G.gm)return;
    if(q>0.004||st>0){const an=q>0.02?b.sa||0:Math.atan2(b.vy,b.vx),kx=1-q+st,ky=1+q*0.6-st*0.6;c.rotate(an);c.translate(-b.r*q,0);c.scale(kx,ky);c.rotate(-an);}
    c.save();c.rotate(b.a);if(im.b)c.drawImage(im.b,-b.r*1.06,-b.r*1.06,b.r*2.12,b.r*2.12);else circ(c,0,0,b.r,'#fff',4);c.restore();c.drawImage(im.li,-b.r,-b.r,b.r*2,b.r*2);c.restore();
    if(b.y<-120){const yy=Math.max(-3000,cam.y-450/cam.z+40/cam.z);c.save();c.globalAlpha=0.8;circ(c,b.x,yy,14/cam.z,'#ffd23f',3);c.restore();}}
-  drawGoal(false);drawGoal(true);
-  c.save();c.fillStyle='rgba(255,255,255,.55)';c.fillRect(WW/2-3,GYF-4,6,6);c.restore();}
+  drawGoal(false);drawGoal(true);}
  if(G.gm==='koth'){const cx=G.A.w/2,y=GYF-105,o=G.kOwner,col=o===0||o===1?PCOL[o]:o===2?'#ffffff':'#ffd23f';
   c.save();c.globalAlpha=0.25+0.15*Math.sin(t*5);c.fillStyle=col;c.fillRect(cx-150,y-6,300,10);c.globalAlpha=0.12;const g=c.createLinearGradient(0,y-220,0,y);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,col);c.fillStyle=g;c.fillRect(cx-150,y-220,300,220);c.restore();
   if(ok(MI.flag)){const h=170,w=h*MI.flag.naturalWidth/MI.flag.naturalHeight;c.save();c.translate(cx,y+4);c.rotate(Math.sin(t*2)*0.03);c.drawImage(MI.flag,-w*0.25,-h,w,h);c.restore();}

@@ -2653,7 +2653,7 @@ function drawPointers(c,t){const me=camMe();if(me===null||G.state==='end'||editM
  const mark=(o,col,pic)=>{const x=X(o.x),y=Y(o.y),m=R*0.6;if(x>-m&&x<CW+m&&y>-m&&y<CH+m)return;const px=clamp(x,L,Rt),py=clamp(y,T,B),a=Math.atan2(y-py,x-px),d=Math.round(Math.hypot(o.x-F.x,o.y-F.y)/45);
   c.save();c.translate(px,py);c.save();c.rotate(a);c.beginPath();c.moveTo(R*1.5,0);c.lineTo(R*0.75,-R*0.66);c.lineTo(R*0.75,R*0.66);c.closePath();c.fillStyle=col;c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();c.restore();
   c.beginPath();c.arc(0,0,R,0,7);c.fillStyle='#1b1d2cdd';c.fill();c.lineWidth=3;c.strokeStyle=col;c.stroke();pic(R);txt(c,d+' м',0,R+9,11,'#fff','center',4);c.restore();};
- if(O&&!O.dead)mark(O,PCOL[1-me],r=>drawHead(c,0,2,r*0.62,PCOL[1-me],false,O.drv||'h_racer'));
+ if(O&&(!O.dead||G.state==='ko'))mark(O,PCOL[1-me],r=>drawHead(c,0,2,r*0.62,PCOL[1-me],false,O.drv||'h_racer'));
  if(G.ball&&G.gm==='ball')mark(G.ball,'#ffd23f',r=>{circ(c,0,0,r*0.6,'#fff',2);circ(c,0,0,r*0.22,'#1b1d2c',0);});
  if(F&&!F.dead&&F.touch===0&&!G.A.cap){const gy=groundY(F.x,F.y);if(gy!==null){const h=gy-F.y;if(Y(gy)>CH*0.82&&h>260){const x=clamp(X(F.x),CW*0.34,CW*0.66),y=CH-(sf.b||0)-30,q=Math.sin(t*8)*2;c.save();c.translate(x,y+q);c.beginPath();c.moveTo(-13,-6);c.lineTo(13,-6);c.lineTo(0,10);c.closePath();c.fillStyle='#ffd23f';c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();txt(c,'земля '+Math.round(h/45)+' м',0,-17,14,'#fff','center',5);c.restore();}}}}
 function render0(){

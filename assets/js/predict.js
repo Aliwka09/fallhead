@@ -47,6 +47,6 @@ function show(rdt,jump){const k=Math.exp(-9*rdt);const fresh=G.state==='count';b
   if(jump&&d){o.x=d.x-c.x;o.y=d.y-c.y;o.a=normA(d.a-c.a);{const e=Math.hypot(o.x,o.y);if(pure[i]){FH_pred.last[i]=Math.hypot(pure[i].x-c.x,pure[i].y-c.y);pure[i]=null;} /* чистая ошибка предсказания */if(e>800||fresh)o.x=o.y=o.a=0;else if(W)FH_pred.err[i]+=(FH_pred.last[i]-FH_pred.err[i])*0.05;}}else if(!d)o.x=o.y=o.a=0;
   const q=Math.hypot(o.x,o.y)>90?Math.exp(-6.5*rdt):k; // большая поправка (смерть, скачок связи) — плавно за 0,3 с, без телепорта
   o.x*=q;o.y*=q;o.a*=q;c.x+=o.x;c.y+=o.y;c.a+=o.a;disp[i]={x:c.x,y:c.y,a:c.a};});
- const b=G.ball;if(b){if(jump&&bDisp){bOff.x=bDisp.x-b.x;bOff.y=bDisp.y-b.y;if(Math.hypot(bOff.x,bOff.y)>700||fresh)bOff.x=bOff.y=0;}{const q=Math.hypot(bOff.x,bOff.y)>60?Math.exp(-5.5*rdt):k;bOff.x*=q;bOff.y*=q;}base.push([b,b.x,b.y,b.a]);b.x+=bOff.x;b.y+=bOff.y;bDisp={x:b.x,y:b.y};}else bDisp=null;}
+ const b=G.ball;if(b){if(jump&&bDisp){bOff.x=bDisp.x-b.x;bOff.y=bDisp.y-b.y;if(Math.hypot(bOff.x,bOff.y)>700||fresh)bOff.x=bOff.y=0;}{const L=Math.hypot(bOff.x,bOff.y),q=L>0.01?1-Math.min(L*(1-k),(L>320?1500:560)*rdt)/L:0;bOff.x*=q;bOff.y*=q;} /* поправка мяча — не быстрее 560 px/с: без видимых скачков */base.push([b,b.x,b.y,b.a]);b.x+=bOff.x;b.y+=bOff.y;bDisp={x:b.x,y:b.y};}else bDisp=null;}
 function unshow(){if(base)for(const [c,x,y,a] of base){c.x=x;c.y=y;c.a=a;}base=null;}
 })();
