@@ -3821,11 +3821,15 @@ FH_hs=()=>hsRun();function hsRun(){const n=performance.now(),dt=Math.min(.1,(n-H
 {const _r=render;render=function(){const c=G&&G.net&&G.net.role==='host'&&!NET.srv&&G.cars&&G.cars[1];if(!c||c.dead||G.state!=='play'){HS.x=HS.y=HS.a=HS.vx=HS.vy=HS.va=0;return _r.apply(this,arguments);}
  hsRun();const x=c.x,y=c.y,a=c.a;c.x+=HS.x;c.y+=HS.y;c.a+=HS.a;try{return _r.apply(this,arguments);}finally{c.x=x;c.y=y;c.a=a;}};}
 netPose=function(car){const r=NET.rin,g=r&&r.g;if(!g||g===gpD||!car||car.dead||G.state!=='play'||NET.srv)return;gpD=g;if((g[7]|0)!==(car.ev|0))return;
- const e=Math.max(0,Math.min(60,performance.now()-IQ.dl-g[0]))/1000,x=g[1]+g[4]*e,y=g[2]+g[5]*e,a=g[3]+g[6]*e,dx=x-car.x,dy=y-car.y,d=Math.hypot(dx,dy);if(!(d<230))return;
+ const e=Math.max(0,Math.min(180,performance.now()-IQ.dl-g[0]))/1000,x=g[1]+g[4]*e,y=g[2]+g[5]*e,a=g[3]+g[6]*e,dx=x-car.x,dy=y-car.y,d=Math.hypot(dx,dy);if(!(d<230))return;
  /* бой считаем по точному месту, а на экране разница тает мягко, вместе со скоростью (HS — поправка картинки) */
  const da=Math.atan2(Math.sin(a-car.a),Math.cos(a-car.a));hsRun();HS.x-=dx;HS.y-=dy;HS.a-=da;HS.vx-=g[4]-car.vx;HS.vy-=g[5]-car.vy;HS.va-=g[6]-car.w;if(Math.hypot(HS.x,HS.y)>300)HS.x=HS.y=HS.vx=HS.vy=0;
  car.x=x;car.y=y;car.a+=da;car.vx=g[4];car.vy=g[5];car.w=g[6];NET.gpE=(NET.gpE||0)*.97+d*.03;};
 {const _d=damage;let last=0;damage=function(car,amt){const r=_d.apply(this,arguments);if(amt>.05&&car&&G&&!G.pred&&G.net&&G.net.role==='host'&&car.idx===1&&!car.dead&&!(Math.abs(G.time-(car.evT==null?-9:car.evT))<.12)){car.evT=G.time;car.ev=(car.ev|0)+1;}return r;};}
+/* сильный толчок без урона (приём соперника, крюк-леденец): гость его сам не видел, поэтому один раз берёт движение у хозяина */
+{const bump=(f,m)=>function(){const c=G&&!G.pred&&G.net&&G.net.role==='host'&&G.state==='play'&&G.cars?G.cars[1]:null;if(!c||c.dead)return f.apply(this,arguments);const x=c.vx,y=c.vy,e=c.ev|0,r=f.apply(this,arguments);
+  if((c.ev|0)===e&&!c.dead&&Math.hypot(c.vx-x,c.vy-y)>m&&!(Math.abs(G.time-(c.evT==null?-9:c.evT))<.12)){c.evT=G.time;c.ev=e+1;}return r;};
+ usePerk=bump(usePerk,140);perkStep=bump(perkStep,300);W2step=bump(W2step,300);}
 
 /* ---- хозяин ---- */
 const SNAP_SKIP=new Set(['on','d','dOC','dOCv','A','arena','kin','kc','bot','loadout','net','names','amb','flakes','tut','xpg','earned']);
