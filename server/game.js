@@ -2111,7 +2111,7 @@ function drawBanners(c,t){
  if(G.demo)return;
  if(G.state==='count'){if(G.tut&&G.round===1)drawTutorial(c);const n=3-Math.floor(G.cT/0.7);if(n>0){const k=(G.cT%0.7)/0.7,sz=200*(1.3-k*0.4);txt(c,String(n),806,486,sz,'#8a4a00','center',22);txt(c,String(n),800,478,sz,'#ffd23f','center',16);}}
  if(G.otT>0)txt(c,'ОВЕРТАЙМ! КТО ПЕРВЫЙ — ТОТ ПОБЕДИЛ',800,420,46,'#ffd23f','center',10);
- if(G.goT>0)txt(c,'В БОЙ!',800,400,140*(0.9+G.goT*0.2),'#ffd23f','center',14);
+ if(G.goT>0&&G.state==='play')txt(c,'В БОЙ!',800,400,140*(0.9+G.goT*0.2),'#ffd23f','center',14);
  if(G.state==='ko'&&G.banner&&G.koT>0.25){const k=Math.min(1,(G.koT-0.25)*4),dy=G.banner.col==="#ffffff"||G.banner.col==="#fff"?0:190;txt(c,G.banner.s,800,320+dy,(dy?40:54)*k,'#fff','center',9);txt(c,G.banner.t,800,420+dy*0.82,(dy?76:120)*k,G.banner.col,'center',14);}
 }
 function drawActBtn(c,b,on,edit){
@@ -2358,7 +2358,7 @@ function rewLabel(o){return o.t==='c'?'+'+o.n+' 🪙':o.t==='g'?'+'+o.n+' 💎':
 const WPN_IMG={ram:'ram',drill:'drill',mines:'mine',booster:'booster',magnet:'magnet',flame:'flame',cannon:'cannon',rocketl:'rocketl',laser:'laser',spring:'spring',wings:'wings'};
 function rewImg(o){if(o.t==='c')return 'assets/ui/c'+(o.n>=400?5:o.n>=200?4:o.n>=100?3:o.n>=50?2:1)+'.png';if(o.t==='g')return 'assets/ui/g'+(o.n>=40?5:o.n>=20?4:o.n>=10?3:o.n>=5?2:1)+'.png';
  if(o.t==='skn')return SKINS[o.k].img?'assets/stk/'+o.k+'.png':'assets/stk/s95.png';if(o.t==='acc')return ACCS[o.k].img?'assets/acc/'+o.k+'.png':null;if(o.t==='drv')return 'assets/drivers/'+(o.k==='h_ginger'?'h_khan':o.k)+'.png';
- if(o.t==='w')return WPN_IMG[o.k]?'assets/wpn/'+WPN_IMG[o.k]+'.png':null;return null;}
+ if(o.t==='w')return WPN_IMG[o.k]?'assets/wpn/'+WPN_IMG[o.k]+'.png':o.k==='saw'||o.k==='hammer'?'assets/icons/i_'+o.k+'.png':null;return null;}
 function rewHTML(o,i){const im=rewImg(o);if(im)return '<div class="citem r_'+o.r+'" style="--rc:'+RAR[o.r][1]+'"><div class="cglow"></div><img class="cimg" src="'+im+'"><div class="cnm">'+(o.t==='c'||o.t==='g'?'+'+o.n:rewLabel(o).replace(/^Водитель /,'').replace(/^Наклейка /,''))+'</div></div>';
  return rewHTML0(o,i);}
 function rewHTML0(o,i){const ic=o.t==='c'?'🪙':o.t==='g'?'💎':o.t==='skn'?'🏷️':o.t==='w'?GADGETS[o.k].icon:'';
@@ -2384,7 +2384,7 @@ function openCase(gold){SFX.click();const title=gold?'🎁 ЕЖЕДНЕВНЫЙ 
    const st=$('cStrip'),cw=$('cWin'),cb=$('cBtns'),btn=cb.firstChild,IW=132,target=WIN*IW+62+(Math.random()*70-35),R=Math.min(3,Math.max(2,devicePixelRatio||1)),VW=st.parentNode.clientWidth,VH=st.parentNode.clientHeight;
    st.width=Math.round(VW*R);st.height=Math.round(VH*R);const X=st.getContext('2d'),im={},card={};
    const pic=o=>{const u=rewImg(o);if(u&&!im[u]){im[u]=new Image();im[u].src=u;}return u?im[u]:null;};items.forEach(pic);
-   const mk=(i)=>{const o=items[i],g=pic(o),lab=o.t==='c'||o.t==='g'?'+'+o.n:rewLabel(o).replace(/^Водитель /,'').replace(/^Наклейка /,''),k=o.t+(o.k||'')+lab;if(card[k])return card[k];if(g&&!(g.complete&&g.naturalWidth)&&!g.bad)return null;
+   const mk=(i)=>{const o=items[i],g=pic(o),lab=o.t==='c'||o.t==='g'?'+'+o.n:o.t==='w'?GADGETS[o.k].name:rewLabel(o).replace(/^Водитель /,'').replace(/^Наклейка /,''),k=o.t+(o.k||'')+lab;if(card[k])return card[k];if(g&&!(g.complete&&g.naturalWidth)&&!g.bad)return null;
     const c=document.createElement('canvas');c.width=124*R;c.height=142*R;const x=c.getContext('2d'),q=RAR[o.r][1];x.scale(R,R);x.beginPath();x.roundRect?x.roundRect(1.5,1.5,121,139,6):x.rect(1.5,1.5,121,139);x.fillStyle='#1c1f48';x.fill();
     const gr=x.createRadialGradient(62,60,4,62,60,86);gr.addColorStop(0,q+'cc');gr.addColorStop(.55,q+'44');gr.addColorStop(1,q+'00');x.fillStyle=gr;x.fill();x.lineWidth=2;x.strokeStyle=q;x.globalAlpha=.75;x.strokeRect(4,4,116,134);x.globalAlpha=1;x.lineWidth=3;x.strokeStyle='#0d0e18';x.stroke();
     if(g&&g.naturalWidth){const z=Math.min(86/g.naturalWidth,86/g.naturalHeight),w=g.naturalWidth*z,h=g.naturalHeight*z;x.drawImage(g,62-w/2,54-h/2,w,h);}
@@ -4777,7 +4777,7 @@ const _uc=updateCam;let kz=0,CV={x:0,y:0,z:0},mL=0,VX=0,VY=0,FN=0;
 /* пружина без перелёта: скорость камеры меняется плавно — ни рывков, ни дрожи */
 const glide=(k,to,T,dt)=>{const w=2/T,x=w*dt,e=1/(1+x+.48*x*x+.235*x*x*x),d=cam[k]-to,v=(CV[k]+w*d)*dt;CV[k]=(CV[k]-w*v)*e;cam[k]=to+(d+v)*e;};
 updateCam=function(dt,snap){if(!G||!G.A||!G.A.cap||G.demo||!G.cars||G.cars.length<2){_uc(dt,snap);return;}
- const A=G.A,W2=cv.width/SC,H2=cv.height/SC,WW=A.w||1600,L=Math.min(W2/(A.wide||1420),H2/(A.yB-A.yT+185)),me=camMe(),a=G.cars[0],b=G.cars[1],F=me===null?null:G.cars[me],O=F?G.cars[1-me]:null,bl=G.ball;
+ const A=G.A,W2=cv.width/SC,H2=cv.height/SC,WW=A.w||1600,L=Math.min(W2/(A.wide||1420),H2/(A.yB-A.yT+185)),me=camMe(),bl=G.ball,vw=c=>bl&&c.out>0?{x:bl.x,y:Math.max(bl.y,A.yT+150),vx:0,vy:0,dead:true,out:1}:c/* подбит в футболе: сама машина спрятана высоко в небе — смотрим за мячом */,a=vw(G.cars[0]),b=vw(G.cars[1]),F=me===null?null:me?b:a,O=F?(me?a:b):null;
  const ko_=G.state==='ko'&&G.heads.length?1:0;kz+=(ko_-kz)*(snap?1:1-Math.exp(-4*dt));const H=ko_?G.heads[0]:null;
  let x0=Math.min(a.x,b.x),x1=Math.max(a.x,b.x),y0=Math.min(a.y,b.y),y1=Math.max(a.y,b.y);if(bl){x0=Math.min(x0,bl.x);x1=Math.max(x1,bl.x);y0=Math.min(y0,Math.max(bl.y,A.yT));y1=Math.max(y1,bl.y);}
  // как в прежней версии: своя машина всегда крупно (видно 720–880 единиц в ширину), соперник далеко — на краю экрана стрелка
@@ -4789,7 +4789,7 @@ updateCam=function(dt,snap){if(!G||!G.A||!G.A.cap||G.demo||!G.cars||G.cars.lengt
  if(snap){cam.x=cx;cam.y=cy;cam.z=z;CV.x=CV.y=CV.z=0;kz=0;FN=0;return;}dt=Math.min(dt,.05);if(dt<=0)return;
  {const on=G.sdOn&&G.state==='play'&&(G.hz.sd==='saws'||G.hz.sd==='ceil')?1:0;FN+=(on-FN)*(1-Math.exp(-1.6*dt));} // пилы с боков или шипы сверху — отъезжаем чуть-чуть, чтобы видеть их заранее
  glide('z',z,z<cam.z?.6:1.1,dt);const h1=H2/(2*cam.z),w1=W2/(2*cam.z),ey=F?cl((Math.abs(F.y-cam.y)/h1-.45)/.4,0,1):0,ex1=F?cl((Math.abs(F.x-cam.x)/w1-.64)/.25,0,1):0;glide('x',cx,.42-.2*ex1,dt);glide('y',cy,.42-.24*ey,dt);
- if(F){const mx=w1*.86,my=h1*.76,nx=cl(cam.x,F.x-mx,F.x+mx),ny=cl(cam.y,F.y-my,F.y+my);if(nx!==cam.x){cam.x=nx;CV.x+=(F.vx-CV.x)*Math.min(1,dt*14);}if(ny!==cam.y){cam.y=ny;CV.y+=(F.vy-CV.y)*Math.min(1,dt*14);}}
+ if(F&&!(F.out||bl&&F.inv>.9)){const mx=w1*.86,my=h1*.76,nx=cl(cam.x,F.x-mx,F.x+mx),ny=cl(cam.y,F.y-my,F.y+my);if(nx!==cam.x){cam.x=nx;CV.x+=(F.vx-CV.x)*Math.min(1,dt*14);}if(ny!==cam.y){cam.y=ny;CV.y+=(F.vy-CV.y)*Math.min(1,dt*14);}}
  lim(cam,h1,w1);
  FH_camL=L;};
 FH_camMax=()=>{const A=G&&G.A;if(!A||!A.cap)return 1.6;const W2=cv.width/SC,L=Math.min(W2/(A.wide||1420),cv.height/SC/(A.yB-A.yT+185));return camMe()===null?L*1.5:Math.max(L*1.12,W2/(A.wide?1180:1010));};

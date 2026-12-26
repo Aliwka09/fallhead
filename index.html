@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-title" content="FALL HEAD">
 <link rel="apple-touch-icon" href="web/icon-180.png">
 <link rel="icon" href="web/icon-192.png">
-<script src="assets/js/uiscale.js?v=20261226155509"></script>
-<script src="assets/js/perf.js?v=20261226155509"></script>
+<script src="assets/js/uiscale.js?v=20261226193337"></script>
+<script src="assets/js/perf.js?v=20261226193337"></script>
 <meta name="theme-color" content="#0d0e18">
 <link rel="preload" as="image" href="assets/boot/key.jpg">
 <title>FALL HEAD</title>
@@ -2638,7 +2638,7 @@ function drawBanners(c,t){
  if(G.demo)return;
  if(G.state==='count'){if(G.tut&&G.round===1)drawTutorial(c);const n=3-Math.floor(G.cT/0.7);if(n>0){const k=(G.cT%0.7)/0.7,sz=200*(1.3-k*0.4);txt(c,String(n),806,486,sz,'#8a4a00','center',22);txt(c,String(n),800,478,sz,'#ffd23f','center',16);}}
  if(G.otT>0)txt(c,'ОВЕРТАЙМ! КТО ПЕРВЫЙ — ТОТ ПОБЕДИЛ',800,420,46,'#ffd23f','center',10);
- if(G.goT>0)txt(c,'В БОЙ!',800,400,140*(0.9+G.goT*0.2),'#ffd23f','center',14);
+ if(G.goT>0&&G.state==='play')txt(c,'В БОЙ!',800,400,140*(0.9+G.goT*0.2),'#ffd23f','center',14);
  if(G.state==='ko'&&G.banner&&G.koT>0.25){const k=Math.min(1,(G.koT-0.25)*4),dy=G.banner.col==="#ffffff"||G.banner.col==="#fff"?0:190;txt(c,G.banner.s,800,320+dy,(dy?40:54)*k,'#fff','center',9);txt(c,G.banner.t,800,420+dy*0.82,(dy?76:120)*k,G.banner.col,'center',14);}
 }
 function drawActBtn(c,b,on,edit){
@@ -3144,26 +3144,26 @@ requestAnimationFrame(frame);
 // для тестов: window.__G
 Object.defineProperty(window,'__G',{get:()=>G});
 </script>
-<script src="assets/js/sfx.js?v=20261226155509"></script>
-<script src="assets/js/audio2.js?v=20261226155509"></script>
-<script src="assets/js/weapons2.js?v=20261226155509"></script>
-<script src="assets/js/garage2.js?v=20261226155509"></script>
-<script src="assets/js/devkey.js?v=20261226155509"></script>
-<script src="assets/js/dev.js?v=20261226155509"></script>
-<script src="assets/js/modes.js?v=20261226155509"></script>
-<script src="assets/js/ball2.js?v=20261226155509"></script>
-<script src="assets/js/relay.js?v=20261226155509"></script>
-<script src="assets/js/net.js?v=20261226155509"></script>
-<script src="assets/js/fx3.js?v=20261226155509"></script>
-<script src="assets/js/ui3.js?v=20261226155509"></script>
-<script src="assets/js/garage3.js?v=20261226155509"></script>
-<script src="assets/js/fit.js?v=20261226155509"></script>
-<script src="assets/js/web.js?v=20261226155509"></script>
-<script src="assets/js/newyear.js?v=20261226155509"></script>
-<script src="assets/js/nycars.js?v=20261226155509"></script>
-<script src="assets/js/fit2.js?v=20261226155509"></script>
-<script src="assets/js/wpnfit.js?v=20261226155509"></script>
-<script src="assets/js/wpnplace.js?v=20261226155509"></script><script src="assets/js/stats.js?v=20261226155509"></script><script src="assets/js/menubg.js?v=20261226155509"></script><script src="assets/js/ui4.js?v=20261226155509"></script><script src="assets/js/mech.js?v=20261226155509"></script><script src="assets/js/stars.js?v=20261226155509"></script><script src="assets/js/ko.js?v=20261226155509"></script><script src="assets/js/arenaview.js?v=20261226155509"></script><script src="assets/js/liquid.js?v=20261226155509"></script><script src="assets/js/fallen.js?v=20261226155509"></script><script src="assets/js/predict.js?v=20261226155509"></script><script src="assets/js/srv.js?v=20261226155509"></script><script src="assets/js/account.js?v=20261226155509"></script><script src="assets/js/shots.js?v=20261226155509"></script>
-<script src="assets/js/safe.js?v=20261226155509"></script>
+<script src="assets/js/sfx.js?v=20261226193337"></script>
+<script src="assets/js/audio2.js?v=20261226193337"></script>
+<script src="assets/js/weapons2.js?v=20261226193337"></script>
+<script src="assets/js/garage2.js?v=20261226193337"></script>
+<script src="assets/js/devkey.js?v=20261226193337"></script>
+<script src="assets/js/dev.js?v=20261226193337"></script>
+<script src="assets/js/modes.js?v=20261226193337"></script>
+<script src="assets/js/ball2.js?v=20261226193337"></script>
+<script src="assets/js/relay.js?v=20261226193337"></script>
+<script src="assets/js/net.js?v=20261226193337"></script>
+<script src="assets/js/fx3.js?v=20261226193337"></script>
+<script src="assets/js/ui3.js?v=20261226193337"></script>
+<script src="assets/js/garage3.js?v=20261226193337"></script>
+<script src="assets/js/fit.js?v=20261226193337"></script>
+<script src="assets/js/web.js?v=20261226193337"></script>
+<script src="assets/js/newyear.js?v=20261226193337"></script>
+<script src="assets/js/nycars.js?v=20261226193337"></script>
+<script src="assets/js/fit2.js?v=20261226193337"></script>
+<script src="assets/js/wpnfit.js?v=20261226193337"></script>
+<script src="assets/js/wpnplace.js?v=20261226193337"></script><script src="assets/js/stats.js?v=20261226193337"></script><script src="assets/js/menubg.js?v=20261226193337"></script><script src="assets/js/ui4.js?v=20261226193337"></script><script src="assets/js/mech.js?v=20261226193337"></script><script src="assets/js/stars.js?v=20261226193337"></script><script src="assets/js/ko.js?v=20261226193337"></script><script src="assets/js/arenaview.js?v=20261226193337"></script><script src="assets/js/liquid.js?v=20261226193337"></script><script src="assets/js/fallen.js?v=20261226193337"></script><script src="assets/js/predict.js?v=20261226193337"></script><script src="assets/js/srv.js?v=20261226193337"></script><script src="assets/js/account.js?v=20261226193337"></script><script src="assets/js/shots.js?v=20261226193337"></script>
+<script src="assets/js/safe.js?v=20261226193337"></script>
 </body>
 </html>
