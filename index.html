@@ -1795,7 +1795,6 @@ function step(dt){
       p.lk=.46;p.tx=tgt.x+hc.lx*cs-hc.ly*sn+e;p.ty=tgt.y+hc.lx*sn+hc.ly*cs-e*.4;}
      p.lk-=dt;const da=normA(Math.atan2(p.ty-p.y,p.tx-p.x)-ang);ang+=clamp(da,-2.9*dt,2.9*dt);if(Math.hypot(p.tx-p.x,p.ty-p.y)<170&&Math.abs(da)<.35||p.t>2)p.fr=1;}
    const ns=Math.min(720,sp+620*dt);p.vx=Math.cos(ang)*ns;p.vy=Math.sin(ang)*ns;
-   if(Math.random()<0.5)G.parts.push({x:p.x,y:p.y,vx:rnd(-30,30),vy:rnd(-30,30),life:0.45,max:0.45,col:Math.random()<0.3?'#ffb347':'#c9c9d2',size:rnd(4,8),grav:-60});
   }else if(p.kind==='bullet')p.vy+=120*dt;else p.vy+=(p.kind==='bomb'?1100:450)*dt;
   p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.life<=0){gone=true;if(p.kind==='rocket'||p.kind==='bomb')explode(p.x,p.y,p.owner,p.kind==='bomb'?560:420);}
   if(!gone)for(const s2 of G.arena.segs){const [qx,qy]=closest(p.x,p.y,s2);const dx=p.x-qx,dy=p.y-qy,d=Math.hypot(dx,dy);if(d<p.r){
