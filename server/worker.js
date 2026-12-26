@@ -41,7 +41,7 @@ export class Room{
    p=i+n;}}
  /* ---------- бой на сервере ---------- */
  srv(ws,o,code){const n=Date.now();
-  if(o.k==='hi'){this.who(ws,o.p,o.z);this.to(ws,o.p?1:0,'{"k":"ok"}');return;}
+  if(o.k==='hi'){this.who(ws,o.p,o.z);this.ok();if(this.run)this.to(ws,o.p?1:0,this.go);return;}
   if(o.k==='go'){if(!this.g){this.clk={now:()=>performance.now()};this.g=makeGame(makeEnv(this.clk));}
    const r=this.g.start(o);this.code=code;this.go=JSON.stringify({k:'go',m:o.m,arena:r.arena,names:r.names});this.m=o.m;this.run=true;this.endAt=0;this.last=n;this.sn=0;this.in=[n,n];this.pz=[0,0];this.ack=[-1,-1];this.q=0;this.all(this.go);
    if(!this.iv)this.iv=setInterval(()=>this.tick(),1000/60);return;}
@@ -50,6 +50,7 @@ export class Room{
    this.in[i]=n;this.pz[i]=o.pz?1:0;if(!o.z){if(o.k>this.ack[i])this.ack[i]=o.k;this.g.input(i,o);}
    if(o.k<0&&n-(this.gs||0)>400){this.gs=n;this.to(ws,i,this.go);}}} // вернулся после обрыва — напомним, какой бой идёт
  who(ws,i,z){this.pl=this.pl||[];this.zz=this.zz||[];this.pl[i?1:0]=ws;this.zz[i?1:0]=z;}
+ ok(){const n=[0,1].filter(i=>this.pl&&this.pl[i]).length;this.all('{"k":"ok","n":'+n+'}');}
  halt(){this.run=false;this.endAt=Date.now();if(this.iv)clearInterval(this.iv);this.iv=0;}
  to(ws,i,s,b){const A=ws.deserializeAttachment(),t=TE.encode('fallhead/v3/'+A.code+'/sn'+i),x=b||TE.encode(s),o=new Uint8Array(3+t.length+x.length);o[0]=t.length>>8;o[1]=t.length&255;o.set(t,2);o[2+t.length]=b?1:0;o.set(x,3+t.length);try{ws.send(pack(0x30,o));}catch(e){}}
  all(s){for(const i of [0,1])if(this.pl&&this.pl[i])this.to(this.pl[i],i,s);}
@@ -62,6 +63,6 @@ export class Room{
   const rest=L.filter(i=>!this.zz[i]);for(const i of rest)this.to(this.pl[i],i,s);
   const zl=L.filter(i=>this.zz[i]);if(zl.length){const cs=new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();this.zc=(this.zc||Promise.resolve()).then(()=>cs).then(b=>{const u=new Uint8Array(b);for(const i of zl)if(this.pl[i])this.to(this.pl[i],i,null,u);}).catch(()=>{});}
   if(g.G.state==='end'){if(!this.endN)this.endN=n;if(n-this.endN>3000){this.endN=0;this.halt();}}else this.endN=0;}
- webSocketClose(ws,c){try{ws.close(c===1005||c===1006?1000:c);}catch(e){}}
+ webSocketClose(ws,c){if(this.pl)for(const i of [0,1])if(this.pl[i]===ws){this.pl[i]=null;this.ok();}try{ws.close(c===1005||c===1006?1000:c);}catch(e){}}
  webSocketError(){}
 }

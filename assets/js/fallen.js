@@ -43,9 +43,9 @@ function step(dt){const h=G.hz,D=h.db;if(!D||!D.length)return;const g=(G.A.g||15
   const hitS=(s,mvx,mvy)=>{if(o.x+q.r<s.minx||o.x-q.r>s.maxx||o.y+q.r<s.miny||o.y-q.r>s.maxy)return;const p=closest(o.x,o.y,s),dx=o.x-p[0],dy=o.y-p[1],d=Math.hypot(dx,dy);let nx,ny,pen;if(!s.solid&&dx*s.nx+dy*s.ny<0){nx=s.nx;ny=s.ny;pen=q.r+d;}else{if(d>=q.r)return;if(d<1e-4){nx=s.nx;ny=s.ny;}else{nx=dx/d;ny=dy/d;}pen=q.r-d;}push(nx,ny,pen,mvx,mvy);};
   /* настоящий кубик: у каждого угла своё касание — ударился углом, закрутился, отскочил, перевалился и лёг на грань */
   const box=q.q;if(box){const hw=q.w*.46,hh=hw*box,I=(hw*hw+hh*hh)/3,cs=Math.cos(o.a),sn=Math.sin(o.a);let touch=0;
-   for(let z=0;z<4;z++){const lx=z===0||z===3?-hw:hw,ly=z<2?-hh:hh,rx=lx*cs-ly*sn,ry=lx*sn+ly*cs,X=o.x+rx,Y=o.y+ry;let best=null,bp=0;
-    const near=(s,k)=>{if(X<s.minx-6||X>s.maxx+6||Y<s.miny-34||Y>s.maxy+34||(s.ny>.35&&o.l<.8))return;const dx=s.bx-s.ax,dy=s.by-s.ay,u=((X-s.ax)*dx+(Y-s.ay)*dy)/(dx*dx+dy*dy||1);if(u<-.02||u>1.02)return;const d=(X-s.ax)*s.nx+(Y-s.ay)*s.ny;if(d<0&&d>-34&&-d>bp){bp=-d;best=[s,k];}};
-    for(const s of segsNear(X-6,X+6))near(s,null);for(const k of G.kin||[])if(k.mech&&!(k.crush&&o.l<1))for(const s of k.segs)near(s,k);
+   for(let z=0;z<4;z++){const lx=z===0||z===3?-hw:hw,ly=z<2?-hh:hh,rx=lx*cs-ly*sn,ry=lx*sn+ly*cs,X=o.x+rx,Y=o.y+ry;let best=null,bd=40,bp=0; // ближайшая поверхность к углу; если угол за ней — это касание
+    const near=(s,k)=>{if(X<s.minx-40||X>s.maxx+40||Y<s.miny-40||Y>s.maxy+40||(s.ny>.35&&o.l<.8))return;const dx=s.bx-s.ax,dy=s.by-s.ay,u=cl(((X-s.ax)*dx+(Y-s.ay)*dy)/(dx*dx+dy*dy||1),0,1),h=Math.hypot(X-s.ax-dx*u,Y-s.ay-dy*u),d=(X-s.ax)*s.nx+(Y-s.ay)*s.ny;if(h<bd-.01||(h<bd+.01&&d<0&&!best)){bd=h;bp=-d;best=d<0?[s,k]:null;}};
+    for(const s of segsNear(X-40,X+40))near(s,null);for(const k of G.kin||[])if(k.mech&&!(k.crush&&o.l<1))for(const s of k.segs)near(s,k);
     if(!best)continue;const [s,k]=best,nx=s.nx,ny=s.ny,mvx=k?k.vx||0:0,mvy=k?k.vy||0:0,ux=o.vx-o.w*ry-mvx,uy=o.vy+o.w*rx-mvy,vn=ux*nx+uy*ny;touch++;o.x+=nx*bp*.5;o.y+=ny*bp*.5;
     if(vn<0){const rn=rx*ny-ry*nx,e=vn<-110?q.e:0,jn=-(1+e)*vn/(1+rn*rn/I);o.vx+=nx*jn;o.vy+=ny*jn;o.w+=rn*jn/I;
      const tx=-ny,ty=nx,rt=rx*ty-ry*tx,vt=(o.vx-o.w*ry-mvx)*tx+(o.vy+o.w*rx-mvy)*ty,lim=jn*.55,jt=Math.max(-lim,Math.min(lim,-vt/(1+rt*rt/I)));o.vx+=tx*jt;o.vy+=ty*jt;o.w+=rt*jt/I;if(ny<-.3)hitN=Math.max(hitN,-vn);}}

@@ -13,9 +13,9 @@ function open(){if(c||!code||!window.RL||/[?&]srv=0/.test(location.search))retur
 function mqc(){let up=false;const q=RL.mq(RL.OWN+code,()=>{up=true;ready=false;retry=0;J({k:'hi',p:me(),z:RL.canZ});if(NET.srv&&NET.role==='host')lost=performance.now();},(x,topic,b)=>{const k=b[0],d=b.subarray(1);
    if(k===1)zq=zq.then(()=>RL.unzip(d)).then(got).catch(()=>{});else{const s=RL.TD.decode(d);zq=zq.then(()=>got(s)).catch(e=>console.warn('srv',e));}},
   ()=>{if(c===q){c=null;ready=false;if(NET.on&&code)setTimeout(open,Math.min(4000,400*++retry));}});q.sub(RL.ROOT+code+'/sn'+me());return q;}
-function got(s){const o=JSON.parse(s);rx=performance.now();NET.lastRx=rx;
+function got(s){const o=JSON.parse(s);rx=performance.now();
  if(o.t==='s'){if(!NET.srv||o.m!==NET.gm||o.q<=NET.lastSeq)return;NET.lastSeq=o.q;const v=o.c&&o.c[me()];o.c=v==null?undefined:v;NET.snap=o;niPush(o);return;}
- if(o.k==='ok'){ready=true;return;}
+ if(o.k==='ok'){ready=o.n>1;return;}
  if(o.k==='go'){if(cb){clearTimeout(cb);cb=0;}if(NET.srv&&NET.gm===o.m&&G&&G.net){return;}m=o.m;NET.srv=1;NET.m=Math.max(NET.m||0,o.m);NET.snapN=0;lost=0;netGuestStart({t:'start',m:o.m,arena:o.arena,names:o.names,srv:1});return;}
  if(o.k==='lost'&&NET.srv&&NET.role==='host'&&start&&performance.now()-lost>1500){lost=performance.now();start.sc=G&&G.score;start.mt=G&&G.mtime;start.m=++NET.m;NET.gm=-1;J(start);}} // сервер перезапустился — продолжаем с тем же счётом
 const mine=()=>({name:myName(),type:SEL.cars[0],lo:playerLoadout(SEL.cars[0],0)});
@@ -25,7 +25,7 @@ window.srvStart=function(){if(!ready||!c||!c.open||direct()||!NET.peer)return fa
  clearTimeout(cb);cb=setTimeout(()=>{cb=0;if(NET.on&&NET.role==='host'){ready=false;netHostLocal();}},2500);J(start);hide('maps');return true;};
 window.srvStop=function(){if(!NET.srv)return;NET.srv=0;if(NET.role==='host')J({k:'stop'});};
 window.srvInput=function(o){const n=performance.now(),k=JSON.stringify(Object.assign({},o,{k:0,n:0,c:0}));if(k===st0&&n-kAt<66)return;if(n-kAt<14)return;st0=k;kAt=n;o.p2=me();o.c=Math.round(window.FH_clk?FH_clk():n);o.pz=paused?1:0;o.k=NET.lastSeq;o.kk='in';J(o);
- if(rx&&n-rx>4000&&NET.role==='host'&&!lost)lost=n;};
+};
 /* пауза: кадров нет, но сервер должен знать */
 setInterval(()=>{if(NET.srv&&NET.on&&G&&G.net&&(paused||document.hidden))J({kk:'in',p2:me(),pz:1,z:1});if(NET.on&&code&&!c)open();if(NET.on&&!rlOn())measure();},300);
 setInterval(()=>{const on=NET.on&&NET.mode==='rtc'&&NET.code;if(on){if(code!==NET.code){if(c){const q=c;c=null;q.close();}code=String(NET.code);ready=false;open();}}
