@@ -40,7 +40,7 @@ function link(c,out,inp,z){const L={relay:true,connectionState:'connected',c,clo
  L.ctl={readyState:'open',send(s){if(s==='{"t":"ping"}'){push(0,TE.encode(s));return;}const id=++sq,b=TE.encode(id+'|'+s);wait.set(id,{b,at:performance.now()});push(2,b);}};
  let busy=0;L.st={readyState:'open',get bufferedAmount(){return c.buffered;},send(s){if(s.length<500||!z){push(0,TE.encode(s));return;}if(busy>1)return;busy++;zip(s).then(b=>push(1,b)).catch(()=>{}).finally(()=>busy--);}};
  L.t=setInterval(()=>{const n=performance.now();for(const w of wait.values())if(n-w.at>450){w.at=n;push(2,w.b);}},150);
- const give=s=>{if(L.shut||NET.pc!==L)return;let m;try{m=JSON.parse(s);}catch(e){return;}netOnMsg(m);};
+ const give=s=>{if(L.shut||(NET.pc!==L&&!L.spare))return;/* spare — сервер в запасе, пока играем напрямую: сообщения с него тоже принимаем */let m;try{m=JSON.parse(s);}catch(e){return;}netOnMsg(m);};
  L.rx=(topic,b)=>{if(topic!==inp||L.shut)return;const k=b[0],d=b.subarray(1);
   if(k===0)give(TD.decode(d));else if(k===1){let t=null;try{t=FH_inflate(d);}catch(x){}/* сразу, в том же кадре: на нагретом телефоне очередь распаковки не копится */if(t!==null)give(t);else unzip(d).then(give).catch(()=>{});}
   else if(k===3)wait.delete(+TD.decode(d));
@@ -70,7 +70,7 @@ window.rlHost=function(code){if(H&&H.code===code&&H.cs.length)return;stopH();con
     const l=c.link=link(c,to+'/a',to+'/b',canZ&&m.z);c.sub(to+'/b');J(c,to+'/i',{k:'used'});
     // гость повторяет «use», пока не услышит ответ
     c.g=m.g;stopH(c);adopt(l);}},
-  c=>{h.cs=h.cs.filter(x=>x!==c);if(c.link){const l=c.link;if(NET.pc===l)rtcDown(l);return;}if(!h.stop)setTimeout(()=>{if(!h.stop)open(url);},2500);});
+  c=>{h.cs=h.cs.filter(x=>x!==c);if(c.link){const l=c.link;if(NET.pc===l||l.spare)rtcDown(l);return;}if(!h.stop)setTimeout(()=>{if(!h.stop)open(url);},2500);});
   c.sub(room);h.cs.push(c);};
  brokers(code).forEach(open);};
 /* гость ищет хозяина; прямому соединению даём фору 3 с */
@@ -80,7 +80,7 @@ window.rlGuest=function(code,rj,alive){stopQ();const g=rid(),me=ROOT+code+'/'+g,
    if(m.k==='busy'){if(!rj&&!c.link)joinFail('У друга уже идёт игра с кем-то');return;}
    if(m.k==='ok'&&!q.at){q.at=performance.now();q.c=c;q.z=canZ&&m.z;if(!rj)joinStatus('Друг найден ✔ соединяемся…');}
    if(m.k==='used'&&c===q.c&&!c.link){if(!alive())return;const l=c.link=link(c,me+'/b',me+'/a',q.z);stopQ(c);adopt(l);}},
-  c=>{q.cs=q.cs.filter(x=>x!==c);if(c.link){if(NET.pc===c.link)rtcDown(c.link);return;}if(q.c===c){q.c=null;q.at=0;}if(!q.stop)setTimeout(()=>{if(!q.stop)open(url);},2000);});
+  c=>{q.cs=q.cs.filter(x=>x!==c);if(c.link){if(NET.pc===c.link||c.link.spare)rtcDown(c.link);return;}if(q.c===c){q.c=null;q.at=0;}if(!q.stop)setTimeout(()=>{if(!q.stop)open(url);},2000);});
   c.sub(me+'/i');c.sub(me+'/a');q.cs.push(c);};
  const knock=c=>J(c,ROOT+code+'/h',{k:'knock',g,rj:rj?NET.sid||'':''});
  q.iv=setInterval(()=>{if(q.stop)return;if(!alive()){stopQ();return;}

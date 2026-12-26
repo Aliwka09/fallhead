@@ -87,8 +87,8 @@ const N6={
   mech:[{t:'axe',px:540,L:581,A:.78,T:3.7,r:40,at:5},{t:'axe',px:1060,L:581,A:.78,T:3.7,r:40,at:9,ph:1.85},{t:'flame',x:800,y:776,w:54,len:250,T:7,on:2,warn:.9,at:12}],liq:'water',sds:['swall','ceil']},
  scrap:{name:'Шредер',desc:'Ленты тянут к люку, а под люком крутятся зубья. Провалился — в металлолом!',mat:'metal',nw:1,spawn:[330,1270],hole:cap([[600,GF,8],[612,960,30],[988,960,30],[1000,GF,8]]),
   mech:[{t:'trap',x0:603,x1:997,y:GF,T:9,on:2,warn:1.3,bot:940,ph:0,at:14},{t:'grind',x:710,y:930,r:78,dir:1},{t:'grind',x:890,y:930,r:78,dir:-1},{t:'belt',x0:330,x1:590,y:GF,v:170},{t:'belt',x0:1010,x1:1270,y:GF,v:-170}],liq:'water',sds:['saws']},
- metro:{name:'Метро',desc:'По путям с грохотом проносится поезд. Услышал гул — прыгай на полку или на стену!',mat:'stone',nw:1,shelf:'shelfw',hole:cap([]),isl:[[[560,566,17],[1040,566,17],[1040,600,17],[560,600,17]]],
-  mech:[{t:'train',y:GF,L:540,h:148,T:12,run:2.2,warn:1.6,at:9}],liq:'water',sds:['swall']},
+ metro:{name:'Метро',desc:'По путям с грохотом проносится длинный поезд. Услышал гул — на полку, на стену или прямо на крышу вагона!',mat:'stone',nw:1,shelf:'shelfw',hole:cap([]),isl:[[[560,566,17],[1040,566,17],[1040,600,17],[560,600,17]]],
+  mech:[{t:'train',y:GF,L:2480,cars:3,h:150,T:15,run:3.5,warn:1.7,at:9}],liq:'water',sds:['swall']},
  dragon:{name:'Логово дракона',desc:'Из пола бьют струи пламени, под потолком качается топор, а лава медленно поднимается',mat:'basalt',nw:1,hole:cap([...bmp(560,95,30),...bmp(1040,95,30)]),
   mech:[{t:'flame',x:560,y:792,w:58,len:300,T:7,on:2.2,warn:.9,at:5},{t:'flame',x:1040,y:792,w:58,len:300,T:7,on:2.2,warn:.9,at:5,ph:3.5},{t:'axe',px:800,L:566,A:.7,T:3.9,r:40,at:12}],liq:'lava'},
  gym:{name:'Боксёрский зал',desc:'Из стен вылетают огромные перчатки и отправляют в полёт через весь ринг',mat:'cloth',nw:1,hole:cap(bmp(800,130,36)),
@@ -133,7 +133,7 @@ const _pk=perkOf;perkOf=function(t){return PERK_OF[t]==='antigrav'&&typeof G!=='
 const hash=n=>{let t=Math.imul(n^0x9E37,0x6D2B79F5);t^=t>>>15;t=Math.imul(t,0x2C1B3C6D);t^=t>>>12;return (t>>>0)/4294967296;};
 let curA=null,MM=[],P=[],KI=[];
 function setRect(k,x0,y0,x1,y1){const S=k.segs,f=(s,ax,ay,bx,by)=>{s.ax=ax;s.ay=ay;s.bx=bx;s.by=by;s.minx=ax<bx?ax:bx;s.maxx=ax>bx?ax:bx;s.miny=ay<by?ay:by;s.maxy=ay>by?ay:by;};f(S[0],x0,y0,x1,y0);f(S[1],x1,y0,x1,y1);f(S[2],x1,y1,x0,y1);f(S[3],x0,y1,x0,y0);}
-function ensure(A){if(curA===A)return;curA=A;MM=A.mech||[];P=MM.map(()=>({x:0,y:0,vx:0,vy:0,e:0,w:0,a:0,on:0}));KI=MM.map(M=>['belt','lift','trap','press'].includes(M.t)?{segs:rectSegs(0,0,10,10),vx:0,vy:0,hit:false,crush:M.t==='press',mech:1}:null);
+function ensure(A){if(curA===A)return;curA=A;MM=A.mech||[];P=MM.map(()=>({x:0,y:0,vx:0,vy:0,e:0,w:0,a:0,on:0}));KI=MM.map(M=>['belt','lift','trap','press','train'].includes(M.t)?{segs:rectSegs(0,0,10,10),vx:0,vy:0,hit:false,crush:M.t==='press',mech:1}:null);
  MM.forEach(M=>{if(M.t==='roll'&&!M.tab)M.tab=rollTab(A,M);if(M.t==='drop'&&!M.gy)M.gy=M.xs.map(x=>floorAt(A,x));if(M.t==='drop'&&!M.cy)M.cy=M.xs.map(x=>ceilAt(A,x));});}
 const segC=A=>A.__sg||(A.__sg=segsOf(roundPoly(A.hole),false));
 function floorAt(A,x){let b=0;for(const s of segC(A))if(s.ny<-0.3&&x>=s.minx&&x<=s.maxx){const y=s.ay+(s.by-s.ay)*(x-s.ax)/((s.bx-s.ax)||1);if(y>b)b=y;}return b;}
@@ -206,6 +206,7 @@ function sdCollide(car){const A=G.A,k=G.hz.sd,sT=G.sdT;if(sT<SDW||(!SIDE[k]&&k!=
 const _hb=hzBuild;hzBuild=function(){_hb();const A=G.A;if(!A.cap||!G.hz.m)return;ensure(A);const t=G.hz.mt||0;
  for(let i=0;i<MM.length;i++){const M=MM[i],p=place(i,t),K=KI[i];if(!K)continue;K.hit=false;K.vx=p.vx;K.vy=p.vy;
   if(M.t==='belt')setRect(K,M.x0,M.y-3,M.x1,M.air?M.y+26:M.y+14);
+  else if(M.t==='train'){setRect(K,p.x-M.L/2+(p.k<0?250:10),p.y-M.h,p.x+M.L/2-(p.k<0?10:250),p.y-M.h+26);if(p.on===2){K.vx=p.vx*.22;K.vy=0;}} // крыша вагонов — твёрдая: можно запрыгнуть и ехать поверх
   else if(M.t==='lift')setRect(K,p.x-M.w/2,p.y,p.x+M.w/2,p.y+M.h);
   else if(M.t==='press')setRect(K,p.x-M.w/2,Math.min(M.y0-60,p.y-60),p.x+M.w/2,p.y);
   else if(M.t==='trap'){if(G.hz.m[i].o)continue;setRect(K,M.x0,M.y,M.x1,M.y+16);}
@@ -234,7 +235,7 @@ window.FH_wave=wave;
 function carStep(car,dt){const h=G.hz,t=h.mt;car.wallT=0; // в капсуле едем по стене и потолку сами — без старого «броска» к центру
  if(car.mcd>0)car.mcd-=dt;const cs=Math.cos(car.a),sn=Math.sin(car.a);
  // прижим: на скорости колёса держатся за круглую стену и потолок (медленно едешь — сорвёшься вниз)
- if(!G.A.flat&&car.inp&&!car.dead&&((car.grounded>0&&car.gny>-0.72)||(car.grounded===0&&!car.tiA&&car.y<G.A.yT+58&&car.airT<.3&&Math.abs(normA(car.a))>2.5))){/* второе — едем по потолку на газу: мелкая кочка не отрывает. Отпустил газ или нажал заново — падаешь */const sp=Math.hypot(car.vx,car.vy),F=cl((sp-270)/230,0,1)*(G.A.g||1500)*1.4;if(F>0){const cx=cl(car.x,264,1336);let nx=cx-car.x,ny=car.y<Y0+260?Y0+260-car.y:0;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;car.vx-=nx*F*dt;car.vy-=ny*F*dt;if(sp>1150){const q=1-1.6*dt;car.vx*=q;car.vy*=q;}}}
+ if(!G.A.flat&&car.inp&&!car.flip&&!car.dead&&((car.grounded>0&&car.gny>-0.72)||(car.grounded===0&&!car.tiA&&car.y<G.A.yT+58&&car.airT<.3&&Math.abs(normA(car.a))>2.5))){/* второе — едем по потолку на газу: мелкая кочка не отрывает. Отпустил газ или нажал заново — падаешь */const sp=Math.hypot(car.vx,car.vy),F=cl((sp-270)/230,0,1)*(G.A.g||1500)*1.4;if(F>0){const cx=cl(car.x,264,1336);let nx=cx-car.x,ny=car.y<Y0+260?Y0+260-car.y:0;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;car.vx-=nx*F*dt;car.vy-=ny*F*dt;if(sp>1150){const q=1-1.6*dt;car.vx*=q;car.vy*=q;}}}
  // жидкость
  let sub=0,tot=0,headIn=0;const wl=h.wl+wave(car.x,t),kind=G.A.liq.k;
  if(car.y+140>wl){for(const c of car.circles){if(c.tmp)continue;const wy=car.y+c.lx*sn+c.ly*cs,r2=c.r*c.r;tot+=r2;const s=cl((wy+c.r-wl)/(2*c.r),0,1);sub+=s*r2;if(c.t==='head'&&s>0.75)headIn=1;}sub/=tot||1;}
@@ -287,7 +288,7 @@ function axeHit(car,M,p){if(p.e<.35||car.dead)return;const dx=car.x-p.x,dy=car.y
  for(const [bx,by,r] of AXP){const X=p.x+bx*ca-by*sa,Y=p.y+bx*sa+by*ca;for(const c of car.circles){if(c.tmp)continue;const wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs,ex=wx-X,ey=wy-Y,q=c.r*.9+r;if(ex*ex+ey*ey>=q*q)continue;car.vx+=p.vx*.8;car.vy=Math.min(car.vy,-240);slice(car,X,Y);return;}}}
 /* молния, лазер, огонь, поезд */
 function zapHit(car,M,p){if(p.on!==2||(p.e<.4&&M.t!=='train'))return;const cs=Math.cos(car.a),sn=Math.sin(car.a);let x0,x1,y0,y1;
- if(M.t==='tesla'){x0=M.x0;x1=M.x1;y0=M.y-M.h-5;y1=M.y-M.h+5;}else if(M.t==='laser'){x0=p.x-6;x1=p.x+6;y0=Y0;y1=p.yb;}else if(M.t==='flame'){x0=M.x-M.w*.42;x1=M.x+M.w*.42;y0=M.y-M.len*p.e;y1=M.y+10;}else{x0=p.x-M.L/2;x1=p.x+M.L/2;y0=M.y-M.h;y1=M.y+20;}
+ if(M.t==='tesla'){x0=M.x0;x1=M.x1;y0=M.y-M.h-5;y1=M.y-M.h+5;}else if(M.t==='laser'){x0=p.x-6;x1=p.x+6;y0=Y0;y1=p.yb;}else if(M.t==='flame'){x0=M.x-M.w*.42;x1=M.x+M.w*.42;y0=M.y-M.len*p.e;y1=M.y+10;}else{x0=p.x-M.L/2;x1=p.x+M.L/2;y0=M.y-M.h+38;y1=M.y+20;}
  if(car.x<x0-150||car.x>x1+150||car.y<y0-150||car.y>y1+150)return;
  for(const c of car.circles){if(c.tmp)continue;const wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs,qx=cl(wx,x0,x1),qy=cl(wy,y0,y1),dx=wx-qx,dy=wy-qy,r=c.r*.85;if(dx*dx+dy*dy>=r*r)continue;
   if(M.t==='flame'){if(!car.dead){burnCar(car,1.15*DT);car.vy-=900*DT;if(!G.pred&&hash((G.time*60)|0)<.04)SFX.sizzle();}return;}

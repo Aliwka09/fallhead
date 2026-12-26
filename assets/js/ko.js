@@ -7,7 +7,7 @@ const TAU=Math.PI*2,R=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>v<a?a:v>b?b:v;
 let key='',dolls=[],cars=[],hats=[],age=0,last=0,acc=0;const MAXP=150,PT=[];let np=0;for(let i=0;i<MAXP;i++)PT.push({k:0,x:0,y:0,vx:0,vy:0,a:0,w:0,s:0,l:0,m:1,c:'',g:0});
 function part(k,x,y,vx,vy,s,l,c,g){const p=np<MAXP?PT[np++]:PT[(Math.random()*MAXP)|0];p.k=k;p.x=x;p.y=y;p.vx=vx;p.vy=vy;p.s=s;p.l=p.m=l;p.c=c;p.g=g||0;p.a=R(0,6);p.w=R(-9,9);return p;}
 /* голова чуть крупнее обычной — за водителем легко следить */
-const HS=1.42,Z=1.05; // Z — рост тела
+const HS=1.42,Z=.86; // Z — рост тела
 const freePc=()=>{for(const C of cars)for(const p of C.pc)if(p.cv){p.cv.width=p.cv.height=0;p.cv=null;}};
 function spawn(){freePc();dolls=[];cars=[];hats=[];np=0;age=0;acc=0;
  G.heads.slice(0,2).forEach((h,i)=>{const cr=G.cars.filter(c=>c.dead)[i]||G.cars.find(c=>c.dead)||G.cars[0],a=cr.a||0,ux=Math.sin(a),uy=-Math.cos(a),sd=Math.sign(h.vx)||1;
@@ -77,12 +77,16 @@ const starP=(x,r)=>{x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Mat
 const starS=c=>sp('st'+c,48,x=>{starP(x,20);x.fillStyle=INK;x.lineWidth=7;x.strokeStyle=INK;x.stroke();x.fillStyle=c;x.fill();x.beginPath();x.moveTo(0,-15);x.lineTo(4,-5);x.lineTo(-5,-5);x.fillStyle='#fff';x.fill();x.fillStyle='rgba(180,90,0,.35)';x.fillRect(-7,7,14,4);});
 const fireS=i=>sp('fi'+i,64,x=>{const C=[['#fff8d0','#ffe04a'],['#ffd23f','#ff8a1a'],['#ff7a1a','#c8300a'],['#6a3a30','#3a2624']][i];for(const [q,c] of [[28,C[1]],[19,C[0]]]){x.fillStyle=c;for(let y=-q;y<q;y+=4){const w=Math.round(Math.sqrt(Math.max(0,q*q-y*y))/4)*4;x.fillRect(-w,y,2*w,4);}}});
 const puffS=c=>sp('pu'+c,64,x=>{for(const [q,k,o] of [[28,-.22,0],[24,0,-2],[12,.25,-8]]){x.fillStyle=k?shade(c,k):c;for(let y=-q;y<q;y+=4){const w=Math.round(Math.sqrt(Math.max(0,q*q-y*y))/4)*4;x.fillRect(-w+o,y+o,2*w,4);}}});
-/* ---- тело: стикман, как в Drive Ahead — большая голова в шлеме и тонкие палочки. Светлая палочка с тёмной обводкой видна на любой карте ---- */
-function limb(ax,ay,bx,by,L,s){const dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy)||1,h=Math.sqrt(Math.max(0,L*L-d*d))/2*s;return [ax+dx/2-dy/d*h,ay+dy/2+dx/d*h];} // локоть и колено
-function drawBody(c,D){const P=D.P,n=P[1],q=P[2],f=D.flip||1,sx=n.x+(q.x-n.x)*.16,sy=n.y+(q.y-n.y)*.16;c.save();c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(P[0].x,P[0].y);c.lineTo(n.x,n.y);c.lineTo(q.x,q.y);
- for(const i of [3,4]){const [x,y]=limb(sx,sy,P[i].x,P[i].y,43*Z,i===3?f:-f);c.moveTo(sx,sy);c.lineTo(x,y);c.lineTo(P[i].x,P[i].y);}
- for(const i of [5,6]){const [x,y]=limb(q.x,q.y,P[i].x,P[i].y,38*Z,-f);c.moveTo(q.x,q.y);c.lineTo(x,y);c.lineTo(P[i].x,P[i].y);const u=P[i].x-x,v=P[i].y-y,l=Math.hypot(u,v)||1;c.lineTo(P[i].x+(v/l)*7*f,P[i].y-(u/l)*7*f);}
- c.lineWidth=9.5;c.strokeStyle='#14141f';c.stroke();c.lineWidth=5;c.strokeStyle='#f3f4fa';c.stroke();c.restore();}
+/* ---- тело: маленькое, своё для каждой головы (Gemini, assets/body/all.png — 9×3 костюмов). Большая голова, крошечное тело: руки и ноги качаются на суставах ---- */
+const BD=new Image();BD.decoding='async';BD.src='assets/body/all.png';BD.onerror=()=>setTimeout(()=>{BD.src='assets/body/all.png?r='+Date.now();},2000);
+const CW0=208,CH0=184,BM={h_racer:0,h_racer_b:0,h_moto:1,h_moto_b:1,h_girl2:2,h_khan:3,rookie:3,rookie_b:3,h_astro:4,h_astro_b:4,astro:4,astro_b:4,h_bot:5,robot:5,ninja:6,cowboy:7,viking:8,h_moroz:9,h_moroz_b:9,h_elf:10,h_elf_b:10,h_snegur:11,h_snegur_b:11,h_nut:12,h_nut_b:12,h_snow:13,h_cookie:14,h_peng:15,h_deer:16,h_deer_b:16,h_yeti:17,h_bear:18,cat:19,h_owl:20,h_dark:21,h_beard:21,h_ginger:22,h_ginger2:22,h_cap:23,h_dj:23,h_mohawk:24,h_bandana:24,h_old:25,h_aviator:25,h_girl:26};
+/* части: [прямоугольник в клетке, сустав] — руки и ноги рисуются под туловищем, срез прячется под ним */
+const BP=[[0,30,64,96,66,46],[144,30,64,96,142,46],[20,118,86,66,88,126],[102,118,86,66,120,126]],AN=[[-1,.52],[1,.52],[-.42,1],[.42,1]];
+function drawBody(c,D){if(!BD.naturalWidth)return;const P=D.P,n=P[1],q=P[2],i=BM[D.st]===undefined?0:BM[D.st],X=(i%9)*CW0,Y=((i/9)|0)*CH0,k=54/170,ax=Math.atan2(q.y-n.y,q.x-n.x),fw=i===13||i===15||i===20?.35:1;
+ c.save();c.translate(n.x,n.y);c.rotate(ax-Math.PI/2);c.scale(k,k);c.translate(-CW0/2,-14);
+ for(let j=2;j>=0;j-=2)for(let e=0;e<2;e++){const b=BP[j+e],p=P[j?(e?5:6):(e?3:4)],o=j?q:n,w=Math.atan2(p.y-o.y,p.x-o.x)-ax+Math.PI/2,z=Math.atan2(AN[j+e][1],AN[j+e][0]);let d=w-z;d=Math.atan2(Math.sin(d),Math.cos(d));d=cl(d,j?-.4:-.75,j?.4:.75)*fw;
+  c.save();c.translate(b[4],b[5]);c.rotate(d);c.drawImage(BD,X+b[0],Y+b[1],b[2],b[3],b[0]-b[4],b[1]-b[5],b[2],b[3]);c.restore();}
+ c.drawImage(BD,X+56,Y,96,30,56,0,96,30);c.drawImage(BD,X+56,Y+30,96,100,56,30,96,100);c.restore();}
 function drawDoll(c,D,t){const P=D.P,h=P[0],n=P[1];
  drawBody(c,D);
  const a=Math.atan2(h.x-n.x,-(h.y-n.y));c.save();c.translate(h.x,h.y);c.rotate(a);drawHead(c,0,0,D.r,D.c,true,D.st,D.acc);

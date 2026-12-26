@@ -98,13 +98,13 @@ document.head.appendChild(st);
  Если игрок сам двигал кнопки в редакторе — его места сохраняются, кнопки только расталкиваются. */
 if(typeof buttons==='function'){
  const _b=buttons,EDGE=6,ARR=1.14; // стрелки чуть крупнее — на них палец лежит постоянно
- const isArr=b=>!!b.d,isSq=b=>isArr(b)||b.boost,foot=b=>b.dep;
+ const isArr=b=>!!b.d,isSq=b=>isArr(b)||b.boost||b.flip,foot=b=>b.dep;
  const layKey=()=>editMode?editMode.layout:(G&&(G.mode==='bot'||G.net))?'bot':'pvp';
  const DEF=defLayout();
  function isDef(key){const L=SAVE.layout[key],D=DEF[key];return L.b.length===D.b.length&&D.b.every(d=>{const x=L.b.find(q=>q.id===d.id);return x&&Math.abs(x.fx-d.fx)<1e-4&&Math.abs(x.fy-d.fy)<1e-4;});}
  // место кнопки в сетке: [столбец от края, ряд снизу]
- const CELL={bot:{A:[0,0],J:[0,0],B:[0,1],P:[1,0],W0:[1,0],T:[1,1],W1:[1,1]},
-             pvp:{A:[0,0],J:[0,0],B:[0,1],P:[1,0],W0:[1,0],T:[1,1],W1:[1,1]}};
+ const CELL={bot:{F:[0,0],A:[1,0],J:[1,0],B:[0,1],P:[1,1],W0:[1,1],T:[2,0],W1:[2,1]},
+             pvp:{F:[0,0],A:[1,0],J:[1,0],B:[0,1],P:[1,1],W0:[1,1],T:[0,2],W1:[1,2]}};
  const slotOf=b=>b.id[1]==='W'?b.id.slice(1):b.id[1];
  const minR=()=>Math.max(23,Math.min(Math.min(CW,CH)*0.06,CW*0.032)); // не меньше подушечки пальца (~44pt)
  const pauseZone=()=>(typeof pauseBtn==='function'&&G&&!G.demo&&!editMode)?pauseBtn():null;
@@ -118,7 +118,7 @@ if(typeof buttons==='function'){
   for(const b of a){const pl=+b.id[0],right=key==='bot'?true:pl===1;
    if(isArr(b)){b.y=bot-dep-ra;
     if(key==='bot'||!right)b.x=L+ra+(b.d>0?ap:0);else b.x=R-ra-(b.d<0?ap:0);continue;}
-   let c=CELL[key][slotOf(b)]||[2,1];if(b.boost&&!a.some(q=>q.id[0]===b.id[0]&&(q.id[1]==='A'||q.id[1]==='J')))c=[0,0]; // оружие без кнопки — нитро внизу, под пальцем
+   let c=CELL[key][slotOf(b)]||[2,1];// переворот — в углу, под большим пальцем; нитро над ним, оружие слева
 if(used.has(pl+':'+c))c=[[1,0],[1,1],[2,0],[2,1],[3,0],[3,1]].find(q=>!used.has(pl+':'+q))||c;used.add(pl+':'+c);
    // «вдвоём»: действия стоят рядом со стрелками, ближе к центру; ряд 0 — на одной линии со стрелками
    const off=key==='bot'?0:2*ap;b.y=bot-dep-r-c[1]*py;

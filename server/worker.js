@@ -14,7 +14,13 @@ export default{async fetch(req,env){
   const at=u.searchParams.get('at'),L=['weur','eeur','me','apac','apac-ne','apac-se','enam'].includes(at)?at:LOC;
   return env.ROOMS.get(env.ROOMS.idFromName(L+'-'+m[1]),L?{locationHint:L}:{}).fetch(req);}
  if(u.pathname.startsWith('/api/acc/'))return accApi(req,env,u,okOrigin(req.headers.get('Origin'),u.hostname));
- if(u.pathname==='/api/diag'){ // сводки «чёрного ящика»: последние 80 боёв, только цифры
+ if(u.pathname==='/api/turn'){ // временный пропуск на ближайший узел Cloudflare (TURN). Ключи лежат в секретах сайта: TURN_KEY_ID и TURN_KEY_TOKEN. Не заданы — играем без него
+   const og=req.headers.get('Origin'),h={'content-type':'application/json','cache-control':'no-store'};if(og&&okOrigin(og,u.hostname)){h['access-control-allow-origin']=og;h.vary='Origin';}
+   const sfs=req.headers.get('Sec-Fetch-Site');if(og?!okOrigin(og,u.hostname):sfs&&sfs!=='same-origin')return new Response('{}',{status:403,headers:h});
+   if(!env.TURN_KEY_ID||!env.TURN_KEY_TOKEN)return new Response('{"off":1}',{headers:h});
+   try{const r=await fetch('https://rtc.live.cloudflare.com/v1/turn/keys/'+env.TURN_KEY_ID.trim()+'/credentials/generate-ice-servers',{method:'POST',headers:{authorization:'Bearer '+env.TURN_KEY_TOKEN.trim(),'content-type':'application/json'},body:'{"ttl":43200}'});
+    if(!r.ok)return new Response('{"err":'+r.status+'}',{status:502,headers:h});return new Response(await r.text(),{headers:h});}catch(e){return new Response('{"err":1}',{status:502,headers:h});}}
+  if(u.pathname==='/api/diag'){ // сводки «чёрного ящика»: последние 80 боёв, только цифры
    const h={'content-type':'application/json; charset=utf-8','cache-control':'no-store'},box=env.ACC.get(env.ACC.idFromName('diag:1'));
    if(req.method==='GET'){const r=await box.fetch('https://x/dget',{method:'POST',body:'{}'});return new Response(r.body,{headers:h});}
    if(req.method!=='POST'||!okOrigin(req.headers.get('Origin'),u.hostname))return new Response('{}',{status:403,headers:h});
