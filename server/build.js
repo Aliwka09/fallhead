@@ -1,7 +1,7 @@
 /* Собирает server/game.js: та же самая физика игры (index.html + assets/js), но без экрана и звука — для сервера.
    Запуск: node server/build.js — делается автоматически при каждой выкладке. Править game.js руками нельзя. */
 const fs=require('fs'),path=require('path'),R=path.join(__dirname,'..');
-const SKIP=new Set(['uiscale','perf','sfx','relay','devkey','dev','stats','menubg','ui3','ui4','garage2','garage3','account','qr','web','predict','safe','stars','ko','fx3','liquid','arenaview','srv','fit','fit2','wpnplace']);
+const SKIP=new Set(['uiscale','perf','sfx','relay','devkey','dev','stats','menubg','ui3','ui4','garage2','garage3','account','qr','web','predict','safe','stars','ko','fx3','liquid','arenaview','srv','shots','fit','fit2','wpnplace']);
 const html=fs.readFileSync(R+'/index.html','utf8');
 const main=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(s=>/HEAD CRASH/.test(s));
 const files=[...html.matchAll(/<script src="assets\/js\/([a-z0-9]+)\.js/g)].map(m=>m[1]).filter(f=>!SKIP.has(f));

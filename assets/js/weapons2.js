@@ -157,10 +157,11 @@ function beamDraw(c,e,k){c.save();c.globalAlpha=Math.min(1,k);c.strokeStyle='#8f
 /* мировые эффекты */
 window.W2world=function(c,t){if(!G||!G.w2)return;const GST=G.net&&G.net.role==='guest';
  for(const car of G.cars)if(car.gadget==='flail'&&car.fl&&!car.dead){const F=car.fl,[ax,ay]=w2pt(car,'flail',126,50,6,4);c.strokeStyle='#3a3f4d';c.lineWidth=6;c.setLineDash([7,4]);c.beginPath();c.moveTo(ax,ay);c.lineTo(F.x,F.y);c.stroke();c.setLineDash([]);
+  if(window.SHOTS&&SHOTS.flail(c,F))continue;
   if(IMG.w_flail){c.save();c.translate(F.x,F.y);c.rotate(Math.atan2(F.vy,F.vx));c.drawImage(IMG.w_flail,-22,-22,44,44);c.restore();}else{circ(c,F.x,F.y,15,'#4a4f5c',3);for(let i=0;i<8;i++){const a=i*0.785;line(c,[[F.x+Math.cos(a)*14,F.y+Math.sin(a)*14],[F.x+Math.cos(a)*22,F.y+Math.sin(a)*22]],'#cfd5df',4);}}}
  if(GST){for(const e of G.w2)if(e.k==='beam')beamSeen(e);for(const k in BMS){const b=BMS[k],a=(performance.now()-b.at)/300;if(a<1)beamDraw(c,b.e,1-a);}}
  for(const e of G.w2){
-  if(e.wt>0)continue;
+  if(e.wt>0||window.SHOTS&&SHOTS.w2(c,e,t))continue;
   if(e.k==='snw'||e.k==='icl'||e.k==='fw'){const im=IMG[e.k==='snw'?'pj_snow':e.k==='icl'?'pj_ice':'pj_fw'+(e.n%3)];if(im){const w=e.k==='snw'?26:e.k==='icl'?46:44,h=w*im.height/im.width;c.save();c.translate(e.x,e.y);c.rotate(e.k==='snw'?t*9:Math.atan2(e.vy,e.vx));if(e.k==='fw')circ(c,-w/2-3,0,5+Math.random()*3,'#ffe28a',0);c.drawImage(im,-w/2,-h/2,w,h);c.restore();}else circ(c,e.x,e.y,9,'#e6f4ff',3);}
   else if(e.k==='pel'){c.fillStyle='#fff2a8';c.fillRect(e.x-3,e.y-3,6,6);}
   else if(e.k==='ice'){circ(c,e.x,e.y,10,'#bff3ff',3);circ(c,e.x-3,e.y-3,3,'#ffffff',0);}
