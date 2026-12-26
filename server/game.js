@@ -8,7 +8,7 @@ export function makeEnv(clock){const no=()=>0,ls={getItem:()=>null,setItem:no,re
 
 export function makeGame(ENV){
  const {window,document,navigator,location,localStorage,sessionStorage,performance,Image,Audio,setTimeout,setInterval,clearTimeout,clearInterval,requestAnimationFrame,cancelAnimationFrame,addEventListener,removeEventListener,HTMLCanvasElement,HTMLImageElement,alert,innerWidth,innerHeight,devicePixelRatio,getComputedStyle,matchMedia,screen,visualViewport,history}=ENV;
- var FH_MOVED,FH_tch,FH_clk,__tvc,FH_spin,_quiet,__wipe,FH_snd,FH_loop,FH_mus,__appHidden,__appPause,__appResume,FH_sndFix,FH_sndMade,W2equip,W2ctl,W2use,W2step,FH_boom,W2bot,W2car,W2world,MODEhit,jumpInput,MODEstep,FH_warmBall,MODEdraw,MODEhud,MODEhudTop,openModes,FH_IC,FH_myPowers,FH_ballHit,FH_setBars,FH_goalSize,FH_usePower,FH_pwInput,FH_GI,FH_crowd,carBoom,openPowers,FH_carCanvas,netPre,FH_preCode,__androidBack,FH_NY,FH_pxText,FH_nyPack,FH_NYCARS,FHW,FH_wave,FH_camL,FH_camMax,MECH,FALLEN,rlOn;
+ var FH_MOVED,FH_tch,FH_clk,__tvc,FH_spin,_quiet,__wipe,FH_snd,FH_loop,FH_mus,__appHidden,__appPause,__appResume,FH_sndFix,FH_sndMade,W2equip,W2ctl,W2use,W2step,FH_boom,W2bot,W2car,W2world,MODEhit,jumpInput,MODEstep,FH_warmBall,MODEdraw,MODEhud,MODEhudTop,openModes,FH_IC,FH_myPowers,FH_ballHit,FH_setBars,FH_goalSize,FH_usePower,FH_pwInput,FH_GI,FH_crowd,carBoom,openPowers,FH_carCanvas,netPre,FH_preCode,__androidBack,FH_NY,FH_pxText,FH_nyPack,FH_NYCARS,FH_solves,FHW,FH_wave,FH_camL,FH_camMax,MECH,FALLEN,rlOn;
 
 'use strict';
 /* =========================================================
@@ -543,7 +543,7 @@ function usePerk(car){const P=car.perk;if(!P||P==='spin'/* «Акробат» р
  if(P==='antigrav'){car.pT=3.2;car.pKind='antigrav';burst(bx,by,22,'#7fe3ff',300,6,0.6,-100);tone(300,0.6,'sine',0.08,900);}
  else if(P==='minigun'){car.pT=2.5;car.pKind='minigun';car.mgT=0;}
  else if(P==='bomb'){const [px,py]=defToWorld(car,0,-60);G.proj.push({kind:'bomb',x:px,y:py,vx:fx*620+car.vx*0.5+ux*200,vy:fy*620+car.vy*0.5-420,r:13,owner:car.idx,life:1.6});SFX.shoot();}
- else if(P==='rocket'){const [px,py]=defToWorld(car,0,-50);G.proj.push({kind:'rocket',x:px,y:py,vx:fx*420,vy:fy*420-300,r:9,owner:car.idx,life:3.2});SFX.rocket();}
+ else if(P==='rocket'){const [px,py]=defToWorld(car,0,-50);G.proj.push({kind:'rocket',x:px,y:py,vx:fx*430+car.vx*.25,vy:fy*430-180,r:9,owner:car.idx,life:2.8,t:0,n:G.rkN=((G.rkN||0)+1)%1000});SFX.rocket();}
  else if(P==='jump'){car.vx+=ux*950;car.vy+=uy*950;burst(bx,by,18,'#ffe28a',320,6,0.5);SFX.boing();SFX.whoosh();}
  else if(P==='dash'){const k=P==='dash'&&car.type==='o_rocket'?1500:1100;car.vx+=fx*k;car.vy+=fy*k-120;car.boostT=Math.max(car.boostT,0.35);noise(0.3,0.25,1600);}
  else if(P==='shield'){car.inv=2.6;car.pShield=2.6;tone(600,0.4,'triangle',0.08,1200);}
@@ -666,7 +666,7 @@ function fireLaser(car){
  SFX.laser();
 }
 function fireRocket(car){const [hx,hy]=car.d.head;const wp=car.wp?car.wp.deck:[hx-36,hy];const [px,py]=FHW&&car.d.sprite?FHW.muz(car,'rocketl'):defToWorld(car,wp[0]+10,wp[1]-24);const dx=Math.cos(car.a)*car.f,dy=Math.sin(car.a)*car.f;
- G.proj.push({kind:'rocket',x:px,y:py,vx:dx*320,vy:dy*320-380,r:9,owner:car.idx,life:3.2});SFX.rocket();}
+ G.proj.push({kind:'rocket',x:px,y:py,vx:dx*430+car.vx*.25,vy:dy*430-150+car.vy*.15,r:9,owner:car.idx,life:2.8,t:0,n:G.rkN=((G.rkN||0)+1)%1000});SFX.rocket();}
 function explode(x,y,owner,power){const tgt=G.cars[1-owner];if(!tgt.dead){const d=Math.hypot(tgt.x-x,tgt.y-y)||1;if(d<190){const k=(1-d/190)*power;damage(tgt,(1-d/190)*power/1800,x,y,'dent');burnCar(tgt,(1-d/190)*0.15);tgt.vx+=(tgt.x-x)/d*k;tgt.vy+=(tgt.y-y)/d*k-k*0.6;tgt.w+=rnd(-4,4)*(k/500);}}
  burst(x,y,22,'#ffb347',480,8,0.55);burst(x,y,10,'#fff3b0',300,6,0.4);G.shake=Math.max(G.shake,12);SFX.boom();}
 function dropMine(car){SFX.click2();const rear=Math.min(...car.d.body.map(b=>b[0]-b[2]));const [x,y]=defToWorld(car,rear-12,FHW&&car.d.sprite&&car.gadget==='mines'?FHW.muzDef(car,'mines')[1]:-4);G.mines.push({x,y,vy:-100,owner:car.idx,arm:0.8,life:14,landed:false});}
@@ -817,7 +817,7 @@ function botThink(me,foe){
 
 /* ---------- ФИЗИКА ---------- */
 /* характер езды: v — предельная скорость, a — разгон, n — тяга нитро, nv — прибавка скорости с нитро, w — скорость наклона в воздухе, wg — плавность наклона, b — баланс на задних колёсах. Меньше — тяжелее и спокойнее */
-const FEEL={v:0.66,a:0.66,n:0.62,nv:1.24,w:0.86,wg:0.85,b:0.85};
+const FEEL={v:0.61,a:0.56,n:0.54,nv:1.22,w:0.76,wg:0.78,b:0.8};
 function closest(px,py,s){const dx=s.bx-s.ax,dy=s.by-s.ay;let t=((px-s.ax)*dx+(py-s.ay)*dy)/(dx*dx+dy*dy);const inside=t>0&&t<1;t=clamp(t,0,1);return [s.ax+dx*t,s.ay+dy*t,inside];}
 
 function surfMu(x,car){const A=G.A;let m=A.surf?A.surf(x):(A.mu||1);if(car&&car.d.iceGrip&&m<1)m=Math.min(1,m/0.6);return m;}
@@ -866,6 +866,8 @@ function worldCollide(car){
  const cs=Math.cos(car.a),sn=Math.sin(car.a),NS=segsNear(car.x-260,car.x+260).slice();
  for(const c of car.circles){
   const wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs;let inP=null;
+  /* перевернулся — молот (и пила) складывается и не подпирает машину: падаешь прямо на голову. Снова упирается, только когда машина встала и он вышел из земли */
+  let fold=false;if(c.t==='hammer'||c.t==='saw'){if(cs<0.35)car.hamOff=1;fold=!!car.hamOff;if(fold){let in_=cs<0.35;for(const s of NS){if(in_)break;const [qx,qy]=closest(wx,wy,s);if(Math.hypot(wx-qx,wy-qy)<c.r+2)in_=true;}if(!in_)car.hamOff=0;continue;}}
   for(const P of G.arena.solids)if(P.sg&&wx>P.x0&&wx<P.x1&&wy>P.y0&&wy<P.y1&&(inP=insideOut(car,P.sg,wx,wy))){inP.P=P;pushOut(car,c,wx,wy,inP);break;}
   for(const s of NS){if(inP&&s.P===inP.P)continue;
    if(wx+c.r<s.minx||wx-c.r>s.maxx||wy+c.r<s.miny||wy-c.r>s.maxy)continue;
@@ -1258,8 +1260,13 @@ function step(dt){
  for(let i=G.proj.length-1;i>=0;i--){
   const p=G.proj[i];let gone=false;const tgt=G.cars[1-p.owner];
   if(p.kind==='rocket'){
-   if(!tgt.dead){const hc=tgt.circles.find(q=>q.t==='head')||{lx:0,ly:0};const cs=Math.cos(tgt.a),sn=Math.sin(tgt.a);const tx=tgt.x+hc.lx*cs-hc.ly*sn,ty=tgt.y+hc.lx*sn+hc.ly*cs;
-    const sp=Math.hypot(p.vx,p.vy)||1;let ang=Math.atan2(p.vy,p.vx);ang+=clamp(normA(Math.atan2(ty-p.y,tx-p.x)-ang),-2.6*dt,2.6*dt);const ns=Math.min(640,sp+500*dt);p.vx=Math.cos(ang)*ns;p.vy=Math.sin(ang)*ns;}
+   /* самонаведение с характером: ракета видит, где враг БЫЛ треть секунды назад, и поворачивает не мгновенно, а вблизи уже летит прямо.
+      Стоит на месте — прилетит в голову. Едет, прыгает, уворачивается — чаще мимо */
+   p.t=(p.t||0)+dt;const sp=Math.hypot(p.vx,p.vy)||1;let ang=Math.atan2(p.vy,p.vx);
+   if(!tgt.dead&&p.t>.14&&!p.fr){if(!(p.lk>0)){const hc=tgt.circles.find(q=>q.t==='head')||{lx:0,ly:0},cs=Math.cos(tgt.a),sn=Math.sin(tgt.a),v=Math.min(900,Math.hypot(tgt.vx,tgt.vy)),h=Math.sin((p.n||0)*12.9898+Math.floor(p.t*3)*4.1)*43758.5453,e=(h-Math.floor(h)-.5)*v*.55;
+      p.lk=.46;p.tx=tgt.x+hc.lx*cs-hc.ly*sn+e;p.ty=tgt.y+hc.lx*sn+hc.ly*cs-e*.4;}
+     p.lk-=dt;const da=normA(Math.atan2(p.ty-p.y,p.tx-p.x)-ang);ang+=clamp(da,-2.9*dt,2.9*dt);if(Math.hypot(p.tx-p.x,p.ty-p.y)<170&&Math.abs(da)<.35||p.t>2)p.fr=1;}
+   const ns=Math.min(720,sp+620*dt);p.vx=Math.cos(ang)*ns;p.vy=Math.sin(ang)*ns;
    if(Math.random()<0.5)G.parts.push({x:p.x,y:p.y,vx:rnd(-30,30),vy:rnd(-30,30),life:0.45,max:0.45,col:Math.random()<0.3?'#ffb347':'#c9c9d2',size:rnd(4,8),grav:-60});
   }else if(p.kind==='bullet')p.vy+=120*dt;else p.vy+=(p.kind==='bomb'?1100:450)*dt;
   p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.life<=0){gone=true;if(p.kind==='rocket'||p.kind==='bomb')explode(p.x,p.y,p.owner,p.kind==='bomb'?560:420);}
@@ -1401,7 +1408,7 @@ function frameBody(now){
  if(slow30!==__was30){__was30=slow30;__per=(slow30?2:1)*(FH_CAP60&&__rawA<9.6?2:1)*__rawA;__clk=0;} // частота сменилась — ровные часы начинаем заново
  if(slow30){__skip30=!__skip30;if(__skip30)return;}
  const raw=(now-last)/1000;last=now;const rdt=clkStep(now,raw*1000);
- if(netPump)netPump();
+ if(window.srvPump)srvPump();if(netPump)netPump();
  if((G&&G.net&&G.net.role==='guest')||(NET&&(NET.role==='guest'||NET.srv)&&NET.on&&NET.snap)){netGuestFrame(rdt);}
  else if(G&&!paused&&G.state!=='end'&&!(G.demo&&window.FH_menuFrame))update(rdt);
  if(G&&G.net&&G.net.role==='host')netHostSend();
@@ -3818,8 +3825,8 @@ $('resume').onclick=()=>{if(NET.rc&&G&&G.net){toast('Друг ещё не вер
 #popgIn .wlist{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:52px;max-width:640px;margin:2px auto 6px}
 #popgIn .wgame{display:flex;flex-direction:column;align-items:center;padding:8px 18px;font-size:17px;line-height:1.1}#popgIn .wgame small{font-size:12px;opacity:.9}
 #popgIn .wcodein{width:150px;font-size:30px;text-align:center;letter-spacing:8px;padding:6px 8px;font-weight:900}
-#popgIn .wmodes{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:6px 0}
-#popgIn .wmode{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 14px;min-width:120px;font-size:16px}#popgIn .wmode img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(2px 3px 0 #0d0e18)}
+#popgIn .wmodes{display:flex;gap:10px;flex-wrap:nowrap;justify-content:center;margin:6px 0}
+#popgIn .wmode{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px;flex:1 1 0;min-width:112px;font-size:15px}#popgIn .wmode img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(2px 3px 0 #0d0e18)}
 #popgIn .wbig{font-size:30px;font-weight:900;color:#7ee35a;margin:10px}
 `;document.head.appendChild(st);})();
 /* кнопка «Назад» на Android */
@@ -4368,7 +4375,7 @@ function places(type,g){const d=CARS[type],o={},n=v=>Math.round(v*10)/10;if(!d||
  return safe(o);}
 function safe(o){const r={};if(!o||typeof o!=='object')return r;for(const k of ['w','t','m']){const v=o[k];if(Array.isArray(v)&&Number.isFinite(v[0])&&Number.isFinite(v[1])&&Math.abs(v[0])<500&&Math.abs(v[1])<500)r[k]=[v[0],v[1]];}if(r.w&&typeof o.g==='string'&&S[o.g])r.g=o.g;else delete r.w;return r;}
 function fixOf(car,k){const L=car.wpl;if(!L)return null;return k==='#turret'?L.t:k==='#mirror'?L.m:L.g===k?L.w:null;}
-function get(type,k,occ,okey,fix){const key=type+'|'+k+'|'+(okey||'')+'|'+(fix?fix[0]+','+fix[1]:'');let m=MC.get(key);if(m&&(m.real||window.FH_SRV))return m;m=solve(type,k,occ||[],fix);if(MC.size>1500)MC.clear();MC.set(key,m);return m;}
+function get(type,k,occ,okey,fix){const key=type+'|'+k+'|'+(okey||'')+'|'+(fix?fix[0]+','+fix[1]:'');let m=MC.get(key);if(m&&(m.real||window.FH_SRV))return m;FH_solves=(FH_solves||0)+1;m=solve(type,k,occ||[],fix);if(MC.size>1500)MC.clear();MC.set(key,m);return m;}
 // что стоит на машине и где; занятые места не пересекаются
 /* бой на сервере: картинок там нет, поэтому каждый телефон сам считает места своего оружия и отдаёт готовые числа */
 const NUM=['x','y','rot','s','mir','ox','oy'];

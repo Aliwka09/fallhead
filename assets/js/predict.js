@@ -27,12 +27,14 @@ const NOW=()=>window.FH_clk?FH_clk():performance.now(); // ровные часы
 /* свои нажатия запоминаем с точным временем */
 window.FH_predInput=function(r){const n=NOW(),k=JSON.stringify(r),L=H[H.length-1];if(!L||L.k!==k)H.push({t:n,r:Object.assign({},r),k});while(H.length>2&&H[1].t<n-2600)H.shift();};
 /* кадр: sn — только что применённый снимок (или null). true — позиции поставлены */
-window.FH_predFrame=function(sn,rdt){const now=NOW(),P=FH_pred;
+/* глубже 300 мс вперёд не заглядываем: при плохой связи это дорого и всё равно не угадать. Картинка просто чуть отстанет, но останется ровной */
+let cut=0;const DEEP=300;
+window.FH_predFrame=function(sn,rdt){const P=FH_pred;cut+=(Math.max(0,P.lead-DEEP)-cut)*Math.min(1,rdt*2);const now=NOW()-cut;
  if(slow>=6&&!slowAt)slowAt=now;if(slowAt&&now-slowAt>20000){slow=3;slowAt=0;} // был слишком медленным — через 20 с пробуем снова
  const ok0=P.on&&!slowAt&&G.state==='play'&&!paused&&G.cars.length===2,can=ok0&&(sn?typeof sn.c==='number':!!W);
  let jump=false;
  if(!can){if(W){W=null;jump=true;}niStep();show(rdt,jump);return false;}
- if(sn){const ct=Math.max(now-1100,Math.min(now,sn.c));P.lead+=((now-ct)-P.lead)*0.1;
+ if(sn){const ct=Math.max(now-DEEP-80,Math.min(now,sn.c));P.lead+=((now+cut-Math.min(now+cut,sn.c))-P.lead)*0.1;
   // старый предсказанный мир доводим до «сейчас», чтобы сравнивать положения в один и тот же момент
   if(W){unshow();try{inside(()=>simTo(now));mark(W.cars,W.ball,W.hz,rdt);W.cars.forEach((c,i)=>{pure[i]={x:c.x,y:c.y};});}catch(e){}}
   W=world(G);W.cars.forEach(c=>{c.invM=1/(c.m||1);c.invI=1/(c.I||1000);});simT=ct;ct0=now;rem=0;jump=true;

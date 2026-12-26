@@ -373,8 +373,8 @@ $('resume').onclick=()=>{if(NET.rc&&G&&G.net){toast('Друг ещё не вер
 #popgIn .wlist{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:52px;max-width:640px;margin:2px auto 6px}
 #popgIn .wgame{display:flex;flex-direction:column;align-items:center;padding:8px 18px;font-size:17px;line-height:1.1}#popgIn .wgame small{font-size:12px;opacity:.9}
 #popgIn .wcodein{width:150px;font-size:30px;text-align:center;letter-spacing:8px;padding:6px 8px;font-weight:900}
-#popgIn .wmodes{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:6px 0}
-#popgIn .wmode{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 14px;min-width:120px;font-size:16px}#popgIn .wmode img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(2px 3px 0 #0d0e18)}
+#popgIn .wmodes{display:flex;gap:10px;flex-wrap:nowrap;justify-content:center;margin:6px 0}
+#popgIn .wmode{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px;flex:1 1 0;min-width:112px;font-size:15px}#popgIn .wmode img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(2px 3px 0 #0d0e18)}
 #popgIn .wbig{font-size:30px;font-weight:900;color:#7ee35a;margin:10px}
 `;document.head.appendChild(st);})();
 /* кнопка «Назад» на Android */
