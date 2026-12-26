@@ -1260,7 +1260,6 @@ function step(dt){
   if(p.kind==='rocket'){
    if(!tgt.dead){const hc=tgt.circles.find(q=>q.t==='head')||{lx:0,ly:0};const cs=Math.cos(tgt.a),sn=Math.sin(tgt.a);const tx=tgt.x+hc.lx*cs-hc.ly*sn,ty=tgt.y+hc.lx*sn+hc.ly*cs;
     const sp=Math.hypot(p.vx,p.vy)||1;let ang=Math.atan2(p.vy,p.vx);ang+=clamp(normA(Math.atan2(ty-p.y,tx-p.x)-ang),-2.6*dt,2.6*dt);const ns=Math.min(640,sp+500*dt);p.vx=Math.cos(ang)*ns;p.vy=Math.sin(ang)*ns;}
-   if(Math.random()<0.5)G.parts.push({x:p.x,y:p.y,vx:rnd(-30,30),vy:rnd(-30,30),life:0.45,max:0.45,col:Math.random()<0.3?'#ffb347':'#c9c9d2',size:rnd(4,8),grav:-60});
   }else if(p.kind==='bullet')p.vy+=120*dt;else p.vy+=(p.kind==='bomb'?1100:450)*dt;
   p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.life<=0){gone=true;if(p.kind==='rocket'||p.kind==='bomb')explode(p.x,p.y,p.owner,p.kind==='bomb'?560:420);}
   if(!gone)for(const s2 of G.arena.segs){const [qx,qy]=closest(p.x,p.y,s2);const dx=p.x-qx,dy=p.y-qy,d=Math.hypot(dx,dy);if(d<p.r){
