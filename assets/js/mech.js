@@ -234,7 +234,7 @@ window.FH_wave=wave;
 function carStep(car,dt){const h=G.hz,t=h.mt;car.wallT=0; // в капсуле едем по стене и потолку сами — без старого «броска» к центру
  if(car.mcd>0)car.mcd-=dt;const cs=Math.cos(car.a),sn=Math.sin(car.a);
  // прижим: на скорости колёса держатся за круглую стену и потолок (медленно едешь — сорвёшься вниз)
- if(!G.A.flat&&car.grounded>0&&car.inp&&!car.dead&&car.gny>-0.72){const sp=Math.hypot(car.vx,car.vy),F=cl((sp-330)/260,0,1)*(G.A.g||1500)*1.15;if(F>0){const cx=cl(car.x,264,1336);let nx=cx-car.x,ny=car.y<Y0+260?Y0+260-car.y:0;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;car.vx-=nx*F*dt;car.vy-=ny*F*dt;if(sp>1150){const q=1-1.6*dt;car.vx*=q;car.vy*=q;}}}
+ if(!G.A.flat&&car.inp&&!car.dead&&((car.grounded>0&&car.gny>-0.72)||(car.grounded===0&&!car.tiA&&car.y<G.A.yT+58&&car.airT<.3&&Math.abs(normA(car.a))>2.5))){/* второе — едем по потолку на газу: мелкая кочка не отрывает. Отпустил газ или нажал заново — падаешь */const sp=Math.hypot(car.vx,car.vy),F=cl((sp-270)/230,0,1)*(G.A.g||1500)*1.4;if(F>0){const cx=cl(car.x,264,1336);let nx=cx-car.x,ny=car.y<Y0+260?Y0+260-car.y:0;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;car.vx-=nx*F*dt;car.vy-=ny*F*dt;if(sp>1150){const q=1-1.6*dt;car.vx*=q;car.vy*=q;}}}
  // жидкость
  let sub=0,tot=0,headIn=0;const wl=h.wl+wave(car.x,t),kind=G.A.liq.k;
  if(car.y+140>wl){for(const c of car.circles){if(c.tmp)continue;const wy=car.y+c.lx*sn+c.ly*cs,r2=c.r*c.r;tot+=r2;const s=cl((wy+c.r-wl)/(2*c.r),0,1);sub+=s*r2;if(c.t==='head'&&s>0.75)headIn=1;}sub/=tot||1;}
