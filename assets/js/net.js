@@ -16,7 +16,7 @@ function netSend(o){const s=JSON.stringify(o);try{if(NET.mode==='lan'){AB()&&AB(
 function netSendFast(o){netSendRaw(JSON.stringify(o));}
 function netSendRaw(s){try{if(NET.mode==='lan'){AB()&&AB().lanSend(s,true);return;}const ch=NET.st&&NET.st.readyState==='open'?NET.st:null;if(ch&&ch.bufferedAmount<200000)ch.send(s);}catch(e){}}
 /* нажатия гостя: через посредника шлём сразу при изменении, иначе не чаще 12 раз в секунду */
-let inKey='',inAt=0;function netInput(o){if(window.rlOn&&rlOn()){const k=JSON.stringify(Object.assign({},o,{k:0})),n=performance.now();if(k===inKey&&n-inAt<80)return;inKey=k;inAt=n;}o.n=NET.outN=(NET.outN||0)+1;o.c=Math.round(performance.now());/* время нажатия по часам гостя — хозяин вернёт его в снимке */netSendFast(o);}
+let inKey='',inAt=0;function netInput(o){if(window.rlOn&&rlOn()){const k=JSON.stringify(Object.assign({},o,{k:0})),n=performance.now();if(k===inKey&&n-inAt<80)return;inKey=k;inAt=n;}o.n=NET.outN=(NET.outN||0)+1;o.c=Math.round(window.FH_clk?FH_clk():performance.now());/* время нажатия по часам гостя — хозяин вернёт его в снимке */netSendFast(o);}
 function myName(){return (SAVE.name||'ИГРОК').toUpperCase().slice(0,14);}
 
 /* ---- приём из локальной сети (Android) ---- */
@@ -274,7 +274,7 @@ function netAgain(){
 }
 function netHostSend(){
  if(!NET.on||NET.role!=='host'||NET.rc)return;const now=performance.now();
- const RL=window.rlOn&&rlOn();if(now-NET.lastSend<(RL?62:NET.mode==='lan'?32:20))return; // через посредника — 15 снимков в секунду, плавность дорисовывает гость
+ const RL=window.rlOn&&rlOn();if(now-NET.lastSend<(RL?44:NET.mode==='lan'?32:20))return; // через посредника — 15 снимков в секунду, плавность дорисовывает гость
  // гость не успевает (слабый телефон / сеть) — ждём, пока догонит; раз в 250 мс шлём всё равно
  if(NET.ack&&NET.seq-NET.ack>(NET.mode==="rtc"?12:6)&&now-NET.lastSend<250)return;
  // связь просела и прошлые снимки ещё не ушли — новые не копим в очередь, иначе друг видит бой с нарастающим опозданием
@@ -364,7 +364,7 @@ $('resume').onclick=()=>{if(NET.rc&&G&&G.net){toast('Друг ещё не вер
 #popgIn .scanv{width:100%;height:100%;object-fit:cover;display:block;min-height:150px}
 #popgIn .scanfr{position:absolute;inset:14% 22%;border:3px dashed #ffd23f;border-radius:10px;animation:popIn .6s ease infinite alternate}
 #popgIn .wcodeBig{display:flex;gap:10px;justify-content:center;margin:4px 0 8px}
-#popgIn .wcodeBig i{font-style:normal;display:grid;place-items:center;width:64px;height:78px;font-size:52px;font-weight:900;color:#1b1d2c;background:linear-gradient(#fff6c8,#ffd23f 60%,#f0a818);border:4px solid #0d0e18;border-radius:12px;box-shadow:inset 0 4px 0 #fff8,0 6px 0 #0d0e18;animation:popIn .4s both}
+#popgIn .wcodeBig i{font-style:normal;display:grid;place-items:center;width:64px;height:78px;font-size:52px;font-weight:900;color:#1b1d2c;background:#ffd23f linear-gradient(#fff6c8,#ffd23f 60%,#f0a818);border:4px solid #0d0e18;border-radius:12px;box-shadow:inset 0 4px 0 #fff8,0 6px 0 #0d0e18;animation:popIn .4s}
 #popgIn .wstat{font-size:15px;margin:3px 0;text-align:center}#popgIn .wstat small{opacity:.75}
 #popgIn .wsub.small{font-size:12.5px;opacity:.8}
 #popgIn .wlist{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:52px;max-width:640px;margin:2px auto 6px}

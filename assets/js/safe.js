@@ -17,6 +17,9 @@ function drop(why){n++;at=performance.now();window.FH_lost=n;const e=o=>{if(o&&o
 window.FH_dropAll=drop;
 function check(){if(document.hidden)return;if(FH_blank(B)){drop('потеря');try{if(window.FH_sndFix)FH_sndFix();}catch(e){}}}
 window.FH_canCheck=check;
+/* шторка iPhone, звонок, сворачивание: Safari иногда не дорисовывает окна (чёрные цифры, пустые плитки) — заставляем нарисовать их заново */
+let rp=0;function repaint(){clearTimeout(rp);rp=setTimeout(()=>{document.querySelectorAll('#popg,#menu,#garage,#shop,#maps,#over,#pause,#settings,#modes').forEach(e=>{if(e.classList.contains('hide'))return;const v=e.style.willChange;e.style.willChange='transform';void e.offsetHeight;requestAnimationFrame(()=>requestAnimationFrame(()=>{e.style.willChange=v;}));});},180);}
+window.FH_repaint=repaint;['focus','pageshow','resize'].forEach(k=>addEventListener(k,repaint));document.addEventListener('visibilitychange',()=>{if(!document.hidden)repaint();});
 /* проверяем на границах: начало раунда, меню, возвращение во вкладку — и изредка между ними */
 let st='',dm=null,last=0;setInterval(()=>{if(!G)return;const s=G.state,d=!!G.demo,t=performance.now();if(s!==st||d!==dm||t-last>5000){if(dm!==null&&d!==dm)trim(d);st=s;dm=d;last=t;check();}},700);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(check,300);});

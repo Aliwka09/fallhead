@@ -155,7 +155,7 @@ function lavaJet(c,m,t,y0,hh){const w=m.w*.5;c.save();c.globalCompositeOperation
 /* ---------- перед машинами: то, что падает, мины и жидкость ---------- */
 const _dh=drawHazards;drawHazards=function(c,t0){_dh(c,t0);const A=G.A;if(!A.cap||!G.arena.cap||!G.hz.m){if(window.RAG)RAG.draw(c,t0);return;}const t=T,ms=M.M();
  for(let i=0;i<ms.length;i++){const m=ms[i];if(m.t==='saw'&&m.skin==='drum'){const p=M.place(i,t);c.save();c.beginPath();c.rect(p.x-60,780,120,110);c.clip();if(!im_(c,'drum',p.x,p.y,2*m.r+10,2*m.r+10,m.dir*t*4))put(c,drumS(m.r),p.x,p.y,m.dir*t*4);c.restore();}
-  if(m.t==='drop'){const p=M.place(i,t);if(p.on===1&&window.FALLEN&&!(G.sdOn&&G.hz.sd==='ceil')){const k=FALLEN.pick(m.skin,p.k),w=FALLEN.K[k].w;FALLEN.pose(c,k,p.x-Math.sin(p.a)*w*.6,p.y+10-w*.6*(1-Math.cos(p.a)),p.a,w*(.25+.75*p.e),p.e);}}}
+  if(m.t==='drop'){const p=M.place(i,t);if(p.on===1&&window.FALLEN&&!(G.sdOn&&G.hz.sd==='ceil')){const k=FALLEN.pick(m.skin,p.n),w=FALLEN.K[k].w;FALLEN.pose(c,k,p.x-Math.sin(p.a)*w*.6,p.y+10-w*.6*(1-Math.cos(p.a)),p.a,w*(.25+.75*p.e),p.e);}}}
  if(window.FALLEN)FALLEN.draw(c,t);
  if(window.RAG)try{RAG.draw(c,t0);}catch(e){drawErr('нокаут',e,c);}
  LIQ.sd(c,A,t);LIQ.front(c,A,t);

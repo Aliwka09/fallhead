@@ -150,7 +150,7 @@ const RS=$('resP'),OV=$('over');let fxOn=0;
   const zero=solo&&(G.wave||1)<=1;if(zero)s1.src=s2.src=N+'star0.png';confetti(lose||zero?'l':draw?'d':'w');}
  function confetti(kind){const id=++fxOn||(fxOn=1),w=fx.width=Math.max(160,innerWidth/2|0),h=fx.height=Math.max(90,innerHeight/2|0),c=fx.getContext('2d'),low=window.FH_lowFx,n=low?26:60,C=kind==='w'?['#ffd23f','#ff4b4b','#4bb8ff','#7ee35a','#ffffff','#ff7ae0']:kind==='l'?['#5a2030','#8e2030','#3a2030','#ff6a3a']:['#c8d4ee','#ffffff'];
   const P=[];for(let i=0;i<n;i++)P.push({x:Math.random()*w,y:-Math.random()*h*1.2,v:18+Math.random()*34,s:2+(Math.random()*2|0),c:C[Math.random()*C.length|0],p:Math.random()*6});let t0=performance.now(),acc=0;
-  const f=t=>{if(id!==fxOn||OV.classList.contains('hide'))return;requestAnimationFrame(f);const dt=t-t0;if(dt<30)return;t0=t;const k=Math.min(0.08,dt/1000);c.clearRect(0,0,w,h);for(const o of P){o.p+=k*5;o.y+=o.v*k*(kind==='l'?0.6:1);o.x+=Math.sin(o.p*0.6)*10*k;if(o.y>h+4){o.y=-6;o.x=Math.random()*w;}c.fillStyle=o.c;const ww=kind==='w'?Math.max(1,Math.abs(Math.sin(o.p))*o.s*1.6):o.s;c.fillRect(o.x|0,o.y|0,Math.ceil(ww),o.s);}};requestAnimationFrame(f);}
+  const f=t=>{if(id!==fxOn||OV.classList.contains('hide'))return;requestAnimationFrame(f);const dt=t-t0;if(dt<30||window.FH_spin)return;t0=t;const k=Math.min(0.08,dt/1000);c.clearRect(0,0,w,h);for(const o of P){o.p+=k*5;o.y+=o.v*k*(kind==='l'?0.6:1);o.x+=Math.sin(o.p*0.6)*10*k;if(o.y>h+4){o.y=-6;o.x=Math.random()*w;}c.fillStyle=o.c;const ww=kind==='w'?Math.max(1,Math.abs(Math.sin(o.p))*o.s*1.6):o.s;c.fillRect(o.x|0,o.y|0,Math.ceil(ww),o.s);}};requestAnimationFrame(f);}
 }
 
 /* ---------- НОВОГОДНЕЕ МЕНЮ ---------- */

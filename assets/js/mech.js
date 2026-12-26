@@ -47,7 +47,7 @@ const D={
  moon:{desc:'Слабая гравитация и кружащийся спутник в центре',mat:'moon',g:380,slow:0.75,moon:1,hole:cap([...bmp(560,90,26),...bmp(1040,90,26)]),
   mech:[{t:'bar',x:800,y:545,L:150,h:30,n:2,om:0.55,skin:'sat',hub:35}],liq:'lava'},
  ice:{desc:'Ледяная полынья с плавучими льдинами, с потолка срываются сосульки',mat:'ice',snow:true,surf:x=>x>540&&x<1060?0.45:0.8,hole:cap([[545,GF,60],[690,928,70],[910,928,70],[1055,GF,60]]),
-  mech:[{t:'lift',x:800,y:832,w:180,h:22,ax:75,ay:3,T:7,skin:'ice'},{t:'drop',xs:[520,660,800,940,1080],T:4.2,skin:'ice'}],liq:'water',ly:852},
+  mech:[{t:'lift',x:800,y:832,w:250,h:22,ax:70,ay:3,T:7,skin:'ice'},{t:'drop',xs:[520,660,800,940,1080],T:4.2,skin:'ice'}],liq:'water',ly:852},
  lava:{desc:'Вулкан в центре: дрожит — и бьёт столбом лавы до потолка',mat:'basalt',hole:cap([[590,GF,90],[722,738,26],[756,738,8],[772,772,8],[828,772,8],[844,738,8],[878,738,26],[1010,GF,90]]),
   mech:[{t:'beam',x:800,w:78,y:772,T:8.5,on:2,warn:1.6,ph:2,skin:'lava'}],liq:'lava'},
  hill:{desc:'Волны, а с боков на рычагах выезжают две огромные пилы',mat:'clay',hole:[[X0,800,230],[450,762,190],[640,838,170],[800,796,130],[960,838,170],[1150,762,190],[X1,800,230],[X1,Y0,230],[X0,Y0,230]],spawn:[600,1000],
@@ -74,23 +74,26 @@ const D={
  ny_castle:{desc:'Ворота замка падают с грохотом — не стой под решёткой',mat:'ice',snow:true,hole:cap([[520,GF,40],[560,782,30],[640,782,30],[680,GF,40],[920,GF,40],[960,782,30],[1040,782,30],[1080,GF,40]]),
   mech:[{t:'press',x:800,w:150,y0:318,y1:712,T:7.5,warn:1.4,ph:1,skin:'gate'}],liq:'water'},
  sawmill:{name:'Лесопилка',desc:'По щели в полу разъезжает большая пила, спасайся на бревне',mat:'wood',nw:1,g:1500,shelf:'shelfw',hole:cap([]),isl:[[[640,566,17],[960,566,17],[960,600,17],[640,600,17]]],
-  mech:[{t:'saw',x:800,x0:610,x1:990,y:830,r:66,T:9,on:4.6,warn:1.5,ph:2.4}],liq:'water'},
+  mech:[{t:'saw',x:800,x0:610,x1:990,y:830,r:66,T:11,on:4,warn:1.5,ph:0}],liq:'water'},
  circus:{name:'Цирк',desc:'Большие качели: прыгни на край — и соперник улетит под купол, а там качается шар',mat:'cloth',nw:1,g:1500,hole:cap([[558,GF,8],[566,905,24],[1034,905,24],[1042,GF,8]]),
   mech:[{t:'bar',x:800,y:830,L:231,h:20,n:1,seesaw:1,max:0.27,sy:905,skin:'plank'},{t:'ball',px:800,py:304,L:201,A:0.95,T:3,r:36,skin:'circus'}],liq:'water'},
- junk:{name:'Завод',desc:'Ленты тянут под пресс с зубастыми катками — жми против хода!',mat:'metal',nw:1,g:1500,hole:cap([[718,GF,6],[728,884,6],[872,884,6],[882,GF,6]]),
-  mech:[{t:'belt',x0:430,x1:712,y:GF,v:270,rev:12},{t:'belt',x0:888,x1:1170,y:GF,v:-270,rev:12},{t:'saw',x:764,y:858,r:44,skin:'drum',dir:-1,safe:1},{t:'saw',x:836,y:858,r:44,skin:'drum',dir:1,safe:1},{t:'press',x:800,w:140,y0:318,y1:690,T:9,warn:1.4,ph:2}],liq:'acid'}};
+ junk:{name:'Завод',desc:'Ленты тянут под пресс, а под прессом из пола выскакивает пила — жми против хода!',mat:'metal',nw:1,g:1500,hole:cap([]),
+  mech:[{t:'belt',x0:430,x1:712,y:GF,v:270,rev:12},{t:'belt',x0:888,x1:1170,y:GF,v:-270,rev:12},{t:'saw',x:800,y:828,r:58,T:11,on:3.4,warn:1.4,ph:-.6},{t:'press',x:800,w:140,y0:318,y1:690,T:9,warn:1.4,ph:2}],liq:'acid'}};
 /* арены режимов: в список карт не входят, внезапной смерти там нет (noSD).
    картинки фона: assets/arena/koth.jpg и soccer.jpg */
 Object.assign(D,{
  koth:{hid:1,mat:'clay',spawn:[330,1270],hole:cap([[455,GF,100],[585,715,70],[1015,715,70],[1145,GF,100]]),mech:[],liq:'water'},
  soccer:{hid:1,mat:'moss',shape:'soccer',flat:1,w:1900,wide:1900,yT:150,spawn:[620,1280],hole:[[40,GF,60],[1860,GF,60],[1860,150,150],[40,150,150]],mech:[],liq:'water',ly:3000}});
-/* как может кончиться раунд: каждый раз по-разному (L — жидкость этой арены поднимается) */
-const ENDS={stadium:'L saws ceil',moon:'L saws',ice:'L saws',lava:'L ceil',hill:'saws L ceil',ramps:'L saws',mesa:'L ceil',canyon:'ceil L saws',city:'L saws',jungle:'L saws',valley:'ceil saws L',ny_square:'L saws ceil',ny_workshop:'saws L',ny_village:'L saws',ny_castle:'ceil L',sawmill:'saws L',circus:'L saws ceil',junk:'L saws'};
-for(const k in ENDS)D[k].sds=ENDS[k].split(' ').map(q=>q==='L'?D[k].liq:q);
-/* на каждой карте время от времени что-то срывается сверху, а на многих ещё и выезжают пилы с боков */
+/* ТРИ ВИДА КАРТ. L — вода/лава: медленно поднимается, больше ничего. F — с неба падают предметы и остаются лежать препятствиями. S — пилы: снизу, с боков, а под конец сходятся и сужают дорогу */
+const KIND={L:['ny_square','ice','ramps','lava','jungle'],F:['moon','mesa','canyon','valley','ny_village','city','circus'],S:['stadium','hill','sawmill','junk','ny_castle','ny_workshop']};
+for(const z in KIND)for(const k of KIND[z]){const d=D[k];d.kind=z;d.sds=z==='L'?[d.liq]:z==='F'?['rain']:k==='ny_castle'?['saws','ceil']:['saws'];d.mech=d.mech.filter(m=>m.t!=='drop');if(z!=='L')d.ly=3000;}
 const side=(y,r,T,ax)=>[{t:'saw',arm:-1,x:80,ax:ax||340,y,r,T,sl:5.5,ph:2},{t:'saw',arm:1,x:1520,ax:-(ax||340),y,r,T,sl:5.5,ph:2+T/2}];
-const rain=(skin,T,xs)=>({t:'drop',xs:xs||[470,630,800,970,1130],T,skin});
-const PLUS={stadium:[...side(520,62,15),rain('junk',9)],moon:[rain('meteor',10,[430,600,1000,1170])],lava:[rain('meteor',9,[420,560,1040,1180])],hill:[rain('rock',10)],ramps:[rain('crate',9,[420,560,1040,1180])],mesa:[...side(480,56,16,300),rain('rock',9,[440,560,1040,1160])],canyon:[rain('rock',9,[430,560,1040,1170])],city:[...side(600,56,16,300),rain('junk',10,[420,680,920,1180])],jungle:[rain('rock',9,[430,540,1060,1170])],valley:[rain('ice',7)],ny_village:[rain('ball',7,[430,520,1080,1170])],ny_castle:[...side(560,58,15,320),rain('ice',7,[430,560,1040,1170])],sawmill:[rain('crate',9,[430,540,1060,1170])],circus:[rain('sweet',8,[430,500,1100,1170])],junk:[rain('junk',8,[450,580,1020,1150])]};
+const rain=(skin,T,xs)=>({t:'drop',ph:T-1.2,xs:xs||[470,630,800,970,1130],T,skin});
+const floorSaw=(x,x0,x1,r,T,on,ph)=>({t:'saw',x,x0,x1,y:828,r,T,on,warn:1.4,ph});
+const PLUS={stadium:side(520,62,15),sawmill:side(470,56,17,300),junk:side(500,58,14,330),ny_castle:side(560,58,13,320),ny_workshop:[floorSaw(800,800,800,56,11,3.4,.4),...side(660,50,17,280)],
+ moon:[rain('moon',3.6,[430,600,1000,1170])],mesa:[rain('mesa',3.6,[440,560,1040,1160])],canyon:[rain('rock',3.6,[430,560,1040,1170])],valley:[rain('snow',3.6)],ny_village:[rain('ny',3.6,[430,520,1080,1170])],city:[rain('city',3.6,[420,680,920,1180])],circus:[rain('sweet',3.6,[430,500,1100,1170])]};
+const DESC={stadium:'Песчаная чаша: пила выскакивает из пола, ещё две — с боков. Под конец они сходятся!',ice:'Ледяная полынья с плавучей льдиной. Долго не можете решить, кто сильнее, — придёт вода',ny_square:'Сцена под главной ёлкой. Затянете бой — площадь медленно уйдёт под воду',ny_workshop:'Ленты в цехе Деда Мороза меняют ход, между ними — пила. Не дай себя распилить',ny_castle:'Ворота замка падают с грохотом, а из стен выезжают пилы',lava:'Вулкан в центре бьёт столбом лавы. Медлить нельзя: лава поднимается',jungle:'Яма с кислотой и плавучее бревно. Кислота медленно прибывает',ny_village:'Ледяная мельница, а с неба валятся ёлочные шары и подарки — и остаются на дороге',city:'Неоновые лучи поднимают машины, сверху падают покрышки, бочки и кондиционеры',valley:'По долине катается снежный ком, а сверху сыплются ледяные глыбы',moon:'Слабая гравитация, спутник и метеориты: каждый упавший камень — новое препятствие',mesa:'Плато с люком над шипами. С неба летят камни и бетонные блоки',canyon:'Чугунный шар на цепи и камнепад: дорога быстро зарастает валунами',circus:'Большие качели, шар под куполом и цирковой реквизит, который падает прямо на арену',hill:'Волны, а с боков на рычагах выезжают две огромные пилы и потихоньку сходятся'};
+for(const k in DESC)D[k].desc=DESC[k];
 for(const k in PLUS)D[k].mech.push(...PLUS[k]);
 const NEWK=[];
 /* за главным меню остаются прежние широкие виды (там едут две машины, боя нет) */
@@ -114,7 +117,7 @@ const segC=A=>A.__sg||(A.__sg=segsOf(roundPoly(A.hole),false));
 function floorAt(A,x){let b=0;for(const s of segC(A))if(s.ny<-0.3&&x>=s.minx&&x<=s.maxx){const y=s.ay+(s.by-s.ay)*(x-s.ax)/((s.bx-s.ax)||1);if(y>b)b=y;}return b;}
 function ceilAt(A,x){let b=1e4;for(const s of segC(A))if(s.ny>0.3&&x>=s.minx&&x<=s.maxx){const y=s.ay+(s.by-s.ay)*(x-s.ax)/((s.bx-s.ax)||1);if(y<b)b=y;}return b;}
 function rollTab(A,M){const T=[],S=segC(A);for(let i=0;i<=100;i++){const x=M.cx-M.A+M.A*2*i/100;let y=480;for(;y<900;y+=1.5){let hit=false;for(const s of S){if(x+M.r<s.minx||x-M.r>s.maxx||y+M.r<s.miny||y-M.r>s.maxy)continue;const q=closest(x,y,s);if((x-q[0])**2+(y-q[1])**2<M.r*M.r){hit=true;break;}}if(hit)break;}T.push(y);}return T;}
-const _hi=hzInit;hzInit=function(){_hi();const A=G.A;if(!A.cap)return;G.hz.mt=0;G.hz.wp=Math.round(Math.random()*600);G.hz.wl=A.liq.y;{const S=(A.sds||[A.liq.k]).filter((k,i,a)=>a.length<2||k!==G.lastSd);G.hz.sd=G.lastSd=S[Math.floor(Math.random()*S.length)];G.hz.sT=24+Math.floor(Math.random()*9);}G.hz.db=[];G.hz.m=(A.mech||[]).map(M=>M.t==='trap'?{o:0,a:0}:M.seesaw?{a:0,w:0}:M.t==='mines'?{c:M.xs.map(()=>0)}:M.t==='drop'?{k:-1}:0);hzBuild();};
+const _hi=hzInit;hzInit=function(){_hi();const A=G.A;if(!A.cap)return;G.hz.mt=0;G.hz.wp=Math.round(Math.random()*600);G.hz.wl=A.liq.y;{const S=(A.sds||[A.liq.k]).filter((k,i,a)=>a.length<2||k!==G.lastSd);G.hz.sd=G.lastSd=S[Math.floor(Math.random()*S.length)];G.hz.sT=(A.kind==='S'?14:A.kind==='F'?34:32)+Math.floor(Math.random()*7);}G.hz.db=[];G.hz.m=(A.mech||[]).map(M=>M.t==='trap'?{o:0,a:0}:M.seesaw?{a:0,w:0}:M.t==='mines'?{c:M.xs.map(()=>0)}:M.t==='drop'?{k:-1}:0);hzBuild();};
 const cyc=(M,t)=>{const u=t+(M.ph||0),k=Math.floor(u/M.T);return [u-k*M.T,k];};
 /* где механизм в момент t (секунды боя): только формулы, без случайностей */
 function place(i,t){const M=MM[i],p=P[i];p.vx=p.vy=0;p.e=1;p.on=0;p.w=0;
@@ -123,37 +126,41 @@ function place(i,t){const M=MM[i],p=P[i];p.vx=p.vy=0;p.e=1;p.on=0;p.w=0;
    else if(M.sl){const [u]=cyc(M,t),v=u-(M.T-M.sl),q=v>0&&t-v>2?TAU*v/M.sl:0,b=away('saws');x+=M.ax*(0.5-0.5*Math.cos(q))*b;p.vx=M.ax*0.5*Math.sin(q)*TAU/M.sl*b;p.on=2;p.e=q>0?b*Math.min(1,Math.abs(x-M.x)/60):0;}
    else if(M.ax){const f=TAU/M.T,q=f*(t+M.ph),b=away('saws');x+=M.ax*(0.5-0.5*Math.cos(q))*b-(1-b)*Math.sign(M.ax)*M.r;p.vx=M.ax*0.5*Math.sin(q)*f*b;p.on=2;p.e=b;}else p.on=2;p.x=x;p.y=y;break;}
  case 'belt':{const f=cl((t-0.2)/0.8,0,1);if(M.rev){const u=t/M.rev,k=Math.floor(u),r=(u-k)*M.rev,s=k&1?-1:1;p.on=r>M.rev-1.3?1:0;p.vx=M.v*s*f*cl((M.rev-r)/0.35,0,1)*cl(r/0.35+(k?0:1),0,1);}else p.vx=M.v*f;break;}
- case 'lift':{const f=TAU/M.T,q=f*t+(M.ph||0);p.x=M.x+(M.ax||0)*Math.sin(q);p.y=M.y+(M.ay||0)*Math.sin(q*1.7);p.vx=(M.ax||0)*f*Math.cos(q);p.vy=(M.ay||0)*f*1.7*Math.cos(q*1.7);if(M.skin==='ice'||M.skin==='log'){const o=G.hz.wl-M_L(G.A);if(o<0){p.y+=o;if(G.sdOn&&G.sdT>SDW&&G.hz.wl>G.A.yT+10)p.vy-=liqV(G.sdT-SDW,G.hz.wl);}}break;}
+ case 'lift':{const f=TAU/M.T,q=f*t+(M.ph||0);p.x=M.x+(M.ax||0)*Math.sin(q);p.y=M.y+(M.ay||0)*Math.sin(q*1.7);p.vx=(M.ax||0)*f*Math.cos(q);p.vy=(M.ay||0)*f*1.7*Math.cos(q*1.7);if(M.skin==='ice'||M.skin==='log'){const o=G.hz.wl-M_L(G.A);if(o<0){p.y+=o;if(G.sdOn&&G.sdT>SDW&&G.hz.wl>G.A.yT+10)p.vy-=liqV(G.sdT-SDW);}}break;}
  case 'ball':{const f=TAU/M.T,q=f*t,b=away('ceil'),L=M.L*b,th=M.A*Math.sin(q),om=M.A*f*Math.cos(q);p.e=b;p.a=th;p.x=M.px+L*Math.sin(th);p.y=M.py+L*Math.cos(th)-(1-b)*M.r*2;p.vx=L*Math.cos(th)*om;p.vy=-L*Math.sin(th)*om;break;}
  case 'roll':{const f=TAU/M.T,q=f*t+M.ph;p.x=M.cx+M.A*Math.sin(q);p.vx=M.A*f*Math.cos(q);const u=cl((p.x-M.cx+M.A)/(2*M.A)*100,0,99.99),j=u|0;p.y=M.tab[j]+(M.tab[j+1]-M.tab[j])*(u-j);p.vy=(M.tab[j+1]-M.tab[j])/(M.A/50)*p.vx;p.a=(p.x-M.cx)/M.r;break;}
  case 'bar':if(!M.seesaw){p.a=M.om*t;p.w=M.om;}else{const s=G.hz.m[i];p.a=s.a/1000;p.w=s.w/100;}break;
  case 'beam':{const [u]=cyc(M,t),off=M.T-M.on;p.on=u>off?2:u>off-M.warn?1:0;p.e=p.on===2?Math.min(sm((u-off)/0.25),sm((M.T-u)/0.35)):0;break;}
  case 'press':{const [u]=cyc(M,t),d=M.T-2.6;const H=M.y1-M.y0;p.on=u>d-M.warn&&u<d?1:u>=d?2:0;let y=M.y0,v=0;if(u>=d&&u<d+0.32){const q=(u-d)/0.32;y+=H*q*q;v=H*2*q/0.32;}else if(u>=d+0.32&&u<d+0.95)y=M.y1;else if(u>=d+0.95){const q=(u-d-0.95)/1.65;y=M.y1-H*q;v=-H/1.65;}else if(p.on===1)y+=Math.sin(Math.PI*(u-d+M.warn)/M.warn)*6;{const b=away('ceil');if(b<1){y=M.y0-20+(y-M.y0+20)*b;v*=b;p.on=0;}}p.x=M.x;p.y=y;p.vy=v;break;}
- case 'drop':{const [u,k]=cyc(M,t),n=M.xs.length,j=Math.floor(hash(k*7+n)*n)%n,W=1.3;p.k=k;p.j=j;p.x=M.xs[j];const y0=M.cy[j]+14;p.a=0;if(t<1||k<0){p.on=0;break;}if(u<W){p.on=1;p.y=y0;p.a=Math.sin(u/W*TAU*2)*.1*sm(u/.3);p.e=sm(u/.4);}else p.on=0;break;}
+ case 'drop':{const [u,k]=cyc(M,t),n=M.xs.length,sd=Math.floor((G&&G.hz&&G.hz.wp||0)*10),j=Math.floor(hash(k*7+n+sd*31)*n)%n,W=1.3;p.k=k;p.n=k+sd;p.j=j;p.x=M.xs[j];const y0=M.cy[j]+14;p.a=0;if(t<1||k<0){p.on=0;break;}if(u<W){p.on=1;p.y=y0;p.a=Math.sin(u/W*TAU*2)*.1*sm(u/.3);p.e=sm(u/.4);}else p.on=0;break;}
  }return p;}
 const M_L=A=>A.liq.y;
 /* ---------- ВНЕЗАПНАЯ СМЕРТЬ: сирена → 2,6 с на подготовку → ловушка идёт, раунд всегда кончается ---------- */
-const SDW=2.6,SAWR=215,SDMAX=31;
+const SDW=2.6,SAWR=215,SDEND={rain:55,saws:62,ceil:50,L:85};
 const away=k=>G.sdOn&&G.hz.sd===k?1-sm(G.sdT/2):1; // то, что мешало бы ловушке, втягивается
-const liqV=(u,wl)=>wl>GF+4?90:22+u*1.15; // скорость подъёма жидкости
+const liqV=u=>6.5+Math.min(9,u*.16); // скорость подъёма жидкости
 /* передний край левой пилы (правая — зеркально) и высота острия шипов: только от времени */
-function sawX(sT){const u=sT-SDW,w=G&&G.A&&G.A.sx||X0;if(u<0)return w-60;const d=150+X0-w,T=d/115.4,a=sm(u/T)*d,v=Math.max(0,u-T);return Math.min(930,w-60+a+v*24+v*v*0.55);}
-function ceilY(sT){const u=sT-SDW;if(u<0)return Y0-30+sm(sT/1.2)*14;const v=Math.max(0,u-1.2);return Math.min(758,Y0-16+sm(u/1.2)*52+v*17+v*v*0.6);}
+function sawX(sT){const u=sT-SDW,w=G&&G.A&&G.A.sx||X0;if(u<0)return w-60;const d=150+X0-w,T=d/62,a=sm(u/T)*d,v=Math.max(0,u-T);return Math.min(930,w-60+a+v*9+v*v*0.16);}
+function ceilY(sT){const u=sT-SDW;if(u<0)return Y0-30+sm(sT/1.2)*14;const v=Math.max(0,u-1.2);return Math.min(758,Y0-16+sm(u/1.2)*52+v*8+v*v*0.2);}
 const FH_SD=window.FH_SD={W:SDW,R:SAWR,sawX,ceilY,sawY:A=>A.sawY||572,on:()=>!!(G&&G.A&&G.A.cap&&G.sdOn),act:()=>G.sdT>SDW};
 const snd=(k,a)=>{if(!G.pred&&SFX[k])SFX[k](a);};
 const at=(M,t,dt,u0)=>{const [u]=cyc(M,t);return u>=u0&&u-dt<u0;}; // цикл механизма только что прошёл отметку u0
+/* пила коснулась машины — разрубила: взрыв, раунд проигран. Шлем и щит не спасают */
+function slice(car,x,y){if(car.dead||G.state!=='play'||G.pred||G.demo||car.pending)return;if(car.inv>0&&G.time<3)return;car.armor=0;car.inv=0;if(car.weapon==='shield')dropWeapon(car);car.dmg=Math.max(car.dmg||0,2.6);car.cut=1;car.mk=1;hit(car);
+ for(const o of G.cars)if(o!==car&&!o.dead&&!o.pending)o.inv=Math.max(o.inv||0,.05);burst(x,y,30,'#ffe28a',760,5,.5);burst(x,y,14,'#ff8a2b',560,7,.6);G.shake=Math.max(G.shake,18);SFX.hit(1);snd('sawIn');}
 function sdHit(car,q){if(car.dead)return;if(q&&G.sdT>14){car.armor=0;car.inv=0;if(car.weapon==='shield')dropWeapon(car);}car.mk=1;hit(car);}
 function sdStep(dt){const A=G.A,h=G.hz,T0=G.sdT,k=h.sd;
  G.ceil=-9000;if(G.shake===2.5||G.shake===6)G.shake=T0<SDW?1.5:0.5;const L=G.parts[G.parts.length-1];if(L&&L.y<-5000)G.parts.pop();
- if(T0<SDW)return;const u=T0-SDW;if(u<dt*1.5&&!h.sa){h.sa=1;snd(k==='water'?'water':k==='saws'?'sawIn':k==='ceil'?'spike':'lava',1);G.shake=Math.max(G.shake,9);}
- if(k!=='saws'&&k!=='ceil')h.wl=Math.max((A.yc||A.yT)+10,h.wl-liqV(u,h.wl)*dt);
- if(T0>SDMAX&&!G.pred)for(const c of G.cars)sdHit(c,1);} // страховка: дольше раунд не длится
+ if(T0<SDW)return;const u=T0-SDW;if(u<dt*1.5&&!h.sa){h.sa=1;if(k!=='rain')snd(k==='water'?'water':k==='saws'?'sawIn':k==='ceil'?'spike':'lava',1);G.shake=Math.max(G.shake,9);}
+ if(k==='rain'){const n=Math.max(.45,1.6-u*.03);h.rn=(h.rn||0)+dt;if(h.rn>n&&window.FALLEN){h.rn-=n;h.rk=(h.rk||0)+1;const q=h.rk*31+(h.sT|0)*7,x=360+hash(q)*880,M=MM.find(m=>m.t==='drop');FALLEN.add(FALLEN.pick(M?M.skin:'junk',Math.floor(hash(q+3)*97)),x,ceilAt(A,x)+20,(hash(q+5)-.5)*260,60,0,(hash(q+9)-.5)*7);}}
+ else if(k!=='saws'&&k!=='ceil')h.wl=Math.max((A.yc||A.yT)+10,h.wl-liqV(u)*dt);
+ if(T0>(SDEND[k]||SDEND.L)&&!G.pred)for(const c of G.cars)sdHit(c,1);} // страховка: дольше раунд не длится
 /* гигантские пилы и потолок с шипами против машины */
 function sdCollide(car){const A=G.A,k=G.hz.sd,sT=G.sdT;if(sT<SDW||(k!=='saws'&&k!=='ceil'))return;const cs=Math.cos(car.a),sn=Math.sin(car.a);
  if(k==='saws'){const f=sawX(sT),v=(sawX(sT+0.02)-f)/0.02,y=FH_SD.sawY(A);
   for(const s of [-1,1]){const x=s<0?f-SAWR:1600-f+SAWR;if(Math.abs(car.x-x)>SAWR+190)continue;
-   for(const c of car.circles){const wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs,dx=wx-x,dy=wy-y,d2=dx*dx+dy*dy,rr=c.r+SAWR;if(d2>=rr*rr)continue;const d=Math.sqrt(d2)||1e-3,nx=dx/d,ny=dy/d,px=x+nx*SAWR,py=y+ny*SAWR;
-    if(c.t==='head')sdHit(car,1);const cut=!(car.mcd>0);kick(car,wx,wy,c,nx,ny,rr-d,-s*v,0,0.3,cut?360:0);
+   for(const c of car.circles){const wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs,dx=wx-x,dy=wy-y,d2=dx*dx+dy*dy,rr=c.r+SAWR;if(d2>=rr*rr)continue;if(c.tmp)continue;const d=Math.sqrt(d2)||1e-3,nx=dx/d,ny=dy/d,px=x+nx*SAWR,py=y+ny*SAWR;
+    slice(car,px,py);const cut=!(car.mcd>0);kick(car,wx,wy,c,nx,ny,rr-d,-s*v,0,0.3,cut?360:0);
     if(cut){car.vx+=ny*s*170;car.vy-=nx*s*170;ouch(car,0.26,px,py,'cut');car.sawCutT=G.time;if(!G.pred){burst(px,py,12,'#ffe28a',560,4,0.4);burst(px,py,5,'#ff8a2b',420,5,0.4);SFX.hit(0.8);}}}}
  }else{const y=ceilY(sT),v=(ceilY(sT+0.02)-y)/0.02;if(car.y-150>y)return;
   for(const c of car.circles){const wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs,pen=y-(wy-c.r);if(pen<=0)continue;
@@ -172,7 +179,7 @@ const inPlay=()=>G.state==='play';
 const _hs=hzStep;hzStep=function(dt){const A=G.A,h=G.hz;if(A.cap&&h.m){ensure(A);if(G.state!=='count')h.mt+=dt;const t=h.mt;
   if(inPlay()&&!G.sdOn&&!G.noSD&&G.time>(h.sT||27)&&!G.demo){G.sdOn=true;G.sdT=0;}
   if(G.sdOn&&inPlay())sdStep(dt);
-  if(inPlay()&&window.FALLEN)for(let i=0;i<MM.length;i++){const M=MM[i];if(M.t!=='drop'||t<1.4||!at(M,t,dt,1.3)||(G.sdOn&&h.sd==='ceil'))continue;const p=place(i,t-dt),z=hash(p.k*13+5)-.5;FALLEN.add(FALLEN.pick(M.skin,p.k),p.x,M.cy[p.j]+24,z*(M.skin==='ice'?0:170),30,0,M.skin==='ice'?0:z*5);}
+  if(inPlay()&&window.FALLEN)for(let i=0;i<MM.length;i++){const M=MM[i];if(M.t!=='drop'||t<1.4||!at(M,t,dt,1.3)||(G.sdOn&&h.sd==='ceil'))continue;const p=place(i,t-dt),z=hash(p.k*13+5)-.5;FALLEN.add(FALLEN.pick(M.skin,p.n),p.x,M.cy[p.j]+24,z*(M.skin==='ice'?0:170),30,0,M.skin==='ice'?0:z*5);}
   if(inPlay()&&!G.pred&&!G.demo)for(const M of MM){ // звуки механизмов — в тот самый миг цикла
    if(M.t==='press'&&at(M,t,dt,M.T-2.28)&&away('ceil')>0.9){snd('press');G.shake=Math.max(G.shake,5);}else if(M.t==='belt'&&M.rev&&Math.floor(t/M.rev)!==Math.floor((t-dt)/M.rev))snd('belt');
    else if(M.t==='beam'&&at(M,t,dt,M.T-M.on))snd('beam');else if(M.t==='trap'&&at(M,t,dt,M.T-M.on-M.warn))snd('creak');}
@@ -202,7 +209,7 @@ function carStep(car,dt){const h=G.hz,t=h.mt;car.wallT=0; // в капсуле �
    const tilt=slope(car.x,t)*1.6+(car.f||1)*0.5*sink+Math.sin(t*1.7+car.idx*2)*0.07,na=normA(car.a-tilt);car.w+=(cl(-na*3.4,-2.6,2.6)-car.w)*Math.min(1,5*sub*dt);car.tiA=0;car.airT=0;
    if(car.inp&&!car.dead){const tv=car.inp*(300-110*sink)*(car.spd||1);if((tv-car.vx)*car.inp>0)car.vx+=car.inp*Math.min(950*dt,Math.abs(tv-car.vx));}
    if(nit){car.vy-=g*0.75*Math.min(1,sub*1.6)*dt;if(car.vy<-560)car.vy=-560;}
-   if(headIn&&!car.dead){car.drn=(car.drn||0)+dt;if(car.drn>0.5)G.sdOn?sdHit(car,1):hit(car);}else car.drn=0;
+   if(headIn&&!car.dead){car.drn=(car.drn||0)+dt;if(car.drn>(G.sdOn?.7:1.5))G.sdOn?sdHit(car,1):hit(car);}else car.drn=0;
   }else if(sub>0.03){const top=G.sdOn?-430:-900;if(!car.dead){burnCar(car,(kind==='lava'?0.9:0.55)*dt);if(car.vy>-150&&!(car.mcd>0)){car.vy=top;car.vx+=(800-car.x)*0.25;car.w*=0.4;car.mcd=0.25;if(!G.pred){SFX.sizzle();burst(car.x,wl,14,kind==='lava'?'#ff8a1a':'#a8f03a',380,6,0.6);if(G.sdOn)damage(car,kind==='lava'?0.3:0.22,car.x,wl,'dent');}}if(headIn)G.sdOn?sdHit(car,1):hit(car);}
    else{car.vx*=1-2*dt;car.vy*=1-4*dt;if(sub>0.7)car.vy+=(60-car.vy)*Math.min(1,4*dt);}}
  }else{car.drn=0;if(car.flt>0)car.flt=Math.max(0,car.flt-0.3*dt);}
@@ -227,8 +234,8 @@ const _kc=kinCollide;kinCollide=function(car){const A=G.A;if(!A.cap||!G.hz.m){_k
   case 'bar':barHit(car,M,p,i);continue;case 'mines':minesHit(car,M,G.hz.m[i]);continue;case 'spikes':spikesHit(car,M);continue;default:continue;}
   const ddx=car.x-p.x,ddy=car.y-p.y,far=R+170;if(ddx*ddx+ddy*ddy>far*far)continue;const cs=Math.cos(car.a),sn=Math.sin(car.a);
   for(const c of car.circles){const wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs;let dx=wx-p.x,dy=wy-p.y;const d2=dx*dx+dy*dy,rr=c.r+R;if(d2>=rr*rr)continue;const d=Math.sqrt(d2)||1e-3,nx=dx/d,ny=dy/d,pen=rr-d,px=p.x+nx*R,py=p.y+ny*R;
-   if(M.t==='saw'){if(c.t==='head'&&!M.safe){car.mk=1;hit(car);}
-     const cut=!(car.mcd>0);kick(car,wx,wy,c,nx,ny,pen,p.vx,p.vy,0.3,cut?(M.safe?200:330):0);if(cut){const dr=M.dir||(p.vx<0?-1:1);car.vx+=-ny*dr*(M.safe?150:210);car.vy+=nx*dr*(M.safe?150:210);ouch(car,M.safe?0.03:0.1,px,py,'cut');car.sawCutT=G.time;if(!G.pred){burst(px,py,7,'#ffe28a',420,3,0.35);SFX.hit(0.5);}}if(M.safe&&c.t==='head')hit(car);}
+   if(M.t==='saw'){if(c.tmp)continue;slice(car,px,py);
+     const cut=!(car.mcd>0);kick(car,wx,wy,c,nx,ny,pen,p.vx,p.vy,0.3,cut?(M.safe?200:330):0);if(cut){const dr=M.dir||(p.vx<0?-1:1);car.vx+=-ny*dr*(M.safe?150:210);car.vy+=nx*dr*(M.safe?150:210);ouch(car,M.safe?0.03:0.1,px,py,'cut');car.sawCutT=G.time;if(!G.pred){burst(px,py,7,'#ffe28a',420,3,0.35);SFX.hit(0.5);}}}
    else if(M.t==='drop'){G.hz.m[i].k=p.k;if(c.t==='head'){car.mk=1;hit(car);}kick(car,wx,wy,c,nx,ny,0,0,p.vy,0.1,0);if(!G.pred){damage(car,0.14,px,py,'dent');SFX.hit(1);M.skin==='ice'?SFX.ice():SFX.glass();burst(p.x,p.y,16,M.skin==='ice'?'#dff4ff':'#ffd23f',360,6,0.5);G.shake=Math.max(G.shake,8);}break;}
    else{const sp=Math.hypot(p.vx,p.vy);if(c.t==='head'&&sp>60){car.mk=1;hit(car);}const vn=kick(car,wx,wy,c,nx,ny,pen,p.vx,p.vy,0.25,0);if(vn<-220&&ouch(car,Math.min(0.22,-vn/4500),px,py,'dent')&&!G.pred)SFX.hit(1);}
   }}};
@@ -271,7 +278,7 @@ updateCam=function(dt,snap){if(!G||!G.A||!G.A.cap||G.demo||!G.cars||G.cars.lengt
  const ko_=G.state==='ko'&&G.heads.length?1:0;kz+=(ko_-kz)*(snap?1:1-Math.exp(-4*dt));const H=ko_?G.heads[0]:null;
  let x0=Math.min(a.x,b.x),x1=Math.max(a.x,b.x),y0=Math.min(a.y,b.y),y1=Math.max(a.y,b.y);if(bl){x0=Math.min(x0,bl.x);x1=Math.max(x1,bl.x);y0=Math.min(y0,Math.max(bl.y,A.yT));y1=Math.max(y1,bl.y);}
  // как в прежней версии: своя машина всегда крупно (видно 720–880 единиц в ширину), соперник далеко — на краю экрана стрелка
- const zF=Math.min(W2/(x1-x0+430),H2/(y1-y0+230)),far=(F?Math.max(L*1.12,W2/(bl?1260:940)):L)*(F?1-.13*FN:1),near=Math.max(far,F?W2/(bl?1000:780):L*1.5);let z=cl(zF,far,near);if(ko_)z=Math.max(z,far*1.06);
+ const zF=Math.min(W2/(x1-x0+430),H2/(y1-y0+230)),far=(F?Math.max(L*1.06,W2/(bl?1420:1190)):L)*(F?1-.13*FN:1),near=Math.max(far,F?W2/(bl?1180:1010):L*1.5);let z=cl(zF,far,near);if(ko_)z=Math.max(z,far*1.06);
  const hw=W2/(2*z),hh=H2/(2*z),sv=snap?0:1-Math.exp(-12*dt);if(F){VX+=((F.dead?0:cl(F.vx,-1100,1100))-VX)*sv;VY+=((F.dead?0:cl(F.vy,-1100,1100))-VY)*sv;}else VX=VY=0;if(snap)VX=VY=0;let cx=(x0+x1)/2,cy=(y0+y1)/2-hh*.02;if(H){cx+=(H.x-cx)*.35;cy+=(H.y-cy)*.25;}
  if(F){if(FN>0&&G.hz.sd==='ceil')cy-=hh*.35*FN;const px=F.x+VX*.2,py=F.y+VY*.3;cx=cl(cx,px-hw*.6,px+hw*.6);cy=cl(cy,py-hh*.36,py+hh*.36);} // смотрим чуть вперёд по ходу — быстрая машина не вылетает из кадра
  // не показываем пустоту за скалой; пол держим выше кнопок
@@ -282,7 +289,7 @@ updateCam=function(dt,snap){if(!G||!G.A||!G.A.cap||G.demo||!G.cars||G.cars.lengt
  if(F){const mx=w1*.86,my=h1*.76,nx=cl(cam.x,F.x-mx,F.x+mx),ny=cl(cam.y,F.y-my,F.y+my);if(nx!==cam.x){cam.x=nx;CV.x+=(F.vx-CV.x)*Math.min(1,dt*14);}if(ny!==cam.y){cam.y=ny;CV.y+=(F.vy-CV.y)*Math.min(1,dt*14);}}
  lim(cam,h1,w1);
  window.FH_camL=L;};
-window.FH_camMax=()=>{const A=G&&G.A;if(!A||!A.cap)return 1.6;const W2=cv.width/SC,L=Math.min(W2/(A.wide||1420),cv.height/SC/(A.yB-A.yT+185));return camMe()===null?L*1.5:Math.max(L*1.12,W2/(A.wide?1000:780));};
+window.FH_camMax=()=>{const A=G&&G.A;if(!A||!A.cap)return 1.6;const W2=cv.width/SC,L=Math.min(W2/(A.wide||1420),cv.height/SC/(A.yB-A.yT+185));return camMe()===null?L*1.5:Math.max(L*1.12,W2/(A.wide?1180:1010));};
 
 window.MECH={away,P:()=>P,M:()=>MM,D,ensure,place,wave,mineAt,RIM,COL,floorAt,hash,NEWK,roundPoly};
 })();

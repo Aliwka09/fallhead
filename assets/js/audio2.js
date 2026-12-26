@@ -9,6 +9,8 @@ function sndLoad(){if(sndAll||!AC||!window.SND_DATA||sndBusy>0&&performance.now(
  for(const k of need){const no=()=>{sndBusy--;};try{const s=atob(SND_DATA[k]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
   A.decodeAudioData(u.buffer,b=>{SB[k]=b;sndBusy--;},no);}catch(e){no();}}}
 window.FH_snd=()=>({st:AC?AC.state:'нет',ok:Object.keys(SB).length,all:Object.keys(window.SND_DATA||{}).length});
+/* iPhone: переключатель «без звука» сбоку глушил все звуки игры (музыка меню при этом играла). Говорим системе, что это игра со звуком */
+try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
 {const _audio=audio;audio=function(){const r=_audio();try{sndLoad();}catch(e){}return r;};}
 function sBuf(n){if(SB[n])return SB[n];const v=[];for(let i=0;i<6;i++)if(SB[n+'_'+i])v.push(SB[n+'_'+i]);return v.length?v[Math.floor(Math.random()*v.length)]:null;}
 function panOf(x){if(typeof cam==='undefined'||!isFinite(x))return 0;return Math.max(-1,Math.min(1,(x-cam.x)/(W/2/cam.z)))*0.55;}
@@ -20,9 +22,9 @@ function sPlay(n,vol,rate,pan){if(sMuted())return;vol=(vol==null?0.3:vol)*DV();s
  if(AC.createStereoPanner&&pan){const p=AC.createStereoPanner();p.pan.value=pan;node=node.connect(p);}node.connect(OUT());s.start();}
 const SL={};
 function sLoop(id,n,vol,rate,pan){if(!AC)return;sndLoad();let L=SL[id];
- if(!L){const b=SB[n];if(!b)return;const s=AC.createBufferSource();s.buffer=b;s.loop=true;const g=AC.createGain();g.gain.value=0;
+ if(!L){const b=SB[n];if(!b)return;const s=AC.createBufferSource();s.buffer=b;s.loop=true;const ln=(window.SND_LEN||{})[n],pad=ln?b.duration-ln:0;let l0=0;if(pad>.004){l0=Math.min(pad,1105/44100);s.loopStart=l0;s.loopEnd=l0+ln;}const g=AC.createGain();g.gain.value=0;
   let p=null;if(AC.createStereoPanner){p=AC.createStereoPanner();s.connect(g).connect(p).connect(OUT());}else s.connect(g).connect(OUT());
-  s.start(0,Math.random()*b.duration);L=SL[id]={s,g,p};}
+  s.start(0,l0+Math.random()*(ln||b.duration)*.98);L=SL[id]={s,g,p};}
  const t=AC.currentTime;L.g.gain.setTargetAtTime(Math.max(0,vol*DV()),t,0.07);if(rate)L.s.playbackRate.setTargetAtTime(Math.max(0.3,Math.min(3.5,rate)),t,0.06);
  if(L.p&&pan!=null)L.p.pan.setTargetAtTime(pan,t,0.1);L.used=true;}
 function myCar(i){const car=G.cars[i];if(!car||car.bot)return false;if(G.net)return G.net.role==='guest'?i===1:i===0;return true;}
@@ -110,7 +112,7 @@ setInterval(()=>{const w=musWant();const v=mv+(w-mv)*(w===0?0.5:0.18);musVol(Mat
  if(w>0&&MUS.paused&&musOn&&musOk())MUS.play().catch(()=>{});if(w===0&&mv<0.005&&!MUS.paused)MUS.pause();},100);
 const musStart=()=>{musOn=true;try{audio();}catch(e){}musVol(mv);if(musWant()>0&&MUS.paused&&musOk())MUS.play().catch(()=>{});};
 setTimeout(()=>{if(musWant()>0&&musOk())MUS.play().catch(()=>{});try{if(window.AndroidBridge)audio();}catch(e){}},600);
-['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,musStart,{passive:true}));
+['pointerdown','keydown','touchstart','touchend','pointerup','click'].forEach(ev=>document.addEventListener(ev,musStart,{passive:true}));
 /* ===== фон: игра свёрнута / экран погашен — полная тишина ===== */
 window.__appHidden=false;
 window.__appPause=function(){window.__appHidden=true;try{MUS.pause();}catch(e){}try{if(AC&&AC.state==='running')AC.suspend();}catch(e){}
