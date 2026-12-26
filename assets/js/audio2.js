@@ -3,8 +3,9 @@
 const SB={};let sndInit=false;
 // Каждый звук раскодируется отдельно; не получилось (телефону не хватило памяти, экран гас) — пробуем снова, а не остаёмся без звуков.
 let sndBusy=0,sndAt=0,sndTry=0;
-function sndLoad(){if(!AC||!window.SND_DATA||sndBusy>0&&performance.now()-sndAt<8000)return;if(sndInit&&performance.now()-sndAt<Math.min(15000,1500*sndTry))return;
- const need=Object.keys(SND_DATA).filter(k=>!SB[k]);if(!need.length)return;sndInit=true;sndTry++;sndAt=performance.now();sndBusy=need.length;const A=AC;
+let sndAll=false; // всё раскодировано или уже не раскодируется — больше не проверяем (проверка шла по нескольку раз за кадр)
+function sndLoad(){if(sndAll||!AC||!window.SND_DATA||sndBusy>0&&performance.now()-sndAt<8000)return;if(sndInit&&performance.now()-sndAt<Math.min(15000,1500*sndTry))return;
+ const need=Object.keys(SND_DATA).filter(k=>!SB[k]);if(!need.length||sndTry>=8){sndAll=true;return;}sndInit=true;sndTry++;sndAt=performance.now();sndBusy=need.length;const A=AC;
  for(const k of need){const no=()=>{sndBusy--;};try{const s=atob(SND_DATA[k]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
   A.decodeAudioData(u.buffer,b=>{SB[k]=b;sndBusy--;},no);}catch(e){no();}}}
 window.FH_snd=()=>({st:AC?AC.state:'нет',ok:Object.keys(SB).length,all:Object.keys(window.SND_DATA||{}).length});

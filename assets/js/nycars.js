@@ -13,7 +13,7 @@ const META={
 // m — картинка, p — перк, pr — цена, bg — фон карточки
 const NEW={
  n_sled:{m:'ny_sled',ny:1,name:'Сани Деда Мороза',desc:'Быстрые сани с мешком подарков',mass:1.1,top:1.15,acc:1.12,grip:1.0,air:1.15,nitro:1.2,p:'dash',pr:[260,'g'],bg:'ice'},
- n_ice:{m:'ny_ice',ny:1,name:'Ледяной дракон',desc:'Замораживает врага ледяным дыханием',mass:1.2,top:1.12,acc:1.1,grip:1.05,air:1.15,nitro:1.15,iceGrip:true,p:'freeze',pr:[320,'g'],bg:'ice'},
+ n_ice:{m:'ny_ice',ny:1,name:'Ледяной дракон',desc:'Не скользит на льду, мощный разгон и нитро',mass:1.2,top:1.12,acc:1.1,grip:1.05,air:1.15,nitro:1.15,iceGrip:true,p:null,pr:[320,'g'],bg:'ice'},
  n_ginger:{m:'ny_ginger',ny:1,name:'Пряничный домик',desc:'Сам себя чинит глазурью',mass:1.2,top:1.0,acc:1.02,grip:1.1,air:1.0,nitro:1.05,p:'repair',pr:[4500,'c'],bg:'stadium'},
  n_plow:{m:'ny_plow',ny:1,name:'Снегоуборщик',desc:'Тяжёлый, с отвалом для сугробов и врагов',mass:1.8,top:0.86,acc:0.88,grip:1.25,air:0.65,nitro:1.0,iceGrip:true,p:'scoop',pr:[7500,'c'],bg:'ice'},
  n_tree:{m:'ny_tree',ny:1,name:'Ёлочный пикап',desc:'Везёт ёлку и подарки',mass:1.25,top:1.04,acc:1.02,grip:1.1,air:0.95,nitro:1.1,p:'shock',pr:[5500,'c'],bg:'farm'},
