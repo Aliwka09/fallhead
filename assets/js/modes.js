@@ -38,7 +38,7 @@ const CHALS=[
  {k:'arms',n:'💥 Оружейный хаос',d:'Бонусы сыплются без остановки'},
  {k:'mix',n:'🎲 Микс',d:'Два случайных испытания'}];
 const MNAME={};MODES.forEach(m=>MNAME[m.k]=m.n);
-const TOUR=[{n:'НОВИЧОК',car:'o_starter',d:0},{n:'ШУСТРИК',car:'c_racing',d:0},{n:'ЖЕЛЕЗЯКА',car:'c_armored',d:1},{n:'ПОДЖИГАТЕЛЬ',car:'o_dragon',d:1},{n:'ЛЕДЫШКА',car:'o_ice',d:1},{n:'КИБОРГ',car:'o_robot',d:2},{n:'ТАРАН',car:'o_dozer',d:2},{n:'БОСС',car:'g_truck',d:2,boss:true}];
+const TOUR=[{n:'НОВИЧОК',car:'o_starter',d:0},{n:'ШУСТРИК',car:'g_rally',d:0},{n:'ЖЕЛЕЗЯКА',car:'c_armored',d:1},{n:'ПОДЖИГАТЕЛЬ',car:'o_dragon',d:1},{n:'ЛЕДЫШКА',car:'o_ice',d:1},{n:'КИБОРГ',car:'o_robot',d:2},{n:'ТАРАН',car:'o_dozer',d:2},{n:'БОСС',car:'g_truck',d:2,boss:true}];
 const BUFFS=[{k:'helmet',n:'🪖 Шлем',w:'ШЛЕМ',c:'#9ab4ff'},{k:'nitro',n:'⚡ Турбо-нитро',w:'ТУРБО',c:'#59d7ff'},{k:'weapon',n:'🔫 Оружие на старте',w:'ПУШКА',c:'#ff8a2b'},{k:'coins',n:'🪙 Монеты ×2',w:'×2 🪙',c:'#ffd23f'},{k:'shield',n:'🛡 Щит на старте',w:'ЩИТ',c:'#7ee35a'},{k:'none',n:'😬 Пусто',w:'ПУСТО',c:'#8a8a9a'}];
 const tourCar=o=>CARS[o.car]?o.car:pickR(CAR_ORDER);
 

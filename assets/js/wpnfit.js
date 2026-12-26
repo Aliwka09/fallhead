@@ -10,14 +10,15 @@
 const S={
  cannon:{im:'w_cannon',kind:'top',z:'hood',w:58,foot:[10,142,121],muz:[199,37],lv:1},
  laser:{im:'w_laser',kind:'top',z:'hood',w:52,foot:[165,282,313],muz:[427,126],lv:1},
- magnet:{im:'w_magnet',kind:'top',z:'hood',w:40,foot:[1,126,160],muz:[199,60],lv:1},
  flame:{im:'w_flame',kind:'top',z:'hood',w:60,foot:[30,106,113],muz:[199,48],lv:1},
  shotgun:{im:'w_shotgun',kind:'top',z:'hood',w:58,foot:[70,182,193],muz:[333,72],lv:1},
  cryo:{im:'w_cryo',kind:'top',z:'hood',w:54,foot:[41,145,212],muz:[325,88],lv:1},
  harpoon:{im:'w_harpoon',kind:'top',z:'hood',w:56,foot:[46,156,192],muz:[380,67],lv:1},
  glove:{im:'w_glove',kind:'top',z:'hood',w:50,foot:[36,144,203],muz:[275,88],lv:1},
  rail:{im:'w_rail',kind:'top',z:'hood',w:66,foot:[34,148,193],muz:[372,79],lv:1},
- snowgun:{im:'w_snowgun',kind:'top',z:'hood',w:50,foot:[19,193,222],muz:[259,112],lv:1},
+ bubble:{im:'w_bubble',kind:'top',z:'hood',w:54,foot:[63,193,216],muz:[322,118],lv:1},
+ boomer:{im:'w_boomer',kind:'top',z:'hood',w:58,foot:[66,201,225],muz:[330,105],lv:1},
+ hole:{im:'w_hole',kind:'top',z:'hood',w:58,foot:[62,192,177],muz:[290,66],lv:1},
  icer:{im:'w_icer',kind:'top',z:'hood',w:60,foot:[47,146,215],muz:[330,99],lv:1},
  caneh:{im:'w_caneh',kind:'top',z:'hood',w:56,foot:[9,149,187],muz:[277,69],lv:1},
  salute:{im:'w_salute',kind:'top',z:'deck',w:36,foot:[8,195,217],muz:[117,8],lv:1},
@@ -25,13 +26,10 @@ const S={
  tesla:{im:'w_tesla',kind:'top',z:'deck',w:40,foot:[41,166,230],muz:[335,108],lv:1},
  sticky:{im:'w_sticky',kind:'top',z:'deck',w:50,foot:[41,153,210],muz:[326,82],lv:1},
  shieldgen:{im:'w_shieldgen',kind:'top',z:'deck',w:40,foot:[23,236,266],muz:[132,120]},
- emp:{im:'w_emp',kind:'top',z:'deck',w:44,foot:[13,153,278],muz:[240,110],lv:1},
- wings:{im:'w_wings',kind:'top',z:'rear',w:60,foot:[48,184,127],muz:[100,60]},
  mines:{im:'w_mine',kind:'top',z:'rear',w:30,foot:[45,155,113],muz:[100,60]},
  oil:{im:'w_oil',kind:'top',z:'rear',w:38,foot:[40,130,207],muz:[300,190],mir:1},
  flail:{im:'w_flailb',kind:'top',z:'rear',w:26,foot:[23,131,163],muz:[126,50],mir:1},
  booster:{im:'w_booster',kind:'rear',w:44,side:[3,47,92],foot:[60,170,136],muz:[190,76],mir:1},
- jet:{im:'w_jet',kind:'rear',w:40,side:[8,48,126],foot:[60,190,170],muz:[118,215],mir:1},
  ram:{im:'w_ram',kind:'front',w:52,side:[3,38,116],foot:[5,80,132],muz:[123,71]},
  drill:{im:'w_drill',kind:'front',w:58,side:[3,28,96],foot:[10,88,117],muz:[97,60]},
  saw:{im:'saw_mount',kind:'front',w:WART.saw.mount[0]*WART.saw.s,side:[20,84,190],foot:[18,101,193],muz:[210,112],ex:'disc'},
@@ -249,8 +247,8 @@ function item(c,car,k,t){const s=S[k],im=IMG[s.im];const m=mount(car,k);c.save()
  else if(k==='saw'||k==='#saw'){if(IMG.saw_disc)sawDraw(c,car,m,k==='saw'?(car.sawRot||0):t*24,k==='saw'?car.sawExt:0,k==='#saw'||car.sawSpin>15);}
  else if(k==='hammer'){spr(c,m,im);const W0=WART.hammer,arm=IMG.hammer_arm;const [jx,jy]=loc(m,W0.joint[0],W0.joint[1]);const s0=m.s;c.translate(jx,jy);c.imageSmoothingEnabled=true;c.rotate(m.rot+(car.hamTh||0));const dr=()=>c.drawImage(arm,-W0.joint[0]*s0,-W0.joint[1]*s0,W0.size[0]*s0,W0.size[1]*s0);
   if(car.hamSwing){c.save();c.globalAlpha=0.35;c.rotate(-0.25);dr();c.restore();}dr();}
- else if(k==='caneh'){const e=(car.glExt||0)*85,A=IMG.w_caneh_a,B=IMG.w_caneh_b;if(e>2&&A&&B){const an=aimA(car,k,90,0.65)-bodyAng(car),ex=e*Math.cos(an),ey=e*Math.sin(an),[x0,y0]=loc(m,80,92);c.beginPath();c.moveTo(x0,y0);for(let i=1;i<=8;i++)c.lineTo(x0+ex*i/8,y0+ey*i/8+(i%2?-6:6));c.strokeStyle='#3a3f4d';c.lineWidth=7;c.stroke();c.strokeStyle='#cfd5df';c.lineWidth=3;c.stroke();c.save();c.translate(ex,ey);spr(c,m,A);c.restore();spr(c,m,B);}else spr(c,m,im);} // трость вылетает на пружине, лафет стоит
- else if(k==='glove'){const cut=103,e=(car.glExt||0)*70;if(e>2){const A=aimA(car,k,90,0.65)-bodyAng(car),ex=e*Math.cos(A),ey=e*Math.sin(A),[x0,y0]=loc(m,150,88);c.beginPath();c.moveTo(x0-3,y0);for(let i=1;i<=8;i++)c.lineTo(x0+ex*i/8,y0+ey*i/8+(i%2?-7:7));c.strokeStyle='#3a3f4d';c.lineWidth=7;c.stroke();c.strokeStyle='#cfd5df';c.lineWidth=3;c.stroke();c.save();c.translate(ex,ey);spr(c,m,im,0,[cut,im.width]);c.restore();spr(c,m,im,0,[0,cut]);}else spr(c,m,im);}
+ else if(k==='caneh'){const e=(car.glExt||0)*W2EXT.caneh,A=IMG.w_caneh_a,B=IMG.w_caneh_b;if(e>2&&A&&B){const an=aimA(car,k,90,0.65)-bodyAng(car),ex=e*Math.cos(an),ey=e*Math.sin(an),[x0,y0]=loc(m,80,92);c.beginPath();c.moveTo(x0,y0);for(let i=1;i<=8;i++)c.lineTo(x0+ex*i/8,y0+ey*i/8+(i%2?-6:6));c.strokeStyle='#3a3f4d';c.lineWidth=7;c.stroke();c.strokeStyle='#cfd5df';c.lineWidth=3;c.stroke();c.save();c.translate(ex,ey);spr(c,m,A);c.restore();spr(c,m,B);}else spr(c,m,im);} // трость вылетает на пружине, лафет стоит
+ else if(k==='glove'){const cut=103,e=(car.glExt||0)*W2EXT.glove;if(e>2){const A=aimA(car,k,90,0.65)-bodyAng(car),ex=e*Math.cos(A),ey=e*Math.sin(A),[x0,y0]=loc(m,150,88);c.beginPath();c.moveTo(x0-3,y0);for(let i=1;i<=8;i++)c.lineTo(x0+ex*i/8,y0+ey*i/8+(i%2?-7:7));c.strokeStyle='#3a3f4d';c.lineWidth=7;c.stroke();c.strokeStyle='#cfd5df';c.lineWidth=3;c.stroke();c.save();c.translate(ex,ey);spr(c,m,im,0,[cut,im.width]);c.restore();spr(c,m,im,0,[0,cut]);}else spr(c,m,im);}
  else if(k==='wings'){c.save();if(!car.grounded&&G&&G.cars&&G.cars.includes(car))c.rotate(Math.sin(t*14)*0.03);spr(c,m,im);c.restore();}
  else spr(c,m,im);
  // эффекты у дула
