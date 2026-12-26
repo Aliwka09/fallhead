@@ -105,7 +105,7 @@ const armS=(L,h,k)=>spr('arm'+k+L,2*L+14,k==='mill'?74:k==='sat'?70:h+16,x=>{
  else{rrect(x,-L,-h/2,2*L,h,6,lgrad(x,-h/2,h/2,[[0,'#ffd98a'],[1,'#b8691f']]),4);for(let q=-L+6;q<L-20;q+=40){x.fillStyle='#e2304a';x.fillRect(q,-h/2+3,18,h-6);}x.fillStyle='rgba(255,255,255,.55)';x.fillRect(-L+6,-h/2+3,2*L-12,3);[-1,1].forEach(s=>circ(x,s*(L-10),0,5,'#fff',2.5));}});
 const liftS=(w,h,k)=>spr('lift'+k+w,w+10,h+26,x=>{const a=-w/2,b=-h/2;if(k==='ice'){poly(x,[[a,b],[-a,b],[-a-8,b+h],[-a-34,b+h+9],[a+40,b+h+9],[a+8,b+h]],lgrad(x,b,b+h+9,[[0,'#ffffff'],[.35,'#c8ecff'],[1,'#58a8e8']]),4);x.fillStyle='#fff';x.fillRect(a+6,b+2,w-12,5);x.fillStyle='rgba(60,130,200,.4)';x.fillRect(a+30,b+12,26,3);x.fillRect(a+90,b+15,34,3);}
  else{rrect(x,a,b,w,h,h/2,lgrad(x,b,b+h,[[0,'#d99a55'],[.5,'#9a5c2a'],[1,'#5e3315']]),4);x.fillStyle='rgba(50,24,8,.5)';for(let i=0;i<5;i++)x.fillRect(a+18+i*28,b+8+(i%3)*5,18,3);circ(x,a+13,0,h/2-1,'#f0c98a',3.5);x.strokeStyle='#a86a34';x.lineWidth=2.5;x.beginPath();x.arc(a+13,0,5,0,TAU);x.stroke();}});
-function lamp(c,x,y,on,t,up){const L=on?Math.max(0,Math.sin(t*12)):0;if(!im_(c,'lamp',x,y,24,23.5,up?Math.PI:0))circ(c,x,y,7,on?'#ff3b30':'#3a1014',3);if(L>.05){c.save();c.globalCompositeOperation='lighter';c.globalAlpha*=L;c.drawImage(glowSpr('#ff5040'),x-26,y-26,52,52);c.restore();}}
+function lamp(){} // красные мигалки — это тоже предупреждения, их больше нет
 
 /* ---------- время для картинки у гостя: ровное, даже когда снимки приходят редко ---------- */
 let vT=0,vL=0;const vis=[];

@@ -271,7 +271,7 @@ updateCam=function(dt,snap){if(!G||!G.A||!G.A.cap||G.demo||!G.cars||G.cars.lengt
  const ko_=G.state==='ko'&&G.heads.length?1:0;kz+=(ko_-kz)*(snap?1:1-Math.exp(-4*dt));const H=ko_?G.heads[0]:null;
  let x0=Math.min(a.x,b.x),x1=Math.max(a.x,b.x),y0=Math.min(a.y,b.y),y1=Math.max(a.y,b.y);if(bl){x0=Math.min(x0,bl.x);x1=Math.max(x1,bl.x);y0=Math.min(y0,Math.max(bl.y,A.yT));y1=Math.max(y1,bl.y);}
  // как в прежней версии: своя машина всегда крупно (видно 720–880 единиц в ширину), соперник далеко — на краю экрана стрелка
- const zF=Math.min(W2/(x1-x0+430),H2/(y1-y0+230)),far=F?Math.max(L*1.12,W2/(bl?1260:940)):L*1.1,near=Math.max(far,F?W2/(bl?1000:780):L*1.5);let z=cl(zF,far,near);if(ko_)z=Math.max(z,far*1.06);
+ const zF=Math.min(W2/(x1-x0+430),H2/(y1-y0+230)),far=F?Math.max(L*1.12,W2/(bl?1260:940)):L,near=Math.max(far,F?W2/(bl?1000:780):L*1.5);let z=cl(zF,far,near);if(ko_)z=Math.max(z,far*1.06);
  const hw=W2/(2*z),hh=H2/(2*z);let cx=(x0+x1)/2,cy=(y0+y1)/2-hh*.02;if(H){cx+=(H.x-cx)*.35;cy+=(H.y-cy)*.25;}
  if(F){cx=cl(cx,F.x-hw*.62,F.x+hw*.62);cy=cl(cy,F.y-hh*.42,F.y+hh*.42);}
  // не показываем пустоту за скалой; пол держим выше кнопок
