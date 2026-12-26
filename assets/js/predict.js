@@ -36,8 +36,8 @@ const NOW=()=>window.FH_clk?FH_clk():performance.now(); // ровные часы
 /* свои нажатия запоминаем с точным временем */
 window.FH_predInput=function(r){const n=NOW(),k=JSON.stringify(r),L=H[H.length-1];if(!L||L.k!==k)H.push({t:n,r:Object.assign({},r),k});while(H.length>2&&H[1].t<n-2600)H.shift();};
 /* кадр: sn — только что применённый снимок (или null). true — позиции поставлены */
-/* глубже 300 мс вперёд не заглядываем: при плохой связи это дорого и всё равно не угадать. Картинка просто чуть отстанет, но останется ровной */
-let cut=0;const DEEP=300;
+/* глубже 450 мс вперёд не заглядываем: при плохой связи это дорого и всё равно не угадать. Картинка просто чуть отстанет, но останется ровной */
+let cut=0;const DEEP=450;
 window.FH_predFrame=function(sn,rdt){const P=FH_pred;cut+=(Math.max(0,P.lead-DEEP)-cut)*Math.min(1,rdt*2);const now=NOW()-cut;
  if(slow>=6&&!slowAt)slowAt=now;if(slowAt&&now-slowAt>20000){slow=3;slowAt=0;} // был слишком медленным — через 20 с пробуем снова
  const ok0=P.on&&!slowAt&&G.state==='play'&&!paused&&G.cars.length===2,can=ok0&&(sn?typeof sn.c==='number':!!W);
