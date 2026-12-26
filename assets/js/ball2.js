@@ -33,12 +33,26 @@ const _nr=newRound;newRound=function(){
 /* ---------- бонусы сверху: пулемёт и ракетница ---------- */
 Object.assign(WEAPONS,{mgun:{name:'ПУЛЕМЁТ!',icon:'🔫',time:5},rlaunch:{name:'РАКЕТНИЦА!',icon:'🚀',time:6}});
 const CRI={mgun:'mgun',rlaunch:'rlaunch',cannon:'cannon',rocket:'rlaunch',shield:'shieldgen',saw:'saw'};
+{const _e=explode;explode=function(x,y,owner,power){_e(x,y,owner,power);if(G&&G.gm==='ball'&&!G.pred&&owner!=null&&G.cars){const t=G.cars[1-owner];if(t&&!t.dead&&Math.hypot(t.x-x,t.y-y)<115)FH_ballHit(t,3,x,y);}};}
 const _dc=drawCrate;drawCrate=function(c,k,t){const im=CRI[k.type]?IC[CRI[k.type]]:null;if(!im||!ok(im))return _dc(c,k,t);
  const y=k.y+Math.sin(k.ph*3)*8;if(k.life<3&&Math.floor(t*10)%2)return;c.save();c.translate(k.x,y);const pop=Math.min(1,k.born*4);c.scale(pop,pop);
  c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(0,0,4,0,0,62);g.addColorStop(0,'rgba(255,230,120,.7)');g.addColorStop(1,'rgba(255,200,60,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,62,0,7);c.fill();c.restore();
  circ(c,0,0,34,lgrad(c,-34,34,[[0,'#fff6c2'],[1,'#ffb21f']]),4);const w=56,h=w*im.naturalHeight/im.naturalWidth;c.drawImage(im,-w/2,-h/2,w,h);
  const ring=(t*1.2+k.ph)%1;c.globalAlpha=1-ring;c.beginPath();c.arc(0,0,34+ring*30,0,7);c.lineWidth=4;c.strokeStyle='#fff3b0';c.stroke();c.restore();};
 function skyCrate(){const WW=G.A.w;for(let i=0;i<12;i++){const x=rnd(420,WW-420);if(G.cars.some(c=>Math.abs(c.x-x)<160))continue;G.crates.push({x,y:rnd(470,540),type:Math.random()<0.55?'mgun':'rlaunch',r:32,life:14,ph:rnd(0,6),born:0});return;}}
+/* ---------- попал из оружия — соперник взрывается и 5 секунд не играет ---------- */
+const OUT=5,BULLETS=3;
+window.FH_ballHit=function(car,n,x,y){if(G.pred||G.state!=='play'||car.dead||car.out>0||car.inv>0||car.weapon==='shield')return;car.bh=(car.bh||0)+n;car.bhT=1.6;if(car.bh>=BULLETS)outCar(car);};
+function outCar(car){const x=car.x,y=car.y;for(let i=0;i<4;i++)try{loseWheel(car,i);}catch(e){}
+ burst(x,y,34,'#ff8a2b',720,10,.9);burst(x,y,26,'#ffd23f',560,8,.8);burst(x,y,18,'#3a3a44',420,14,1.3,-60);burst(x,y,16,car.color,520,9,1.1);G.rings.push({x,y,r:20,life:.45});
+ G.texts.push({x,y:y-90,s:'ПОДБИТ!',col:'#ff8a2b',life:1.3});G.shake=Math.max(G.shake,20);G.hitStop=Math.max(G.hitStop||0,.08);SFX.boom();
+ dropWeapon(car);car.dead=true;car.out=OUT;car.bh=0;hold(car);}
+function hold(car){car.x=car.idx?G.A.w-420:420;car.y=-2600;car.vx=car.vy=car.w=car.a=0;car.px=car.x;car.py=car.y;car.pa=0;}
+function outStep(dt){for(const car of G.cars){if(car.bhT>0&&(car.bhT-=dt)<=0)car.bh=0;if(!(car.out>0))continue;const n0=Math.ceil(car.out);car.out-=dt;hold(car);const X=car.idx?G.A.w-420:420;
+  if(car.out>0){const n=Math.ceil(car.out);if(!G.pred&&n<n0&&n>0&&n<4)G.texts.push({x:X,y:GYF-150,s:String(n),col:PCOL[car.idx],life:.9});continue;}
+  if(G.pred){car.out=.001;continue;} // вернёт сервер
+  const d=makeCar(G.carTypes[car.idx],car.idx?-1:1,X,GYF-330,car.idx);equipCar(d,G.loadout[car.idx].g,G.loadout[car.idx].up);d.gadget=null;d.perk=null;d.pcd=1e9;d.turret=false;d.mirror=false;d.armor=0;d.bot=car.bot;d.inv=1.6;d.out=0;d.actPrev=true;G.cars[car.idx]=d;
+  burst(X,GYF-330,24,'#bfefff',420,7,.7);SFX.power&&SFX.power('wall');}}
 function fireWeapons(car,dt){if(car.weapon==='mgun'){car.mgF=(car.mgF||0)-dt;if(car.mgF<=0){car.mgF=0.085;const [px,py]=defToWorld(car,car.d.head[0]+40,car.d.head[1]-6),dx=Math.cos(car.a)*car.f,dy=Math.sin(car.a)*car.f;G.proj.push({kind:'bullet',x:px,y:py,vx:dx*1450+car.vx*0.3+rnd(-30,30),vy:dy*1450+car.vy*0.3+rnd(-50,50)-40,r:6,owner:car.idx,life:0.9});if(Math.random()<0.5)SFX.mg?SFX.mg():tone(180,0.03,'square',0.03);}}
  if(car.weapon==='rlaunch'){car.rlF=(car.rlF||0)-dt;if(car.rlF<=0){car.rlF=1.1;fireRocket(car);}}}
 
@@ -96,7 +110,7 @@ function unstick(car,i,dt){const a=Math.abs(normA(car.a));if(G.state!=='play'||c
  car.unT=0;car.unX=undefined;car.unA=0.6;car.vy=Math.min(car.vy,-430);const mid=Math.sign(G.A.w/2-car.x)||1,edge=car.x<170||car.x>G.A.w-170;car.vx+=car.inp?car.inp*260:edge?mid*200:0;
  const [bx,by]=defToWorld(car,0,-10);burst(bx,by,8,'#d9c9a8',200,5,0.35);}
 /* огненный удар: перехватываем изменение скорости мяча после касания */
-const _ms2=window.MODEstep;window.MODEstep=function(dt){const b=G&&G.ball;const pv0=b?b.vx:0,pv1=b?b.vy:0;_ms2(dt);if(!b||!G.fire)return;
+const _ms2=window.MODEstep;window.MODEstep=function(dt){const b=G&&G.ball;const pv0=b?b.vx:0,pv1=b?b.vy:0;if(G&&G.gm==='ball'&&!G.demo&&G.cars)outStep(dt);_ms2(dt);if(!b||!G.fire)return;
  for(let i=0;i<2;i++){if(!(G.fire[i]>0))continue;const car=G.cars[i];if(!car)continue;const d=Math.hypot(car.x-b.x,car.y-b.y);const dv=Math.hypot(b.vx-pv0,b.vy-pv1);if(d<220&&dv>250){b.vx*=2.1;b.vy=Math.min(b.vy*1.4,-200);G.fire[i]=0;G.fireBall=1.6;burst(b.x,b.y,30,'#ff8a2b',520,8,0.6);G.texts.push({x:b.x,y:b.y-80,s:'ОГНЕННЫЙ УДАР!',col:'#ff8a2b',life:1.2});SFX.power('fire');}}
  if(G.fireBall>0){G.fireBall-=dt;if(Math.random()<0.7)G.parts.push({x:b.x+rnd(-20,20),y:b.y+rnd(-20,20),vx:-b.vx*0.1+rnd(-40,40),vy:-b.vy*0.1+rnd(-60,0),life:0.4,max:0.4,col:pickR(['#ffd23f','#ff6a2b','#ff3b30']),size:rnd(8,16),grav:-200});}};
 /* ворота больше — гол засчитывается по новому размеру */

@@ -15,11 +15,14 @@ window.FH_fitStage=fitStage;
  const seg=(id,items)=>'<div class="fseg" id="'+id+'">'+items.map(([v,l])=>'<button data-v="'+v+'">'+l+'</button>').join('')+'</div>';
  const a=document.createElement('div');a.className='srow';a.innerHTML='<span class="ico ico-pad"></span><div class="stx"><b>Графика</b><small id="gfxT">Авто — подстраивается под телефон</small></div>'+seg('setGfx',[['auto','Авто'],['0','Высокая'],['2','Средняя'],['4','Низкая']]);
  const b=document.createElement('div');b.className='srow';b.innerHTML='<span class="ico ico-pad"></span><div class="stx"><b>Размер меню</b><small>Кнопки, значки и текст на всех экранах</small></div>'+seg('setUi',[['0.88','Меньше'],['1','Обычный'],['1.12','Крупнее']]);
- r0.after(a);a.after(b);
+ const d=document.createElement('div');d.className='srow';d.innerHTML='<span class="ico" style="background-image:url(assets/ui/nitro.png)"></span><div class="stx"><b>Экономия батареи</b><small>30 кадров в бою: телефон греется меньше</small></div>'+seg('setBat',[['0','Выкл'],['1','Вкл']]);
+ r0.after(a);a.after(b);a.after(d);
  const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){}};
  function sync(){const q=window.FH_quality;document.querySelectorAll('#setGfx button').forEach(x=>x.classList.toggle('on',x.dataset.v===String(q?q.mode:'auto')));
   const t=document.getElementById('gfxT');if(t&&q)t.textContent=(q.mode==='auto'?'Авто, сейчас: '+q.names[q.lvl]:({0:'Максимум чёткости, все эффекты',2:'Чуть мягче, меньше эффектов',4:'Самая плавная, без лишних эффектов'})[q.lvl]||'')+' · '+cv.width+'×'+cv.height;
+  document.querySelectorAll('#setBat button').forEach(x=>x.classList.toggle('on',(x.dataset.v==='1')===!!window.FH_batt));
   const u=ls('fh_ui')||'1';document.querySelectorAll('#setUi button').forEach(x=>x.classList.toggle('on',x.dataset.v===u));}
+ document.querySelectorAll('#setBat button').forEach(x=>x.onclick=()=>{SFX.click();window.FH_setBatt&&FH_setBatt(x.dataset.v==='1');sync();});
  document.querySelectorAll('#setGfx button').forEach(x=>x.onclick=()=>{SFX.click();window.FH_quality&&FH_quality.set(x.dataset.v);sync();toast('Графика: '+x.textContent+' · '+cv.width+'×'+cv.height);});
  document.querySelectorAll('#setUi button').forEach(x=>x.onclick=()=>{SFX.click();ls('fh_ui',x.dataset.v);window.FH_uiApply&&FH_uiApply();sync();});
  const _os=openSettings;openSettings=function(){_os.apply(this,arguments);sync();};const o2=document.getElementById('openSet2');if(o2)o2.onclick=openSettings;sync();
@@ -32,16 +35,24 @@ addEventListener('resize',()=>{const g=document.getElementById('garage');if(g&&!
  function fitOne(pop){const p=pop.querySelector(':scope>.popin');if(!p||pop.classList.contains('hide'))return;if(p.classList.contains('w4')){p.style.zoom='';return;} // новые окна сами вписываются (ui4.js)
  
   if(window.FH_popAnim&&FH_popAnim(p)){setTimeout(soon,120);return;} // окно ещё «выпрыгивает» — размеры ненастоящие
-  p.style.zoom='';const mh=p.style.maxHeight,ov=p.style.overflow;p.style.maxHeight='none';p.style.overflow='visible';
+  const F=p._fit; // окно уже подогнано при показе: пока содержимое не вылезло за экран — не трогаем, иначе оно «дёргается»
+  if(F&&F.w===innerWidth&&F.h===innerHeight&&F.z===p.style.zoom&&p.offsetHeight*(F.k||1)<=innerHeight-6)return;
+  const calm=document.documentElement.classList;const c0=calm.contains('calm');calm.add('calm'); // меряем без анимаций: качающиеся картинки дают каждый раз другой размер
+  try{p.style.minHeight=p.style.width='';p.style.zoom='';const mh=p.style.maxHeight,ov=p.style.overflow;p.style.maxHeight='none';p.style.overflow='visible';
   const r=p.getBoundingClientRect();const S=window.FH_SAFE||{l:0,r:0,t:0,b:0};const avH=innerHeight-S.t-S.b-10,avW=innerWidth-S.l-S.r-10;
   // содержимое может вылезать за саму плашку (сетка шире окна) — учитываем и это
   const k=r.width/Math.max(1,p.offsetWidth),cw=Math.max(r.width,p.scrollWidth*k),ch=Math.max(r.height,p.scrollHeight*k);
   const want=(window.UK<0.8?1.25:1)*(window.FH_uiM||1); // на телефоне небольшие окна — крупнее, пока помещаются
   let f=Math.min(want,avH/Math.max(1,ch),avW/Math.max(1,cw));
   p.style.maxHeight=mh;p.style.overflow=ov;
-  if(f<0.999||f>1.001){p.style.zoom=f.toFixed(3);p.style.maxHeight='none';p.style.overflow='visible';}}
+  if(f<0.999||f>1.001){p.style.zoom=f.toFixed(3);p.style.maxHeight='none';p.style.overflow='visible';}
+  // место закрепляем: поздний текст («подключаемся…») и счётчики меняются внутри, само окно не растёт и не прыгает
+  {const w=p.offsetWidth,h=p.offsetHeight,cs=getComputedStyle(p),bx=cs.boxSizing==='border-box'?[0,0]:[w-parseFloat(cs.width),h-parseFloat(cs.height)];p.style.width=Math.ceil(w-bx[0])+'px';p.style.minHeight=Math.ceil(h-bx[1])+'px';
+   const r2=p.getBoundingClientRect();p._fit={w:innerWidth,h:innerHeight,z:p.style.zoom,k:r2.height/Math.max(1,p.offsetHeight)};}
+  }finally{if(!c0)calm.remove('calm');}}
+ window.FH_unfit=p=>{p._fit=null;p.style.minHeight=p.style.width='';};
  function fitAll(){document.querySelectorAll('.pop').forEach(fitOne);}
- let q=0;function soon(){if(q)return;q=requestAnimationFrame(()=>{q=0;fitAll();setTimeout(fitAll,120);setTimeout(fitAll,450);});}
+ let q=0;function soon(){if(q)return;q=requestAnimationFrame(()=>{q=0;fitAll();});}
  window.FH_fitPops=soon;window.FH_fitPopsNow=fitAll;
  new MutationObserver(soon).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
  addEventListener('resize',soon);document.addEventListener('load',e=>{if(e.target&&e.target.tagName==='IMG')soon();},true);

@@ -186,7 +186,7 @@ const _bt=botThink;botThink=function(me,foe){if(!G||G.demo)return _bt(me,foe);
   return _bt(me,{x:tx,y:me.y,dead:false});}
  if(G.gm==='koth'){const c=G.A.w/2;let tx=c+(me.idx?40:-40);if(Math.abs(me.x-c)<150&&!foe.dead&&Math.abs(foe.x-me.x)<320)tx=foe.x;return _bt(me,{x:tx,y:me.y,dead:false});}
  return _bt(me,foe);};
-const _uc=updateCam;updateCam=function(dt,snap){if(G&&G.ball&&G.cars&&G.cars.length){const cs=G.cars;G.cars=cs.concat([{x:G.ball.x,y:Math.max(G.ball.y,150)},{x:160,y:GYF-40},{x:G.A.w-160,y:GYF-40}]);try{_uc(dt,snap);}finally{G.cars=cs;}}else _uc(dt,snap);};
+const _uc=updateCam;updateCam=function(dt,snap){if(G&&G.ball&&G.cars&&G.cars.length){const cs=G.cars;G.cars=cs.map(c=>c.out>0?{x:G.ball.x,y:G.ball.y,vx:0,vy:0,dead:true,circles:c.circles}:c).concat([{x:G.ball.x,y:Math.max(G.ball.y,150)},{x:160,y:GYF-40},{x:G.A.w-160,y:GYF-40}]);try{_uc(dt,snap);}finally{G.cars=cs;}}else _uc(dt,snap);};
 /* быстрые раунды в режиме «на время» и конец выживания */
 const _up=update;update=function(rdt){if(G&&!G.demo&&G.gm==='ball'&&G.cars){G.cars.forEach(c=>{if(!c.bot&&!(G.net&&(c.idx===1||G.net.srv)))c.jw=jumpInput(c.idx);});G.cheer=Math.max(0,(G.cheer||0)-rdt*0.35);}
  if(G&&!G.demo&&G.state==='ko'){if(G.gm==='time')G.koT+=rdt*0.9;if(G.gm==='survival'&&G.lives<=0&&G.koT>2.4){matchEnd();return;}}_up(rdt);};

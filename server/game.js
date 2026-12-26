@@ -1370,11 +1370,16 @@ function matchEnd(){
  $('overSc').innerHTML='<span style="color:#7fb6ff">'+G.score[0]+'</span><i>:</i><span style="color:#ff7a7a">'+G.score[1]+'</span>';
  document.getElementById('overS').innerHTML='<div class="rr"><img class="uii" src="assets/ui/coin.png"><b data-n="'+G.earned+'">0</b></div><div class="rr"><span class="xp">XP</span><b data-n="'+xg+'">0</b></div>'+(lu?'<div class="rr lvl">⭐ УРОВЕНЬ '+SAVE.lvl+'! +'+(5*lu)+' <img class="uii" src="assets/ui/gem.png"></div>':'');
  setTimeout(()=>document.querySelectorAll('#overS b[data-n]').forEach(b=>{const N=+b.dataset.n,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/900);b.textContent='+'+Math.round(N*k);if(k<1)requestAnimationFrame(f);};requestAnimationFrame(f);}),450);
+<<<<<<< HEAD
  show('over');{const myIdx=netMe(),iLost=(G.mode==='bot'||G.net)&&wi!==myIdx;if(!(uiSnd&&uiSnd(iLost?'ui_lose':'ui_victory',0.55)))SFX.win();}
+=======
+ document.querySelectorAll('#overS b[data-n]').forEach(b=>{b.textContent='+'+b.dataset.n;});show('over');document.querySelectorAll('#overS b[data-n]').forEach(b=>{b.style.display='inline-block';b.style.width=(b.offsetWidth+2)+'px';b.style.textAlign='left';b.textContent='+0';}); /* место под итоговое число занято сразу — плашка не растёт, пока считает */{const myIdx=G.net&&G.net.role==='guest'?1:0,iLost=(G.mode==='bot'||G.net)&&wi!==myIdx;if(!(uiSnd&&uiSnd(iLost?'ui_lose':'ui_victory',0.55)))SFX.win();}
+>>>>>>> ui2
 }
 let fcount=0;
 function uiCover(){const v=id=>{const e=document.getElementById(id);return e&&!e.classList.contains('hide');};if(v('shop')||v('garage')||v('maps')||v('modes'))return 2;if(v('popg')||v('settings'))return 1;return 0;}
 const FH_CAP60=('ontouchstart' in window)||navigator.maxTouchPoints>0; // телефоны 90/120 Гц: рисуем 60 кадров — плавно и без перегрева
+let __was30=false,__skip30=false,__still=0,__stSz='';
 let __rawL=0,__rawA=16.7,__skipT=false;
 let __ferr=0;
 function frame(now){
@@ -1391,13 +1396,19 @@ function frameBody(now){
  {const ri=now-__rawL;__rawL=now;if(ri>0&&ri<60)__rawA+=(ri-__rawA)*0.05;} // частота экрана
  if(FH_CAP60&&__rawA<9.6){__skipT=!__skipT;if(__skipT)return;} // 120 Гц → рисуем через кадр (60); 60/90 Гц — каждый кадр
  if(FH_spin&&(!G||G.demo)){last=now;return;}
+ const demo=!G||G.demo,slow30=__rawA<25&&((demo&&!editMode)||window.FH_batt); // в меню и при «Экономии батареи» — 30 кадров; если телефон и так даёт 30, не режем дважды
+ if(slow30!==__was30){__was30=slow30;__per=(slow30?2:1)*(FH_CAP60&&__rawA<9.6?2:1)*__rawA;__clk=0;} // частота сменилась — ровные часы начинаем заново
+ if(slow30){__skip30=!__skip30;if(__skip30)return;}
  const raw=(now-last)/1000;last=now;const rdt=clkStep(now,raw*1000);
  if(netPump)netPump();
  if((G&&G.net&&G.net.role==='guest')||(NET&&(NET.role==='guest'||NET.srv)&&NET.on&&NET.snap)){netGuestFrame(rdt);}
  else if(G&&!paused&&G.state!=='end'&&!(G.demo&&window.FH_menuFrame))update(rdt);
  if(G&&G.net&&G.net.role==='host')netHostSend();
  if(window.FH_perfTick)FH_perfTick(raw,!!(G&&!G.demo&&!paused&&G.state!=='end'));
- if(G){const cov=G.demo&&uiCover();if(G.demo&&window.FH_menuFrame){if(cov!==2){FH_menuFrame(now);if(editMode){ctx.setTransform(DPR,0,0,DPR,0,0);try{editCars(()=>drawButtons(ctx));}catch(e){drawErr('кнопки',e,ctx);}ctx.setTransform(1,0,0,1,0,0);}}} /* редактор кнопок поверх заставки меню */ else if(cov!==2&&(cov!==1||(fcount++&3)===0))render();}
+ if(G){const cov=G.demo&&uiCover(),sz1='m'+cv.width+'x'+cv.height+G.A.key;if(G.demo&&window.FH_menuFrame){if(cov!==2&&(cov!==1||sz1!==__stSz||(fcount++%30)===0)){__stSz=sz1;FH_menuFrame(now);if(editMode){ctx.setTransform(DPR,0,0,DPR,0,0);try{editCars(()=>drawButtons(ctx));}catch(e){drawErr('кнопки',e,ctx);}ctx.setTransform(1,0,0,1,0,0);}}} /* редактор кнопок поверх заставки меню */ else if(cov!==2&&(cov!==1||(fcount++&3)===0)){
+   // пауза и таблица итогов: картинка стоит — рисуем несколько кадров и дальше только изредка (вдруг iPhone стёр холст)
+   const st=!G.demo&&!editMode&&(paused||G.state==='end'),sz=cv.width+'x'+cv.height+paused+G.state;if(!st||sz!==__stSz){__still=0;__stSz=sz;}
+   if(!st||__still<(paused?4:40)||__still%60===0)render();__still++;}}
 }
 
 /* ---------- ОТРИСОВКА ---------- */
@@ -3643,7 +3654,7 @@ function netGuestWait(){if(G&&G.net&&NET.gm===G.netM&&G.state!=='end')return; /*
 /* «Назад» с выбора карты — в комнату к другу, а не разрыв связи */
 {const mb=$('mBack'),_mb=mb.onclick;mb.onclick=function(){if(mapMode==='net'&&NET.on){hide('maps');show('menu');refreshMain();netLobby();return;}return _mb.apply(this,arguments);};}
 /* «Меню» после матча по сети — назад в комнату, а не разрыв */
-{const _tm=toMenu;toMenu=function(){if(G&&G.net&&NET.on&&(NET.rc||NET.away)){NET.rc=0;netClose(true);netBan('');const r=_tm.apply(this,arguments);hide('popg');hide('maps');toast('Ты вышел из игры с другом');return r;} // друг ушёл — выходим сразу в главное меню
+{const _tm=toMenu;toMenu=function(){if(window.srvStop)srvStop();if(G&&G.net&&NET.on&&(NET.rc||NET.away)){NET.rc=0;netClose(true);netBan('');const r=_tm.apply(this,arguments);hide('popg');hide('maps');toast('Ты вышел из игры с другом');return r;} // друг ушёл — выходим сразу в главное меню
  if(G&&G.net&&NET.on){paused=false;hide('pause');hide('over');show('menu');refreshMain();startMatch(true);if(NET.role==='host')netLobby();else{NET.gm=-1;NET.snap=null;netSend({t:'leave'});netGuestWait();}return;}return _tm.apply(this,arguments);};}
 
 function netOnMsg(m){NET.lastRx=performance.now();
@@ -3652,7 +3663,7 @@ function netOnMsg(m){NET.lastRx=performance.now();
   case 'dg':NET.dg=m;NET.dgAt=performance.now();break; // как дела на телефоне друга
   case 'hello':NET.peer=m;verCheck(m);if(NET.role==='guest'&&m.sid)NET.sid=m.sid;break;
   case 'away':NET.away=!!m.v;toast(m.v?'Друг свернул игру — ждём его… 📱':'Друг вернулся ✔');break;
-  case 'leave':if(NET.role==='host'&&G&&G.net){netToMenu();toast('Друг вышел в меню');netLobby();}break;
+  case 'leave':if(NET.role==='host'&&G&&G.net){if(window.srvStop)srvStop();netToMenu();toast('Друг вышел в меню');netLobby();}break;
   case 'lobby':if(NET.role==='guest'){if(G&&G.net){paused=false;hide('pause');hide('over');show('menu');try{refreshMain();}catch(e){}startMatch(true);}netGuestWait();}break;
   case 'in':if(m.n&&NET.inN&&m.n<NET.inN)break;NET.inN=m.n||0;if(typeof m.c==='number')inPush(m);else NET.rin=m;if(m.k>0)NET.ack=m.k;break;
   case 's':if(NET.role==='guest'){if(m.m!==NET.gm||m.q<=NET.lastSeq)return;NET.lastSeq=m.q;NET.snap=m;niPush(m);}break;
@@ -4025,7 +4036,7 @@ const st=document.createElement('style');st.textContent=`
 .pzrow{display:flex;align-items:stretch;justify-content:center;gap:14px;width:100%}
 .pzrow .pxbtn{display:flex;align-items:center;justify-content:center;gap:4px;padding:2px;overflow:hidden}
 .pzsq{flex:0 0 146px;height:124px;flex-direction:column;font-size:20px}.pzsq img{height:56px}html .pzgo{flex:1 1 auto;height:124px;font-size:23.5px;gap:12px!important;animation:pzpulse 1.4s ease-in-out infinite}.pzgo img{height:46px}
-@keyframes pzpulse{50%{filter:brightness(1.13) drop-shadow(0 0 10px #8cff5a)}}
+@keyframes pzpulse{50%{transform:scale(1.03)}}
 .pztg{display:flex;gap:12px;justify-content:center}html .pztb{position:relative;width:172px;height:76px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 4px;font-size:19px}.pztb img{height:34px}.pztb.no img{filter:grayscale(1) brightness(.6)}.pztb.no span{opacity:.5}.pztb.no i{position:absolute;left:12px;width:44px;top:46%;height:7px;background:#ff3b30;border:2px solid #0d0e18;transform:rotate(-38deg)}
 /* итоги */
 #over{overflow:hidden}
@@ -4055,7 +4066,7 @@ const st=document.createElement('style');st.textContent=`
 #resP .resscore i{font-style:italic;margin:0 12px 0 20px;opacity:.75}#resP.solo .ovside{display:none}
 #resP .resrew{margin:20px 0 12px;gap:14px;flex-wrap:nowrap}#resP .rr{border:0;border-radius:0;border-style:solid;border-width:10px 14px;border-image:url(${U}row.png) 34 40 fill/10px 14px stretch;background:none;padding:0 14px;font-size:28px;width:auto;white-space:nowrap}#resP .rr .uii{width:36px;height:36px}#resP .rr .xp{font-size:19px;background:#7ee35a;text-shadow:none}
 #resP .resbtns{gap:18px}#resP .rbtn{height:88px;min-width:250px;font-size:28px;padding:0 18px;display:flex;align-items:center;justify-content:center}#resP .rbtn .bi{height:44px;margin-right:10px}#resP #again{min-width:310px;font-size:32px}
-#resP #again{animation:fadeUp .4s .8s both,pzp2 1.5s 1.4s ease-in-out infinite}@keyframes pzp2{50%{filter:brightness(1.12) drop-shadow(0 0 8px #ffd23f)}}#resP #toMenu2{animation:fadeUp .4s .95s both}
+#resP #again{animation:fadeUp .4s .8s both,pzp2 1.5s 1.4s ease-in-out infinite}@keyframes pzp2{50%{transform:scale(1.03)}}#resP #toMenu2{animation:fadeUp .4s .95s both}
 @media (max-aspect-ratio:3/2){.ovcar canvas{width:216px;height:120px}.ovmid{gap:14px}#resP .resscore{font-size:86px;min-width:170px}}
 /* новогоднее меню */
 .nydeco{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:visible}.nysn{image-rendering:pixelated}

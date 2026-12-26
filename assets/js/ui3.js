@@ -67,6 +67,7 @@ function iconize(root){(root||document).querySelectorAll('.pxbtn,.ti,#mMode').fo
   for(const [e,n] of Object.entries(EMO))if(h.includes(e))h=h.split(e+'️').join(img(n)).split(e).join(img(n));
   if(/^\s*▶\s*В БОЙ/.test(h))h=h.replace('▶',img('i_fight'));else if(/^\s*▶/.test(h))h=h.replace('▶',img('i_play'));
   if(h!==o)b.innerHTML=h;b.dataset.ic=b.innerHTML.length+'';});}
+window.FH_iconize=iconize;
 let qd=0;new MutationObserver(()=>{if(qd)return;qd=requestAnimationFrame(()=>{qd=0;iconize();});}).observe(document.body,{childList:true,subtree:true});
 iconize();
 // кнопки итогов

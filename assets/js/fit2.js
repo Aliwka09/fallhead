@@ -66,11 +66,25 @@ function fitAll(){try{document.querySelectorAll('[data-fg]').forEach(t=>{t.style
 let q=0,last=0;function soon(){if(q)return;const wait=Math.max(0,400-(performance.now()-last)); // не чаще 2-3 раз в секунду — не грузит телефон
  q=setTimeout(()=>requestAnimationFrame(()=>{q=0;if(animNow()){soon();return;}last=performance.now();fitAll();}),wait);}
 window.FH_fitText=soon;
+/* картинки окон и значки берём в память заранее, пока игрок смотрит на меню: при первом открытии окно сразу целое, ничего не «допрыгивает» */
+{const U2=['panel','ribbon','b_navy','b_yel','b_blu','b_pur','b_grn','b_red','b_gray','tile','row','bar','tog_on','tog_off','knob_c','i_home','i_wifi','i_check','i_again','i_fight','i_play','i_lock','i_pad','i_bot','i_duo'].map(n=>'assets/ui2/'+n+'.png'),U1=['multi','gift','chest','cup','cal','gear','coin','gem','boom'].map(n=>'assets/ui/'+n+'.png'),keep=window.FH_uiKeep=[];
+ const L=U2.concat(U1,['assets/modes/ball.png','assets/modes/flag.png','assets/modes/hourglass.png']);let i=0;const next=()=>{if(i>=L.length)return;const m=document.createElement('img');keep.push(m);m.onload=m.onerror=()=>setTimeout(next,15);m.decoding='async';m.src=L[i++];};setTimeout(next,1200);}
 // окно сразу показываем уже подогнанным: меряем БЕЗ анимации появления (в ней окно уменьшено), потом запускаем её
-window.FH_popAnim=p=>{try{return p.getAnimations().some(a=>a.animationName==='popIn'&&a.playState==='running');}catch(_){return false;}};
+window.FH_popAnim=p=>{try{return p.getAnimations().some(a=>(a.animationName==='winIn'||a.animationName==='popIn')&&a.playState==='running');}catch(_){return false;}};
 const animNow=()=>[...document.querySelectorAll('.pop:not(.hide)>.popin')].some(FH_popAnim);
-if(typeof show==='function'){const _sh=show;show=function(id){const r=_sh.apply(this,arguments);try{const e=document.getElementById(id),p=e&&e.classList.contains('pop')&&e.querySelector(':scope>.popin');if(p){p.style.animation='none';last=performance.now();fitAll();window.FH_fitPopsNow&&FH_fitPopsNow();void p.offsetWidth;p.style.animation='';}}catch(_){}return r;};}
-new MutationObserver(ms=>{for(const m of ms){if(m.type==='attributes'&&m.attributeName==='style')continue;soon();return;}})
+/* Окно или экран подгоняем один раз — в том же кадре, когда весь код открытия уже отработал, но на экран ещё ничего не попало.
+   Поэтому игрок сразу видит окончательный размер, а не «открылось → дёрнулось → встало». */
+if(typeof show==='function'){const _sh=show,pend=new Set();show=function(id){const r=_sh.apply(this,arguments);try{const e=document.getElementById(id);if(e&&e.matches('.pop,.scr,.ov')&&!pend.has(e)){pend.add(e);
+  const p=e.classList.contains('pop')&&e.querySelector(':scope>.popin');if(p&&window.FH_unfit)FH_unfit(p);
+  queueMicrotask(()=>{pend.delete(e);if(e.classList.contains('hide'))return;const H=document.documentElement.classList;H.add('calm');
+   try{window.FH_iconize&&FH_iconize(e);last=performance.now();if(p){window.FH_fitPopsNow&&FH_fitPopsNow();fitAll();FH_unfit(p);FH_fitPopsNow();}else fitAll();}catch(_){}
+   H.remove('calm');settle();});}}catch(_){}return r;};}
+// всё уже подогнано — отложенный повтор не нужен (он и двигал окно через полсекунды)
+function settle(){MO.takeRecords();if(q){clearTimeout(q);q=0;}}
+const skip=t=>{const e=t.nodeType===1?t:t.parentElement;return !e||!!e.closest('.toast,#overS b,.wstat,[data-nofit],.nydeco,#boot')||e===document.body||e===document.documentElement;};
+// окно открыто и уже подогнано: смена текста в нём и всё, что тикает в меню под ним, размеров не трогает
+const quiet=m=>{const e=m.target.nodeType===1?m.target:m.target.parentElement;if(e.matches('.pop,.scr,.ov'))return false;const P=e.closest('.popin');if(P&&P._fit)return m.type!=='childList'||![...m.addedNodes].some(n=>n.nodeType===1&&n.offsetHeight>24);return !P&&!!document.querySelector('.pop:not(.hide)');};
+const MO=new MutationObserver(ms=>{for(const m of ms){if(m.type==='attributes'&&m.attributeName==='style'||skip(m.target)||quiet(m))continue;soon();return;}});MO
  .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});
 addEventListener('resize',()=>setTimeout(soon,60));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(soon);
