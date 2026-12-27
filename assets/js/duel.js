@@ -38,7 +38,7 @@ const crc=(car,f)=>{const cs=Math.cos(car.a),sn=Math.sin(car.a);for(const c of c
 const near=(car,x,y,r)=>!car.dead&&Math.abs(car.x-x)<230&&Math.abs(car.y-y)<230&&crc(car,(a,b,q)=>(a-x)**2+(b-y)**2<(q+r)**2);
 /* машины касаются: скорость сближения, иначе −1 */
 function touch(A,B){if(A.dead||B.dead||Math.abs(A.x-B.x)>300||Math.abs(A.y-B.y)>300)return -1;let v=-1;
- crc(A,(ax,ay,ar)=>{crc(B,(bx,by,br)=>{const dx=bx-ax,dy=by-ay,r=ar+br+3;if(dx*dx+dy*dy<r*r){const d=Math.hypot(dx,dy)||1;v=Math.max(v,((A.vx-B.vx)*dx+(A.vy-B.vy)*dy)/d,0);}return false;});return false;});return v;}
+ crc(A,(ax,ay,ar)=>{crc(B,(bx,by,br)=>{const dx=bx-ax,dy=by-ay,r=ar+br+7;if(dx*dx+dy*dy<r*r){const d=Math.hypot(dx,dy)||1;v=Math.max(v,((A.vx-B.vx)*dx+(A.vy-B.vy)*dy)/d,0);}return false;});return false;});return v;}
 const wet=()=>G.A.cap&&G.hz&&G.hz.wl!==undefined?G.hz.wl:3000;
 /* пол под полками: до полки посреди карты доехать нельзя, корона и звёзды на ней — тупик */
 function floor(x){let y=groundY(x,G.A.cap?(G.A.yT||120)+60:-2000);for(let i=0;i<3&&y!==null;i++){const n=groundY(x,y+60);if(n===null||n>842)break;y=n;}return y;}
@@ -46,14 +46,17 @@ const clear=(x,y)=>[-34,0,34].every(d=>{const g=groundY(x+d,y-46);return g===nul
 /* место на суше, подальше от машин, куда точно можно доехать */
 function spot(minD,mid){const w=G.A.w||1600;for(let n=0;n<40;n++){const x=mid?w/2+(n%2?-1:1)*n*16:rnd(230,w-230),gy=floor(x);if(gy===null||gy>842||gy>wet()-20)continue;if(minD&&n<30&&G.cars.some(c=>Math.hypot(c.x-x,c.y-gy)<minD))continue;return [x,gy];}return [w/2,560];}
 /* полёт, отскок от пола и стен */
-/* яма, шипы, люк или вода под предметом: возвращает высоту краёв, над которой он должен висеть. null — внизу обычный пол, можно падать */
-function pit(x){for(const M of window.MECH&&G.A.cap?MECH.M():[])if(M.t==='trap'&&x>M.x0-34&&x<M.x1+34)return M.y;
- const ok=q=>{const y=floor(q);return y!==null&&y<=842&&y<=wet()-20?y:null;};if(ok(x)!==null)return null;const w=G.A.w||1600;for(let d=16;d<w;d+=16){const a=x-d>60?ok(x-d):null,b=x+d<w-60?ok(x+d):null;if(a!==null||b!==null)return Math.min(a??1e9,b??1e9);}return null;}
-/* корона и звёзды не проваливаются туда, где машину ждёт взрыв: парят над ямой, чуть выше краёв, — можно подхватить на ходу */
-function fly(o,r,dt){const r0=fly0(o,r,dt),h=pit(o.x);if(h===null)return r0;const y=h-r-22;if(o.y>=y){o.y=y;o.vy=0;o.vx*=Math.exp(-5*dt);return o.x>-20&&o.x<(G.A.w||1600)+20;}return r0;}
-function fly0(o,r,dt){o.vy=Math.min(1300,o.vy+1500*dt);o.x+=o.vx*dt;o.y+=o.vy*dt;
- for(const s of segsNear(o.x-r-4,o.x+r+4)){if(o.y+r<s.miny||o.y-r>s.maxy)continue;const [qx,qy]=closest(o.x,o.y,s),dx=o.x-qx,dy=o.y-qy,d=Math.hypot(dx,dy);if(d>=r)continue;const nx=d>1e-3?dx/d:s.nx,ny=d>1e-3?dy/d:s.ny,vn=o.vx*nx+o.vy*ny;if(vn<0){const e=vn<-90?1.5:1;o.vx-=e*vn*nx;o.vy-=e*vn*ny;o.vx*=.93;}o.x=qx+nx*r;o.y=qy+ny*r;}
- return o.y<Math.min(890,wet()+10)&&o.x>-20&&o.x<(G.A.w||1600)+20;}
+/* КОРОНА И ЗВЁЗДЫ НЕ ПАДАЮТ НА ЗЕМЛЮ (просьба 27.12): висят в воздухе на высоте машины. Над водой, ямой, шипами или люком — сами отплывают к ближайшему твёрдому берегу */
+const lids=()=>window.MECH&&G.A.cap?MECH.M().filter(M=>M.t==='trap'):[];
+const land=x=>{if(lids().some(M=>x>M.x0-46&&x<M.x1+46))return null;const y=floor(x);return y!==null&&y<=842&&y<=wet()-20?y:null;}; // твёрдый безопасный пол под этой точкой
+function shore(x){const y=land(x);if(y!==null)return [x,y];const w=G.A.w||1600;for(let d=16;d<w;d+=16){const a=x-d>180?land(x-d):null,b=x+d<w-180?land(x+d):null;if(a!==null&&(b===null||a<=b))return [x-d,a];if(b!==null)return [x+d,b];}return [w/2,560];}
+const HOV=78;
+function fly(o,r,dt){const w=G.A.w||1600,[sx,gy]=shore(cl(o.x,190,w-190)),y=gy-HOV;
+ o.vx*=Math.exp(-3*dt);if(Math.abs(sx-o.x)>10)o.vx+=(Math.sign(sx-o.x)*300-o.vx)*Math.min(1,dt*5);o.x+=o.vx*dt; // к берегу
+ if(o.y<y-3){o.vy=Math.min(620,o.vy+1500*dt);o.y=Math.min(y,o.y+o.vy*dt);}else{o.vy=0;o.y+=cl((y-o.y)*6,-700,700)*dt;}return true;}
+const cl=(v,a,b)=>v<a?a:v>b?b:v;
+/* новое касание машин. Раньше ждали сильного удара и корона переходила со второго раза; теперь считается каждое касание, даже лёгкое */
+function bump(D,A,B,dt){const c=!A.dead&&!B.dead&&(A.ctc>.27||touch(A,B)>=0);if(c){if(!(D.tc>0))D.nw=1;D.tc=.12;}else if(D.tc>0)D.tc=Math.max(0,D.tc-dt);else D.nw=0;if(D.nw&&!(D.cd>0)){D.nw=0;return true;}return false;}
 const say=(x,y,s,col,life)=>G.texts.push({x,y,s,col,life:life||1});
 
 /* ---------- подбит — взрыв, и через полторы секунды снова в бою (без остановки игры) ---------- */
@@ -92,16 +95,17 @@ const _ko=ko;ko=function(dead){
 };
 
 /* ---------- корона ---------- */
-function crownSpawn(far){const D=G.du,[x,gy]=far?spot(180):spot(0,true);D.o=-1;D.x=x;D.y=Math.max(G.A.cap?(G.A.yT||120)+150:260,gy-190);D.vx=0;D.vy=0;D.t=0;D.cd=0;}
+/* место короны — как можно ближе к середине карты, где под ней твёрдый пол и не достают механизмы */
+function crownSpawn(){const D=G.du,w=G.A.w||1600;let b=null,m=1e9;for(let x=w/2-280;x<=w/2+280;x+=20){const y=land(x);if(y===null||!clear(x,y-6)&&n0(x,y))continue;const q=Math.abs(x-w/2)+(window.FH_danger?FH_danger(x,y):0)*70;if(q<m){m=q;b=[x,y];}}const [x,gy]=b||shore(w/2);D.o=-1;D.x=x;D.y=gy-HOV;D.vx=0;D.vy=0;D.t=0;D.cd=0;}
 function crownStep(dt){const D=G.du;if(D.cd>0)D.cd-=dt;
- if(D.o<0){D.t+=dt;if(!fly(D,26,dt)||D.t>7){burst(D.x,Math.min(D.y,850),14,'#ffd23f',300,6,.5);crownSpawn(1);return;}
+ if(D.o<0){D.t+=dt;fly(D,26,dt);/* сама по карте не перескакивает: где потеряли, там и висит (просьба 27.12) */
   if(!(D.cd>0)){const L=G.cars.filter(c=>near(c,D.x,D.y,34));if(L.length)take(L.length>1?(Math.hypot(L[0].x-D.x,L[0].y-D.y)<Math.hypot(L[1].x-D.x,L[1].y-D.y)?0:1):L[0].idx);}return;}
  const me=G.cars[D.o],foe=G.cars[1-D.o];if(me.dead){D.o=-1;D.x=me.ox||me.x;D.y=(me.oy||me.y)-40;D.vy=-500;D.t=0;return;}
  D.x=me.x;D.y=me.y;G.lastAct=G.time;
  const p0=Math.floor(D.p[D.o]);D.p[D.o]=Math.min(D.n,D.p[D.o]+dt);const p1=Math.floor(D.p[D.o]);
  if(p1>p0){say(me.x,me.y-130,'+1',PCOL[D.o],.7);SFX.tick&&SFX.tick(p1>=D.n-5);}
- if(!(D.cd>0)&&!(me.inv>0)&&touch(me,foe)>130)take(1-D.o,1);}
-function take(i,st){const D=G.du,c=G.cars[i];D.o=i;D.cd=1;D.t=0;say(c.x,c.y-150,st?'ОТОБРАЛ!':'КОРОНА!','#ffd23f',1.1);burst(c.x,c.y-60,22,'#ffd23f',420,7,.7);G.shake=Math.max(G.shake,6);SFX.pick();}
+ if(bump(D,me,foe,dt))take(1-D.o,1);}
+function take(i,st){const D=G.du,c=G.cars[i];D.o=i;D.cd=.45;D.t=0;say(c.x,c.y-150,st?'ОТОБРАЛ!':'КОРОНА!','#ffd23f',1.1);burst(c.x,c.y-60,22,'#ffd23f',420,7,.7);G.shake=Math.max(G.shake,6);SFX.pick();}
 
 /* ---------- звездопад ---------- */
 const HOT=15;
@@ -116,7 +120,7 @@ function bombStep(dt){const D=G.du;G.crateT=99;for(const c of G.cars)c.mk=0;if(D
  const a=D.f;D.f-=dt;const st=D.f<3?.25:D.f<6?.5:1;if(Math.floor(a/st)!==Math.floor(D.f/st)&&D.f>0)SFX.tick&&SFX.tick(D.f<3);
  if(D.f<=0){D.f=0;D.b=1;const x=me.x,y=me.y;burst(x,y-30,40,'#ff8a2b',820,11,.9);burst(x,y-30,26,'#fff3b0',620,8,.6);G.rings.push({x,y:y-30,r:20,life:.45});SFX.boom();if(!foe.dead){const dx=foe.x-x,d=Math.abs(dx)||1;if(d<420){foe.vx+=Math.sign(dx)*420*(1-d/420);foe.vy-=260*(1-d/420);}}
   me.dmg=Math.max(me.dmg||0,2.6);me.armor=0;foe.pending=false;me.pending=true;D.o=-1;return;}
- if(!(D.cd>0)&&touch(me,foe)>=30){D.o=1-D.o;D.cd=.9;if(D.f<1.5&&(D.sv=(D.sv||0)+1)<3)D.f=1.5;const dir=Math.sign(foe.x-me.x)||1;me.vx-=dir*150;say(foe.x,foe.y-150,'ЛОВИ!','#ff8a2b',.9);burst((me.x+foe.x)/2,(me.y+foe.y)/2-20,16,'#ffd23f',420,6,.4);G.shake=Math.max(G.shake,7);SFX.kick?SFX.kick(1):SFX.hit(.8);}}
+ if(bump(D,me,foe,dt)){D.o=1-D.o;D.cd=.5;if(D.f<1.5&&(D.sv=(D.sv||0)+1)<3)D.f=1.5;const dir=Math.sign(foe.x-me.x)||1;me.vx-=dir*150;say(foe.x,foe.y-150,'ЛОВИ!','#ff8a2b',.9);burst((me.x+foe.x)/2,(me.y+foe.y)/2-20,16,'#ffd23f',420,6,.4);G.shake=Math.max(G.shake,7);SFX.kick?SFX.kick(1):SFX.hit(.8);}}
 /* Корона и Звездопад: пила, топор, молния не убивают сразу, а снимают треть жизни и отбрасывают; полторы секунды после этого машину не трогают */
 function soft(car,x,y){if(!live()||!LONG[G.gm])return false;if(car.sf>0||car.dead)return true;const px=x==null?car.x:x;damage(car,.8,px,y==null?car.y:y,'cut');if(car.pending||car.dead)return true;car.sf=1.5;car.inv=Math.max(car.inv||0,1.5);
  const d=Math.sign(car.x-px)||(car.x<(G.A.w||1600)/2?1:-1);car.vx=d*Math.max(520,Math.abs(car.vx)*.6);car.vy=Math.min(car.vy,-520);burst(px,y==null?car.y:y,20,'#ffe28a',620,5,.5);G.shake=Math.max(G.shake,12);SFX.hit(1);return true;}
