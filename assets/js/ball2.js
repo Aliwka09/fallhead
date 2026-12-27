@@ -1,6 +1,6 @@
 /* FALL HEAD — футбол как в Head Ball 2: суперсилы, бонусы сверху, болельщики, прожекторы, иконки ChatGPT */
 (function(){
-const IC={};['left','right','jump','nitro','freeze','biggoal','fire','magnet','wall','mgun','rlaunch','hammer','saw','cannon','bolt','ram','spring','drill','mines','flame','laser','shotgun','tesla','cryo','harpoon','oil','sticky','shieldgen','glove','flail','icer','caneh','salute'].forEach(k=>{const i=new Image();i.src='assets/icons/i_'+k+'.png';IC[k]=i;});
+const IC={};['left','right','jump','nitro','freeze','biggoal','fire','magnet','wall','mgun','rlaunch','hammer','saw','cannon','bolt','ram','drill','mines','flame','laser','shotgun','tesla','harpoon','shieldgen','glove','flail','icer','caneh','salute'].forEach(k=>{const i=new Image();i.src='assets/icons/i_'+k+'.png';IC[k]=i;});
 const FX={};['ice','shard1','shard2','shard3','puddle','fans0','fans1'].forEach(k=>{const i=new Image();i.src='assets/fx/'+k+'.png';FX[k]=i;});
 const ok=im=>im&&im.complete&&im.naturalWidth;
 window.FH_IC=IC;

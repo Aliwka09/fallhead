@@ -9,7 +9,7 @@ function roof(x,y,up){for(let h=40;h<=up;h+=20){const g=groundY(x,y-h-10);if(g!=
 window.W2new=function(car,foe,g,E,mx,my,fx,fy,mu){
  if(g==='tapok'){E.push({k:'tap',x:mx,y:my,vx:fx*300,vy:-520,o:car.idx,t:0,st:0,a:0,d:car.f,mu});SFX.whoosh&&SFX.whoosh();SFX.boing();}
  else if(g==='piano'){E.push({k:'pia',x:foe.x,y:roof(foe.x,foe.y,430),vy:0,o:car.idx,warn:.95,a:0,mu});SFX.beepX&&SFX.beepX();}
- else if(g==='chick'){E.push({k:'chk',x:mx,y:my,vx:fx*620+car.vx*.3,vy:fy*620-160,o:car.idx,life:5.5,hp:0,g:0,mu});car.vx-=fx*60;burst(mx,my,10,'#ffffff',240,5,.5,200);SFX.cannon();SFX.cluck();}
+ else if(g==='chick'){E.push({k:'chk',x:mx,y:my,vx:fx*560+car.vx*.3,vy:fy*560-60,o:car.idx,life:5.5,hp:0,g:0,mu});car.vx-=fx*60;burst(mx,my,10,'#ffffff',240,5,.5,200);SFX.cannon();SFX.cluck();}
  else if(g==='swap'){E.push({k:'swp',x:mx,y:my,vx:fx*1050+car.vx*.3,vy:fy*1050+car.vy*.2,o:car.idx,life:.85,mu});SFX.zap();}
  else return false;
  return true;};
@@ -23,26 +23,27 @@ window.W2ent=function(e,own,foe,dt,grav){
   if(e.st===1){e.w-=dt;e.a=-e.d*.95;if(foe&&!foe.dead)e.x+=(foe.x-e.x)*Math.min(1,dt*9);e.y-=60*dt;if(e.w<=0){e.st=2;e.vx=foe?cl(foe.vx*.35,-260,260):0;e.vy=900;}return false;}
   e.a+=(e.d*.12-e.a)*Math.min(1,dt*16);e.vy+=2600*dt;e.x+=e.vx*dt;e.y+=e.vy*dt; // шлепок
   const q=near(foe,e.x,e.y,20)||near(foe,e.x-26,e.y,14)||near(foe,e.x+26,e.y,14);
-  if(q){damage(foe,.3*(e.mu||1)*W2top(foe),e.x,e.y+12,'dent');if(q.c.t==='head')W2hh(foe);foe.vy+=420*foe.invM;foe.vx+=e.d*520*foe.invM;foe.w+=e.d*5;say(foe,'ШЛЁП!','#ff9fd0',1);burst(e.x,e.y,20,'#ff9fd0',420,6,.45);burst(e.x,e.y,10,'#ffffff',300,5,.35);G.shake=Math.max(G.shake,14);G.hitStop=Math.max(G.hitStop||0,.05);SFX.slap();return true;}
+  if(q){damage(foe,.3*(e.mu||1)*W2top(foe),e.x,e.y+12,'dent');if(q.c.t==='head')W2hh(foe);foe.vy=Math.min(foe.vy,0)-520*foe.invM;foe.vx+=e.d*520*foe.invM;foe.w+=e.d*6.5;say(foe,'ШЛЁП!','#ff9fd0',1);burst(e.x,e.y,20,'#ff9fd0',420,6,.45);burst(e.x,e.y,10,'#ffffff',300,5,.35);G.shake=Math.max(G.shake,14);G.hitStop=Math.max(G.hitStop||0,.05);SFX.slap();return true;}
   const gy=groundY(e.x,e.y-34);if(gy!=null&&e.y>gy-12){burst(e.x,gy-4,14,'#ffd0e8',280,5,.4);G.shake=Math.max(G.shake,6);SFX.slap();return true;}
   return e.y>1500;}
  if(e.k==='pia'){
-  if(e.warn>0){e.warn-=dt;if(foe&&!foe.dead){if(e.warn>.22)e.x+=cl(foe.x-e.x,-560*dt,560*dt);const Y=roof(e.x,foe.y,430);if(e.warn>.3)e.y+=(Y-e.y)*Math.min(1,dt*4);}e.a=Math.sin(e.warn*9)*.1;return false;}
+  if(e.warn>0){e.warn-=dt;if(foe&&!foe.dead){if(e.warn>.22)e.x+=cl(foe.x-e.x,-560*dt,560*dt);const Y=roof(e.x,foe.y,235);if(e.warn>.3)e.y+=(Y-e.y)*Math.min(1,dt*4);}e.a=Math.sin(e.warn*9)*.1;return false;}
   e.vy+=2300*dt;e.y+=e.vy*dt;e.a*=1-3*dt;const q=near(foe,e.x-30,e.y+14,30)||near(foe,e.x+30,e.y+14,30);
-  if(q){damage(foe,.5*(e.mu||1)*W2top(foe),e.x,foe.y-20,'dent');if(q.c.t==='head')W2hh(foe);foe.vy+=620*foe.invM;foe.vx+=(foe.x>e.x?1:-1)*320*foe.invM;foe.w+=(foe.x>e.x?1:-1)*3;foe.stunT=Math.max(foe.stunT||0,.45);say(foe,'ТРЯМ-БЛЯМ!','#ffe28a',1.2);keysFly(e.x,e.y);G.shake=Math.max(G.shake,18);G.hitStop=Math.max(G.hitStop||0,.06);SFX.piano();return true;}
+  if(q){damage(foe,.5*(e.mu||1)*W2top(foe),e.x,foe.y-20,'dent');if(q.c.t==='head')W2hh(foe);foe.vy+=620*foe.invM;foe.vx+=(foe.x>e.x?1:-1)*320*foe.invM;foe.w+=(foe.x>e.x?1:-1)*3;foe.stunT=Math.max(foe.stunT||0,.7);say(foe,'ТРЯМ-БЛЯМ!','#ffe28a',1.2);keysFly(e.x,e.y);G.shake=Math.max(G.shake,18);G.hitStop=Math.max(G.hitStop||0,.06);SFX.piano();return true;}
   const gy=groundY(e.x,e.y-60);if(gy!=null&&e.y>gy-36){keysFly(e.x,gy-20);G.shake=Math.max(G.shake,12);SFX.piano();return true;}
   return e.y>1600;}
  if(e.k==='chk'){e.life-=dt;if(e.hp>0)e.hp-=dt;const gy=groundY(e.x,e.y-34),on=gy!=null&&e.y>gy-20;
   if(on&&e.vy>=0){e.y=gy-18;e.vy=0;const s=foe&&!foe.dead?Math.sign(foe.x-e.x)||1:Math.sign(e.vx)||1;e.vx+=(s*470-e.vx)*Math.min(1,dt*7);if(e.g===0&&!G.pred)SFX.cluck();e.g=1;
    const g2=groundY(e.x+s*46,e.y-130),d=foe?Math.hypot(foe.x-e.x,foe.y-e.y):999; // ступенька впереди или враг выше — прыгает
-   if(!(e.hp>0)&&(g2==null||g2<e.y-24||foe&&foe.y<e.y-70&&Math.abs(foe.x-e.x)<190||d<150)){e.vy=d<150?-420:-700;e.hp=.7;if(Math.random()<.5)SFX.cluck();}}
+   if(!(e.hp>0)&&(g2==null||g2<e.y-24||foe&&foe.y<e.y-70&&Math.abs(foe.x-e.x)<190||d<150)){e.vy=d<150?-260:-700;e.hp=.7;if(Math.random()<.5)SFX.cluck();}}
   else e.vy+=grav*.8*dt;
   e.x+=e.vx*dt;e.y+=e.vy*dt;const W=G.A.w||1600;if(e.x<60||e.x>W-60){e.x=cl(e.x,60,W-60);e.vx*=-1;}
   const q=near(foe,e.x,e.y,17);
   if(q||e.life<=0){if(q){damage(foe,.41*(e.mu||1),e.x,e.y,'dent');if(q.c.t==='head')W2hh(foe);const s=Math.sign(foe.x-e.x)||1;foe.vx+=s*430*foe.invM;foe.vy-=600*foe.invM;foe.w+=s*3;say(foe,'КУД-КУДАХ!','#ffffff',1.1);}else w2boom(e.x,e.y,e.o,130,1.4,.2,e.mu);
-   burst(e.x,e.y,34,'#ffffff',420,7,1.1,120);burst(e.x,e.y,14,'#ff8a2b',420,7,.5);G.shake=Math.max(G.shake,12);if(!G.pred&&window.SHOTS)SHOTS.boom(e.x,e.y,120);SFX.boom();SFX.cluck();return true;}
+   burst(e.x,e.y,34,'#ffffff',420,7,1.1,120);burst(e.x,e.y,14,'#ff8a2b',420,7,.5);G.shake=Math.max(G.shake,12);SFX.boom();SFX.cluck();return true;}
   return e.y>1500;}
- if(e.k==='swp'){e.life-=dt;e.x+=e.vx*dt;e.y+=e.vy*dt;const q=near(foe,e.x,e.y,18),gy=groundY(e.x,e.y-24);
+ if(e.k==='swp'){e.life-=dt;if(foe&&!foe.dead){const dx=foe.x-e.x,dy=foe.y-12-e.y,d=Math.hypot(dx,dy)||1,v=Math.hypot(e.vx,e.vy)||1;if(d<330&&dx*e.vx+dy*e.vy>0){const m=Math.min(1,dt*7);e.vx+=(dx/d*v-e.vx)*m;e.vy+=(dy/d*v-e.vy)*m;}} // рядом с врагом чуть доворачивает
+  e.x+=e.vx*dt;e.y+=e.vy*dt;const q=near(foe,e.x,e.y,20),gy=groundY(e.x,e.y-24);
   if(q){if(w2absorb(foe))return true;if(G.pred||own.dead||own.sink||foe.sink)return true; // места меняет только хозяин боя
    const x=own.x,y=own.y,vx=own.vx,vy=own.vy;burst(x,y,24,'#7ff0ff',420,6,.5);burst(foe.x,foe.y,24,'#c78aff',420,6,.5);own.x=foe.x;own.y=foe.y-10;own.vx=foe.vx*.4;own.vy=Math.min(0,foe.vy*.4)-120;foe.x=x;foe.y=y-10;foe.vx=vx*.4;foe.vy=Math.min(0,vy*.4)-120;
    for(const c of [own,foe]){c.px=c.x;c.py=c.y;c.airT=.1;}own.inv=Math.max(own.inv||0,.5);damage(foe,.24*(e.mu||1),foe.x,foe.y,'burn');foe.w+=(own.f||1)*4;foe.stunT=Math.max(foe.stunT||0,.35);moved(own);moved(foe);

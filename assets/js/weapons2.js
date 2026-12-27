@@ -1,7 +1,7 @@
 /* ===== FALL HEAD — новое оружие, защитные дополнения и бонусы с неба ===== */
 /* УРОВНИ ОРУЖИЯ 1–5: во сколько раз больнее бьёт. u — урон за одно применение (или удар) на 1-м уровне в долях жизни (жизнь машины = 2,4), w — как это назвать в магазине */
-const W2LV={ram:{m:[1,1.3,1.6,1.9,2.2],u:.083,w:'за таран'},saw:{m:[1,1.25,1.5,1.75,2],u:.29,w:'за 2 сек пилы'},drill:{m:[1,1.25,1.5,1.75,2],u:.17,w:'в секунду'},mines:{m:[1,1.2,1.4,1.6,1.8],u:.21,w:'за мину'},
- hammer:{m:[1,1.5,2,2.5,3.1],u:.167,w:'за удар'},flame:{m:[1,1.3,1.6,1.9,2.2],u:.146,w:'в секунду'},cannon:{m:[1,1.3,1.6,1.9,2.2],u:.1,w:'за ядро'},rocketl:{m:[1,1.2,1.4,1.6,1.8],u:.16,w:'за залп'},
+const W2LV={ram:{m:[1,1.3,1.6,1.9,2.2],u:.083,w:'за таран'},saw:{m:[1,1.25,1.5,1.75,2],u:.29,w:'за секунду реза'},drill:{m:[1,1.25,1.5,1.75,2],u:.17,w:'в секунду'},mines:{m:[1,1.2,1.4,1.6,1.8],u:.16,w:'за мину'},
+ hammer:{m:[1,1.5,2,2.5,3.1],u:.167,w:'за удар'},flame:{m:[1,1.3,1.6,1.9,2.2],u:.146,w:'в секунду'},cannon:{m:[1,1.3,1.6,1.9,2.2],u:.1,w:'за ядро'},rocketl:{m:[1,1.2,1.4,1.6,1.8],u:.15,w:'за залп'},
  laser:{m:[1,1.25,1.5,1.75,2],u:.17,w:'за луч'},shotgun:{m:[1,1.3,1.6,1.9,2.2],u:.12,w:'за залп в упор'},tesla:{m:[1,1.3,1.6,1.9,2.2],u:.05,w:'за разряд'},harpoon:{m:[1,1.3,1.6,1.9,2.2],u:.075,w:'за крюк'},
  shieldgen:{m:[1,1.12,1.24,1.36,1.5],u:0,w:'щит держится'},glove:{m:[1,1.3,1.6,1.9,2.2],u:.075,w:'за удар'},flail:{m:[1,1.25,1.5,1.75,2],u:.054,w:'за каждый удар ядра'},icer:{m:[1,1.25,1.5,1.75,2],u:.0875,w:'за 3 сосульки'},
  caneh:{m:[1,1.3,1.6,1.9,2.2],u:.067,w:'за крюк'},boomer:{m:[1,1.25,1.5,1.75,2],u:.1,w:'туда и обратно'},hole:{m:[1,1.25,1.5,1.75,2],u:.11,w:'за взрыв дыры'},salute:{m:[1,1.25,1.5,1.75,2],u:.13,w:'за 3 ракеты'},
@@ -50,8 +50,8 @@ Object.assign(UPG,{
 function w2circles(car){const cs=Math.cos(car.a),sn=Math.sin(car.a);return car.circles.map(c=>({c,x:car.x+c.lx*cs-c.ly*sn,y:car.y+c.lx*sn+c.ly*cs}));}
 function w2hit(car,x,y,r){if(!car||car.dead)return null;let best=null,bd=1e9;for(const q of w2circles(car)){const d=Math.hypot(q.x-x,q.y-y)-q.c.r-r;if(d<0&&d<bd){bd=d;best=q;}}return best;}
 /* ШЛЕМ ТРЕЩИТ: мелкие попадания в голову (пули, дробь, сосульки) не убивают сразу, а копятся. Набралось 5 — шлем не выдержал. Без попаданий трещины затягиваются */
-window.W2head=function(car,n){if(!car||car.dead||car.inv>0||car.weapon==='shield')return;const b=car.hb||0;car.hb=b+n;if(car.hb>=5){car.hb=0;hit(car);return;}if(b<2.5&&car.hb>=2.5)w2say(car,'ШЛЕМ ТРЕЩИТ!','#ffd23f');};
-function w2say(car,s,col,l){if(!G.pred)G.texts.push({x:car.x,y:car.y-95,s,col,life:l||1.1});}
+window.W2head=function(car,n){if(!car||car.dead||car.inv>0||car.weapon==='shield')return;const b=car.hb||0;if(b<.4)car.hcT=G.time;car.hb=b+n;if(car.hb>=5&&G.time-(car.hcT||0)<1&&Math.min(car.dmg,car.dm0||0)<1.1)car.hb=4.9;/* один залп или луч с полной жизни не убивает: шлем держится хотя бы секунду */if(car.hb>=5){car.hb=0;hit(car);return;}if(b<2.5&&car.hb>=2.5)w2say(car,'ШЛЕМ ТРЕЩИТ!','#ffd23f');};
+function w2say(car,s,col,l){if(G.pred)return;let y=car.y-95;for(let i=0;i<3;i++)if(G.texts.some(t=>Math.abs(t.x-car.x)<130&&Math.abs(t.y-y)<30))y-=34;/* надписи друг на друга не лезут */G.texts.push({x:car.x,y,s,col,life:l||1.1});}
 function w2foe(car){return G.cars[1-car.idx];}
 function w2fwd(car){return [Math.cos(car.a)*car.f,Math.sin(car.a)*car.f];}
 function w2mount(car,m){const wp=car.wp||{};return wp[m]||wp.hood||[0,0];}
@@ -66,7 +66,7 @@ function w2flare(foe,x,y){return W2guard(foe,x,y);}
 window.W2absorb=foe=>w2absorb(foe);function w2absorb(foe){if(foe.mirror&&foe.mirrorN>0){foe.mirrorN--;foe.mirrorT=.5;w2say(foe,'ОТРАЖЕНО!','#9fe2ff',1);burst(foe.x,foe.y-60,14,'#bfe9ff',300,4,0.4);if(foe.mirrorN<=0){foe.mirror=false;SFX.glass();w2say(foe,'ЗЕРКАЛО РАЗБИТО!','#ff9f9f',1.3);}else SFX.clang();return true;}return false;}
 
 /* оснастка машины */
-window.W2equip=function(car,up){const U=(up&&up.ug)||{};car.grip0=car.grip;car.plates=!!U.plates;car.wl=Math.max(1,Math.min(5,(up&&up.wl)|0||1));car.mirrorN=car.mirror?3:0;
+window.W2equip=function(car,up){if(car.gadget&&!GADGETS[car.gadget])car.gadget=null;const U=(up&&up.ug)||{};car.grip0=car.grip;car.plates=!!U.plates;car.wl=Math.max(1,Math.min(5,(up&&up.wl)|0||1));car.mirrorN=car.mirror?3:0;
  if(car.gadget==='flail'){const [x,y]=w2pt(car,'flail',126,50,0,0);car.fl={x:x-40*car.f,y:y+30,vx:0,vy:0,cd:0};}
  const P=(SAVE.mirPos||{})[car.type],d=car.d;if(car.mirror&&car.wp)car.wp.mir=P&&d.spr?[(P.u*d.spr.w-d.spr.ox)*d.spr.sc,(P.v*d.spr.h-d.spr.oy)*d.spr.sc]:[car.wp.hood[0]+14,car.wp.hood[1]-6];};
 /* урон: бронеплиты */
@@ -110,7 +110,7 @@ window.W2step=function(dt){if(!G||!G.cars)return;const E=w2E(),grav=G.A.g||1500;
   w2stat(car,foe,dt,grav);
   if(car.glT>0){car.glT-=dt;const cn=car.gadget==='caneh',gk=cn?'caneh':'glove',T0=cn?0.4:0.32,gL=cn?W2EXT.caneh:W2EXT.glove,ext=Math.sin(Math.min(1,(T0-car.glT)/T0)*Math.PI);car.glExt=ext;const h=w2mount(car,'hood'),FW=window.FHW&&car.d.sprite,gm=FW?FHW.muzDef(car,gk):[h[0]+30,h[1]-8],gA=FW?FHW.aimA(car,gk,90,0.65):0;const [gx,gy]=defToWorld(car,gm[0]+ext*gL*Math.cos(gA),gm[1]+ext*gL*Math.sin(gA));
    if(!car.glHit&&ext>0.15){const [hx1,hy1]=defToWorld(car,gm[0]+ext*gL*.5*Math.cos(gA),gm[1]+ext*gL*.5*Math.sin(gA)),q=w2hit(foe,gx,gy,cn?24:22)||w2hit(foe,hx1,hy1,16)||w2hit(foe,...defToWorld(car,gm[0]-14,gm[1]+6),18);if(q){car.glHit=true;const [fx,fy]=w2fwd(car);
-    if(cn){foe.vx+=(car.vx-foe.vx)*0.4-fx*420*foe.invM;foe.vy=Math.min(foe.vy,0)-760;foe.w-=car.f*rnd(5,8);damage(foe,.16*W2mul(car),gx,gy,'dent');if(q.c.t==='head')W2hh(foe);burst(gx,gy,18,'#ff5a5a',380,6,0.4);G.texts.push({x:foe.x,y:foe.y-90,s:'ХОП!',col:'#ff8a8a',life:0.9});G.shake=Math.max(G.shake,9);SFX.clang();}
+    if(cn){foe.vx+=(car.vx-foe.vx)*0.4-fx*420*foe.invM;foe.vy=Math.min(foe.vy,0)-690;foe.w-=car.f*rnd(4,6.5);damage(foe,.16*W2mul(car),gx,gy,'dent');if(q.c.t==='head')W2hh(foe);burst(gx,gy,18,'#ff5a5a',380,6,0.4);G.texts.push({x:foe.x,y:foe.y-90,s:'ХОП!',col:'#ff8a8a',life:0.9});G.shake=Math.max(G.shake,9);SFX.clang();}
     else{foe.vx+=fx*1000*foe.invM;foe.vy+=fy*1000*foe.invM-320;foe.w+=car.f*rnd(1.5,3);damage(foe,.18*W2mul(car),gx,gy,'dent');w2say(foe,'БУМ!','#ffd23f',.8);if(q.c.t==='head')W2hh(foe);burst(gx,gy,16,'#ffd23f',360,6,0.4);G.shake=Math.max(G.shake,9);SFX.bang();}}}}else car.glExt=0;
   if(car.gadget==='flail'&&car.fl){const F=car.fl,[ax,ay]=w2pt(car,'flail',126,50,6,4),SW=car.flS>0;
    if(SW){car.flS-=dt;const R0=146;if(car.flA==null||!(car.flP>0))car.flA=Math.atan2(F.y-car.y,F.x-car.x);car.flP=1;car.flA+=13*dt*car.f;const X=car.x+Math.cos(car.flA)*R0,Y=car.y-8+Math.sin(car.flA)*R0*.92,k=Math.min(1,dt*22);F.vx=-Math.sin(car.flA)*car.f*1500;F.vy=Math.cos(car.flA)*car.f*1500;F.x+=(X-F.x)*k;F.y+=(Y-F.y)*k;if(car.flS<=0){car.flP=0;F.vx*=.4;F.vy*=.4;}}

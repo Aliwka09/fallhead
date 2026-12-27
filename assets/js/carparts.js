@@ -4,11 +4,11 @@
 (function(){
 const OLD=Object.assign({},UPG);for(const k in UPG)delete UPG[k];
 Object.assign(UPG,{
- guard:{name:'Зенитка',ico:'u_guard',vis:1,desc:'Сбивает каждую 3-ю ракету, на 2-м уровне — каждую 2-ю. Горит зелёный огонёк — следующую собьёт',max:2,price:[5000,7000]},
- hood:{name:'Железный капот',ico:'u_hood',vis:1,desc:'−60% урона от молота, рояля, тапка и всего, что падает сверху',max:1,price:[4500]},
+ guard:{name:'Зенитка',ico:'u_guard',vis:1,desc:'Сбивает каждую 3-ю ракету, на уровне 2 — каждую вторую',max:2,price:[5000,7000]},
+ hood:{name:'Железный капот',ico:'u_hood',vis:1,desc:'−60% урона от молота и всего, что падает сверху',max:1,price:[4500]},
  spoil:{name:'Железный спойлер',ico:'u_spoil',vis:1,desc:'−40% урона, когда бьют сзади',max:1,price:[4000]},
- mirror:Object.assign({},OLD.mirror,{name:'Зеркальный щит',vis:1,desc:'Отбивает лазер, молнию теслы и луч обменника. Хватает на 3 раза за раунд',price:[7000]}),
- susp:{name:'Подвеска',ico:'u_susp',vis:1,desc:'Красная, золотая или неоновая. −20, −35, −50% урона снизу: от мин и падений',max:3,price:[1200,2400,4000]},
+ mirror:Object.assign({},OLD.mirror,{name:'Зеркальный щит',vis:1,desc:'Отбивает лазер, теслу и обменник: 3 раза за раунд',price:[7000]}),
+ susp:{name:'Подвеска',ico:'u_susp',vis:1,desc:'Меньше урона от мин и падений: −20, −35, −50%',max:3,price:[1200,2400,4000]},
  plates:Object.assign({},OLD.plates,{vis:1}),turret:Object.assign({},OLD.turret,{vis:1}),
  motor:Object.assign({},OLD.motor,{desc:'+2% скорости и +3% разгона за уровень'}),tires:OLD.tires,nitro:OLD.nitro,charge:OLD.charge});
 ['guard','hood','spoil','susp'].forEach(k=>{const im=new Image();im.onload=()=>{IMG['ui_u_'+k]=im;};im.src='assets/ui/u_'+k+'.png';});

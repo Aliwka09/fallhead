@@ -16,9 +16,9 @@ SHOP_CATS.splice(3,0,['paint','<img class="uii" src="assets/ui/paint.png">','Ц�
  if(shopCat==='weapons')return GKEYS.map(k=>{const D=GADGETS[k],own=!!SAVE.owned[k],on=SAVE.equip[p0]===k,l=lvl(k),mx=l>=5;
   return {nm:D.name,stars:own?l:null,sel:on,tag:D.act?'⚡ КНОПКА':null,ds:D.desc,dl:'<b>'+dmgTxt(k,l)+'</b>'+(own&&!mx?' ➜ <b class="g">'+dmgTxt(k,l+1)+'</b>':'')+' <span>'+(k==='shieldgen'?'держится щит':'жизни '+W2LV[k].w)+'</span>',
    draw:cv=>drawCarTo(cv,'o_starter',{g:k,up:{drv:SAVE.look[0].d||'h_racer',skin:'std',acc:'none',lvl:1}},.62),
-   btn:own?(on?null:['ПОСТАВИТЬ','blu2']):[fmt(D.price)+' 🪙','grn2'],selTxt:own&&!mx?'✔ СТОИТ':'✔ НА МАШИНЕ',btn2:own&&!mx?'⬆ '+fmt(WUP[l])+' 🪙':null,act2:()=>upWpn(k),
+   btn:own?(on?null:[mx?'ПОСТАВИТЬ':'НАДЕТЬ','blu2']):[fmt(D.price)+' 🪙','grn2'],selTxt:own&&!mx?'✔ СТОИТ':'✔ НА МАШИНЕ',btn2:own&&!mx?'⬆ '+WUP[l]+' 🪙':null,act2:()=>upWpn(k),
    act:()=>{if(own){SAVE.equip[p0]=k;save();SFX.click();}else if(pay([D.price,'c'])){SAVE.owned[k]=true;SAVE.equip[p0]=k;save();toast(D.name+' куплено!');}}};});
- if(shopCat==='paint'){const t=car0(),cur=(SAVE.pnt||{})[t]||0,dr=k=>cv=>drawCarTo(cv,t,lookUp(t,0,{pnt:k}),.62);
+ if(shopCat==='paint'){const t=car0(),cur=(SAVE.pnt||{})[t]||0,dr=k=>cv=>drawCarTo(cv,t,lookUp(t,0,{pnt:k,g:null}),.62);
   return [{nm:'Заводской',ds:CARS[t].name,sel:!cur,draw:dr(0),btn:cur?['ВЕРНУТЬ','blu2']:null,selTxt:'✔ СТОИТ',act:()=>{setPaint(t,0);SFX.click();}}].concat(Object.keys(P).map(k=>({nm:P[k].name,sel:cur===k,draw:dr(k),btn:cur===k?null:ownP(k)?['ПОКРАСИТЬ','blu2']:[priceTxt(P[k].price),'grn2'],selTxt:'✔ СТОИТ',act:()=>{if(ownP(k))SFX.click();buyPaint(k,t);}})));}
  return _si();};}
 /* окно «Цвет» из гаража */
@@ -37,13 +37,13 @@ window.FH_openPaint=openPaint;
   const b=document.createElement('button');b.id='wpUp';b.className='pxbtn grn2';if(A)A.prepend(b);const upd=()=>{const k=SAVE.equip[type],l=k&&lvl(k);b.style.display=k&&SAVE.owned[k]?'':'none';if(!k)return;b.disabled=l>=5;b.innerHTML=l>=5?'★ МАКСИМУМ '+dmgTxt(k,5):emo('⬆ '+dmgTxt(k,l)+' ➜ '+dmgTxt(k,l+1)+' · '+WUP[l]+' 🪙');};
   b.onclick=()=>{if(upWpn(SAVE.equip[type])){lab();upd();try{refreshGarage();}catch(e){}}};cards.forEach(el=>el.addEventListener('click',()=>setTimeout(upd,0)));upd();}catch(e){console.warn(e);}};}
 const u=n=>'calc('+n+'*var(--u))',st=document.createElement('style');st.textContent=`
-html #shop .cats #sPw{grid-column:auto!important;flex-direction:column;gap:${u(1)};font-size:max(${u(11.5)},calc(11.2*var(--r)))!important;height:auto!important;max-height:${u(84)};line-height:1}
+html #shop .cats #sPw{grid-column:auto!important;display:flex!important;align-items:center;flex-direction:column!important;gap:${u(1)}!important;font-size:max(${u(11.5)},calc(11.2*var(--r)))!important;height:auto!important;max-height:${u(84)};line-height:1}
 html #shop .scard .dl{font-size:max(${u(13)},calc(11.2*var(--r)));font-weight:900;line-height:1.05;text-align:center;color:#fff;text-shadow:1px 1px 0 #0d0e18}
 html #shop .scard .dl b{color:#ff9a8a;font-size:1.12em}html #shop .scard .dl b.g{color:#ffd23f}html #shop .scard .dl span{opacity:.9;font-weight:800;font-size:.9em}
 html #shop .scard .brow{display:flex;gap:${u(4)};width:96%;align-items:center;justify-content:center;flex:0 0 auto}
 html #shop .scard .brow>*{flex:1 1 0;min-width:0!important;box-sizing:border-box;margin:0!important}
-html #shop .scard .brow .pxbtn{height:max(${u(44)},calc(44*var(--r)));font-size:${u(13)}!important;padding:0!important;border-width:${u(7)} ${u(8)} ${u(10)}!important;border-image-width:1!important;white-space:nowrap}
-html #shop .scard .brow .pxbtn .uii{width:${u(16)};height:${u(16)}}
+html.tight #shop .scard .brow .pxbtn{font-size:${u(11.5)}!important}html #shop .scard .brow .pxbtn{height:max(${u(44)},calc(44*var(--r)));font-size:${u(12.5)}!important;padding:0!important;gap:0;border-width:${u(7)} ${u(6)} ${u(10)}!important;border-image-width:1!important;white-space:nowrap}
+html #shop .scard .brow .pxbtn .uii{width:${u(15)};height:${u(15)};margin:0}html #shop .cats #sPw img{height:${u(26)}!important;margin:0!important}
 html #shop .scard .brow .selb{height:${u(38)};justify-content:center;padding:0 ${u(2)}!important;font-size:${u(12.5)}!important}
 html #garage .gtile{position:relative}html #garage .wlb{position:absolute;right:${u(3)};top:${u(-1)};font:900 ${u(12)}/1 FHInter,system-ui,sans-serif;color:#0d0e18;font-style:normal}
 html #wpick .wst{font-style:normal;color:#ffd23f;font-size:.95em;letter-spacing:0}html #wpick #wpUp[disabled]{opacity:1;filter:saturate(.5)}
