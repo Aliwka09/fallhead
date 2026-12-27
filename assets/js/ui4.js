@@ -367,4 +367,25 @@ const _d=drawBtn3D;drawBtn3D=function(c,b,on,edit){const s=b.r,car=G&&G.cars?G.c
  return _d(c,b,on,edit);};
 // «вдвоём»: цветной ободок игрока, как у стрелок
 function ring(c,b,top,edit){if(!((G&&G.mode==='pvp')||edit))return;c.save();c.beginPath();c.arc(b.x,top,b.r+4,0,7);c.lineWidth=3.5;c.strokeStyle=PCOL[b.p];c.stroke();c.restore();}
+
+/* ---------- правки значков и надписей ---------- */
+{const s2=document.createElement('style');s2.textContent=U(`
+/* тень надписи — ровный тонкий контур: при мелком шрифте сдвиг на 2 точки выглядел второй надписью */
+html .pxbtn{text-shadow:.09em .1em 0 #0d0e18,-.05em -.05em 0 #0d0e18,.06em -.05em 0 #0d0e18,-.05em .06em 0 #0d0e18}
+html .ribbon,html .ttl{text-shadow:.08em .09em 0 #0d0e18,-.05em -.05em 0 #0d0e18,.05em -.05em 0 #0d0e18,-.05em .05em 0 #0d0e18!important}
+/* галочки: картинка вместо значка ✔ (на iPhone он почти чёрный) */
+html .selb .bi,html .pbtn .bi,html .wbig .bi,html .ped .lv .bi,html .tlad .bi{height:1.15em;width:auto;vertical-align:-.22em;margin:0 .25em 0 0}
+html .cok .bi,html .mchk .bi{height:1.05em!important;width:auto;margin:0;display:block}html .w4 .cday .ci .cok .bi{width:auto!important;height:1.05em!important;max-width:none;position:static;transform:none;animation:none}
+html #menu.m2 .stp.got::after{content:"";background:url(assets/ui2/i_check.png) center 38%/24u auto no-repeat}
+html .tlad .bi{margin:0;height:1.3em}
+html #garage .ped.sel .nmb{color:#fff}
+html #shop .cats #sPw{display:flex;flex-direction:row;align-items:center;gap:6u;line-height:1}
+html #shop .cats #sPw img{margin:0}
+/* имя игрока в настройках — поле шире, имя видно целиком */
+html #settings .srow:has(#setName){grid-column:span 2}
+html .w4 .w4c.ed:has(.stcars){grid-template-columns:174u minmax(0,1fr)}html .w4 .stc canvas{width:44u!important}html .w4 .stc span{max-width:96u}
+html #modes .mart canvas{width:150%!important;max-width:none!important;max-height:none!important;height:auto!important;margin:0 -25%;flex:0 0 auto}
+html #pause .pn{white-space:normal;line-height:1;text-overflow:clip}
+html #resP .ovside>b{width:186px;right:-34px;text-overflow:clip}html #resP .ovside.r>b{right:auto;left:-34px}
+`);document.head.appendChild(s2);}
 })();
