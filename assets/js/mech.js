@@ -233,7 +233,7 @@ const wave=(x,t0)=>{const t=t0+(G&&G.hz&&G.hz.wp||0);return curA&&curA.liq.k==='
 const slope=(x,t)=>(wave(x+30,t)-wave(x-30,t))/60;
 window.FH_wave=wave;
 /* лава и кислота: первые два касания жгут и подбрасывают, третье за раунд — взрыв. Считает только хозяин, в снимки не попадает */
-const DIP=new WeakMap();
+const DIP=new WeakMap(),WDG=new WeakMap();
 function carStep(car,dt){const h=G.hz,t=h.mt;car.wallT=0; // в капсуле едем по стене и потолку сами — без старого «броска» к центру
  if(car.mcd>0)car.mcd-=dt;const cs=Math.cos(car.a),sn=Math.sin(car.a);
  // прижим только на СТЕНЕ (без него колёсам не за что держаться). К потолку не липнем: заехал по дуге с разгона, прокатился чуть-чуть и падаешь — как в Drive Ahead
@@ -241,6 +241,8 @@ function carStep(car,dt){const h=G.hz,t=h.mt;car.wallT=0; // в капсуле �
  // жидкость
  let sub=0,tot=0,headIn=0;const wl=h.wl+wave(car.x,t),kind=G.A.liq.k;
  if(car.y+140>wl){for(const c of car.circles){if(c.tmp)continue;const wy=car.y+c.lx*sn+c.ly*cs,r2=c.r*c.r;tot+=r2;const s=cl((wy+c.r-wl)/(2*c.r),0,1);sub+=s*r2;if(c.t==='head'&&s>0.75)headIn=1;}sub/=tot||1;}
+ // цирк: машина может заклиниться между краем качелей и стенкой ямы — через секунду её выталкивает наверх сквозь доску
+ for(const M of MM)if(M.seesaw){const st=car.inp&&!car.dead&&car.y>GF-45&&Math.abs(car.x-M.x)<M.L+60&&Math.hypot(car.vx,car.vy)<90,w0=WDG.get(car)||0,q=st||w0<0?w0+dt:0;if(q>1){const na=normA(car.a);car.vy=-800;car.vx=Math.abs(car.x-M.x)>M.L-60?-Math.sign(car.x-M.x)*60:car.inp*120;car.w=-na*2.4;WDG.set(car,-.55);}else WDG.set(car,q);}
  if(sub>0){
   if(kind==='water'){const g=G.A.g*(G.gmul||1)*FEEL.g;if(!(car.wet>0)&&car.vy>220)snd('splash',cl(car.vy/900,0.25,1));
    // сначала машина плавает, как поплавок, потом набирает воды (flt 0→1 за ~9 с, тяжёлая быстрее), кренится мотором вниз и тонет. Нитро выталкивает и сушит
@@ -296,7 +298,8 @@ function zapHit(car,M,p){if(p.on!==2||(p.e<.4&&M.t!=='train'))return;const cs=Ma
   if(M.t==='flame'){if(!car.dead){burnCar(car,1.15*DT);car.vy-=900*DT;if(!G.pred&&hash((G.time*60)|0)<.04)SFX.sizzle();}return;}
   if(M.t==='train'){const s=Math.sign(p.vx)||1;if(!car.dead){car.vx=s*1150;car.vy=-620;car.w+=s*5;if(!G.pred){SFX.boom();G.shake=Math.max(G.shake,22);}}else if(car.y>y0){car.vx=s*900;car.vy=Math.min(car.vy,-300);}slice(car,qx,qy);return;}
   if(!car.dead){car.vy=Math.min(car.vy,-260);if(!G.pred)burst(qx,qy,20,M.t==='tesla'?'#8fe6ff':'#ff5a5a',520,5,.5);}slice(car,qx,qy);return;}}
-function barHit(car,M,p,i){const L=M.L,dx=car.x-M.x,dy=car.y-M.y,far=L+170;if(dx*dx+dy*dy>far*far)return;
+function barHit(car,M,p,i){if(M.seesaw&&(WDG.get(car)||0)<0)return; // её как раз выталкивает из ямы: доска не мешает
+ const L=M.L,dx=car.x-M.x,dy=car.y-M.y,far=L+170;if(dx*dx+dy*dy>far*far)return;
  if(M.hub)for(const c of car.circles){const cs=Math.cos(car.a),sn=Math.sin(car.a),wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs,ex=wx-M.x,ey=wy-M.y,d=Math.hypot(ex,ey);if(d>=c.r+M.hub||d<1e-3)continue;
   const nx=ex/d,ny=ey/d,bx=-p.w*ny*M.hub,by=p.w*nx*M.hub;car.vx-=bx;car.vy-=by;staticContact(car,c,wx,wy,nx,ny,Math.min(8,c.r+M.hub-d));car.vx+=bx;car.vy+=by;}
  const s=M.seesaw?G.hz.m[i]:null,arms=M.seesaw?1:M.n===2?1:M.n===4?2:M.n;
