@@ -51,6 +51,8 @@ window.W2ent=function(e,own,foe,dt,grav){
   if(gy!=null&&e.y>gy-6){burst(e.x,gy-6,10,'#7ff0ff',260,4,.3);return true;}
   return e.life<=0;}
  return true;};
+/* щит тоже кусается: коснулся врага под куполом — разряд */
+{const _st=step;step=function(dt){_st(dt);if(!G||G.state!=='play'||G.pred)return;for(const c of G.cars){if(!(c.pShield>0)||c.gadget!=='shieldgen'||c.dead||c.szT>G.time)continue;const f=G.cars[1-c.idx];if(!f||f.dead||f.inv>0)continue;const dx=f.x-c.x,dy=f.y-c.y,d=Math.hypot(dx,dy)||1;if(d>150)continue;c.szT=G.time+.7;damage(f,.24*W2mul(c),f.x-dx/d*40,f.y-dy/d*20,'dent');f.vx+=dx/d*420*f.invM;f.vy-=260*f.invM;burst(f.x-dx/d*50,f.y-dy/d*30,16,'#8fe6ff',420,5,.4);G.shake=Math.max(G.shake,6);SFX.zap&&SFX.zap();}};}
 function cl(v,a,b){return v<a?a:v>b?b:v;}
 function keysFly(x,y){for(let i=0;i<4;i++)burst(x-45+i*30,y,7,i%2?'#ffffff':'#16161e',430,8,.9);burst(x,y,14,'#c98a3a',380,7,.7);}
 /* рисунок */

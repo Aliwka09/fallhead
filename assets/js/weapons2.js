@@ -23,7 +23,7 @@ const W2DEF={
  shotgun:{name:'Дробовик',icon:'🔫',price:1000,desc:'Залп дробью: чем ближе, тем больнее',act:true,cd:1.6,mount:'hood',w:58},
  tesla:{name:'Тесла',icon:'⚡',price:1300,desc:'Молния: оружие, приём и нитро врага молчат 2,2 сек',act:true,cd:3.2,mount:'deck',w:40},
  harpoon:{name:'Гарпун',icon:'🪝',price:1250,desc:'Трос держит врага 2 сек. Газует прочь — сорвётся раньше',act:true,cd:4.5,mount:'hood',w:56},
- shieldgen:{name:'Щит',icon:'🛡️',price:1500,desc:'Купол 1,8 сек: голова цела, снаряды летят обратно',act:true,cd:6,mount:'deck',w:40},
+ shieldgen:{name:'Щит',icon:'🛡️',price:1500,desc:'Купол 1,8 сек: голова цела, снаряды летят обратно. Коснулся врага — разряд −10%',act:true,cd:6,mount:'deck',w:40},
  glove:{name:'Кулак',icon:'🥊',price:900,desc:'Перчатка на пружине отбрасывает врага',act:true,cd:1.8,mount:'hood',w:50},
  flail:{name:'Ядро на цепи',icon:'⛓️',price:1000,desc:'Раскручивает ядро вокруг машины и сносит врага',act:true,cd:3.2,mount:'rear',w:34},
  icer:{name:'Сосулькомёт',icon:'🧊',price:1150,desc:'3 острые сосульки, шлем трескается с 2–3 попаданий',act:true,cd:2.4,mount:'hood',w:60},

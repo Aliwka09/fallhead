@@ -104,7 +104,7 @@ openQuests=function(quiet){if(!quiet)SFX.click();let h='<div class="ribbon"><img
    '<button class="pxbtn '+(done?'grn2':'navy')+'" data-q="'+i+'">'+(done?'Забрать ':'')+r.n+'<img src="assets/ui/'+(r.g?'gem':'coin')+'.png"></button></div>';});
  popg(h+'</div><button class="pxbtn red2" style="padding:6px 22px" onclick="closePop()">Закрыть</button>');
  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=QUESTS[+b.dataset.q];if((SAVE.stats[q.stat]||0)<qTarget(q)){toast('Ещё не выполнено');try{uiSnd('ui_err',0.4);}catch(e){}return;}
-  const r=qRew(q);if(r.g)SAVE.gems+=r.n;else SAVE.coins+=r.n;SAVE.q[q.stat]=qTier(q)+1;save();try{uiSnd('ui_reward',0.5);}catch(e){buySnd();}openQuests(true);try{refreshMain();}catch(e){}});};
+  const r=qRew(q);if(r.g)SAVE.gems+=r.n;else SAVE.coins+=r.n;SAVE.q[q.stat]=qTier(q)+1;save();try{uiSnd('ui_prize',.6);}catch(e){buySnd();}openQuests(true);try{refreshMain();}catch(e){}});};
 $('openQuests').onclick=()=>openQuests();
 /* ----- итоги матча: значки ----- */
 const _me=matchEnd;matchEnd=function(){_me();try{const b=$('overB'),lose=$('resP').classList.contains('lose');if(b&&/boom|cup\.png/.test(b.innerHTML))b.innerHTML='<img src="'+(lose?'assets/modes/skull.png':'assets/modes/cup.png')+'">';}catch(e){}};

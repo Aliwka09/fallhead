@@ -35,7 +35,7 @@ function claim(id){const n=performance.now();if(n-lock<250)return;lock=n;const D
  if(id==='a'){if(D.all)return;if(!D.l.every(q=>q.g))return no();D.all=1;g=5;}
  else if(id[0]==='d'){const q=D.l[+id.slice(1)],p=q&&POOL.find(x=>x[0]===q.k);if(!p||q.g)return;if(dDone(q)<q.n)return no();q.g=1;if(p[5])g=p[5];else c=p[3]+(q.n>p[2][0]?10:0);}
  else{const a=ACH[+id.slice(1)],q=H[a[0]];if(val(a[0])-q.b<aT(a,q.l))return no();if(a[4])g=a[4]+Math.min(q.l,5);else c=a[3]+q.l*20;q.l++;q.b=val(a[0]);}
- SAVE.coins+=c;SAVE.gems+=g;save();try{uiSnd('ui_reward',.45);}catch(e){}toast('+'+(g?g+' 💎':c+' 🪙'));openQuests(true);try{refreshMain();}catch(e){}}
+ SAVE.coins+=c;SAVE.gems+=g;save();try{uiSnd('ui_prize',.6);}catch(e){}toast('+'+(g?g+' 💎':c+' 🪙'));openQuests(true);try{refreshMain();}catch(e){}}
 $('openQuests').onclick=()=>{tab=0;openQuests();};
 /* ---- новые счётчики: только картинка и счёт, на бой и сеть не влияют ---- */
 {const _g=window.useGadget;if(_g)useGadget=function(car){const cd=car&&car.cd;const r=_g.apply(this,arguments);if(car&&!car.bot&&G&&!G.demo&&!G.pred&&car.cd>cd&&car.idx===netMe())stat('shots',1);return r;};}

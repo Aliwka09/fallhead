@@ -1690,16 +1690,18 @@ function pivotRot(car,dw,side){const ws=car.circles.filter(q=>q.t==='wheel');if(
  const px=car.x+q.lx*cs-(q.ly+q.r)*sn,py=car.y+q.lx*sn+(q.ly+q.r)*cs,rx=car.x-px,ry=car.y-py;car.w+=dw;car.vx+=-dw*ry;car.vy+=dw*rx;}
 function hpF(car){return 1-0.38*Math.min(1,car.dmg*0.8+car.burn*0.45);}
 function toDef(car,px,py){const c=Math.cos(car.a),s=Math.sin(car.a),X=px-car.x,Y=py-car.y,lx=X*c+Y*s,ly=-X*s+Y*c;return[(lx+car.cx)*car.f,ly+car.cy];}
-function damage(car,amt,px,py,kind){if(!G||car.dead||G.state!=='play'||!car.d.sprite)return;G.lastAct=G.time;const before=car.dmg;car.dmg+=amt*(car.armor>0?0.7:1)*(car.res||1)/Math.sqrt(car.d.mass);
+/* жизнь машины 1…0: удары и огонь вместе. Кончилась — машина взрывается и водитель вылетает */
+const LIFE=window.FH_LIFE=2.4;function lifeOf(car){return clamp(1-(car.dmg+0.8*car.burn)/LIFE,0,1);}
+function damage(car,amt,px,py,kind){if(!G||car.dead||G.state!=='play'||!car.d.sprite)return;G.lastAct=G.time;const before=car.dmg,L0=lifeOf(car);car.dmg+=amt*(car.armor>0?0.7:1)*(car.res||1)/Math.sqrt(car.d.mass);
  const [dx,dy]=toDef(car,px,py);const sp=car.d.spr,K=(sp.w||256)/256,u=clamp(dx/sp.sc+sp.ox,10*K,(sp.w||256)-10*K)/K,v=clamp(dy/sp.sc+sp.oy,8*K,(sp.h||128)-8*K)/K;
  if(kind==='dent'){car.dents.push({u,v,r:clamp(10+amt*45,10,30)});if(car.dents.length>14)car.dents.shift();burst(px,py,5,'#9aa0ae',300,3,0.5);}
  else if(kind==='cut'&&Math.random()<0.5){car.cuts.push({u,v,a:rnd(-0.6,0.6),l:rnd(10,22)});if(car.cuts.length>24)car.cuts.shift();}
  car.dVer++;
- if(before<1.0&&car.dmg>=1.0)loseWheel(car,px,py);
- if(before<1.8&&car.dmg>=1.8)loseWheel(car,px,py);
- if(before<2.4&&car.dmg>=2.4&&window.carBoom)carBoom(car);}
-function burnCar(car,amt){if(!G||car.dead||G.state!=='play'||!car.d.sprite)return;const b0=car.burn;car.burn=Math.min(1.4,car.burn+amt/Math.sqrt(car.d.mass));
- if(Math.floor(car.burn*12)!==Math.floor(b0*12))car.dVer++;if(b0<1.0&&car.burn>=1.0)loseWheel(car,car.x,car.y);}
+ if(before<1.2&&car.dmg>=1.2)loseWheel(car,px,py);
+ if(before<2.0&&car.dmg>=2.0)loseWheel(car,px,py);
+ if(L0>0&&lifeOf(car)<=0&&window.carBoom)carBoom(car);}
+function burnCar(car,amt){if(!G||car.dead||G.state!=='play'||!car.d.sprite)return;const b0=car.burn,L0=lifeOf(car);car.burn=Math.min(1.4,car.burn+amt/Math.sqrt(car.d.mass));
+ if(Math.floor(car.burn*12)!==Math.floor(b0*12))car.dVer++;if(b0<1.0&&car.burn>=1.0)loseWheel(car,car.x,car.y);if(L0>0&&lifeOf(car)<=0&&window.carBoom)carBoom(car);}
 function loseWheel(car,px,py){const left=car.circles.filter(q=>q.t==='wheel');if(left.length<2)return;
  const cs=Math.cos(car.a),sn=Math.sin(car.a);let best=left[0],bd=1e9;left.forEach(q=>{const wx=car.x+q.lx*cs-q.ly*sn,wy=car.y+q.lx*sn+q.ly*cs,d=Math.hypot(wx-px,wy-py);if(d<bd){bd=d;best=q;}});
  car.circles=car.circles.filter(q=>q!==best);car.lostW[best.wi]=true;
@@ -2644,6 +2646,8 @@ function drawHUD(c,t){
   const car=G.cars[p];drawHeadUI(c,ax+45,y+h/2+4,25,col,!!(car&&car.dead),car?car.drv:'rookie',car?car.acc:'none');
   txt(c,pname(p).charAt(0)+pname(p).slice(1).toLowerCase(),R?x0-108:x0+108,y+26,26,'#ffffff',R?'right':'left',6);
   if(!(window.MODEhud&&MODEhud(c,p,R,x0,y)))STARrow(c,p);
+  /* полоска жизни машины: кончилась — взрыв */
+  if(car&&G.gm!=='ball'){const L=car.dead?0:lifeOf(car),k=car.lifeV=car.lifeV==null||G.state==='count'?L:car.lifeV+(L-car.lifeV)*.18,bw=350,bx=R?x0-96-bw:x0+96,by=y+h+7;rrect(c,bx,by,bw,17,8,'#14151f',4);const f=(v,col)=>{if(v>.012)rrect(c,R?bx+bw-(bw-6)*v-3:bx+3,by+3,(bw-6)*v,11,5,col,0);};if(k>L+.004)f(k,'#fff3c0');f(L,L>.55?'#56d64a':L>.28?'#ffc531':'#ff4b3e');}
  }
  const mt=Math.max(0,G.mtime),ts=G.ot?'ОВЕРТАЙМ':Math.floor(mt/60)+':'+String(Math.floor(mt%60)).padStart(2,'0');
  rrect(c,636,14,96,78,12,lgrad(c,14,92,[[0,'#69b8ff'],[1,'#2560c0']]),4);txt(c,String(G.score[0]),684,55,52,'#fff','center',7);

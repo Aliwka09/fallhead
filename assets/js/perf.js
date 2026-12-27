@@ -13,8 +13,8 @@
  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const mem=navigator.deviceMemory||4,cores=navigator.hardwareConcurrency||4;
  window.FH_lowMem=!ios&&mem<=2;
- /* телефон в «Авто» больше не рисует в полном 3x: на ладони разницы с 2,5x не видно, а точек (и нагрева) на треть меньше. 3x — в настройках «Высокая» */
- const guess=!touch?0:ios?(phone?1:0):(mem>=8&&cores>=8)?0:(mem>=4&&cores>=6)?1:2,KEY='fh_qauto4'; // новый ключ: старая версия могла запомнить мыльную картинку зря
+ /* на iPhone «Авто» рисует в родной чёткости экрана 3x (27.12 пользователь заметил размытость на 2,5x); если телефон не тянет — снизит сам */
+ const guess=!touch?0:ios?0:(mem>=8&&cores>=8)?0:(mem>=4&&cores>=6)?1:2,KEY='fh_qauto5'; // новый ключ: старая версия могла запомнить мыльную картинку зря
  let mode=ls('fh_qmode')||'auto';                 // auto | 0..3
  let lvl=mode==='auto'?(ls(KEY)!=null?+ls(KEY):guess):+mode;
  if(!(lvl>=0&&lvl<=4))lvl=guess;

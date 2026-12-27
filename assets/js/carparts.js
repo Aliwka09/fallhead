@@ -50,14 +50,14 @@ window.PARTS={mid(c,car){if(car.shk)shocks(c,car);if(car.hoodA)hood(c,car);},hoo
 const PC=new Map();(window.FH_drops=window.FH_drops||[]).push(()=>{PC.forEach(o=>{o.width=0;});PC.clear();}); // телефон стёр холсты — красим заново
 function rgb(h,s,v){h=((h%360)+360)%360/60;const f=h%1,i=h|0,p=v*(1-s),q=v*(1-s*f),t=v*(1-s*(1-f));return i===0?[v,t,p]:i===1?[q,v,p]:i===2?[p,v,t]:i===3?[p,q,v]:i===4?[t,p,v]:[v,p,q];}
 window.FH_paint=function(car,im){const D=PAINT[car.pnt];if(!D||!im||!(im.naturalWidth||im.width))return im;const key=car.type+'|'+car.pnt,h0=PC.get(key);if(h0){PC.delete(key);PC.set(key,h0);return h0;}
- const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height,o=document.createElement('canvas');o.width=W;o.height=H;const x=o.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);let I;try{I=x.getImageData(0,0,W,H);}catch(e){return im;}
+ const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height;let o=document.createElement('canvas');o.width=W;o.height=H;const x=o.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);let I;try{I=x.getImageData(0,0,W,H);}catch(e){return im;}
  const d=I.data,N=W*H,B=new Float32Array(36);let op=0,cc=0;const hs=(r,g,b)=>{const M=Math.max(r,g,b),m=Math.min(r,g,b),c=M-m;let h=0;if(c){h=M===r?(g-b)/c%6:M===g?(b-r)/c+2:(r-g)/c+4;h*=60;if(h<0)h+=360;}return [h,M?c/M:0,M/255];};
  for(let i=0;i<N;i+=3){const k=i*4;if(d[k+3]<128)continue;op++;const [h,s,v]=hs(d[k],d[k+1],d[k+2]);if(s>.3&&v>.25){cc++;B[h/10|0]+=s*v;}}
  let bi=0,bv=-1;for(let i=0;i<36;i++){const v=B[i]+.7*(B[(i+1)%36]+B[(i+35)%36]);if(v>bv){bv=v;bi=i;}}const hue=bi*10+5,grey=cc<op*.3;
  for(let i=0;i<N;i++){const k=i*4;if(d[k+3]<20)continue;const [h,s,v]=hs(d[k],d[k+1],d[k+2]);let q=0,S=s,V=v;
   if(grey){if(s<.3&&v>.3){q=Math.min(1,(v-.3)*6)*Math.min(1,(.3-s)*10);S=.82-.35*Math.max(0,v-.75);V=v*.96;}}
   else{let e=Math.abs(h-hue);if(e>180)e=360-e;if(e<42&&s>.18&&v>.1)q=Math.min(1,(42-e)/12)*Math.min(1,(s-.18)*8);}
-  if(q<=0)continue;const u=(i%W)/W,T=D.h2==null?D.h:D.h2+(D.h-D.h2)*Math.max(0,Math.min(1,u*1.3-.15+((i/W|0)/H-.5)*.3)),n=rgb(T,Math.min(1,S*D.s),Math.min(1,D.v>1.2?.42+.58*v:V*(D.v||1)));
+  if(q<=0)continue;const u=(i%W)/W,T=D.h2==null?D.h:D.h2+(D.h-D.h2)*Math.max(0,Math.min(1,u*1.3-.15+((i/W|0)/H-.5)*.3)),n=rgb(T,Math.min(1,S*D.s),Math.min(1,D.v>1.2?.1+1.12*v:V*(D.v||1)));
   for(let j=0;j<3;j++)d[k+j]=d[k+j]*(1-q)+n[j]*255*q;}
- x.putImageData(I,0,0);while(PC.size>=12){const f=PC.keys().next().value;PC.get(f).width=0;PC.delete(f);}PC.set(key,o);return o;};
+ x.putImageData(I,0,0);{const o2=document.createElement('canvas');o2.width=W;o2.height=H;o2.getContext('2d').drawImage(o,0,0);o.width=0;o=o2;}while(PC.size>=12){const f=PC.keys().next().value;PC.get(f).width=0;PC.delete(f);}PC.set(key,o);return o;};
 })();

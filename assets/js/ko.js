@@ -13,9 +13,9 @@ function spawn(){freePc();dolls=[];cars=[];hats=[];np=0;age=0;acc=0;
  G.heads.slice(0,2).forEach((h,i)=>{const cr=G.cars.filter(c=>c.dead)[i]||G.cars.find(c=>c.dead)||G.cars[0],a=cr.a||0,ux=Math.sin(a),uy=-Math.cos(a),sd=Math.sign(h.vx)||1;
   const P=[],at=(d,o)=>P.push({x:h.x-(ux*d-uy*o)*Z,y:h.y-(uy*d+ux*o)*Z,ox:0,oy:0,r:d===0?14:d===20||d===50?8:7});
   at(0,0);at(20,0);at(50,0);at(34,-28);at(34,28);at(78,10);at(78,-12);
-  let vx=cl(h.vx*1.1,-420,420)+sd*170,vy=-760;const wl=G.A.cap?G.A.yT:-400;if(h.y-wl<260)vy=-430;
-  const om=sd*R(7,11);P.forEach(p=>{const rx=p.x-h.x,ry=p.y-h.y-30;p.vx=vx-om*ry*0.55+R(-40,40);p.vy=vy+om*rx*0.55+R(-40,40);});
-  const D={P,c:h.col,st:h.st,acc:h.acc,r:h.r*HS,wet:0,rest:0,flip:sd};
+  let vx=cl(h.vx*1.1,-420,420)+sd*170,vy=-560;const wl=G.A.cap?G.A.yT:-400;if(h.y-wl<260)vy=-340;
+  const om=sd*R(3.2,5.2);P.forEach(p=>{const rx=p.x-h.x,ry=p.y-h.y-30;p.vx=vx-om*ry*0.55+R(-40,40);p.vy=vy+om*rx*0.55+R(-40,40);});
+  const D={air:1,slp:0,calm:0,tk:0,P,c:h.col,st:h.st,acc:h.acc,r:h.r*HS,wet:0,rest:0,flip:sd};
   const A=ACCS[h.acc];if(A&&A.img&&h.acc!=='none'){D.acc='none';hats.push({k:'acc_'+h.acc,x:h.x+ux*16,y:h.y+uy*16,vx:vx*0.5-sd*160,vy:vy-140,a:a,w:-sd*R(8,14),r:h.r,sk:0});}
   dolls.push(D);
   // вспышка + звёзды
@@ -24,7 +24,7 @@ function spawn(){freePc();dolls=[];cars=[];hats=[];np=0;age=0;acc=0;
   for(let q=0;q<10;q++){const b=R(0,TAU),s=R(300,700);part(2,h.x,h.y,Math.cos(b)*s,Math.sin(b)*s,R(2,4),R(.25,.5),'#fff6c8',300);}
   for(let q=0;q<7;q++)part(3,h.x+R(-16,16),h.y+R(-12,12),R(-70,70),R(-110,-20),R(9,17),R(.5,.9),'#f4f1ff',-60);
  });
- G.cars.forEach(c=>{if(!c.dead)return;const big=c.dmg>=2.4||c.sink;cars.push({i:c.idx,t:c.sink?99:big?0.06:0.72,sm:0,boom:false,pc:[]});});}
+ G.cars.forEach(c=>{if(!c.dead)return;const big=lifeOf(c)<=0||c.sink;cars.push({i:c.idx,t:c.sink?99:big?0.06:0.72,sm:0,boom:false,pc:[]});});}
 function stp(p,g,dt){p.vy+=g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;}
 /* столкновение точки с ареной и механизмами */
 function solid(p,r,e){for(const s of segsNear(p.x-r-4,p.x+r+4)){if(p.x+r<s.minx||p.x-r>s.maxx||p.y+r<s.miny||p.y-r>s.maxy)continue;const dx=s.bx-s.ax,dy=s.by-s.ay,u=cl(((p.x-s.ax)*dx+(p.y-s.ay)*dy)/(dx*dx+dy*dy),0,1),ex=p.x-s.ax-dx*u,ey=p.y-s.ay-dy*u,d=Math.hypot(ex,ey),o=ex*s.nx+ey*s.ny;
@@ -37,15 +37,31 @@ function water(p,r,dt){if(!G.A.cap||!G.hz||G.hz.wl===undefined)return 0;const y=
 function splash(x,v){window.FH_ripple&&FH_ripple(x,v);if(!(G.net&&G.net.role==='guest'))SFX.splash&&SFX.splash(Math.min(1,v/900));}
 /* точки: 0 голова, 1 шея, 2 таз, 3-4 кисти, 5-6 ступни. LK — постоянная длина, LM — ближе нельзя: поза всегда читается, руки и ноги не складываются в туловище */
 const LK=[[0,1,22],[1,2,30],[1,3,34],[1,4,34],[2,5,28],[2,6,28]],LM=[[0,2,49],[1,5,50],[1,6,50],[3,4,26],[5,6,15],[0,3,25],[0,4,25],[2,3,22],[2,4,22]];for(const l of LK.concat(LM))l[2]*=Z;
-function doll(D,g,dt){const P=D.P;let gr=0,w=0;
- for(let i=0;i<P.length;i++){const p=P[i];p.ox=p.x;p.oy=p.y;p.vy+=g*dt;
-  const k=water(p,p.r,dt);w+=k;p.x+=p.vx*dt;p.y+=p.vy*dt;p.nx=p.x;p.ny=p.y;}
- for(let it=0;it<3;it++){for(const [a,b,L] of LK){const p=P[a],q=P[b],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1,k=(d-L)/d*.5,wa=a===0?.6:1,wb=2-wa;p.x+=dx*k*wa;p.y+=dy*k*wa;q.x-=dx*k*wb;q.y-=dy*k*wb;}
-  for(const [a,b,L] of LM){const p=P[a],q=P[b],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1;if(d<L){const k=(d-L)/d*.5;p.x+=dx*k;p.y+=dy*k;q.x-=dx*k;q.y-=dy*k;}}}
- { // мышцы: в полёте машет раскинутыми руками и ногами, на земле расслаблен
-  const n=P[1],q=P[2],dx=q.x-n.x,dy=q.y-n.y,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,f=D.gr?.012:age<2.6?.09:.05,w=D.rest>.4?0:1,pull=(p,o,an,L)=>{const c=Math.cos(an)*L*Z,s=Math.sin(an)*L*Z,mx=(o.x+ux*c+uy*s-p.x)*f,my=(o.y+uy*c-ux*s-p.y)*f;p.x+=mx;p.y+=my;n.x-=mx*.5;n.y-=my*.5;q.x-=mx*.5;q.y-=my*.5;};
-  for(let i=0;i<2;i++){const s=i?-1:1,b=age*17+i*2.4;pull(P[3+i],n,s*(1.75+w*.55*Math.sin(b)),34);pull(P[6-i],q,s*(.5+w*.35*Math.sin(b*.8+1)),28);}}
- for(const p of P){p.vx+=(p.x-p.nx)/dt*.92;p.vy+=(p.y-p.ny)/dt*.92;const v=Math.hypot(p.vx,p.vy);if(v>1500){p.vx*=1500/v;p.vy*=1500/v;}p.hit=0;const vy=p.vy;solid(p,p.r,p===P[0]?.55:.3);if(p.hit){gr++;if(p===P[0]&&vy>320&&!(D.bk>age)){D.bk=age+.2;for(let i=0;i<5;i++)part(3,p.x+R(-14,14),p.y+10,R(-120,120),R(-60,0),R(6,11),R(.3,.55),'#e8dcc8',-40);part(1,p.x,p.y-14,R(-120,120),-260,11,.6,'#ffd83a',700);}if(p.hit===2&&!(D.bk>age)){D.bk=age+.15;for(let i=0;i<8;i++)part(1,p.x,p.y,R(-300,300),R(-420,-60),R(8,14),R(.6,1),'#ffd83a',700);}}}
+/* Тело — тряпичная кукла. Скорость берём из того, куда точка на самом деле попала после суставов и пола (а не складываем толчки),
+   поэтому упавший не трясётся и не вертится сам: стукнулся, проехал чуть-чуть, лёг и уснул. Просыпается, только если его задели, залило или под ним открылся люк */
+function floor(p,r){let nx=0,ny=0;for(const s of segsNear(p.x-r-4,p.x+r+4)){if(p.x+r<s.minx||p.x-r>s.maxx||p.y+r<s.miny||p.y-r>s.maxy)continue;const dx=s.bx-s.ax,dy=s.by-s.ay,u=cl(((p.x-s.ax)*dx+(p.y-s.ay)*dy)/(dx*dx+dy*dy),0,1),ex=p.x-s.ax-dx*u,ey=p.y-s.ay-dy*u,d=Math.hypot(ex,ey),o=ex*s.nx+ey*s.ny;
+  if(d>=r&&!(o<0&&d<26))continue;let mx=s.nx,my=s.ny,pen=r-o;if(o>0&&d>1e-3){mx=ex/d;my=ey/d;pen=r-d;}p.x+=mx*pen;p.y+=my*pen;nx+=mx;ny+=my;}
+ if(nx||ny){const l=Math.hypot(nx,ny)||1;p.cx=nx/l;p.cy=ny/l;p.ct=1;}}
+const PRB={x:0,y:0,vx:0,vy:0,ct:0,hit:0};
+function doll(D,g,dt){const P=D.P;
+ if(D.slp){if((D.tk=(D.tk+1)%8)===0){let sup=0;for(const p of P){PRB.x=p.x;PRB.y=p.y+2.5;PRB.ct=0;floor(PRB,p.r);if(PRB.ct)sup++;PRB.x=p.x;PRB.y=p.y;PRB.vx=PRB.vy=0;PRB.hit=0;solid(PRB,p.r,0);if(PRB.hit===2){D.slp=0;p.vx=PRB.vx;p.vy=PRB.vy;}}
+   if(!sup||(G.A.cap&&G.hz&&G.hz.wl!==undefined&&P[2].y+8>G.hz.wl))D.slp=0;if(!D.slp)D.calm=0;}D.gr=1;D.rest+=dt;if(D.slp)return;}
+ let gr=0,w=0;for(const p of P){p.ox=p.x;p.oy=p.y;p.ct=0;p.vy+=g*dt;w+=water(p,p.r,dt);p.wx=p.vx;p.wy=p.vy;p.x+=p.vx*dt;p.y+=p.vy*dt;}
+ if(D.air&&age<1.1){ // пока летит — слегка машет руками; после касания земли мышцы выключены навсегда
+  const n=P[1],q=P[2],dx=q.x-n.x,dy=q.y-n.y,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,pull=(p,o,an,L)=>{const c=Math.cos(an)*L*Z,s=Math.sin(an)*L*Z;p.x+=(o.x+ux*c+uy*s-p.x)*.05;p.y+=(o.y+uy*c-ux*s-p.y)*.05;};
+  for(let i=0;i<2;i++){const s=i?-1:1,b=age*13+i*2.4;pull(P[3+i],n,s*(1.75+.45*Math.sin(b)),34);pull(P[6-i],q,s*(.5+.25*Math.sin(b*.8+1)),28);}}
+ for(let it=0;it<5;it++){
+  for(const [a,b,L] of LK){const p=P[a],q=P[b],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1,k=(d-L)/d*.5;p.x+=dx*k;p.y+=dy*k;q.x-=dx*k;q.y-=dy*k;}
+  for(const [a,b,L] of LM){const p=P[a],q=P[b],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1;if(d<L){const k=(d-L)/d*.22;p.x+=dx*k;p.y+=dy*k;q.x-=dx*k;q.y-=dy*k;}}
+  for(const p of P)floor(p,p.r);}
+ let mv=0;for(const p of P){p.vx=(p.x-p.ox)/dt;p.vy=(p.y-p.oy)/dt;let v=Math.hypot(p.vx,p.vy);if(v>1400){p.vx*=1400/v;p.vy*=1400/v;}
+  if(p.ct){gr++;const v0=p.wx*p.cx+p.wy*p.cy,vn=p.vx*p.cx+p.vy*p.cy,tx=-p.cy,ty=p.cx,vt=p.vx*tx+p.vy*ty,f=Math.sign(vt)*Math.max(0,Math.abs(vt)*.972-g*.75*dt),b=v0<-320?-v0*.2:Math.min(0,vn);p.vx=tx*f+p.cx*b;p.vy=ty*f+p.cy*b;
+   if(p===P[0]&&v0<-320&&!(D.bk>age)){D.bk=age+.3;for(let i=0;i<5;i++)part(3,p.x+R(-14,14),p.y+10,R(-120,120),R(-60,0),R(6,11),R(.3,.55),'#e8dcc8',-40);}}
+  p.hit=0;const x0=p.x,y0=p.y;solid(p,p.r,0);if(p.hit===2){gr=0;D.calm=0;if(!(D.bk>age)){D.bk=age+.15;for(let i=0;i<8;i++)part(1,p.x,p.y,R(-300,300),R(-420,-60),R(8,14),R(.6,1),'#ffd83a',700);}}else{p.x=x0;p.y=y0;}
+  mv=Math.max(mv,Math.hypot(p.vx,p.vy));}
+ if(gr){D.air=0; // лёжа тело быстро теряет остаток вращения и скорости
+  const k=gr>2?Math.pow(.02,dt):Math.pow(.25,dt);for(const p of P){p.vx*=k;if(p.vy<0||gr>2)p.vy*=k;}}
+ D.calm=gr>1&&mv<70&&w<.3?D.calm+dt:0;if(D.calm>.18){D.slp=1;for(const p of P)p.vx=p.vy=0;}
  if(w>0.3&&!(D.wet>0.3)&&P[1].vy>120)splash(P[1].x,P[1].vy);D.wet=w;D.gr=gr>1;D.rest=gr>1?D.rest+dt:D.rest;}
 /* ---- машина: дым, потом взрыв на куски ---- */
 function breakCar(C,car){C.boom=true;C.x=car.x;C.y=car.y;const o=document.createElement('canvas'),K=2,S=200;o.width=o.height=S*K;const x=o.getContext('2d');x.scale(K,K);x.translate(S/2,S/2);const sv=[car.x,car.y,car.a,car.circles,car.weapon],lw=car.lostW;car.x=car.y=car.a=0;C.raw=1;car.lostW={0:1,1:1,2:1,3:1,4:1};try{RAWCAR(x,car,0);}catch(e){}[car.x,car.y,car.a]=sv;car.lostW=lw;C.raw=0;
