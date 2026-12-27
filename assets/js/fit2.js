@@ -103,8 +103,8 @@ if(typeof buttons==='function'){
  const DEF=defLayout();
  function isDef(key){const L=SAVE.layout[key],D=DEF[key];return L.b.length===D.b.length&&D.b.every(d=>{const x=L.b.find(q=>q.id===d.id);return x&&Math.abs(x.fx-d.fx)<1e-4&&Math.abs(x.fy-d.fy)<1e-4;});}
  // место кнопки в сетке: [столбец от края, ряд снизу]
- const CELL={bot:{F:[0,0],A:[1,0],J:[1,0],B:[0,1],P:[1,1],W0:[1,1],T:[2,0],W1:[2,1]},
-             pvp:{F:[0,0],A:[1,0],J:[1,0],B:[0,1],P:[1,1],W0:[1,1],T:[0,2],W1:[1,2]}};
+ const CELL={bot:{A:[0,1,1],J:[0,1,1],B:[0,1],P:[1,0],W0:[1,0,1],T:[1,0,1],W1:[1,1]},
+             pvp:{A:[0,0],J:[0,0],B:[0,1],P:[1,0],W0:[1,0],T:[1,1],W1:[1,1]}};
  const slotOf=b=>b.id[1]==='W'?b.id.slice(1):b.id[1];
  const minR=()=>Math.max(23,Math.min(Math.min(CW,CH)*0.06,CW*0.032)); // не меньше подушечки пальца (~44pt)
  const pauseZone=()=>(typeof pauseBtn==='function'&&G&&!G.demo&&!editMode)?pauseBtn():null;
@@ -115,11 +115,11 @@ if(typeof buttons==='function'){
   const frame=G&&G.mode==='pvp'?FR:0; // цветная рамка снаружи кнопки
   const dep=size(a,r),g=Math.max(8,r*0.34)+frame,ra=r*ARR,L=S.l+EDGE+(S.l>0?6:0),R=CW-S.r-EDGE,bot=CH-S.b-Math.max(EDGE,S.b>0?Math.min(16,CH*0.04):EDGE); // bot — общая нижняя линия всех «ножек»
   const px=2*r+g,py=2*r+dep+g,ap=2*ra+g,used=new Set(); // занятая ячейка — берём ближайшую свободную
-  for(const b of a){const pl=+b.id[0],right=key==='bot'?true:pl===1;
+  for(const b of a){const pl=+b.id[0],c0=CELL[key][slotOf(b)],right=key==='bot'?!(c0&&c0[2]):pl===1,sd=key==='bot'?(right?'r':'l'):pl;
    if(isArr(b)){b.y=bot-dep-ra;
-    if(key==='bot'||!right)b.x=L+ra+(b.d>0?ap:0);else b.x=R-ra-(b.d<0?ap:0);continue;}
-   let c=CELL[key][slotOf(b)]||[2,1];// переворот — в углу, под большим пальцем; нитро над ним, оружие слева
-if(used.has(pl+':'+c))c=[[1,0],[1,1],[2,0],[2,1],[3,0],[3,1]].find(q=>!used.has(pl+':'+q))||c;used.add(pl+':'+c);
+    if(key==='bot')b.x=b.d>0?R-ra:L+ra;else if(!right)b.x=L+ra+(b.d>0?ap:0);else b.x=R-ra-(b.d<0?ap:0);continue;}
+   let c=c0||[2,1]; // бусты стоят над стрелками: слева оружие, справа нитро
+c=c.slice(0,2);if(used.has(sd+':'+c))c=[[1,0],[1,1],[2,0],[2,1],[3,0],[3,1]].find(q=>!used.has(sd+':'+q))||c;used.add(sd+':'+c);
    // «вдвоём»: действия стоят рядом со стрелками, ближе к центру; ряд 0 — на одной линии со стрелками
    const off=key==='bot'?0:2*ap;b.y=bot-dep-r-c[1]*py;
    b.x=right?R-off-r-c[0]*px:L+off+r+c[0]*px;}}
@@ -128,7 +128,7 @@ if(used.has(pl+':'+c))c=[[1,0],[1,1],[2,0],[2,1],[3,0],[3,1]].find(q=>!used.has(
   for(const b of a){if(b.y-b.r<S.t+CH*0.13)return false;
    if(key==='pvp'&&!isArr(b)&&(b.id[0]==='0'?b.x>CW/2-b.r-8:b.x<CW/2+b.r+8))return false;
    if(PB&&Math.hypot(b.x-PB.x,b.y-PB.y)<PB.r*1.6+b.r+6)return false;}
-  const ls=a.filter(b=>isArr(b)&&b.id[0]==='0'),rs=a.filter(b=>key==='bot'?!isArr(b):b.id[0]==='1');
+  const ls=a.filter(b=>key==='bot'?b.x<CW/2:isArr(b)&&b.id[0]==='0'),rs=a.filter(b=>key==='bot'?b.x>=CW/2:b.id[0]==='1');
   if(ls.length&&rs.length&&Math.max(...ls.map(b=>b.x+b.r))+10>Math.min(...rs.map(b=>b.x-b.r)))return false;
   return true;}
  function grid(a,key,S){const m=minR();for(FR of [8,5,2,0]){let r=baseR(key);for(let i=0;i<30;i++){place(a,key,S,r);if(gridOk(a,key,S))return true;if(r<=m)break;r=Math.max(m,r*0.96);}}

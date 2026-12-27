@@ -234,13 +234,13 @@ const slope=(x,t)=>(wave(x+30,t)-wave(x-30,t))/60;
 window.FH_wave=wave;
 function carStep(car,dt){const h=G.hz,t=h.mt;car.wallT=0; // в капсуле едем по стене и потолку сами — без старого «броска» к центру
  if(car.mcd>0)car.mcd-=dt;const cs=Math.cos(car.a),sn=Math.sin(car.a);
- // прижим: на скорости колёса держатся за круглую стену и потолок (медленно едешь — сорвёшься вниз)
- if(!G.A.flat&&car.inp&&!car.flip&&!car.dead&&((car.grounded>0&&car.gny>-0.72)||(car.grounded===0&&!car.tiA&&car.y<G.A.yT+58&&car.airT<.3&&Math.abs(normA(car.a))>2.5))){/* второе — едем по потолку на газу: мелкая кочка не отрывает. Отпустил газ или нажал заново — падаешь */const sp=Math.hypot(car.vx,car.vy),F=cl((sp-270)/230,0,1)*(G.A.g||1500)*1.4;if(F>0){const cx=cl(car.x,264,1336);let nx=cx-car.x,ny=car.y<Y0+260?Y0+260-car.y:0;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;car.vx-=nx*F*dt;car.vy-=ny*F*dt;if(sp>1150){const q=1-1.6*dt;car.vx*=q;car.vy*=q;}}}
+ // прижим только на СТЕНЕ (без него колёсам не за что держаться). К потолку не липнем: заехал по дуге с разгона, прокатился чуть-чуть и падаешь — как в Drive Ahead
+ if(!G.A.flat&&car.inp&&!car.dead&&car.grounded>0&&car.gny>-0.72&&car.gny<0.5){const sp=Math.hypot(car.vx,car.vy),F=cl((sp-230)/200,0,1)*(G.A.g||1500)*FEEL.g*.9*cl((.5-car.gny)/.35,0,1);if(F>0){const cx=cl(car.x,264,1336);let nx=cx-car.x,ny=car.y<Y0+260?Y0+260-car.y:0;const l=Math.hypot(nx,ny)||1;car.vx-=nx/l*F*dt;car.vy-=ny/l*F*dt;}}
  // жидкость
  let sub=0,tot=0,headIn=0;const wl=h.wl+wave(car.x,t),kind=G.A.liq.k;
  if(car.y+140>wl){for(const c of car.circles){if(c.tmp)continue;const wy=car.y+c.lx*sn+c.ly*cs,r2=c.r*c.r;tot+=r2;const s=cl((wy+c.r-wl)/(2*c.r),0,1);sub+=s*r2;if(c.t==='head'&&s>0.75)headIn=1;}sub/=tot||1;}
  if(sub>0){
-  if(kind==='water'){const g=G.A.g*(G.gmul||1);if(!(car.wet>0)&&car.vy>220)snd('splash',cl(car.vy/900,0.25,1));
+  if(kind==='water'){const g=G.A.g*(G.gmul||1)*FEEL.g;if(!(car.wet>0)&&car.vy>220)snd('splash',cl(car.vy/900,0.25,1));
    // сначала машина плавает, как поплавок, потом набирает воды (flt 0→1 за ~9 с, тяжёлая быстрее), кренится мотором вниз и тонет. Нитро выталкивает и сушит
    const nit=car.nOn&&!car.dead;car.flt=cl((car.flt||0)+(nit?-0.5:sub>0.25?0.11*Math.sqrt(car.m||1):0)*dt,0,1);const fl=car.flt,sink=fl*fl*(3-2*fl);
    car.vy-=g*(2.2-(car.dead?0.9:1.32*sink))*sub*dt;car.vx*=1-1.5*sub*dt;car.vy*=1-(3.4+sink)*sub*dt;
@@ -279,7 +279,7 @@ const _kc=kinCollide;kinCollide=function(car){const A=G.A;if(!A.cap||!G.hz.m){_k
    else{const sp=Math.hypot(p.vx,p.vy);if(c.t==='head'&&sp>60){car.mk=1;hit(car);}const vn=kick(car,wx,wy,c,nx,ny,pen,p.vx,p.vy,0.25,0);if(vn<-220&&ouch(car,Math.min(0.22,-vn/4500),px,py,'dent')&&!G.pred)SFX.hit(1);}
   }}};
 /* гейзер подбрасывает к потолку, магнит притягивает и через пару секунд роняет */
-function pullHit(car,M,p){if(p.on!==2||p.e<.2||car.sink)return;const g=(G.A.g||1500),dx=car.x-M.x;
+function pullHit(car,M,p){if(p.on!==2||p.e<.2||car.sink)return;const g=(G.A.g||1500)*FEEL.g,dx=car.x-M.x;
  if(M.t==='steam'){if(Math.abs(dx)>M.w*.75||car.y<GF-M.len)return;const k=cl(1-(GF-car.y)/M.len,0,1);if(car.vy>-980)car.vy-=(g*1.1+3600*k)*p.e*DT;car.vx-=dx*1.2*DT;return;}
  const dy=car.y-(Y0+120),d=Math.hypot(dx,dy);if(Math.abs(dx)>230||d>M.R)return;const f=(g*1.25+900*(1-d/M.R))*p.e;if(car.vy>-620)car.vy-=f*DT;car.vx-=cl(dx*7,-900,900)*DT;if(dy<70){car.vy*=1-6*DT;car.vx*=1-3*DT;}}
 /* топор режет всем лезвием: середина и два рога */
