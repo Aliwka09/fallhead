@@ -66,21 +66,27 @@ const surf=(x,t)=>M.wave(x,t)-lift(x);
 function body(c,t,off,st){const a=Math.floor(bx0/st)*st;c.beginPath();c.moveTo(a,byb-vW+30);for(let x=a;x<=bx1+st;x+=st)c.lineTo(x,surf(x,t)+off);c.lineTo(bx1+st,byb-vW+30);c.closePath();}
 function line(c,t,off,st){const a=Math.floor(bx0/st)*st;c.beginPath();for(let x=a;x<=bx1+st;x+=st)x===a?c.moveTo(x,surf(x,t)+off):c.lineTo(x,surf(x,t)+off);}
 const bwave=(x,t,lv)=>lv?Math.sin(x*.0105-t*.55+1)*9+Math.sin(x*.027+t*.8)*4-13:Math.sin(x*.0092-t*1.25+1)*9+Math.sin(x*.0236+t*1.6)*4-14+Math.sin(x*.05-t*2.1)*1.5;
+/* рисованная поверхность (Gemini): полоса 336+40 × 96, четыре кадра. Режем на узкие столбики по целым пикселям экрана и наклоняем каждый по волне — без швов и без лишних холстов */
+const PP=k=>window.AV&&AV.pic?AV.pic(k):null,RL=300,RS=RL/336,RV={water:30,acid:11,lava:13},RF={water:7,acid:5,lava:4.5};
+let lbI=null;const lbody=()=>{if(!lbI){lbI=new Image();lbI.src='assets/arena/mat_lbody.jpg';}return lbI.complete&&lbI.naturalWidth?lbI:null;};
+function ribbon(c,t,k,f,ph,wd){const o=PP('l'+k);if(!o)return false;const m=c.getTransform();if(!(m.a>0))return false;const n=Math.max(8,Math.round(wd*m.a)),w=n/m.a,du=w/RS,off=t*RV[k]+ph,fr=((t*RF[k]+ph)|0)%4,xe=bx1*m.a+m.e;c.save();c.imageSmoothingEnabled=true;let X=Math.floor(bx0*m.a+m.e),x=(X-m.e)/m.a,y=f(x);
+ for(;X<xe;X+=n){const x1=(X+n-m.e)/m.a,y1=f(x1),u=(((x-off)%RL)+RL)%RL/RS;c.setTransform(m.a,(y1-y)/w*m.d,0,m.d,X,m.f+y*m.d);c.drawImage(o,u,fr*96+.5,du,95,0,-13*RS,w,95*RS);x=x1;y=y1;}c.restore();return true;}
+const DC={water:0,acid:2,lava:4};
 /* ---------- ЗАДНИЙ слой: за машинами ---------- */
 function back(c,A,t){tick(t);bounds(c);if(vW>byb+30)return;const k=A.liq.k,Q=K[k],lv=k==='lava',st=fxq()>1?40:24;c.save();c.translate(0,vW);const a=Math.floor(bx0/st)*st;
  c.beginPath();c.moveTo(a,byb-vW+30);for(let x=a;x<=bx1+st;x+=st)c.lineTo(x,bwave(x,t,lv)-lift(x)*.5);c.lineTo(bx1+st,byb-vW+30);c.closePath();
  c.fillStyle=grad(c,k+'b',-20,300,[0,Q.back[0],1,Q.back[1]]);c.fill();
  c.beginPath();for(let x=a;x<=bx1+st;x+=st){const y=bwave(x,t,lv)-lift(x)*.5+1.5;x===a?c.moveTo(x,y):c.lineTo(x,y);}c.lineJoin='round';c.strokeStyle=Q.bline;c.lineWidth=4;c.stroke();
- if(fxq()<2){c.globalAlpha=.4;c.lineWidth=9;c.translate(0,8);c.stroke();}
+ if(fxq()<2){c.globalAlpha=.4;if(!(fxq()<1&&ribbon(c,t*.8,k,x=>bwave(x,t,lv)-lift(x)*.5,137,28))){c.lineWidth=9;c.translate(0,8);c.stroke();}}
  c.restore();}
 /* ---------- ПЕРЕДНИЙ слой: поверх машин ---------- */
 function front(c,A,t){bounds(c);if(vW<=byb+40){const k=A.liq.k,Q=K[k],q=fxq(),lv=k==='lava',st=q>1?32:20,D=byb-vW;c.save();c.translate(0,vW);c.lineJoin='round';
  if(lv)glow(c,t,q);
- body(c,t,0,st);c.fillStyle=grad(c,k,-8,470,Q.body);c.fill();
- if(lv)lava(c,t,q,st,D);else water(c,t,q,st,D,Q,k);
+ const rb=!!PP('l'+k);body(c,t,rb?12:0,st);c.fillStyle=grad(c,k,-8,470,Q.body);c.fill();
+ if(lv)lava(c,t,q,st,D,rb);else water(c,t,q,st,D,Q,k,rb);
  rings(c,t,Q);c.restore();}
  drops(c,A);}
-function water(c,t,q,st,D,Q,k){const ac=k==='acid';
+function water(c,t,q,st,D,Q,k,rb){const ac=k==='acid';
  if(q<1&&D>60){ // лучи света сквозь толщу
   c.save();c.fillStyle=grad(c,k+'r',0,360,[0,ac?'rgba(250,255,170,.20)':'rgba(215,255,255,.30)',1,'rgba(200,255,255,0)']);const L=Math.min(360,D);for(let i=0;i<6;i++){const x=((i*337+t*13)%(bx1-bx0+300))+bx0-100,w=26+20*Math.sin(t*.5+i*2),y0=surf(x+w/2,t)+9;c.globalAlpha=.55+.45*Math.sin(t*.8+i*1.7);c.beginPath();c.moveTo(x,y0);c.lineTo(x+w+18,y0);c.lineTo(x+w-L*.32,L);c.lineTo(x-34-L*.32,L);c.closePath();c.fill();}c.restore();}
  if(q<2&&D>40){ // блики
@@ -89,31 +95,34 @@ function water(c,t,q,st,D,Q,k){const ac=k==='acid';
  {const o=bubble(),n=q>1?8:q?16:28;for(let i=0;i<n;i++){const T=2.6+hash(i*3)*3.4,u=t/T+hash(i*7+1),j=Math.floor(u),f=u-j,x=bx0+hash(i*19+j*5)*(bx1-bx0)+Math.sin(t*2.4+i)*7,dep=Math.min(D,300)*(.25+.75*hash(i*11+j));const y=dep*(1-f)+4;if(y<surf(x,t)+7)continue;const s=(3+hash(i*5+j*3)*8)*(.6+f*.5);c.globalAlpha=cl(f*4,0,1)*.75;c.drawImage(o,x-s,y-s,2*s,2*s);}
   if(G.cars)for(let ci=0;ci<G.cars.length;ci++){const car=G.cars[ci];if(!(car.wet>.3))continue;const m=q>1?4:9,dy=car.y-vW;for(let i=0;i<m;i++){const u=t*(1+hash(i)*.7)+i*.31+ci*.5,f=u-Math.floor(u),x=car.x+(hash(i*7+Math.floor(u)*3)-.5)*92+Math.sin(t*5+i)*4,y=dy+22-f*(dy+30);if(y<surf(x,t)+5)continue;const s=3+hash(i+Math.floor(u))*6;c.globalAlpha=.85;c.drawImage(o,x-s,y-s,2*s,2*s);}}
   c.globalAlpha=1;}
- // гребень: светлая кромка внутри → белая линия → хлопья пены на верхушках
+ if(rb){if(ac&&q<2)bursts(c,t,q,k);ribbon(c,t,k,x=>surf(x,t),0,q>1?32:20);if(ac&&q<2){c.fillStyle=grad(c,'mist',-90,0,[0,'rgba(170,255,60,0)',1,'rgba(180,255,70,.20)']);c.fillRect(bx0,-90,bx1-bx0,92);}return;}
+ // пока картинка не загрузилась — гребень кодом: светлая кромка внутри → белая линия → хлопья пены на верхушках
  line(c,t,9,st);c.strokeStyle=Q.lit;c.lineWidth=15;c.stroke();
  line(c,t,1,st);c.strokeStyle=Q.crest;c.lineWidth=4.5;c.stroke();
  if(q<2){c.save();c.translate(0,17);c.setLineDash(ac?[14,30,7,24]:[42,58,18,46]);c.lineDashOffset=-t*30;c.globalAlpha=.55;c.lineWidth=3;c.stroke();c.restore();}
  c.fillStyle=Q.foam;const F=q>1?64:ac?26:34,o=((t*(ac?9:24))%F+F)%F,a=Math.floor((bx0-o)/F),sh=Math.floor(t*(ac?9:24)/F);c.beginPath();for(let i=a;i*F+o<bx1;i++){const h=hash(i-sh),x=i*F+o+h*18,z=surf(x,t),top=cl(-z*.5,0,6)+Math.min(9,Math.abs(lift(x))*.4);if(h<.38&&top<4)continue;const w=(ac?6:9)+h*13+top*1.6,e=2+h*2+top*.42;for(let k=-1;k<=1;k++){const X=x+k*w*.72,y=surf(X,t);c.rect(X-w*.42,y-(k?e*.62:e)-1,w*.84,(k?e*.62:e)+3);}}c.fill();
- if(ac&&q<2){c.fillStyle=grad(c,'mist',-90,0,[0,'rgba(170,255,60,0)',1,'rgba(180,255,70,.20)']);c.fillRect(bx0,-90,bx1-bx0,92);bursts(c,t,q,'#d8ff50','#f6ffb0');}}
-function lava(c,t,q,st,D){const o=crust(),w=640;
- if(D>14){c.save();c.beginPath();const a=Math.floor(bx0/40)*40;c.moveTo(a,D+30);for(let x=a;x<=bx1+40;x+=40)c.lineTo(x,surf(x,t)+17);c.lineTo(bx1+40,D+30);c.closePath();c.clip();const p=((t*9)%w+w)%w,yy=16+Math.sin(t*.5)*4;for(let x=Math.floor((bx0-p)/w)*w+p;x<bx1;x+=w)c.drawImage(o,x,yy,w,282);if(D>240){for(let x=Math.floor((bx0-p)/w)*w+p;x<bx1;x+=w)c.drawImage(o,x,yy+280,w,282);if(D>520)for(let x=Math.floor((bx0-p)/w)*w+p;x<bx1;x+=w)c.drawImage(o,x,yy+560,w,282);}
+ if(ac&&q<2){c.fillStyle=grad(c,'mist',-90,0,[0,'rgba(170,255,60,0)',1,'rgba(180,255,70,.20)']);c.fillRect(bx0,-90,bx1-bx0,92);bursts(c,t,q,k);}}
+function lava(c,t,q,st,D,rb){const lb=lbody(),o=lb||crust(),w=lb?RL:640,th=lb?RL*lb.height/lb.width:280;
+ if(D>14){c.save();c.beginPath();const a=Math.floor(bx0/40)*40;c.moveTo(a,D+30);for(let x=a;x<=bx1+40;x+=40)c.lineTo(x,surf(x,t)+17);c.lineTo(bx1+40,D+30);c.closePath();c.clip();const p=((t*9)%w+w)%w,yy=16+Math.sin(t*.5)*4;for(let x=Math.floor((bx0-p)/w)*w+p;x<bx1;x+=w)for(let y=yy;y<D+20;y+=th)c.drawImage(o,x,y,w+.7,th+.7);
   c.globalAlpha=1;c.fillStyle=grad(c,'ldp',30,420,[0,'rgba(50,4,10,0)',1,'rgba(38,3,12,.72)']);c.fillRect(bx0,20,bx1-bx0,D+10); // вглубь темнее
 c.restore();}
+ if(rb){bursts(c,t,q,'lava');ribbon(c,t,'lava',x=>surf(x,t),0,q>1?32:20);embers(c,t,q);return;}
  line(c,t,7,st);c.strokeStyle='rgba(255,226,96,.8)';c.lineWidth=16;c.stroke();line(c,t,1,st);c.strokeStyle='#fff6c8';c.lineWidth=5;c.stroke();
  // плиты корки качаются на волнах
  const F=q>1?210:138,d=((t*11)%F+F)%F,i0=Math.floor((bx0-d)/F);for(let i=i0;i*F+d<bx1+80;i++){const id=i-Math.floor(t*11/F);if(hash(id*11)<.22)continue;const x=i*F+d+hash(id*7)*44,y=surf(x,t),a=(surf(x+34,t)-surf(x-34,t))/68,s=.5+hash(id*3)*.75,o2=plate(((id%PLN)+PLN)%PLN);c.save();c.translate(x,y+11);c.rotate(a+Math.sin(t*.8+id)*.05);c.drawImage(o2,-75*s,-32*s,150*s,64*s);c.restore();}
- bursts(c,t,q,'#ff8a1a','#ffe88a');
- // искры-угольки
- const n=q>1?8:q?18:34;for(let i=0;i<n;i++){const T=1.5+hash(i*3)*2.2,u=t/T+hash(i*5),j=Math.floor(u),f=u-j,x=bx0+hash(i*23+j*7)*(bx1-bx0)+Math.sin(t*2+i*2)*16*f,y=-f*(120+hash(i+j)*170),s=(2+hash(i*9+j)*3.4)*(1-f*.6);c.globalAlpha=(1-f)*.95;c.fillStyle=i%3?'#ff9a2a':'#fff0a0';c.fillRect(x-s,y-s,2*s,2*s);}c.globalAlpha=1;}
+ bursts(c,t,q,'lava');embers(c,t,q);}
+/* искры-угольки */
+function embers(c,t,q){const n=q>1?8:q?18:34;for(let i=0;i<n;i++){const T=1.5+hash(i*3)*2.2,u=t/T+hash(i*5),j=Math.floor(u),f=u-j,x=bx0+hash(i*23+j*7)*(bx1-bx0)+Math.sin(t*2+i*2)*16*f,y=-f*(120+hash(i+j)*170),s=(2+hash(i*9+j)*3.4)*(1-f*.6);c.globalAlpha=(1-f)*.95;c.fillStyle=i%3?'#ff9a2a':'#fff0a0';c.beginPath();c.arc(x,y,s,0,TAU);c.fill();}c.globalAlpha=1;}
 /* пузырь вздувается у поверхности и лопается каплями */
-function bursts(c,t,q,col,hi){const n=q>1?3:7;for(let i=0;i<n;i++){const T=1.7+hash(i*5+2)*1.6,u=t/T+i*.37,j=Math.floor(u),f=u-j,x=bx0+60+hash(i*31+j*13)*(bx1-bx0-120),r=(9+hash(i+j*3)*15),y=surf(x,t);
- if(f<.62){const z=r*sm(f/.62);c.beginPath();c.arc(x,y+3,z,Math.PI,TAU);c.closePath();c.fillStyle=col;c.fill();c.lineWidth=3;c.strokeStyle=hi;c.stroke();c.fillStyle=hi;c.fillRect(x-z*.5,y-z*.62,z*.36,z*.22);}
- else{const g=(f-.62)/.38;c.globalAlpha=1-g;c.fillStyle=hi;for(let k=0;k<5;k++){const z=hash(k*3+j+i*7),s=(k-2)/2+(z-.5)*.5,s2=(2.4+z*3)*(1-g*.5);c.fillRect(x+s*r*(1+g*2)-s2,y-r*.8-g*(60+z*70)+g*g*(110+z*40)-s2,2*s2,2*s2);}c.globalAlpha=1;}}}
+function bursts(c,t,q,k){const o=PP('ldrops');if(!o)return;const n=q>1?3:7,sx=DC[k]*32;for(let i=0;i<n;i++){const T=1.7+hash(i*5+2)*1.6,u=t/T+i*.37,j=Math.floor(u),f=u-j,x=bx0+60+hash(i*31+j*13)*(bx1-bx0-120),r=(9+hash(i+j*3)*15),y=surf(x,t);
+ if(f<.62){const z=r*sm(f/.62);c.drawImage(o,sx,0,32,32,x-z*1.15,y-z*.75,z*2.3,z*2.3);}
+ else{const g=(f-.62)/.38;c.globalAlpha=1-g;for(let e=0;e<5;e++){const z=hash(e*3+j+i*7),s=(e-2)/2+(z-.5)*.5,s2=(3.4+z*3.4)*(1-g*.4);c.drawImage(o,sx+32,0,32,32,x+s*r*(1+g*2)-s2,y-r*.8-g*(25+z*150)+g*g*(80+z*70)-s2,2*s2,2*s2);}c.globalAlpha=1;}}}
 /* зарево: свет лавы на породе, машинах и воздухе */
 function glow(c,t,q){const hg=q>1?110:190;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.82+.18*Math.sin(t*2.3);c.fillStyle=grad(c,'gl'+hg,-hg,10,[0,'rgba(255,90,10,0)',.6,'rgba(255,96,14,.16)',1,'rgba(255,140,30,.48)']);c.fillRect(bx0,-hg,bx1-bx0,hg+12);
  if(q<2&&G.cars){const o=glowSpr('#ff7a1a');for(const car of G.cars){const d=vW-car.y;if(d>-40&&d<210){c.globalAlpha=.75*(1-Math.max(0,d)/210);c.drawImage(o,car.x-95,car.y-vW-28,190,110);}}}c.restore();}
 function rings(c,t,Q){c.strokeStyle=Q.crest;for(let i=0;i<RN;i++){const o=i*4,a=ring[o+1];if(!(a>0))continue;const f=a/1.1,y=surf(ring[o],t)+3;for(let k=0;k<2;k++){const g=f-k*.18;if(g<=0)continue;c.globalAlpha=(1-f)*.85;c.lineWidth=4*(1-f)+1.5;c.beginPath();c.ellipse(ring[o],y,(20+150*g)*ring[o+2],(5+17*g)*ring[o+2],0,0,TAU);c.stroke();}}c.globalAlpha=1;}
-function drops(c,A){if(!dn)return;const Q=K[A.liq.k];for(let z=0;z<2;z++){c.beginPath();for(let i=z;i<dn;i+=2){const o=i*7,f=dp[o+5]/dp[o+6],s=dp[o+4]*(.45+.55*f),st=cl(Math.abs(dp[o+3])*.012,0,7);c.rect(dp[o]-s,dp[o+1]-s-st/2,2*s,2*s+st);}c.fillStyle=z?Q.drop2:Q.drop;c.fill();}}
+/* брызги: рисованные капли, летят остриём назад */
+function drops(c,A){if(!dn)return;const o=PP('ldrops');if(!o)return;const sx=DC[A.liq.k]*32,m=c.getTransform();for(let i=0;i<dn;i++){const q=i*7,f=dp[q+5]/dp[q+6],s=dp[q+4]*(.6+.6*f)*1.35,vx=dp[q+2],vy=dp[q+3],v=Math.hypot(vx,vy);if(v<150){c.drawImage(o,sx,0,32,32,dp[q]-s,dp[q+1]-s,2*s,2*s);continue;}const a=vx/v*s,b=vy/v*s;/* остриё (−y картинки) смотрит против скорости */c.setTransform(m.a*b,-m.d*a,m.a*a,m.d*b,m.a*dp[q]+m.e,m.d*dp[q+1]+m.f);c.drawImage(o,sx+32,0,32,32,-1,-1.25,2,2.5);}c.setTransform(m);}
 /* ================= ВНЕЗАПНАЯ СМЕРТЬ ================= */
 const SAWK=1.4;
 const bigSaw=()=>role('saw',Math.ceil((2*S.R+30)*SAWK),Math.ceil((2*S.R+30)*SAWK),(x,w)=>{const R=S.R;x.scale(SAWK,SAWK);x.translate(w/2/SAWK,w/2/SAWK);const n=22,TP=e=>{x.beginPath();for(let i=0;i<n;i++){const a=i*TAU/n,q=TAU/n;x.lineTo(Math.cos(a)*(R-30+e),Math.sin(a)*(R-30+e));x.lineTo(Math.cos(a+q*.34)*(R-20+e),Math.sin(a+q*.34)*(R-20+e));x.lineTo(Math.cos(a+q*.80)*(R+6+e),Math.sin(a+q*.80)*(R+6+e));x.lineTo(Math.cos(a+q*.86)*(R-22+e),Math.sin(a+q*.86)*(R-22+e));}x.closePath();};
@@ -154,9 +163,11 @@ function ceil(c,A,t){const y=S.ceilY(vS),u=vS-S.W,gm=window.AV&&AV.pic('ceil'),o
 // предупреждений нет: вода, лава, пилы и потолок приходят сами
 /* сходящиеся стены: с шипами или лазерные */
 function wall(c,A,t){const f=S.sawX(vS),y0=A.yT-20,y1=A.yB+60;c.save();if(G.arena.hole)c.clip(G.arena.hole);for(const s of [-1,1]){c.save();c.translate(s<0?f:1600-f,0);if(s>0)c.scale(-1,1);
-  if(G.hz.sd==='swall'){const q=window.GEAR&&wIm();const h=250;c.save();c.fillStyle='#14141f';c.fillRect(-1000,y0,940,y1-y0);if(q){const w=h*q.width/q.height;for(let y=y0;y<y1;y+=h-2)c.drawImage(q,-w+6,y,w,h);}c.restore();}
+  if(G.hz.sd==='swall'){const q=window.GEAR&&wIm();const h=250;c.save();const pt=wPat(c,A);c.fillStyle='#14141f';c.fillRect(-1000,y0,940,y1-y0);if(pt){c.fillStyle=pt;c.fillRect(-1000,y0,960,y1-y0);c.fillStyle='rgba(6,5,18,.38)';c.fillRect(-1000,y0,960,y1-y0);c.fillStyle='rgba(4,3,12,.35)';c.fillRect(-150,y0,110,y1-y0);}if(q){const w=h*q.width/q.height;for(let y=y0;y<y1;y+=h-2)c.drawImage(q,-w+6,y,w,h);}c.restore();}
   else{c.fillStyle='rgba(120,0,20,.32)';c.fillRect(-1000,y0,1000,y1-y0);c.globalCompositeOperation='lighter';for(const [w,col] of [[46,'rgba(255,40,60,.16)'],[20,'rgba(255,50,70,.5)'],[6,'#fff']]){const k=w*(1+.1*Math.sin(t*38+s));c.fillStyle=col;c.fillRect(-k/2,y0,k,y1-y0);}c.fillStyle='rgba(255,120,130,.5)';for(let i=0;i<9;i++){const y=y0+((i*97+t*160)%(y1-y0));c.fillRect(-160+((i*53)%120),y,2,46);}}
   c.restore();}c.restore();}
+/* за шипами — та же порода, что и вокруг арены, а не чёрная пустота */
+let wP=null,wPk='';function wPat(c,A){const im=window.AV&&AV.mat&&AV.mat(A.mat);if(!im)return null;if(wPk!==A.mat){wPk=A.mat;wP=c.createPattern(im,'repeat');try{wP.setTransform(new DOMMatrix().scale(.74));}catch(e){}}return wP;}
 let wI=null;const wIm=()=>{if(!wI){wI=new Image();wI.src='assets/arena/m_wallsp.png';}return wI.complete&&wI.naturalWidth?wI:null;};
 window.LIQ={back,front,sd(c,A,t){if(!S.on()||c.canvas!==cv)return;if(G.hz.sd==='saws')saws(c,A,t);else if(G.hz.sd==='ceil')ceil(c,A,t);else if(G.hz.sd==='swall'||G.hz.sd==='lwall')wall(c,A,t);},get y(){return vW;},surf,splash};
 })();
