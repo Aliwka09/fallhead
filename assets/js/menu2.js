@@ -6,10 +6,10 @@ const N='\\s*(-?[\\d.]+)u',U=s=>s.replace(new RegExp('font-size:'+N,'g'),(a,n)=>
 const mid=m.querySelector('.mmid'),bot=m.querySelector('.mbot'),cols=mid.querySelectorAll('.mcol'),L=cols[0],R=cols[1],mk=(c,p)=>{const d=document.createElement('div');d.className=c;p&&p.appendChild(d);return d;};
 /* ряд маленьких плиток */
 const tiles=mk('mtiles');['openGarage','openShop','openQuests','openCal','openChest','openDaily'].forEach(id=>{const b=$(id);if(!b)return;b.classList.remove('bb','side','blu2');b.classList.add('mtile','navy');tiles.appendChild(b);});
-{const d=$('openDaily'),w=document.createTreeWalker(d,4);let q=0,n;const Z=[];while(n=w.nextNode())if(n.textContent.trim()&&n.textContent.trim()!=='!')Z.push(n);Z.forEach(x=>{x.textContent=q++?'':'Подарок';});d.querySelectorAll('br').forEach(b=>b.remove());}
 L.appendChild($('logo'));
 const duo=mk('mduo'),mo=$('openModes'),mu=$('openMulti'),pl=$('play1');[mo,mu].forEach(b=>b&&duo.appendChild(b));
 const go=mk('mgo2');go.appendChild($('mapChip'));go.appendChild(pl);bot.innerHTML='';bot.append(tiles,duo,go);
+{const d=$('openDaily'),w=document.createTreeWalker(d,4);let q=0,n;const Z=[];while(n=w.nextNode())if(n.textContent.trim()&&n.textContent.trim()!=='!')Z.push(n);Z.forEach(x=>{x.textContent=q++?'':'Подарок';});d.querySelectorAll('br').forEach(b=>b.remove());}
 /* ---- звёздная дорожка ---- */
 const T=[{n:5,c:50,i:'assets/ui/c2.png'},{n:12,box:1,i:'assets/ui/chest.png'},{n:20,c:120,i:'assets/ui/c4.png'}],MAX=20;
 const S=()=>{if(!SAVE.trk||typeof SAVE.trk.n!=='number')SAVE.trk={n:0,g:0};return SAVE.trk;};
