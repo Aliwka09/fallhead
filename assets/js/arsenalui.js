@@ -45,6 +45,7 @@ html #shop .scard .brow>*{flex:1 1 0;min-width:0!important;box-sizing:border-box
 html.tight #shop .scard .brow .pxbtn{font-size:${u(11.5)}!important}html #shop .scard .brow .pxbtn{height:max(${u(44)},calc(44*var(--r)));font-size:${u(12.5)}!important;padding:0!important;gap:0;border-width:${u(7)} ${u(6)} ${u(10)}!important;border-image-width:1!important;white-space:nowrap}
 html #shop .scard .brow .pxbtn .uii{width:${u(15)};height:${u(15)};margin:0}html #shop .cats #sPw img{height:${u(26)}!important;margin:0!important}
 html #shop .scard .brow .selb{height:${u(38)};justify-content:center;padding:0 ${u(2)}!important;font-size:${u(12.5)}!important}
+@media (max-width:760px){html #shop .scard .brow .b2 .uii{display:none}html #shop .scard .brow .pxbtn,html #shop .scard .brow .selb{font-size:calc(11.2*var(--r))!important}html #shop .scard .brow .pxbtn{border-left-width:${u(3)}!important;border-right-width:${u(3)}!important}html #shop .scard .brow .selb{white-space:nowrap;gap:2px}}
 html #garage .gtile{position:relative}html #garage .wlb{position:absolute;right:${u(3)};top:${u(-1)};font:900 ${u(12)}/1 FHInter,system-ui,sans-serif;color:#0d0e18;font-style:normal}
 html #wpick .wst{font-style:normal;color:#ffd23f;font-size:.95em;letter-spacing:0}html #wpick #wpUp[disabled]{opacity:1;filter:saturate(.5)}
 html .w4 .pntl{grid-template-columns:repeat(auto-fill,minmax(${u(128)},1fr))!important}
