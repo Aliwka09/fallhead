@@ -9,7 +9,7 @@ const tiles=mk('mtiles');['openGarage','openShop','openQuests','openCal','openCh
 L.appendChild($('logo'));
 const duo=mk('mduo'),mo=$('openModes'),mu=$('openMulti'),pl=$('play1');[mo,mu].forEach(b=>b&&duo.appendChild(b));
 const go=mk('mgo2');go.appendChild($('mapChip'));go.appendChild(pl);bot.innerHTML='';bot.append(tiles,duo,go);
-{const c=$('mapChip');[...c.childNodes].forEach(n=>{if(n.nodeType===3)n.textContent=n.textContent.replace(/БОТ:\s*/,'');});}
+{const c=$('mapChip');[...c.childNodes].forEach(n=>{if(n.nodeType===3)n.textContent=n.textContent.replace(/БОТ:\s*/,'');});const u=c.querySelector('u');if(u){if(u.previousSibling)u.previousSibling.textContent=' ✎';u.remove();}}
 {const d=$('openDaily'),w=document.createTreeWalker(d,4);let q=0,n;const Z=[];while(n=w.nextNode())if(n.textContent.trim()&&n.textContent.trim()!=='!')Z.push(n);Z.forEach(x=>{x.textContent=q++?'':'Подарок';});d.querySelectorAll('br').forEach(b=>b.remove());}
 /* ---- звёздная дорожка ---- */
 const T=[{n:5,c:50,i:'assets/ui/c2.png'},{n:12,box:1,i:'assets/ui/chest.png'},{n:20,c:120,i:'assets/ui/c4.png'}],MAX=20;
