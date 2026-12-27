@@ -8,7 +8,7 @@ export function makeEnv(clock){const no=()=>0,ls={getItem:()=>null,setItem:no,re
 
 export function makeGame(ENV){
  const {window,document,navigator,location,localStorage,sessionStorage,performance,Image,Audio,setTimeout,setInterval,clearTimeout,clearInterval,requestAnimationFrame,cancelAnimationFrame,addEventListener,removeEventListener,HTMLCanvasElement,HTMLImageElement,alert,innerWidth,innerHeight,devicePixelRatio,getComputedStyle,matchMedia,screen,visualViewport,history}=ENV;
- var FH_MOVED,FH_tch,FH_clk,__tvc,FH_caseX,FH_spin,_quiet,__wipe,FH_snd,FH_loop,FH_mus,__appHidden,__appPause,__appResume,FH_sndFix,FH_sndMade,W2mul,W2top,W2hh,W2head,W2guard,W2absorb,W2equip,W2ctl,W2thaw,W2use,W2EXT,W2step,FH_boom,W2bot,W2car,W2world,FH_MODES,MODEhit,jumpInput,MODEstep,FH_warmBall,MODEdraw,MODEhud,MODEhudTop,FH_modeGo,openModes,FH_IC,FH_myPowers,FH_ballHit,FH_setBars,FH_goalSize,FH_usePower,FH_pwInput,FH_GI,FH_crowd,carBoom,openPowers,FH_carCanvas,netPre,FH_preCode,FH_hs,netPose,__androidBack,FH_NY,FH_pxText,FH_nyPack,FH_NYCARS,FH_solves,FHW,FH_wave,FH_camL,FH_camMax,MECH,FALLEN,FH_PAINT,PARTS,FH_drops,FH_paint,W2new,W2ent,rlOn;
+ var FH_MOVED,FH_tch,FH_LIFE,FH_raf,FH_clk,__tvc,FH_caseX,FH_spin,_quiet,__wipe,FH_snd,FH_loop,FH_mus,__appHidden,__appPause,__appResume,FH_sndFix,FH_sndMade,W2mul,W2top,W2hh,W2head,W2guard,W2absorb,W2equip,W2ctl,W2thaw,W2use,W2EXT,W2step,FH_boom,W2bot,W2car,W2world,FH_MODES,MODEhit,jumpInput,MODEstep,FH_warmBall,MODEdraw,MODEhud,MODEhudTop,FH_modeGo,openModes,FH_IC,FH_myPowers,FH_ballHit,FH_setBars,FH_goalSize,FH_usePower,FH_pwInput,FH_GI,FH_crowd,carBoom,openPowers,FH_carCanvas,netPre,FH_preCode,FH_hs,netPose,__androidBack,FH_NY,FH_pxText,FH_nyPack,FH_NYCARS,FH_solves,FHW,FH_wave,FH_camL,FH_camMax,MECH,FALLEN,FH_PAINT,PARTS,FH_drops,FH_paint,W2new,W2ent,rlOn;
 
 'use strict';
 /* =========================================================
@@ -1135,16 +1135,18 @@ function pivotRot(car,dw,side){const ws=car.circles.filter(q=>q.t==='wheel');if(
  const px=car.x+q.lx*cs-(q.ly+q.r)*sn,py=car.y+q.lx*sn+(q.ly+q.r)*cs,rx=car.x-px,ry=car.y-py;car.w+=dw;car.vx+=-dw*ry;car.vy+=dw*rx;}
 function hpF(car){return 1-0.38*Math.min(1,car.dmg*0.8+car.burn*0.45);}
 function toDef(car,px,py){const c=Math.cos(car.a),s=Math.sin(car.a),X=px-car.x,Y=py-car.y,lx=X*c+Y*s,ly=-X*s+Y*c;return[(lx+car.cx)*car.f,ly+car.cy];}
-function damage(car,amt,px,py,kind){if(!G||car.dead||G.state!=='play'||!car.d.sprite)return;G.lastAct=G.time;const before=car.dmg;car.dmg+=amt*(car.armor>0?0.7:1)*(car.res||1)/Math.sqrt(car.d.mass);
+/* жизнь машины 1…0: удары и огонь вместе. Кончилась — машина взрывается и водитель вылетает */
+const LIFE=FH_LIFE=2.4;function lifeOf(car){return clamp(1-(car.dmg+0.8*car.burn)/LIFE,0,1);}
+function damage(car,amt,px,py,kind){if(!G||car.dead||G.state!=='play'||!car.d.sprite)return;G.lastAct=G.time;const before=car.dmg,L0=lifeOf(car);car.dmg+=amt*(car.armor>0?0.7:1)*(car.res||1)/Math.sqrt(car.d.mass);
  const [dx,dy]=toDef(car,px,py);const sp=car.d.spr,K=(sp.w||256)/256,u=clamp(dx/sp.sc+sp.ox,10*K,(sp.w||256)-10*K)/K,v=clamp(dy/sp.sc+sp.oy,8*K,(sp.h||128)-8*K)/K;
  if(kind==='dent'){car.dents.push({u,v,r:clamp(10+amt*45,10,30)});if(car.dents.length>14)car.dents.shift();burst(px,py,5,'#9aa0ae',300,3,0.5);}
  else if(kind==='cut'&&Math.random()<0.5){car.cuts.push({u,v,a:rnd(-0.6,0.6),l:rnd(10,22)});if(car.cuts.length>24)car.cuts.shift();}
  car.dVer++;
- if(before<1.0&&car.dmg>=1.0)loseWheel(car,px,py);
- if(before<1.8&&car.dmg>=1.8)loseWheel(car,px,py);
- if(before<2.4&&car.dmg>=2.4&&carBoom)carBoom(car);}
-function burnCar(car,amt){if(!G||car.dead||G.state!=='play'||!car.d.sprite)return;const b0=car.burn;car.burn=Math.min(1.4,car.burn+amt/Math.sqrt(car.d.mass));
- if(Math.floor(car.burn*12)!==Math.floor(b0*12))car.dVer++;if(b0<1.0&&car.burn>=1.0)loseWheel(car,car.x,car.y);}
+ if(before<1.2&&car.dmg>=1.2)loseWheel(car,px,py);
+ if(before<2.0&&car.dmg>=2.0)loseWheel(car,px,py);
+ if(L0>0&&lifeOf(car)<=0&&carBoom)carBoom(car);}
+function burnCar(car,amt){if(!G||car.dead||G.state!=='play'||!car.d.sprite)return;const b0=car.burn,L0=lifeOf(car);car.burn=Math.min(1.4,car.burn+amt/Math.sqrt(car.d.mass));
+ if(Math.floor(car.burn*12)!==Math.floor(b0*12))car.dVer++;if(b0<1.0&&car.burn>=1.0)loseWheel(car,car.x,car.y);if(L0>0&&lifeOf(car)<=0&&carBoom)carBoom(car);}
 function loseWheel(car,px,py){const left=car.circles.filter(q=>q.t==='wheel');if(left.length<2)return;
  const cs=Math.cos(car.a),sn=Math.sin(car.a);let best=left[0],bd=1e9;left.forEach(q=>{const wx=car.x+q.lx*cs-q.ly*sn,wy=car.y+q.lx*sn+q.ly*cs,d=Math.hypot(wx-px,wy-py);if(d<bd){bd=d;best=q;}});
  car.circles=car.circles.filter(q=>q!==best);car.lostW[best.wi]=true;
@@ -1428,7 +1430,7 @@ let __rawL=0,__rawA=16.7,__skipT=false;
 let __ferr=0;
 function frame(now){
  try{frameBody(now);}catch(e){if(__ferr++<5)console.error('frame',e);try{drawErr('кадр',e,lctx);if(ctx!==lctx)drawErr('кадр',e,ctx);}catch(x){}} // ошибка в одном кадре не останавливает игру
- requestAnimationFrame(frame);
+ FH_raf=requestAnimationFrame(frame);
 }
 /* в редакторе на кнопках — твоя машина (оружие, способность, полный заряд), а не случайные машины заставки */
 function editCars(f){const T=SEL.cars[0],pk=PERK_OF[T],gd=(playerLoadout(T,0)||{}).g,old=G.cars;G.cars=[0,1].map(i=>({idx:i,type:T,color:PCOL[i],perk:pk&&pk!=='spin'?pk:'dash',pcd:0,cd:0,nitro:1,gadget:gd&&ACTIVE[gd]?gd:'cannon'}));try{f();}finally{G.cars=old;}}
@@ -2089,6 +2091,8 @@ function drawHUD(c,t){
   const car=G.cars[p];drawHeadUI(c,ax+45,y+h/2+4,25,col,!!(car&&car.dead),car?car.drv:'rookie',car?car.acc:'none');
   txt(c,pname(p).charAt(0)+pname(p).slice(1).toLowerCase(),R?x0-108:x0+108,y+26,26,'#ffffff',R?'right':'left',6);
   if(!(MODEhud&&MODEhud(c,p,R,x0,y)))STARrow(c,p);
+  /* полоска жизни машины: кончилась — взрыв */
+  if(car&&G.gm!=='ball'){const L=car.dead?0:lifeOf(car),k=car.lifeV=car.lifeV==null||G.state==='count'?L:car.lifeV+(L-car.lifeV)*.18,bw=350,bx=R?x0-96-bw:x0+96,by=y+h+7;rrect(c,bx,by,bw,17,8,'#14151f',4);const f=(v,col)=>{if(v>.012)rrect(c,R?bx+bw-(bw-6)*v-3:bx+3,by+3,(bw-6)*v,11,5,col,0);};if(k>L+.004)f(k,'#fff3c0');f(L,L>.55?'#56d64a':L>.28?'#ffc531':'#ff4b3e');}
  }
  const mt=Math.max(0,G.mtime),ts=G.ot?'ОВЕРТАЙМ':Math.floor(mt/60)+':'+String(Math.floor(mt%60)).padStart(2,'0');
  rrect(c,636,14,96,78,12,lgrad(c,14,92,[[0,'#69b8ff'],[1,'#2560c0']]),4);txt(c,String(G.score[0]),684,55,52,'#fff','center',7);
@@ -2552,7 +2556,7 @@ function plFix(){const S=CARS[PLC.type].spr,P=PLC.P,m=FHW.near(PLC.type,PLC.what
 function drawPlaceEd(){const cv=$('plCv');if(!cv||!PLC)return;const {type}=PLC,k=PLC.what==='mirror'?'#mirror':'#turret',old=SAVE[PLC.SK][type],c=cv.getContext('2d');
  // показываем ровно то, что будет в бою: та же drawCar с пробным местом
  SAVE[PLC.SK][type]=PLC.P;try{const lo=lookUp(type,0),up=Object.assign({},lo.up);up.ug=Object.assign({},up.ug);up.ug[PLC.what==='mirror'?'mirror':'turret']=1;const car=makeCar(type,1,0,0,0);equipCar(car,lo.g,up);car.shot=1;const S=car.d.spr,bw=S.w*S.sc,bh=S.h*S.sc;
-  const kk=Math.min(cv.width*0.72/bw,cv.height*(PLC.what==='mirror'||up.ug.mirror?0.5:0.62)/bh),tx=cv.width/2-(S.w/2-S.ox)*S.sc*kk+car.cx*kk,ty=cv.height*0.93-FHW.prof(type).ground*kk+car.cy*kk;PLC.k=kk*S.sc;PLC.ox=tx-car.cx*kk-S.ox*S.sc*kk;PLC.oy=ty-car.cy*kk-S.oy*S.sc*kk;
+  const kk=Math.min(cv.width*0.72/bw,cv.height*(PLC.what==='mirror'||up.ug.mirror?0.5:0.62)/bh),gb=(car.gadget&&(FHW.mount(car,car.gadget)||{}).box)||null,t0=cv.width/2-(S.w/2-S.ox)*S.sc*kk+car.cx*kk,tx=t0-(gb?Math.max(0,Math.min(cv.width*0.14,t0+(gb[2]-car.cx)*kk-cv.width+12)):0),ty=cv.height*0.93-FHW.prof(type).ground*kk+car.cy*kk;PLC.k=kk*S.sc;PLC.ox=tx-car.cx*kk-S.ox*S.sc*kk;PLC.oy=ty-car.cy*kk-S.oy*S.sc*kk;
   c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.setTransform(kk,0,0,kk,tx,ty);drawCar(c,car,0);
   const b=FHW.mount(car,k).box;c.translate(-car.cx,-car.cy);c.fillStyle='rgba(255,210,63,.8)';for(const q of FHW.rim(type,k))c.fillRect(q[0]-.7,q[1]-.7,1.4,1.4);c.setLineDash([5,4]);c.lineWidth=2;c.strokeStyle='#ffd23f';c.strokeRect(b[0]-3,b[1]-3,b[2]-b[0]+6,b[3]-b[1]+6);c.setLineDash([]);c.setTransform(1,0,0,1,0,0);}
  finally{if(old)SAVE[PLC.SK][type]=old;else delete SAVE[PLC.SK][type];}}
@@ -2793,7 +2797,7 @@ const W2DEF={
  shotgun:{name:'Дробовик',icon:'🔫',price:1000,desc:'Залп дробью: чем ближе, тем больнее',act:true,cd:1.6,mount:'hood',w:58},
  tesla:{name:'Тесла',icon:'⚡',price:1300,desc:'Молния: оружие, приём и нитро врага молчат 2,2 сек',act:true,cd:3.2,mount:'deck',w:40},
  harpoon:{name:'Гарпун',icon:'🪝',price:1250,desc:'Трос держит врага 2 сек. Газует прочь — сорвётся раньше',act:true,cd:4.5,mount:'hood',w:56},
- shieldgen:{name:'Щит',icon:'🛡️',price:1500,desc:'Купол 1,8 сек: голова цела, снаряды летят обратно',act:true,cd:6,mount:'deck',w:40},
+ shieldgen:{name:'Щит',icon:'🛡️',price:1500,desc:'Купол 1,8 сек: голова цела, снаряды летят обратно. Коснулся врага — разряд −10%',act:true,cd:6,mount:'deck',w:40},
  glove:{name:'Кулак',icon:'🥊',price:900,desc:'Перчатка на пружине отбрасывает врага',act:true,cd:1.8,mount:'hood',w:50},
  flail:{name:'Ядро на цепи',icon:'⛓️',price:1000,desc:'Раскручивает ядро вокруг машины и сносит врага',act:true,cd:3.2,mount:'rear',w:34},
  icer:{name:'Сосулькомёт',icon:'🧊',price:1150,desc:'3 острые сосульки, шлем трескается с 2–3 попаданий',act:true,cd:2.4,mount:'hood',w:60},
@@ -3341,7 +3345,7 @@ const _rm=refreshMaps;refreshMaps=function(keep){_rm(keep);if(SEL.gm&&SEL.gm!=='
 
 /* ---------- турнир: лестница и колесо удачи ---------- */
 function tourOpen(after){const st=MS.tour||(MS.tour={stage:0});SEL.gm='tour';const s=st.stage;
- let lad='<div class="tlad">'+TOUR.map((o,i)=>'<div class="'+(i<s?'done':i===s?'cur':'')+(o.boss?' boss':'')+'"><canvas width="96" height="50" data-c="'+tourCar(o)+'"></canvas>'+(i<s?'✔ ':'')+o.n+'</div>').join('')+'</div>';
+ let lad='<div class="tlad">'+TOUR.map((o,i)=>'<div class="'+(i<s?'done':i===s?'cur':'')+(o.boss?' boss':'')+'"><canvas width="96" height="50" data-c="'+tourCar(o)+'"></canvas>'+(i<s?'<img class="bi" src="assets/ui2/i_check.png" alt="">':'')+o.n+'</div>').join('')+'</div>';
  popg('<div class="ribbon"><img class="uii" src="assets/modes/cup.png">ТУРНИР · БОЙ '+(s+1)+' ИЗ 8</div>'+lad+'<div class="sub">Соперник: <b style="color:#ffd23f">'+TOUR[s].n+'</b> · '+['лёгкий','средний','сложный'][TOUR[s].d]+(TOUR[s].boss?' · ⚠ БРОНЯ ×2':'')+'</div><div style="display:flex;gap:10px;justify-content:center;margin-top:10px"><button class="pxbtn yel2" id="whGo" style="padding:10px 22px;font-size:20px">⚔ В БОЙ</button><button class="pxbtn navy" id="whBack" style="padding:10px 14px">Меню</button></div>');
  document.querySelectorAll('.tlad canvas').forEach(cv=>{try{drawCarTo(cv,cv.dataset.c,lookUp(cv.dataset.c,1),0.45,1);}catch(e){}});
  st.buff='none';save();
@@ -3856,7 +3860,9 @@ function netAgain(){
 }
 function netHostSend(){
  if(!NET.on||NET.role!=='host'||NET.rc)return;const now=performance.now();
- const RL=rlOn&&rlOn();if(now-NET.lastSend<(RL?58:28))return; // через посредника — 15 снимков в секунду, плавность дорисовывает гость
+ const RL=rlOn&&rlOn(),un=NET.ack?NET.seq-NET.ack:99,
+  /* прямая связь и друг успевает: снимок в каждом кадре (60 в секунду вместо 30) — друг видит бой на несколько миллисекунд свежее и поправки мельче. Чуть что не так — сразу обычные 30 */
+  quick=!RL&&un<(NET.fast?16:7)&&!(NET.st&&NET.st.bufferedAmount>3000);NET.fast=quick;if(now-NET.lastSend<(RL?58:quick?13:28))return; // через посредника — 15 снимков в секунду, плавность дорисовывает гость
  /* далёкий друг или мобильная сеть: снимки ещё в пути, и это нормально. Раньше уже при 6–12 неподтверждённых (задержка ~0,37 с) поток падал до 4 снимков в секунду —
     у друга «моментами» всё дёргалось и замирало. Теперь по-настоящему притормаживаем, только если друг отстал больше чем на секунду, и то до 8 в секунду */
  if(NET.ack&&NET.seq-NET.ack>(RL?18:34)&&now-NET.lastSend<125)return;
@@ -4091,6 +4097,8 @@ function pxText(cv,s,pal,H0){H0=H0||24;s=s.toUpperCase();const F='italic 900 '+H
 FH_pxText=pxText;
 const fontOk=(document.fonts&&document.fonts.load)?document.fonts.load('italic 900 24px FHInter','ПОБЕДА').catch(()=>{}):Promise.resolve();
 const clean=s=>s.replace(/[^\p{L}\p{N}\s!?:.,«»—\-+]/gu,'').trim();
+/* длинное имя не обрезаем троеточием, а уменьшаем, пока не влезет */
+function fitName(b,s){b.classList.add('nofit');b.textContent=s;b.style.fontSize='';const w=b.clientWidth,q=b.scrollWidth;if(w>0&&q>w)b.style.setProperty('font-size',Math.max(.6,w/q*.95)*parseFloat(getComputedStyle(b).fontSize)+'px','important');}
 function headOn(cv,car,p,dead){cv.width=cv.height=150;const c=cv.getContext('2d');c.clearRect(0,0,150,150);if(!car)return;drawHeadUI(c,75,82,47,PCOL[p],false,car.drv,car.acc);}
 
 /* ---------- ПАУЗА: стальная вывеска на цепях ---------- */
@@ -4103,8 +4111,8 @@ function headOn(cv,car,p,dead){cv.width=cv.height=150;const c=cv.getContext('2d'
  const tg=el.querySelector('.pztg');[['sound','i_snd','Звуки'],['music','i_music','Музыка'],['vib','i_vibro','Вибро']].forEach(([k,ic,nm])=>{const b=document.createElement('button');b.className='pxbtn navy pztb nofit';b.dataset.k=k;b.innerHTML='<img src="'+U+ic+'.png"><span>'+nm+'</span><i></i>';b.onclick=()=>{SAVE[k]=SAVE[k]===false;save();sync();SFX.click();};tg.appendChild(b);});
  function sync(){tg.querySelectorAll('button').forEach(b=>b.classList.toggle('no',SAVE[b.dataset.k]===false));}
  let was=true;function fill(){const h=pz.classList.contains('hide');if(h===was)return;was=h;if(h)return;sync();fontOk.then(()=>pxText(el.querySelector('.pzt'),'Пауза','gold',26));pxText(el.querySelector('.pzt'),'Пауза','gold',26);
-  if(!G||!G.cars)return;const hs=el.querySelectorAll('.pzh canvas');headOn(hs[0],G.cars[0],0);headOn(hs[1],G.cars[1],1);el.querySelector('.pn.a').textContent=pname(0);el.querySelector('.pn.b').textContent=pname(1);
-  el.querySelector('.pzn').innerHTML='<em>'+(G.score?G.score[0]:0)+'</em>:<em>'+(G.score?G.score[1]:0)+'</em>';re.style.display=(G.net||G.gm==='tour')?'none':'';}
+  if(!G||!G.cars)return;const hs=el.querySelectorAll('.pzh canvas');headOn(hs[0],G.cars[0],0);headOn(hs[1],G.cars[1],1);
+  el.querySelector('.pzn').innerHTML='<em>'+(G.score?G.score[0]:0)+'</em>:<em>'+(G.score?G.score[1]:0)+'</em>';re.style.display=(G.net||G.gm==='tour')?'none':'';fitName(el.querySelector('.pn.a'),pname(0));fitName(el.querySelector('.pn.b'),pname(1));}
  new MutationObserver(fill).observe(pz,{attributes:true,attributeFilter:['class']});}
 
 /* ---------- ИТОГИ: стальная лента через весь экран ---------- */
@@ -4122,7 +4130,7 @@ const RS=$('resP'),OV=$('over');let fxOn=0;
  function open(){if(!G)return;const sc=G.score||[0,0],solo=G.gm==='survival',draw=!solo&&sc[0]===sc[1];RS.classList.toggle('draw',draw);if(draw){T.textContent='НИЧЬЯ';RS.classList.remove('lose');OV.classList.remove('lose');B.innerHTML='<img src="'+U+'i_fight.png">';}
   if(G.net){const me=netMe(),l=!draw&&sc[me]<sc[1-me];RS.classList.toggle('lose',l);OV.classList.toggle('lose',l);if(!draw)T.textContent=l?'ПОРАЖЕНИЕ':'ПОБЕДА!';B.innerHTML='<img src="assets/modes/'+(l?'skull':'cup')+'.png">';}
   title();const lose=RS.classList.contains('lose');s1.src=s2.src=N+(lose||draw?'star0':'star1')+'.png';RS.classList.toggle('solo',solo);
-  const wi=draw?-1:sc[0]>sc[1]?0:1;[A,Z].forEach((d,i)=>{d.classList.toggle('win',i===wi);d.classList.toggle('los',wi>=0&&i!==wi);d.querySelector('b').textContent=pname(i);headOn(d.querySelector('.ovfr canvas'),G.cars&&G.cars[i],i);
+  const wi=draw?-1:sc[0]>sc[1]?0:1;[A,Z].forEach((d,i)=>{d.classList.toggle('win',i===wi);d.classList.toggle('los',wi>=0&&i!==wi);fitName(d.querySelector('b'),pname(i));headOn(d.querySelector('.ovfr canvas'),G.cars&&G.cars[i],i);
    try{const ct=G.carTypes[i],cc=d.querySelector('.ovcar canvas');cc.dataset.hr=1;const q=G.cars&&G.cars[i]||{},lo=(G.loadout&&G.loadout[i])||{g:q.gadget,up:{ug:{},skin:q.skin,drv:q.drv,acc:q.acc,wpl:q.wpl}};drawCarTo(cc,ct||q.type,lo,99,i);}catch(e){}});
   // повтор анимации
   RS.style.animation='none';RS.querySelectorAll('*').forEach(e=>{e.style.animation='none';});void RS.offsetWidth;RS.style.animation='';RS.querySelectorAll('*').forEach(e=>{e.style.animation='';});
@@ -4660,7 +4668,7 @@ const D={
  city:{desc:'Неоновые лучи по очереди поднимают машины к потолку, наверху — полка',mat:'crystal',hole:cap([]),shelf:'shelfn',isl:[[[635,548,12],[965,548,12],[965,576,12],[635,576,12]]],
   mech:[{t:'beam',x:562,w:108,y:GF,T:7,on:2.6,warn:1.2,ph:3.2,skin:'neon'},{t:'beam',x:1038,w:108,y:GF,T:7,on:2.6,warn:1.2,ph:-0.3,skin:'neon'}],liq:'acid'},
  jungle:{desc:'Яма с кислотой, а по ней плавает бревно. Не касайся зелёного!',mat:'moss',hole:cap([[600,GF,40],[660,915,40],[940,915,40],[1000,GF,40]]),
-  mech:[{t:'lift',x:800,y:812,w:170,h:26,ax:105,ay:0,T:6.5,skin:'log'}],liq:'acid',ly:862},
+  mech:[{t:'lift',x:800,y:816,w:170,h:26,ax:105,ay:0,T:6.5,skin:'log'}],liq:'acid',ly:847},
  valley:{desc:'По долине от стены к стене катается гигантский снежный ком',mat:'snow',snow:true,surf:()=>0.8,hole:[[X0,790,240],[480,800,300],[800,846,500],[1120,800,300],[X1,790,240],[X1,Y0,240],[X0,Y0,240]],
   mech:[{t:'roll',cx:800,A:500,T:9,r:50,ph:0}],liq:'water'},
  ny_square:{desc:'Сцена под главной ёлкой: с гирлянды срываются огромные шары',mat:'snow',snow:true,hole:cap([[610,GF,60],[680,772,50],[920,772,50],[990,GF,60]]),
@@ -4670,13 +4678,13 @@ const D={
  ny_village:{desc:'Ледяная мельница: проезжай под лопастями или катайся на них',mat:'snow',snow:true,surf:x=>x>560&&x<1040?0.5:1,hole:cap([...bmp(560,100,30),...bmp(1040,100,30)]),
   mech:[{t:'bar',x:800,y:535,L:166,h:20,n:4,om:0.62,skin:'mill',hub:29}],liq:'water'},
  ny_castle:{desc:'Ворота замка падают с грохотом — не стой под решёткой',mat:'ice',snow:true,hole:cap([[520,GF,40],[560,782,30],[640,782,30],[680,GF,40],[920,GF,40],[960,782,30],[1040,782,30],[1080,GF,40]]),
-  mech:[{t:'press',x:800,w:150,y0:140,y1:712,T:7.5,warn:1.4,ph:1,skin:'gate'}],liq:'water'},
+  mech:[{t:'press',x:800,w:150,y0:140,y1:750,at:6,T:7.5,warn:1.4,ph:1,skin:'gate'}],liq:'water'},
  sawmill:{name:'Лесопилка',desc:'По щели в полу разъезжает большая пила, спасайся на бревне',mat:'wood',nw:1,g:1500,shelf:'shelfw',hole:cap([]),isl:[[[640,566,17],[960,566,17],[960,600,17],[640,600,17]]],
   mech:[{t:'saw',x:800,x0:610,x1:990,y:830,r:66,T:11,on:4,warn:1.5,ph:0}],liq:'water'},
  circus:{name:'Цирк',desc:'Большие качели: прыгни на край — и соперник улетит под купол, а там качается шар',mat:'cloth',nw:1,g:1500,hole:cap([[558,GF,8],[566,905,24],[1034,905,24],[1042,GF,8]]),
   mech:[{t:'bar',x:800,y:830,L:231,h:20,n:1,seesaw:1,max:0.27,sy:905,skin:'plank'},{t:'ball',px:800,py:126,L:379,A:0.95,T:3,r:36,skin:'circus'}],liq:'water'},
  junk:{name:'Завод',desc:'Ленты тянут под пресс, а под прессом из пола выскакивает пила — жми против хода!',mat:'metal',nw:1,g:1500,hole:cap([]),
-  mech:[{t:'belt',x0:430,x1:712,y:GF,v:270,rev:12},{t:'belt',x0:888,x1:1170,y:GF,v:-270,rev:12},{t:'saw',x:800,y:828,r:58,T:11,on:3.4,warn:1.4,ph:-.6},{t:'press',x:800,w:140,y0:140,y1:690,T:9,warn:1.4,ph:2}],liq:'acid'}};
+  mech:[{t:'belt',x0:430,x1:712,y:GF,v:270,rev:12},{t:'belt',x0:888,x1:1170,y:GF,v:-270,rev:12},{t:'saw',x:800,y:828,r:58,T:11,on:3.4,warn:1.4,ph:-.6},{t:'press',x:800,w:140,y0:140,y1:750,at:6,T:9,warn:1.4,ph:2}],liq:'acid'}};
 /* НОВЫЕ АРЕНЫ (26.12): at — секунда боя, с которой механизм просыпается */
 const N6={
  lab:{name:'Лаборатория',desc:'Между катушками бьют молнии, по потолку ездит лазер. Под конец с боков сходятся лазерные стены',mat:'crystal',nw:1,shelf:'shelfn',hole:cap([]),isl:[[[640,548,12],[960,548,12],[960,576,12],[640,576,12]]],
@@ -4762,7 +4770,7 @@ function place(i,t){const M=MM[i],p=P[i];p.vx=p.vy=0;p.e=1;p.on=0;p.w=0;
  case 'roll':{const f=TAU/M.T,q=f*t+M.ph;p.x=M.cx+M.A*Math.sin(q);p.vx=M.A*f*Math.cos(q);const u=cl((p.x-M.cx+M.A)/(2*M.A)*100,0,99.99),j=u|0;p.y=M.tab[j]+(M.tab[j+1]-M.tab[j])*(u-j);p.vy=(M.tab[j+1]-M.tab[j])/(M.A/50)*p.vx;p.a=(p.x-M.cx)/M.r;break;}
  case 'bar':if(!M.seesaw){p.a=M.om*t;p.w=M.om;}else{const s=G.hz.m[i];p.a=s.a/1000;p.w=s.w/100;}break;
  case 'beam':{const [u]=cyc(M,t),off=M.T-M.on;p.on=u>off?2:u>off-M.warn?1:0;p.e=p.on===2?Math.min(sm((u-off)/0.25),sm((M.T-u)/0.35)):0;break;}
- case 'press':{const [u]=cyc(M,t),d=M.T-2.6;const H=M.y1-M.y0;p.on=u>d-M.warn&&u<d?1:u>=d?2:0;let y=M.y0,v=0;if(u>=d&&u<d+0.32){const q=(u-d)/0.32;y+=H*q*q;v=H*2*q/0.32;}else if(u>=d+0.32&&u<d+0.95)y=M.y1;else if(u>=d+0.95){const q=(u-d-0.95)/1.65;y=M.y1-H*q;v=-H/1.65;}else if(p.on===1)y+=Math.sin(Math.PI*(u-d+M.warn)/M.warn)*6;{const b=away('ceil');if(b<1){y=M.y0-20+(y-M.y0+20)*b;v*=b;p.on=0;}}p.x=M.x;p.y=y;p.vy=v;break;}
+ case 'press':{if(t<(M.at||0)){p.x=M.x;p.y=M.y0-(1-away('ceil'))*20;p.on=0;break;}const [u]=cyc(M,t),d=M.T-2.6;const H=M.y1-M.y0;p.on=u>d-M.warn&&u<d?1:u>=d?2:0;let y=M.y0,v=0;if(u>=d&&u<d+0.32){const q=(u-d)/0.32;y+=H*q*q;v=H*2*q/0.32;}else if(u>=d+0.32&&u<d+0.95)y=M.y1;else if(u>=d+0.95){const q=(u-d-0.95)/1.65;y=M.y1-H*q;v=-H/1.65;}else if(p.on===1)y+=Math.sin(Math.PI*(u-d+M.warn)/M.warn)*6;{const b=away('ceil');if(b<1){y=M.y0-20+(y-M.y0+20)*b;v*=b;p.on=0;}}p.x=M.x;p.y=y;p.vy=v;break;}
  case 'drop':{const [u,k]=cyc(M,t),n=M.xs.length,sd=Math.floor((G&&G.hz&&G.hz.wp||0)*10),j=Math.floor(hash(k*7+n+sd*31)*n)%n,W=1.3;p.k=k;p.n=k+sd;p.j=j;p.x=M.xs[j];const y0=M.cy[j]+14;p.a=0;if(t<1||k<0){p.on=0;break;}if(u<W){p.on=1;p.y=y0;p.a=Math.sin(u/W*TAU*2)*.1*sm(u/.3);p.e=sm(u/.4);}else p.on=0;break;}
  }return p;}
 const M_L=A=>A.liq.y;
@@ -4799,7 +4807,7 @@ function sdCollide(car){const A=G.A,k=G.hz.sd,sT=G.sdT;if(sT<SDW||(!SIDE[k]&&k!=
     if(cut){car.vx+=ny*s*170;car.vy-=nx*s*170;ouch(car,0.26,px,py,'cut');car.sawCutT=G.time;if(!G.pred){burst(px,py,12,'#ffe28a',560,4,0.4);burst(px,py,5,'#ff8a2b',420,5,0.4);SFX.hit(0.8);}}}}
  }else{const y=ceilY(sT),v=(ceilY(sT+0.02)-y)/0.02;if(car.y-150>y)return;
   for(const c of car.circles){const wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs,pen=y-(wy-c.r);if(pen<=0)continue;
-   if(c.t==='head')sdHit(car,1);const cut=!(car.mcd>0);kick(car,wx,wy,c,0,1,Math.min(16,pen),0,v,0.1,cut?160:0);
+   if(!car.dead&&!c.tmp&&!(car.inv>0&&sT<14)){onSpikes(car);kick(car,wx,wy,c,0,1,Math.min(16,pen),0,v,0,60);break;}if(c.t==='head')sdHit(car,1);const cut=!(car.mcd>0);kick(car,wx,wy,c,0,1,Math.min(16,pen),0,v,0.1,cut?160:0);
    if(cut){ouch(car,0.16,wx,y,'cut');if(!G.pred){burst(wx,y,8,'#ffe28a',380,3,0.35);snd('spike',0.4);}}}}}
 const _hb=hzBuild;hzBuild=function(){_hb();const A=G.A;if(!A.cap||!G.hz.m)return;ensure(A);const t=G.hz.mt||0;
  for(let i=0;i<MM.length;i++){const M=MM[i],p=place(i,t),K=KI[i];if(!K)continue;K.hit=false;K.vx=p.vx;K.vy=p.vy;
@@ -4817,7 +4825,7 @@ const _hs=hzStep;hzStep=function(dt){const A=G.A,h=G.hz;if(A.cap&&h.m){ensure(A)
   if(G.sdOn&&inPlay())sdStep(dt);
   if(inPlay()&&FALLEN)for(let i=0;i<MM.length;i++){const M=MM[i];if(M.t!=='drop'||t<1.4||!at(M,t,dt,1.3)||(G.sdOn&&h.sd==='ceil'))continue;const p=place(i,t-dt),z=hash(p.k*13+5)-.5;FALLEN.add(FALLEN.pick(M.skin,p.n),p.x,M.cy[p.j]+24,z*(M.skin==='ice'?0:170),30,0,M.skin==='ice'?0:z*5);}
   if(inPlay()&&!G.pred&&!G.demo)for(const M of MM){ // звуки механизмов — в тот самый миг цикла
-   if(M.t==='press'&&at(M,t,dt,M.T-2.28)&&away('ceil')>0.9){snd('press');G.shake=Math.max(G.shake,5);}else if(M.t==='belt'&&M.rev&&Math.floor(t/M.rev)!==Math.floor((t-dt)/M.rev))snd('belt');
+   if(M.t==='press'&&t>(M.at||0)&&at(M,t,dt,M.T-2.28)&&away('ceil')>0.9){snd('press');G.shake=Math.max(G.shake,5);}else if(M.t==='belt'&&M.rev&&Math.floor(t/M.rev)!==Math.floor((t-dt)/M.rev))snd('belt');
    else if(M.t==='beam'&&at(M,t,dt,M.T-M.on))snd('beam');else if(M.t==='dsaw'&&t>M.at&&at(M,t-M.at,dt,.9))snd('sawIn');else if((M.t==='steam'||M.t==='magnet')&&t>M.at&&at(M,t-M.at+M.T-M.on-M.warn,dt,M.T-M.on))snd('beam');else if((M.t==='tesla'||M.t==='laser')&&P[MM.indexOf(M)].on===2&&G.hz['z'+MM.indexOf(M)]!==P[MM.indexOf(M)].k){G.hz['z'+MM.indexOf(M)]=P[MM.indexOf(M)].k;snd('beam');}else if(M.t==='train'&&t>M.at){const u=(t-M.at+M.T-M.run-M.warn)%M.T,o=M.T-M.run-M.warn;if(u>=o&&u-dt<o){snd('belt');}if(u>=o+M.warn&&u-dt<o+M.warn){snd('press');}if(u>o)G.shake=Math.max(G.shake,u>o+M.warn?7:2);}else if(M.t==='trap'&&at(M,t,dt,M.T-M.on-M.warn))snd('creak');}
   if(G.loose&&A.liq.k!=='water')for(const o of G.loose)if(o.y>h.wl+8)o.life=Math.min(o.life,0.2); // обломки в лаве и кислоте сгорают
   for(let i=0;i<MM.length;i++){const M=MM[i],s=h.m[i];
@@ -4830,6 +4838,8 @@ const _hs=hzStep;hzStep=function(dt){const A=G.A,h=G.hz;if(A.cap&&h.m){ensure(A)
 const wave=(x,t0)=>{const t=t0+(G&&G.hz&&G.hz.wp||0);return curA&&curA.liq.k==='lava'?Math.sin(x*0.0085+t*0.7)*6+Math.sin(x*0.021-t*1.05)*3:Math.sin(x*0.0061+t*0.95)*4.5+Math.sin(x*0.0137-t*1.75)*4.5+Math.sin(x*0.031+t*2.7)*2.2;}; // wp — случайный сдвиг раунда (от хозяина), чтобы волна не доставала всегда одну и ту же сторону
 const slope=(x,t)=>(wave(x+30,t)-wave(x-30,t))/60;
 FH_wave=wave;
+/* лава и кислота: первые два касания жгут и подбрасывают, третье за раунд — взрыв. Считает только хозяин, в снимки не попадает */
+const DIP=new WeakMap(),WDG=new WeakMap();
 function carStep(car,dt){const h=G.hz,t=h.mt;car.wallT=0; // в капсуле едем по стене и потолку сами — без старого «броска» к центру
  if(car.mcd>0)car.mcd-=dt;const cs=Math.cos(car.a),sn=Math.sin(car.a);
  // прижим только на СТЕНЕ (без него колёсам не за что держаться). К потолку не липнем: заехал по дуге с разгона, прокатился чуть-чуть и падаешь — как в Drive Ahead
@@ -4837,6 +4847,8 @@ function carStep(car,dt){const h=G.hz,t=h.mt;car.wallT=0; // в капсуле �
  // жидкость
  let sub=0,tot=0,headIn=0;const wl=h.wl+wave(car.x,t),kind=G.A.liq.k;
  if(car.y+140>wl){for(const c of car.circles){if(c.tmp)continue;const wy=car.y+c.lx*sn+c.ly*cs,r2=c.r*c.r;tot+=r2;const s=cl((wy+c.r-wl)/(2*c.r),0,1);sub+=s*r2;if(c.t==='head'&&s>0.75)headIn=1;}sub/=tot||1;}
+ // цирк: машина может заклиниться между краем качелей и стенкой ямы — через секунду её выталкивает наверх сквозь доску
+ for(const M of MM)if(M.seesaw){const st=car.inp&&!car.dead&&car.y>GF-45&&Math.abs(car.x-M.x)<M.L+60&&Math.hypot(car.vx,car.vy)<90,w0=WDG.get(car)||0,q=st||w0<0?w0+dt:0;if(q>1){const na=normA(car.a);car.vy=-800;car.vx=Math.abs(car.x-M.x)>M.L-60?-Math.sign(car.x-M.x)*60:car.inp*120;car.w=-na*2.4;WDG.set(car,-.55);}else WDG.set(car,q);}
  if(sub>0){
   if(kind==='water'){const g=G.A.g*(G.gmul||1)*FEEL.g;if(!(car.wet>0)&&car.vy>220)snd('splash',cl(car.vy/900,0.25,1));
    // сначала машина плавает, как поплавок, потом набирает воды (flt 0→1 за ~9 с, тяжёлая быстрее), кренится мотором вниз и тонет. Нитро выталкивает и сушит
@@ -4846,13 +4858,13 @@ function carStep(car,dt){const h=G.hz,t=h.mt;car.wallT=0; // в капсуле �
    if(car.inp&&!car.dead){const tv=car.inp*(300-110*sink)*(car.spd||1);if((tv-car.vx)*car.inp>0)car.vx+=car.inp*Math.min(950*dt,Math.abs(tv-car.vx));}
    if(nit){car.vy-=g*0.75*Math.min(1,sub*1.6)*dt;if(car.vy<-560)car.vy=-560;}
    if(headIn&&!car.dead){car.drn=(car.drn||0)+dt;if(car.drn>(G.sdOn?.7:1.5))G.sdOn?sdHit(car,1):hit(car);}else car.drn=0;
-  }else if(sub>0.03){const top=G.sdOn?-430:-900;if(!car.dead){burnCar(car,(kind==='lava'?0.9:0.55)*dt);if(car.vy>-150&&!(car.mcd>0)){car.vy=top;car.vx+=(800-car.x)*0.25;car.w*=0.4;car.mcd=0.25;if(!G.pred){SFX.sizzle();burst(car.x,wl,14,kind==='lava'?'#ff8a1a':'#a8f03a',380,6,0.6);if(G.sdOn)damage(car,kind==='lava'?0.3:0.22,car.x,wl,'dent');}}if(headIn)G.sdOn?sdHit(car,1):hit(car);}
+  }else if(sub>0.03){const top=G.sdOn?-430:-900;if(!car.dead){burnCar(car,(kind==='lava'?0.9:0.55)*dt);if(car.vy>-150&&!(car.mcd>0)){car.vy=top;car.vx+=(800-car.x)*0.25;car.w*=0.4;car.mcd=0.25;if(!G.pred){SFX.sizzle();burst(car.x,wl,14,kind==='lava'?'#ff8a1a':'#a8f03a',380,6,0.6);{const n=(DIP.get(car)||0)+1;DIP.set(car,n);if(n>=3&&!(car.inv>0)&&G.state==='play'&&!car.pending&&G.gm!=='ball'){car.mk=1;car.pending=true;spikeBoom(car);}}if(G.sdOn)damage(car,kind==='lava'?0.3:0.22,car.x,wl,'dent');}}if(headIn)G.sdOn?sdHit(car,1):hit(car);}
    else{car.vx*=1-2*dt;car.vy*=1-4*dt;if(sub>0.7)car.vy+=(60-car.vy)*Math.min(1,4*dt);}}
  }else{car.drn=0;if(car.flt>0)car.flt=Math.max(0,car.flt-0.3*dt);}
  car.wet=sub;
  for(let i=0;i<MM.length;i++){const M=MM[i],p=P[i];
   if(M.t==='beam'&&p.e>0.2){const dx=car.x-M.x,hw=M.w/2+34;if(Math.abs(dx)<hw&&car.y<M.y+20){const lv=M.skin==='lava',tp=G.A.yT+150,k=cl((car.y-tp)/200,-0.3,1)*(Math.abs(dx)<M.w/2?1:0.7);const tv=-(lv?980:760)*k;if(car.vy>tv)car.vy+=(tv-car.vy)*Math.min(1,(lv?9:7)*dt);car.w*=1-2.5*dt;car.vx+=-dx*1.5*dt;
-    if(lv&&!car.dead)burnCar(car,0.22*dt);}}
+    if(lv&&!car.dead)burnCar(car,0.7*dt);}}
  }}
 
 /* ---------- столкновения ---------- */
@@ -4892,7 +4904,8 @@ function zapHit(car,M,p){if(p.on!==2||(p.e<.4&&M.t!=='train'))return;const cs=Ma
   if(M.t==='flame'){if(!car.dead){burnCar(car,1.15*DT);car.vy-=900*DT;if(!G.pred&&hash((G.time*60)|0)<.04)SFX.sizzle();}return;}
   if(M.t==='train'){const s=Math.sign(p.vx)||1;if(!car.dead){car.vx=s*1150;car.vy=-620;car.w+=s*5;if(!G.pred){SFX.boom();G.shake=Math.max(G.shake,22);}}else if(car.y>y0){car.vx=s*900;car.vy=Math.min(car.vy,-300);}slice(car,qx,qy);return;}
   if(!car.dead){car.vy=Math.min(car.vy,-260);if(!G.pred)burst(qx,qy,20,M.t==='tesla'?'#8fe6ff':'#ff5a5a',520,5,.5);}slice(car,qx,qy);return;}}
-function barHit(car,M,p,i){const L=M.L,dx=car.x-M.x,dy=car.y-M.y,far=L+170;if(dx*dx+dy*dy>far*far)return;
+function barHit(car,M,p,i){if(M.seesaw&&(WDG.get(car)||0)<0)return; // её как раз выталкивает из ямы: доска не мешает
+ const L=M.L,dx=car.x-M.x,dy=car.y-M.y,far=L+170;if(dx*dx+dy*dy>far*far)return;
  if(M.hub)for(const c of car.circles){const cs=Math.cos(car.a),sn=Math.sin(car.a),wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs,ex=wx-M.x,ey=wy-M.y,d=Math.hypot(ex,ey);if(d>=c.r+M.hub||d<1e-3)continue;
   const nx=ex/d,ny=ey/d,bx=-p.w*ny*M.hub,by=p.w*nx*M.hub;car.vx-=bx;car.vy-=by;staticContact(car,c,wx,wy,nx,ny,Math.min(8,c.r+M.hub-d));car.vx+=bx;car.vy+=by;}
  const s=M.seesaw?G.hz.m[i]:null,arms=M.seesaw?1:M.n===2?1:M.n===4?2:M.n;
@@ -4909,8 +4922,11 @@ function minesHit(car,M,s){if(car.y<G.hz.wl-190)return;const t=G.hz.mt;for(let j
   for(const c of car.circles){const wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs;if(Math.hypot(wx-x,wy-y)<c.r+21){s.c[j]=M.T;const k=car.x<x?-1:1;car.vy=Math.min(car.vy,-760);car.vx+=(Math.abs(800-car.x)>300?Math.sign(800-car.x):k)*330;car.w+=k*1.2;if(c.t==='head'){car.mk=1;hit(car);}
     if(!G.pred){damage(car,0.4,x,y,'dent');burst(x,y,26,'#ff8a2b',520,9,0.7);burst(x,y,14,'#ffe28a',380,6,0.5);burst(x,y,16,'#bfeaff',420,6,0.8);G.rings.push({x,y,r:16,life:0.4});G.shake=Math.max(G.shake,14);SFX.boom();SFX.splash();}break;}}}}
 function spikeBoom(car){const x=car.x,y=car.y;damage(car,.9,x,y+20,'dent');burnCar(car,1);burst(x,y,34,'#ff8a2b',620,11,.8);burst(x,y,22,'#ffe28a',480,7,.6);burst(x,y,14,'#4a4650',360,12,1);G.rings.push({x,y,r:20,life:.45});G.shake=Math.max(G.shake,20);SFX.boom();try{snd('spike',.6);}catch(e){}}
+/* боковые шипы: первые 6 секунд рвут и отбрасывают (иначе раунд кончался бы, не начавшись), потом любое касание — взрыв */
+/* напоролась на шипы: взрыв. Решает только хозяин */
+function onSpikes(car){if(G.pred||G.state!=='play'||car.dead||car.pending)return;car.mk=1;car.spk=1;car.pending=true;spikeBoom(car);}
 function spikesHit(car,M){const v=M.d==='l'||M.d==='r',x0=v?(M.d==='r'?M.x:M.x-26):M.x,x1=v?x0+26:M.x+M.w,y0=v?M.y:M.d==='u'?M.y-28:M.y,y1=v?M.y+M.w:y0+28;if(car.x<x0-150||car.x>x1+150||car.y<y0-150||car.y>y1+150)return;const cs=Math.cos(car.a),sn=Math.sin(car.a),nx=M.d==='r'?1:M.d==='l'?-1:0,ny=M.d==='u'?-1:M.d==='d'?1:0;
- for(const c of car.circles){const wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs;if(wx+c.r<x0||wx-c.r>x1||wy+c.r<y0||wy-c.r>y1)continue;if(ny&&!car.dead&&!(car.inv>0)&&!(MODEhit&&G.gm==='ball')){/* упал на шипы — взрыв, без отскока */if(!G.pred&&G.state==='play'){car.mk=1;car.spk=1;car.pending=true;spikeBoom(car);}car.vx*=.3;car.vy=-60;car.mcd=.15;return;}if(ny&&car.dead){kick(car,wx,wy,c,nx,ny,0,0,0,0,40);return;}if(c.t==='head'){car.mk=1;hit(car);}const u=!(car.mcd>0);kick(car,wx,wy,c,nx,ny,0,0,0,0.2,u?(ny?830:420):0);if(u){ouch(car,0.12,wx-nx*c.r,wy-ny*c.r,'cut');if(!G.pred)SFX.hit(0.7);}break;}}
+ for(const c of car.circles){const wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs;if(wx+c.r<x0||wx-c.r>x1||wy+c.r<y0||wy-c.r>y1)continue;if(!car.dead&&!(car.inv>0)&&!(MODEhit&&G.gm==='ball')&&(ny||G.time>6)){/* шипы — всегда взрыв, без отскока: и в полу, и на стенах */onSpikes(car);if(ny){car.vx*=.3;car.vy=-60;}else{car.vx=nx*90;car.vy*=.5;}car.mcd=.15;return;}if(ny&&car.dead){kick(car,wx,wy,c,nx,ny,0,0,0,0,40);return;}if(c.t==='head'){car.mk=1;hit(car);}const u=!(car.mcd>0);kick(car,wx,wy,c,nx,ny,0,0,0,0.2,u?(ny?830:520):0);if(u){ouch(car,ny?0.12:0.35,wx-nx*c.r,wy-ny*c.r,'cut');if(!G.pred)SFX.hit(0.7);}break;}}
 
 /* ---------- бот не лезет под механизм ---------- */
 const _bt=botThink;botThink=function(me,foe){let d=_bt(me,foe);
@@ -5081,16 +5097,16 @@ PARTS={mid(c,car){if(car.shk)shocks(c,car);if(car.hoodA)hood(c,car);},hoodPath};
 const PC=new Map();(FH_drops=FH_drops||[]).push(()=>{PC.forEach(o=>{o.width=0;});PC.clear();}); // телефон стёр холсты — красим заново
 function rgb(h,s,v){h=((h%360)+360)%360/60;const f=h%1,i=h|0,p=v*(1-s),q=v*(1-s*f),t=v*(1-s*(1-f));return i===0?[v,t,p]:i===1?[q,v,p]:i===2?[p,v,t]:i===3?[p,q,v]:i===4?[t,p,v]:[v,p,q];}
 FH_paint=function(car,im){const D=PAINT[car.pnt];if(!D||!im||!(im.naturalWidth||im.width))return im;const key=car.type+'|'+car.pnt,h0=PC.get(key);if(h0){PC.delete(key);PC.set(key,h0);return h0;}
- const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height,o=document.createElement('canvas');o.width=W;o.height=H;const x=o.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);let I;try{I=x.getImageData(0,0,W,H);}catch(e){return im;}
+ const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height;let o=document.createElement('canvas');o.width=W;o.height=H;const x=o.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);let I;try{I=x.getImageData(0,0,W,H);}catch(e){return im;}
  const d=I.data,N=W*H,B=new Float32Array(36);let op=0,cc=0;const hs=(r,g,b)=>{const M=Math.max(r,g,b),m=Math.min(r,g,b),c=M-m;let h=0;if(c){h=M===r?(g-b)/c%6:M===g?(b-r)/c+2:(r-g)/c+4;h*=60;if(h<0)h+=360;}return [h,M?c/M:0,M/255];};
  for(let i=0;i<N;i+=3){const k=i*4;if(d[k+3]<128)continue;op++;const [h,s,v]=hs(d[k],d[k+1],d[k+2]);if(s>.3&&v>.25){cc++;B[h/10|0]+=s*v;}}
  let bi=0,bv=-1;for(let i=0;i<36;i++){const v=B[i]+.7*(B[(i+1)%36]+B[(i+35)%36]);if(v>bv){bv=v;bi=i;}}const hue=bi*10+5,grey=cc<op*.3;
  for(let i=0;i<N;i++){const k=i*4;if(d[k+3]<20)continue;const [h,s,v]=hs(d[k],d[k+1],d[k+2]);let q=0,S=s,V=v;
   if(grey){if(s<.3&&v>.3){q=Math.min(1,(v-.3)*6)*Math.min(1,(.3-s)*10);S=.82-.35*Math.max(0,v-.75);V=v*.96;}}
   else{let e=Math.abs(h-hue);if(e>180)e=360-e;if(e<42&&s>.18&&v>.1)q=Math.min(1,(42-e)/12)*Math.min(1,(s-.18)*8);}
-  if(q<=0)continue;const u=(i%W)/W,T=D.h2==null?D.h:D.h2+(D.h-D.h2)*Math.max(0,Math.min(1,u*1.3-.15+((i/W|0)/H-.5)*.3)),n=rgb(T,Math.min(1,S*D.s),Math.min(1,D.v>1.2?.42+.58*v:V*(D.v||1)));
+  if(q<=0)continue;const u=(i%W)/W,T=D.h2==null?D.h:D.h2+(D.h-D.h2)*Math.max(0,Math.min(1,u*1.3-.15+((i/W|0)/H-.5)*.3)),n=rgb(T,Math.min(1,S*D.s),Math.min(1,D.v>1.2?.1+1.12*v:V*(D.v||1)));
   for(let j=0;j<3;j++)d[k+j]=d[k+j]*(1-q)+n[j]*255*q;}
- x.putImageData(I,0,0);while(PC.size>=12){const f=PC.keys().next().value;PC.get(f).width=0;PC.delete(f);}PC.set(key,o);return o;};
+ x.putImageData(I,0,0);{const o2=document.createElement('canvas');o2.width=W;o2.height=H;o2.getContext('2d').drawImage(o,0,0);o.width=0;o=o2;}while(PC.size>=12){const f=PC.keys().next().value;PC.get(f).width=0;PC.delete(f);}PC.set(key,o);return o;};
 })();
 
 ;/* ==== newguns ==== */
@@ -5147,6 +5163,8 @@ W2ent=function(e,own,foe,dt,grav){
   if(gy!=null&&e.y>gy-6){burst(e.x,gy-6,10,'#7ff0ff',260,4,.3);return true;}
   return e.life<=0;}
  return true;};
+/* щит тоже кусается: коснулся врага под куполом — разряд */
+{const _st=step;step=function(dt){_st(dt);if(!G||G.state!=='play'||G.pred)return;for(const c of G.cars){if(!(c.pShield>0)||c.gadget!=='shieldgen'||c.dead||c.szT>G.time)continue;const f=G.cars[1-c.idx];if(!f||f.dead||f.inv>0)continue;const dx=f.x-c.x,dy=f.y-c.y,d=Math.hypot(dx,dy)||1;if(d>150)continue;c.szT=G.time+.7;damage(f,.24*W2mul(c),f.x-dx/d*40,f.y-dy/d*20,'dent');f.vx+=dx/d*420*f.invM;f.vy-=260*f.invM;burst(f.x-dx/d*50,f.y-dy/d*30,16,'#8fe6ff',420,5,.4);G.shake=Math.max(G.shake,6);SFX.zap&&SFX.zap();}};}
 function cl(v,a,b){return v<a?a:v>b?b:v;}
 function keysFly(x,y){for(let i=0;i<4;i++)burst(x-45+i*30,y,7,i%2?'#ffffff':'#16161e',430,8,.9);burst(x,y,14,'#c98a3a',380,7,.7);}
 /* рисунок */

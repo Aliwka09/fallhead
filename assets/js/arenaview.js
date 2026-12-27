@@ -11,6 +11,8 @@ function dropOld(A){for(const k in BGS)if(k.startsWith('../arena/')&&!/_(sky|top
 
 /* детали механизмов: рисованные картинки; пока не загрузились — запасные, нарисованные кодом. picV входит в ключ склейки */
 const PI={};let picV=0;function pic(k){let o=PI[k];if(!o){o=PI[k]={im:new Image(),ok:false};o.im.onload=()=>{o.ok=true;picV++;};o.im.src=k==='icicle'||k==='xgold'||k==='xred'||k==='xblue'||k==='xviol'?'assets/fall/'+k+'.png':'assets/arena/m_'+k+'.png';}return o.ok?o.im:null;}
+/* все детали механизмов грузим заранее, ещё в меню: иначе в первые секунды боя вместо картинки мелькает запасной рисунок */
+if(!window.FH_SRV)setTimeout(()=>{fetch('assets/files.json?v='+(window.FH_FILES||'')).then(r=>r.text()).then(t=>{const L=[...new Set([...t.matchAll(/arena\/m_(\w+)\.png/g)].map(m=>m[1]))];(function w(){const q=L.splice(0,4);if(!q.length)return;q.forEach(pic);setTimeout(w,120);})();}).catch(()=>{});},2500);
 /* ---------- склейка арены ---------- */
 const CP={a:null,cv:null,s:0,v:''};
 let BX0=-260,BY0=30,BY1=1180,BX1=1860;

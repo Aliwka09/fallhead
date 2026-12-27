@@ -38,7 +38,7 @@ window.FH_openPaint=openPaint;
   b.onclick=()=>{if(upWpn(SAVE.equip[type])){lab();upd();try{refreshGarage();}catch(e){}}};cards.forEach(el=>el.addEventListener('click',()=>setTimeout(upd,0)));upd();}catch(e){console.warn(e);}};}
 const u=n=>'calc('+n+'*var(--u))',st=document.createElement('style');st.textContent=`
 html #shop .cats #sPw{grid-column:auto!important;display:flex!important;align-items:center;flex-direction:column!important;gap:${u(1)}!important;font-size:max(${u(11.5)},calc(11.2*var(--r)))!important;height:auto!important;max-height:${u(84)};line-height:1}
-html #shop .scard .dl{font-size:max(${u(13)},calc(11.2*var(--r)));font-weight:900;line-height:1.05;text-align:center;color:#fff;text-shadow:1px 1px 0 #0d0e18}
+html #shop .scard .dl{font-size:max(${u(13)},calc(11.2*var(--r)));font-weight:900;line-height:1.3;text-align:center;color:#fff;text-shadow:1px 1px 0 #0d0e18}html.uibig #modes .dvs p{display:none}
 html #shop .scard .dl b{color:#ff9a8a;font-size:1.12em}html #shop .scard .dl b.g{color:#ffd23f}html #shop .scard .dl span{opacity:.9;font-weight:800;font-size:.9em}
 html #shop .scard .brow{display:flex;gap:${u(4)};width:96%;align-items:center;justify-content:center;flex:0 0 auto}
 html #shop .scard .brow>*{flex:1 1 0;min-width:0!important;box-sizing:border-box;margin:0!important}
