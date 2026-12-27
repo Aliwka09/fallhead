@@ -1984,7 +1984,7 @@ let __rawL=0,__rawA=16.7,__skipT=false;
 let __ferr=0;
 function frame(now){
  try{frameBody(now);}catch(e){if(__ferr++<5)console.error('frame',e);try{drawErr('кадр',e,lctx);if(ctx!==lctx)drawErr('кадр',e,ctx);}catch(x){}} // ошибка в одном кадре не останавливает игру
- requestAnimationFrame(frame);
+ window.FH_raf=requestAnimationFrame(frame);
 }
 /* в редакторе на кнопках — твоя машина (оружие, способность, полный заряд), а не случайные машины заставки */
 function editCars(f){const T=SEL.cars[0],pk=PERK_OF[T],gd=(playerLoadout(T,0)||{}).g,old=G.cars;G.cars=[0,1].map(i=>({idx:i,type:T,color:PCOL[i],perk:pk&&pk!=='spin'?pk:'dash',pcd:0,cd:0,nitro:1,gadget:gd&&ACTIVE[gd]?gd:'cannon'}));try{f();}finally{G.cars=old;}}

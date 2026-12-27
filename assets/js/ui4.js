@@ -386,6 +386,10 @@ html #settings .srow:has(#setName){grid-column:span 2}
 html .w4 .w4c.ed:has(.stcars){grid-template-columns:174u minmax(0,1fr)}html .w4 .stc canvas{width:44u!important}html .w4 .stc span{max-width:96u}
 html #modes .mart canvas{width:150%!important;max-width:none!important;max-height:none!important;height:auto!important;margin:0 -25%;flex:0 0 auto}
 html #pause .pn{white-space:normal;line-height:1;text-overflow:clip}
+html .tlad{grid-template-columns:repeat(8,auto)!important;width:auto;max-width:100%;gap:4px}html .tlad div{font-size:max(12px,10.8r);letter-spacing:-.02em;padding:6px 3px;min-width:0}
+html #menu.m2 .mtile{font-size:max(10.4r,min(11.5u,calc(1.42*var(--vw))))!important}
+html #menu.m2 #openChest:has(#chestT:not(:empty)) .ti .uii{width:30u!important;height:30u!important;margin-top:0}
+html #popgIn .wsub{font-size:max(14px,11.5r)}html #popgIn .wsub.small{font-size:max(12.5px,11r)}
 html #resP .ovside>b{width:186px;right:-34px;text-overflow:clip}html #resP .ovside.r>b{right:auto;left:-34px}
 `);document.head.appendChild(s2);}
 })();

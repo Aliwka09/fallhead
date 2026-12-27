@@ -133,8 +133,8 @@ function headOn(cv,car,p,dead){cv.width=cv.height=150;const c=cv.getContext('2d'
  const tg=el.querySelector('.pztg');[['sound','i_snd','Звуки'],['music','i_music','Музыка'],['vib','i_vibro','Вибро']].forEach(([k,ic,nm])=>{const b=document.createElement('button');b.className='pxbtn navy pztb nofit';b.dataset.k=k;b.innerHTML='<img src="'+U+ic+'.png"><span>'+nm+'</span><i></i>';b.onclick=()=>{SAVE[k]=SAVE[k]===false;save();sync();SFX.click();};tg.appendChild(b);});
  function sync(){tg.querySelectorAll('button').forEach(b=>b.classList.toggle('no',SAVE[b.dataset.k]===false));}
  let was=true;function fill(){const h=pz.classList.contains('hide');if(h===was)return;was=h;if(h)return;sync();fontOk.then(()=>pxText(el.querySelector('.pzt'),'Пауза','gold',26));pxText(el.querySelector('.pzt'),'Пауза','gold',26);
-  if(!G||!G.cars)return;const hs=el.querySelectorAll('.pzh canvas');headOn(hs[0],G.cars[0],0);headOn(hs[1],G.cars[1],1);fitName(el.querySelector('.pn.a'),pname(0));fitName(el.querySelector('.pn.b'),pname(1));
-  el.querySelector('.pzn').innerHTML='<em>'+(G.score?G.score[0]:0)+'</em>:<em>'+(G.score?G.score[1]:0)+'</em>';re.style.display=(G.net||G.gm==='tour')?'none':'';}
+  if(!G||!G.cars)return;const hs=el.querySelectorAll('.pzh canvas');headOn(hs[0],G.cars[0],0);headOn(hs[1],G.cars[1],1);
+  el.querySelector('.pzn').innerHTML='<em>'+(G.score?G.score[0]:0)+'</em>:<em>'+(G.score?G.score[1]:0)+'</em>';re.style.display=(G.net||G.gm==='tour')?'none':'';fitName(el.querySelector('.pn.a'),pname(0));fitName(el.querySelector('.pn.b'),pname(1));}
  new MutationObserver(fill).observe(pz,{attributes:true,attributeFilter:['class']});}
 
 /* ---------- ИТОГИ: стальная лента через весь экран ---------- */
