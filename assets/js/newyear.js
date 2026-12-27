@@ -119,6 +119,8 @@ function pxText(cv,s,pal,H0){H0=H0||24;s=s.toUpperCase();const F='italic 900 '+H
 window.FH_pxText=pxText;
 const fontOk=(document.fonts&&document.fonts.load)?document.fonts.load('italic 900 24px FHInter','ПОБЕДА').catch(()=>{}):Promise.resolve();
 const clean=s=>s.replace(/[^\p{L}\p{N}\s!?:.,«»—\-+]/gu,'').trim();
+/* длинное имя не обрезаем троеточием, а уменьшаем, пока не влезет */
+function fitName(b,s){b.classList.add('nofit');b.textContent=s;b.style.fontSize='';const w=b.clientWidth,q=b.scrollWidth;if(w>0&&q>w)b.style.setProperty('font-size',Math.max(.6,w/q*.95)*parseFloat(getComputedStyle(b).fontSize)+'px','important');}
 function headOn(cv,car,p,dead){cv.width=cv.height=150;const c=cv.getContext('2d');c.clearRect(0,0,150,150);if(!car)return;drawHeadUI(c,75,82,47,PCOL[p],false,car.drv,car.acc);}
 
 /* ---------- ПАУЗА: стальная вывеска на цепях ---------- */
@@ -131,8 +133,8 @@ function headOn(cv,car,p,dead){cv.width=cv.height=150;const c=cv.getContext('2d'
  const tg=el.querySelector('.pztg');[['sound','i_snd','Звуки'],['music','i_music','Музыка'],['vib','i_vibro','Вибро']].forEach(([k,ic,nm])=>{const b=document.createElement('button');b.className='pxbtn navy pztb nofit';b.dataset.k=k;b.innerHTML='<img src="'+U+ic+'.png"><span>'+nm+'</span><i></i>';b.onclick=()=>{SAVE[k]=SAVE[k]===false;save();sync();SFX.click();};tg.appendChild(b);});
  function sync(){tg.querySelectorAll('button').forEach(b=>b.classList.toggle('no',SAVE[b.dataset.k]===false));}
  let was=true;function fill(){const h=pz.classList.contains('hide');if(h===was)return;was=h;if(h)return;sync();fontOk.then(()=>pxText(el.querySelector('.pzt'),'Пауза','gold',26));pxText(el.querySelector('.pzt'),'Пауза','gold',26);
-  if(!G||!G.cars)return;const hs=el.querySelectorAll('.pzh canvas');headOn(hs[0],G.cars[0],0);headOn(hs[1],G.cars[1],1);el.querySelector('.pn.a').textContent=pname(0);el.querySelector('.pn.b').textContent=pname(1);
-  el.querySelector('.pzn').innerHTML='<em>'+(G.score?G.score[0]:0)+'</em>:<em>'+(G.score?G.score[1]:0)+'</em>';re.style.display=(G.net||G.gm==='tour')?'none':'';}
+  if(!G||!G.cars)return;const hs=el.querySelectorAll('.pzh canvas');headOn(hs[0],G.cars[0],0);headOn(hs[1],G.cars[1],1);
+  el.querySelector('.pzn').innerHTML='<em>'+(G.score?G.score[0]:0)+'</em>:<em>'+(G.score?G.score[1]:0)+'</em>';re.style.display=(G.net||G.gm==='tour')?'none':'';fitName(el.querySelector('.pn.a'),pname(0));fitName(el.querySelector('.pn.b'),pname(1));}
  new MutationObserver(fill).observe(pz,{attributes:true,attributeFilter:['class']});}
 
 /* ---------- ИТОГИ: стальная лента через весь экран ---------- */
@@ -150,7 +152,7 @@ const RS=$('resP'),OV=$('over');let fxOn=0;
  function open(){if(!G)return;const sc=G.score||[0,0],solo=G.gm==='survival',draw=!solo&&sc[0]===sc[1];RS.classList.toggle('draw',draw);if(draw){T.textContent='НИЧЬЯ';RS.classList.remove('lose');OV.classList.remove('lose');B.innerHTML='<img src="'+U+'i_fight.png">';}
   if(G.net){const me=netMe(),l=!draw&&sc[me]<sc[1-me];RS.classList.toggle('lose',l);OV.classList.toggle('lose',l);if(!draw)T.textContent=l?'ПОРАЖЕНИЕ':'ПОБЕДА!';B.innerHTML='<img src="assets/modes/'+(l?'skull':'cup')+'.png">';}
   title();const lose=RS.classList.contains('lose');s1.src=s2.src=N+(lose||draw?'star0':'star1')+'.png';RS.classList.toggle('solo',solo);
-  const wi=draw?-1:sc[0]>sc[1]?0:1;[A,Z].forEach((d,i)=>{d.classList.toggle('win',i===wi);d.classList.toggle('los',wi>=0&&i!==wi);d.querySelector('b').textContent=pname(i);headOn(d.querySelector('.ovfr canvas'),G.cars&&G.cars[i],i);
+  const wi=draw?-1:sc[0]>sc[1]?0:1;[A,Z].forEach((d,i)=>{d.classList.toggle('win',i===wi);d.classList.toggle('los',wi>=0&&i!==wi);fitName(d.querySelector('b'),pname(i));headOn(d.querySelector('.ovfr canvas'),G.cars&&G.cars[i],i);
    try{const ct=G.carTypes[i],cc=d.querySelector('.ovcar canvas');cc.dataset.hr=1;const q=G.cars&&G.cars[i]||{},lo=(G.loadout&&G.loadout[i])||{g:q.gadget,up:{ug:{},skin:q.skin,drv:q.drv,acc:q.acc,wpl:q.wpl}};drawCarTo(cc,ct||q.type,lo,99,i);}catch(e){}});
   // повтор анимации
   RS.style.animation='none';RS.querySelectorAll('*').forEach(e=>{e.style.animation='none';});void RS.offsetWidth;RS.style.animation='';RS.querySelectorAll('*').forEach(e=>{e.style.animation='';});

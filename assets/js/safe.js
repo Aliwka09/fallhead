@@ -34,7 +34,11 @@ if(Math.min(screen.width,screen.height)<500)window.bgHiOff=true;
 function heal(){if(document.hidden)return;const w=innerWidth,h=innerHeight,ae=document.activeElement,typing=ae&&/INPUT|TEXTAREA/.test(ae.tagName);
  if(w>50&&h>50&&(CW!==w||CH!==h)&&!typing){dispatchEvent(new Event('resize'));}
  if(!typing&&(window.scrollX||window.scrollY))window.scrollTo(0,0); // после поворота страница бывает сдвинута — нажатия уходят мимо кнопок
+ {const r=document.getElementById('fhRot');if(r)r.style.display=w>h?'none':'';} // телефон уже горизонтально — «Поверни телефон» не держим
  if(!window.FH_spin&&!document.getElementById('spinC'))for(const id of ['menu','popg','c']){const e=document.getElementById(id);if(e&&e.style.visibility==='hidden')e.style.visibility='';}}
-window.FH_heal=heal;setInterval(heal,500);const back=()=>{[60,250,600,1200].forEach(t=>setTimeout(()=>{heal();window.FH_uiSafe&&FH_uiSafe();},t));};
+/* Safari после возврата иногда больше не зовёт кадры — картинка замирает; запускаем заново (старый заказ отменяем, чтобы не шло два хода) */
+let hid=performance.now();document.addEventListener('visibilitychange',()=>{hid=performance.now();});
+function awake(){const n=performance.now();if(document.hidden||!window.FH_raf||!__rawL||n-__rawL<2500||n-hid<2500)return;cancelAnimationFrame(FH_raf);window.FH_raf=requestAnimationFrame(frame);}
+window.FH_heal=heal;setInterval(()=>{heal();awake();},500);const back=()=>{[60,250,600,1200].forEach(t=>setTimeout(()=>{heal();window.FH_uiSafe&&FH_uiSafe();},t));};
 addEventListener('pageshow',back);addEventListener('orientationchange',back);document.addEventListener('visibilitychange',()=>{if(!document.hidden)back();});
 })();

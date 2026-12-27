@@ -9,7 +9,11 @@ const tiles=mk('mtiles');['openGarage','openShop','openQuests','openCal','openCh
 L.appendChild($('logo'));
 const duo=mk('mduo'),mo=$('openModes'),mu=$('openMulti'),pl=$('play1');[mo,mu].forEach(b=>b&&duo.appendChild(b));
 const go=mk('mgo2');go.appendChild($('mapChip'));go.appendChild(pl);bot.innerHTML='';bot.append(tiles,duo,go);
-{const c=$('mapChip');[...c.childNodes].forEach(n=>{if(n.nodeType===3)n.textContent=n.textContent.replace(/БОТ:\s*/,'');});const u=c.querySelector('u');if(u){if(u.previousSibling)u.previousSibling.textContent=' ✎';u.remove();}}
+{const c=$('mapChip');[...c.childNodes].forEach(n=>{if(n.nodeType===3)n.textContent=n.textContent.replace(/БОТ:\s*/,'');});const u=c.querySelector('u');if(u){if(u.previousSibling)u.previousSibling.textContent=' ✎';u.remove();}
+ [...c.childNodes].forEach(n=>{if(n.nodeType===3&&n.textContent.trim()){const s=document.createElement('span');s.textContent=n.textContent;if(/·/.test(n.textContent))s.className='sep';n.replaceWith(s);}});}
+/* длинное название карты: сначала шрифт чуть мельче, потом прячем сложность — троеточия не будет */
+let chK='';function chip(){const c=$('mapChip'),a=$('mArena');if(!c.clientWidth)return;const k=a.textContent+$('mDiff').textContent+innerWidth+window.FH_u;const ov=()=>a.scrollWidth>a.clientWidth+1||c.scrollWidth>c.clientWidth+1;if(k===chK&&!ov())return;chK=k;c.classList.add('nofit');c.classList.remove('nod','two');const go=()=>{c.style.fontSize='';const f=parseFloat(getComputedStyle(c).fontSize),min=Math.max(f*.78,10.6/(window.UK||1));for(let z=f;ov()&&z>min;)c.style.setProperty('font-size',(z=Math.max(min,z*.94)).toFixed(1)+'px','important');return !ov();};if(!go()){c.classList.add('nod');if(!go())c.classList.add('two');}}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{chK='';chip();});
 {const d=$('openDaily'),w=document.createTreeWalker(d,4);let q=0,n;const Z=[];while(n=w.nextNode())if(n.textContent.trim()&&n.textContent.trim()!=='!')Z.push(n);Z.forEach(x=>{x.textContent=q++?'':'Подарок';});d.querySelectorAll('br').forEach(b=>b.remove());}
 /* ---- звёздная дорожка ---- */
 const T=[{n:5,c:50,i:'assets/ui/c2.png'},{n:12,box:1,i:'assets/ui/chest.png'},{n:20,c:120,i:'assets/ui/c4.png'}],MAX=20;
@@ -20,7 +24,7 @@ function take(i){const s=S(),t=T[i];if(s.g&(1<<i))return;if(s.n<t.n){toast('Ну
  s.g|=1<<i;const fin=()=>{if(s.g===7){s.n=Math.max(0,s.n-MAX);s.g=0;}save();refreshMain();};if(t.c){SAVE.coins+=t.c;try{uiSnd('ui_reward',.45);}catch(e){}toast('+'+t.c+' 🪙');fin();}else{fin();FH_roll(false,'Звёздный сундук',()=>refreshMain());}}
 tr.querySelectorAll('.stp').forEach(b=>b.onclick=()=>take(+b.dataset.i));
 {const _s=stat;stat=function(k,n){_s.apply(this,arguments);if(k==='kos')S().n=Math.min(99,S().n+n);};}
-{const _r=refreshMain;refreshMain=function(){_r.apply(this,arguments);const n=$('chestN');if(n&&n.innerHTML!=='Сундук'){n.innerHTML='Сундук';n.dataset.h='Сундук';}lay();};}
+{const _r=refreshMain;refreshMain=function(){_r.apply(this,arguments);const n=$('chestN');if(n&&n.innerHTML!=='Сундук'){n.innerHTML='Сундук';n.dataset.h='Сундук';}lay();chip();};}
 /* ---- фон: одна картинка, рисуется один раз ---- */
 const ny=()=>!!document.querySelector('#menu .nydeco'),im=new Image();let ok=0,sig='';im.onload=()=>{ok=1;sig='';};im.src='assets/menu/'+(ny()?'bg_ny':'bg')+'.jpg';const old=window.FH_menuFrame;
 window.FH_menuFrame=function(now){if(!ok){old&&old(now);return;}const s=cv.width+'x'+cv.height;const c=lctx;if(s===sig&&(fcountM++%20))return;sig=s;const w=cv.width,h=cv.height,k=Math.max(w/im.naturalWidth,h/im.naturalHeight),W0=im.naturalWidth*k,H0=im.naturalHeight*k;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.imageSmoothingEnabled=true;c.drawImage(im,(w-W0)/2,(h-H0)*.12,W0,H0);const g=c.createLinearGradient(0,h*.62,0,h);g.addColorStop(0,'rgba(13,10,30,0)');g.addColorStop(1,'rgba(13,10,30,.72)');c.fillStyle=g;c.fillRect(0,h*.62,w,h*.38);};
@@ -48,7 +52,7 @@ html.roomy #menu.m2 .mbot .mduo .bb.side{font-size:min(11.5u,calc(1.45*var(--vw)
 html #menu.m2 .nyof .nyos{width:44u!important;left:-14u!important;top:-9u!important;height:auto!important}html #menu.m2 .nyof .nyol{left:26u!important;right:2u!important;font-size:12.5u!important;text-align:center}html #menu.m2 .nyof small{left:26u!important;right:2u!important;text-align:center}
 html #menu.m2 .mgo2{display:flex;flex-direction:column;gap:4u;flex:0 0 min(196u,calc(22.5*var(--vw)));align-items:stretch}
 html #menu.m2 .mgo2 .bb.main{height:70u!important;width:100%!important;max-width:none!important;flex:0 0 auto!important;font-size:min(29u,calc(3.1*var(--vw)))!important}
-html #menu.m2 .mapchip{position:relative!important;left:auto;bottom:auto!important;transform:none;font-size:min(11.5u,calc(1.4*var(--vw)));padding:3u 4u;text-align:center;overflow:hidden}
+html #menu.m2 .mapchip{position:relative!important;left:auto;bottom:auto!important;transform:none;font-size:max(10.3r,min(11.5u,calc(1.4*var(--vw))));padding:3u 4u;text-align:center;overflow:hidden}
 html #menu.m2 .mapchip{display:flex;align-items:center;justify-content:center;gap:3u}html #menu.m2 .mapchip #mArena{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
 html #menu.m2 .mapchip::before{display:none}
 html #menu.m2 .strk{position:relative;flex:0 0 auto;margin:0 auto 9u;width:min(400u,56*var(--vw));height:62u;z-index:2}

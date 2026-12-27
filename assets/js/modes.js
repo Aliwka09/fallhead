@@ -330,7 +330,7 @@ const _rm=refreshMaps;refreshMaps=function(keep){_rm(keep);if(SEL.gm&&SEL.gm!=='
 
 /* ---------- турнир: лестница и колесо удачи ---------- */
 function tourOpen(after){const st=MS.tour||(MS.tour={stage:0});SEL.gm='tour';const s=st.stage;
- let lad='<div class="tlad">'+TOUR.map((o,i)=>'<div class="'+(i<s?'done':i===s?'cur':'')+(o.boss?' boss':'')+'"><canvas width="96" height="50" data-c="'+tourCar(o)+'"></canvas>'+(i<s?'✔ ':'')+o.n+'</div>').join('')+'</div>';
+ let lad='<div class="tlad">'+TOUR.map((o,i)=>'<div class="'+(i<s?'done':i===s?'cur':'')+(o.boss?' boss':'')+'"><canvas width="96" height="50" data-c="'+tourCar(o)+'"></canvas>'+(i<s?'<img class="bi" src="assets/ui2/i_check.png" alt="">':'')+o.n+'</div>').join('')+'</div>';
  popg('<div class="ribbon"><img class="uii" src="assets/modes/cup.png">ТУРНИР · БОЙ '+(s+1)+' ИЗ 8</div>'+lad+'<div class="sub">Соперник: <b style="color:#ffd23f">'+TOUR[s].n+'</b> · '+['лёгкий','средний','сложный'][TOUR[s].d]+(TOUR[s].boss?' · ⚠ БРОНЯ ×2':'')+'</div><div style="display:flex;gap:10px;justify-content:center;margin-top:10px"><button class="pxbtn yel2" id="whGo" style="padding:10px 22px;font-size:20px">⚔ В БОЙ</button><button class="pxbtn navy" id="whBack" style="padding:10px 14px">Меню</button></div>');
  document.querySelectorAll('.tlad canvas').forEach(cv=>{try{drawCarTo(cv,cv.dataset.c,lookUp(cv.dataset.c,1),0.45,1);}catch(e){}});
  st.buff='none';save();

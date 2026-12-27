@@ -9,7 +9,7 @@ let ED=null;
 window.openWpnPlace=function(type,p){p=p||0;const g=SAVE.equip[type];if(!g||NOMOVE[g]){toast('Это оружие не передвигается');return;}
  const P=(SAVE.wpPos||{})[type+'|'+g];ED={type,g,p,P:P?P.slice():null};
  popg('<div class="ribbon">📍 МЕСТО ДЛЯ ОРУЖИЯ</div><div class="sub" style="margin:0 0 4px">Перетащи <b>'+GADGETS[g].name+'</b> пальцем — прилипает к точкам: <b style="color:#ffd23f">сверху</b>, <b style="color:#5fd0ff">подвес снизу</b>, <b style="color:#7dff8a">сбоку</b></div>'+
-  '<canvas id="wpCv" width="900" height="400" style="width:min(760px,80vw);height:auto;background:#0d0e1855;border:3px solid #0d0e18;border-radius:6px;touch-action:none;cursor:grab"></canvas><br>'+
+  '<canvas id="wpCv" width="1080" height="480" style="width:min(760px,80vw);height:auto;background:#0d0e1855;border:3px solid #0d0e18;border-radius:6px;touch-action:none;cursor:grab"></canvas><br>'+
   '<button class="pxbtn navy" style="padding:8px 18px;margin:6px" id="wpR">↺ Как было</button><button class="pxbtn grn2" style="padding:8px 26px;margin:6px" id="wpOk">✔ Сохранить</button>');
  const cv=$('wpCv');let drag=false;
  const toDef=e=>{const r=cv.getBoundingClientRect(),X=(e.clientX-r.left)*cv.width/r.width,Y=(e.clientY-r.top)*cv.height/r.height,T=cv.__tf;if(!T)return null;const lx=(X-T.tx)/T.k,ly=(Y-T.ty)/T.k,car=T.car;return [(lx+car.cx)*car.f,ly+car.cy];};

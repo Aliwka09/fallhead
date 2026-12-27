@@ -76,17 +76,20 @@ if(IS_WEB){
 /* ---- нажатия в меню не теряются ----
  Safari иногда не присылает «клик» после касания (кнопка вжимается, а окно не открывается), например когда под пальцем
  обновились цифры или осталось «потерянное» касание после боя. Тогда нажимаем сами. */
-(function(){if(!('ontouchstart' in window))return;let S=null,G0=null;const pick=t=>t&&t.closest&&t.closest('button,.pxbtn,.tab,.ped,label.tog');
+(function(){if(!('ontouchstart' in window))return;let G0=null;const pick=t=>t&&t.closest&&t.closest('button,.pxbtn,.tab,.ped,label.tog,.mcard,.wcard,.prof');
  // всё, что листается вокруг кнопки: если список сдвинулся, это было листание, а не нажатие
  const scr=e=>{const a=[];for(let p=e;p&&p!==document.body;p=p.parentElement)if(p.scrollHeight>p.clientHeight+2||p.scrollWidth>p.clientWidth+2)a.push([p,p.scrollLeft,p.scrollTop]);return a;};
- let lastScroll=0;document.addEventListener('scroll',()=>{lastScroll=performance.now();},{capture:true,passive:true});
- document.addEventListener('touchstart',e=>{const n=performance.now();if(e.touches.length>1&&S){S.moved=true;return;}const t=e.changedTouches[0],b=pick(t.target);S=b?{b,id:t.identifier,x:t.clientX,y:t.clientY,at:n,ok:false,moved:n-lastScroll<350,sc:scr(b)}:null;},{capture:true,passive:true});
- document.addEventListener('touchmove',e=>{if(!S)return;for(const t of e.changedTouches)if(t.identifier===S.id&&Math.hypot(t.clientX-S.x,t.clientY-S.y)>10)S.moved=true;},{capture:true,passive:true});
- document.addEventListener('touchcancel',()=>{S=null;},{capture:true,passive:true});
+ /* каждый палец считаем отдельно. Раньше помнили только один: если iPhone «терял» отпускание (шторка, жест домой, вход в энергосбережение),
+    для него на экране навсегда оставался лишний палец — сам он клики уже не присылал, и наша подстраховка тоже отключалась. Все кнопки были мёртвые */
+ const M=new Map(),L=[];let lastScroll=0;document.addEventListener('scroll',()=>{lastScroll=performance.now();},{capture:true,passive:true});
+ const on={capture:true,passive:true};
+ document.addEventListener('touchstart',e=>{G0=null;const n=performance.now(),live=new Set([...e.touches].map(t=>t.identifier));for(const k of [...M.keys()])if(!live.has(k))M.delete(k);
+  for(const t of e.changedTouches){const b=pick(t.target);M.set(t.identifier,{b,x:t.clientX,y:t.clientY,at:n,ok:false,moved:n-lastScroll<350,sc:b?scr(b):[]});}
+  const fresh=[...M.values()].filter(s=>n-s.at<700);if(fresh.length>1)fresh.forEach(s=>s.moved=true);},on); // два пальца почти разом — это щипок, а не нажатие
+ document.addEventListener('touchmove',e=>{for(const t of e.changedTouches){const s=M.get(t.identifier);if(s&&Math.hypot(t.clientX-s.x,t.clientY-s.y)>10)s.moved=true;}},on);
+ document.addEventListener('touchcancel',e=>{for(const t of e.changedTouches)M.delete(t.identifier);},on);
  // мы уже нажали сами — опоздавший настоящий клик в той же точке глотаем, даже если под пальцем уже другое окно
- document.addEventListener('click',e=>{if(e.isTrusted&&G0&&performance.now()-G0.t<900&&Math.hypot(e.clientX-G0.x,e.clientY-G0.y)<26){e.stopImmediatePropagation();e.preventDefault();G0=null;return;}const b=pick(e.target);if(b&&S&&S.b===b)S.ok=true;},true);
- document.addEventListener('touchstart',()=>{G0=null;},{capture:true,passive:true});
- document.addEventListener('touchend',e=>{const s=S,t=[...e.changedTouches].find(x=>s&&x.identifier===s.id);if(!s||!t)return;
-  if(s.moved||performance.now()-s.at>700||Math.hypot(t.clientX-s.x,t.clientY-s.y)>10)return;
-  setTimeout(()=>{if(s.ok||s.moved||!s.b.isConnected||s.b.disabled||s.sc.some(([p,l,q])=>Math.abs(p.scrollLeft-l)>2||Math.abs(p.scrollTop-q)>2))return;const r=s.b.getBoundingClientRect();if(r.width<2)return;const el=document.elementFromPoint(s.x,s.y);if(!el||!(el===s.b||s.b.contains(el)))return;s.ok=true;s.b.click();G0={x:s.x,y:s.y,t:performance.now()};},180);},{capture:true,passive:true});
+ document.addEventListener('click',e=>{if(e.isTrusted&&G0&&performance.now()-G0.t<900&&Math.hypot(e.clientX-G0.x,e.clientY-G0.y)<26){e.stopImmediatePropagation();e.preventDefault();G0=null;return;}const b=pick(e.target);if(b)for(const s of [...M.values(),...L])if(s.b===b)s.ok=true;},true);
+ document.addEventListener('touchend',e=>{for(const t of e.changedTouches){const s=M.get(t.identifier);M.delete(t.identifier);if(!s||!s.b||s.moved||performance.now()-s.at>700||Math.hypot(t.clientX-s.x,t.clientY-s.y)>10)continue;
+  L.push(s);setTimeout(()=>{L.splice(L.indexOf(s),1);if(s.ok||!s.b.isConnected||s.b.disabled||s.sc.some(([p,l,q])=>Math.abs(p.scrollLeft-l)>2||Math.abs(p.scrollTop-q)>2))return;const r=s.b.getBoundingClientRect();if(r.width<2)return;const el=document.elementFromPoint(s.x,s.y);if(!el||!(el===s.b||s.b.contains(el)))return;s.ok=true;G0={x:s.x,y:s.y,t:performance.now()};s.b.click();},180);}},on);
 })();

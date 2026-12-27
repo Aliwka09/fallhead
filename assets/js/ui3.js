@@ -63,7 +63,7 @@ const st=document.createElement('style');st.textContent=css;document.head.append
 /* ----- эмодзи на кнопках → иконки ChatGPT ----- */
 const EMO={'🤖':'i_bot','👥':'i_duo','📶':'i_wifi','📱':'i_duo','🔁':'i_again','✔':'i_check','🔒':'i_lock','🎮':'i_pad','⚔':'i_fight','🏠':'i_home'};
 const img=n=>'<img class="bi" src="'+U+n+'.png" alt="">';
-function iconize(root){(root||document).querySelectorAll('.pxbtn,.ti,#mMode').forEach(b=>{if(b.dataset.ic===b.innerHTML.length+'')return;let h=b.innerHTML,o=h;
+function iconize(root){(root||document).querySelectorAll('.pxbtn,.ti,#mMode,.selb,.pbtn,.cok,.mchk,.wbig,.ped .lv').forEach(b=>{if(b.dataset.ic===b.innerHTML.length+'')return;let h=b.innerHTML,o=h;
   for(const [e,n] of Object.entries(EMO))if(h.includes(e))h=h.split(e+'️').join(img(n)).split(e).join(img(n));
   if(/^\s*▶\s*В БОЙ/.test(h))h=h.replace('▶',img('i_fight'));else if(/^\s*▶/.test(h))h=h.replace('▶',img('i_play'));
   if(h!==o)b.innerHTML=h;b.dataset.ic=b.innerHTML.length+'';});}

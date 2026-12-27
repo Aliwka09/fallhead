@@ -367,4 +367,40 @@ const _d=drawBtn3D;drawBtn3D=function(c,b,on,edit){const s=b.r,car=G&&G.cars?G.c
  return _d(c,b,on,edit);};
 // «вдвоём»: цветной ободок игрока, как у стрелок
 function ring(c,b,top,edit){if(!((G&&G.mode==='pvp')||edit))return;c.save();c.beginPath();c.arc(b.x,top,b.r+4,0,7);c.lineWidth=3.5;c.strokeStyle=PCOL[b.p];c.stroke();c.restore();}
+
+/* ---------- правки значков и надписей ---------- */
+{const s2=document.createElement('style');s2.textContent=U(`
+/* тень надписи — ровный тонкий контур: при мелком шрифте сдвиг на 2 точки выглядел второй надписью */
+html .pxbtn{text-shadow:.09em .1em 0 #0d0e18,-.05em -.05em 0 #0d0e18,.06em -.05em 0 #0d0e18,-.05em .06em 0 #0d0e18}
+html .ribbon,html .ttl{text-shadow:.08em .09em 0 #0d0e18,-.05em -.05em 0 #0d0e18,.05em -.05em 0 #0d0e18,-.05em .05em 0 #0d0e18!important}
+/* галочки: картинка вместо значка ✔ (на iPhone он почти чёрный) */
+html .selb .bi,html .pbtn .bi,html .wbig .bi,html .ped .lv .bi,html .tlad .bi{height:1.15em;width:auto;vertical-align:-.22em;margin:0 .25em 0 0}
+html .cok .bi,html .mchk .bi{height:1.05em!important;width:auto;margin:0;display:block}html .w4 .cday .ci .cok .bi{width:auto!important;height:1.05em!important;max-width:none;position:static;transform:none;animation:none}
+html #menu.m2 .stp.got::after{content:"";background:url(assets/ui2/i_check.png) center 38%/24u auto no-repeat}
+html .tlad .bi{margin:0;height:1.3em}
+html #garage .ped.sel .nmb{color:#fff}
+html #shop .cats #sPw{display:flex;flex-direction:row;align-items:center;gap:6u;line-height:1}
+html #shop .cats #sPw img{margin:0}
+/* имя игрока в настройках — поле шире, имя видно целиком */
+html #settings .srow:has(#setName){grid-column:span 2}
+html .w4 .w4c.ed:has(.stcars){grid-template-columns:174u minmax(0,1fr)}html .w4 .stc canvas{width:44u!important}html .w4 .stc span{max-width:96u}
+html #modes .mart canvas{width:150%!important;max-width:none!important;max-height:none!important;height:auto!important;margin:0 -25%;flex:0 0 auto}
+html #pause .pn{white-space:normal;line-height:1;text-overflow:clip}
+html .tlad{grid-template-columns:repeat(8,auto)!important;width:auto;max-width:100%;gap:4px}html .tlad div{font-size:max(12px,10.8r);letter-spacing:-.02em;padding:6px 3px;min-width:0}
+html #menu.m2 .mtile{font-size:max(10.4r,min(11.5u,calc(1.42*var(--vw))))!important}
+html #menu.m2 #openChest:has(#chestT:not(:empty)) .ti .uii{width:30u!important;height:30u!important;margin-top:0}
+html #popgIn .wsub{font-size:max(14px,11.5r)}html #popgIn .wsub.small{font-size:max(12.5px,11r)}
+/* «Размер меню: Крупнее» и узкие экраны: ничего не режем и не вылезаем */
+html #shop .sgrid.dsc .ds{-webkit-line-clamp:5}html.uibig #shop .scard .tag{top:26u}html.uibig #shop .sgrid.one .tag{top:42u}
+html.uibig.narrow #menu.m2 .mtile{border-width:7u 2u 9u!important;font-size:10.2r!important;letter-spacing:-.6r!important}html.uibig.narrow #menu.m2 .mtiles{gap:2u}html.uibig.narrow #menu .prof{padding-right:6u;gap:4u;flex:0 0 auto}html.uibig.narrow #menu .xpb{width:34u}html.uibig.narrow #menu .mtop{gap:4u}html.uibig.narrow #menu #acTag{margin-left:2u}html.uibig.narrow #menu.m2 .mtile.nycap::before{left:-1u;right:-1u}html.uibig.narrow #menu .cur{gap:3u;font-size:14u}
+html #menu.m2 .mapchip.nod .sep,html #menu.m2 .mapchip.nod #mDiff{display:none}html #menu.m2 .mapchip.two #mArena{white-space:normal;line-height:1.02;text-overflow:clip}
+html.uibig.narrow #garage:not(.hide){grid-template-columns:minmax(0,158u) minmax(0,1fr) minmax(0,164u)}html.uibig.narrow #garage .gst span,html.uibig.narrow #garage .stat span{flex-basis:70u}html.uibig.narrow #garage .gti{max-height:38u}
+html.uibig.narrow #garage #gUp,html.uibig.narrow #garage #gBuy{padding:0 4u!important;font-size:13u!important;max-width:100%;box-sizing:border-box}
+html.tight.uibig #garage #gInfo>div[style*="font-size:11px"]{display:none}html.uibig.narrow #garage .ped{width:98u!important}
+html.uibig.narrow .w4h>.ribbon{padding:3u 18u 9u!important;font-size:14u!important}html.uibig.narrow .w4h .pxbtn{padding:0 5u!important;font-size:12.5u!important}
+html.uibig.narrow #shop .topbar .cur{padding:0 3u;font-size:13u;gap:3u}html.uibig.narrow #shop .pager .dots{display:none}html.uibig.narrow #shop .topbar{gap:4u!important}
+html.uismall #shop .cats{width:204u}html.uismall .w4 .w4c.ed:has(.stcars){grid-template-columns:200u minmax(0,1fr)}html.uismall .w4 .stc span{max-width:120u}html.uismall.phone #garage .ped canvas{height:38u!important}
+html #popgIn .wmode span{font-size:max(1em,10.6r)}
+html #resP .ovside>b{width:186px;right:-34px;text-overflow:clip}html #resP .ovside.r>b{right:auto;left:-34px}
+`);document.head.appendChild(s2);}
 })();
