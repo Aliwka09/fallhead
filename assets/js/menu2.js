@@ -47,6 +47,7 @@ html #menu.m2 .bb.mm .nw{display:none}
 html #menu.m2 .mgo2{display:flex;flex-direction:column;gap:4u;flex:0 0 min(196u,calc(22.5*var(--vw)));align-items:stretch}
 html #menu.m2 .mgo2 .bb.main{height:70u!important;width:100%!important;max-width:none!important;flex:0 0 auto!important;font-size:min(29u,calc(3.1*var(--vw)))!important}
 html #menu.m2 .mapchip{position:relative!important;left:auto;bottom:auto!important;transform:none;font-size:min(11.5u,calc(1.4*var(--vw)));padding:3u 4u;text-align:center;overflow:hidden}
+html #menu.m2 .mapchip{display:flex;align-items:center;justify-content:center;gap:3u}html #menu.m2 .mapchip #mArena{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
 html #menu.m2 .mapchip::before{display:none}
 html #menu.m2 .strk{position:relative;flex:0 0 auto;margin:0 auto 9u;width:min(400u,56*var(--vw));height:62u;z-index:2}
 html #menu.m2 .stbar{position:absolute;left:0;right:0;bottom:0;height:18u;background:#2a2e5ccc;border:2.5u solid #0d0e18;border-radius:6u;box-shadow:inset 0 2u 0 #ffffff22}
