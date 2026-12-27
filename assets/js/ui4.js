@@ -390,6 +390,15 @@ html .tlad{grid-template-columns:repeat(8,auto)!important;width:auto;max-width:1
 html #menu.m2 .mtile{font-size:max(10.4r,min(11.5u,calc(1.42*var(--vw))))!important}
 html #menu.m2 #openChest:has(#chestT:not(:empty)) .ti .uii{width:30u!important;height:30u!important;margin-top:0}
 html #popgIn .wsub{font-size:max(14px,11.5r)}html #popgIn .wsub.small{font-size:max(12.5px,11r)}
+/* «Размер меню: Крупнее» и узкие экраны: ничего не режем и не вылезаем */
+html #shop .sgrid.dsc .ds{-webkit-line-clamp:5}html.uibig #shop .scard .tag{top:26u}html.uibig #shop .sgrid.one .tag{top:42u}
+html.uibig.narrow #menu.m2 .mtile{border-width:7u 2u 9u!important;font-size:10.2r!important;letter-spacing:-.6r!important}html.uibig.narrow #menu.m2 .mtiles{gap:2u}html.uibig.narrow #menu .prof{padding-right:6u;gap:4u;flex:0 0 auto}html.uibig.narrow #menu .xpb{width:34u}html.uibig.narrow #menu .mtop{gap:4u}html.uibig.narrow #menu #acTag{margin-left:2u}html.uibig.narrow #menu.m2 .mtile.nycap::before{left:-1u;right:-1u}html.uibig.narrow #menu .cur{gap:3u;font-size:14u}
+html #menu.m2 .mapchip.nod .sep,html #menu.m2 .mapchip.nod #mDiff{display:none}html #menu.m2 .mapchip.two #mArena{white-space:normal;line-height:1.02;text-overflow:clip}
+html.uibig.narrow #garage:not(.hide){grid-template-columns:minmax(0,158u) minmax(0,1fr) minmax(0,164u)}html.uibig.narrow #garage .gst span,html.uibig.narrow #garage .stat span{flex-basis:70u}html.uibig.narrow #garage .gti{max-height:38u}
+html.uibig.narrow #garage #gUp,html.uibig.narrow #garage #gBuy{padding:0 4u!important;font-size:13u!important;max-width:100%;box-sizing:border-box}
+html.tight.uibig #garage #gInfo>div[style*="font-size:11px"]{display:none}html.uibig.narrow #garage .ped{width:98u!important}
+html.uibig.narrow .w4h>.ribbon{padding:3u 18u 9u!important;font-size:14u!important}html.uibig.narrow .w4h .pxbtn{padding:0 5u!important;font-size:12.5u!important}
+html.uibig.narrow #shop .topbar .cur{padding:0 3u;font-size:13u;gap:3u}html.uibig.narrow #shop .pager .dots{display:none}html.uibig.narrow #shop .topbar{gap:4u!important}
 html #resP .ovside>b{width:186px;right:-34px;text-overflow:clip}html #resP .ovside.r>b{right:auto;left:-34px}
 `);document.head.appendChild(s2);}
 })();
