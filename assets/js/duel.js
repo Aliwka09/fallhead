@@ -44,19 +44,24 @@ const wet=()=>G.A.cap&&G.hz&&G.hz.wl!==undefined?G.hz.wl:3000;
 function floor(x){let y=groundY(x,G.A.cap?(G.A.yT||120)+60:-2000);for(let i=0;i<3&&y!==null;i++){const n=groundY(x,y+60);if(n===null||n>842)break;y=n;}return y;}
 const clear=(x,y)=>[-34,0,34].every(d=>{const g=groundY(x+d,y-46);return g===null||g>y+18;});
 /* место на суше, подальше от машин, куда точно можно доехать */
-function spot(minD,mid){const w=G.A.w||1600;for(let n=0;n<40;n++){const x=mid?w/2+(n%2?-1:1)*n*16:rnd(230,w-230),gy=floor(x);if(gy===null||gy>842||gy>wet()-20)continue;if(minD&&n<30&&G.cars.some(c=>Math.hypot(c.x-x,c.y-gy)<minD))continue;return [x,gy];}return [w/2,560];}
+function spot(minD,mid){const w=G.A.w||1600;for(let n=0;n<40;n++){const x=mid?w/2+(n%2?-1:1)*n*16:rnd(230,w-230),gy=land(x);if(gy===null)continue;if(minD&&n<30&&G.cars.some(c=>Math.hypot(c.x-x,c.y-gy)<minD))continue;return [x,gy];}return shore(w/2);}
 /* полёт, отскок от пола и стен */
 /* КОРОНА И ЗВЁЗДЫ НЕ ПАДАЮТ НА ЗЕМЛЮ (просьба 27.12): висят в воздухе на высоте машины. Над водой, ямой, шипами или люком — сами отплывают к ближайшему твёрдому берегу */
 const lids=()=>window.MECH&&G.A.cap?MECH.M().filter(M=>M.t==='trap'):[];
 const land=x=>{if(lids().some(M=>x>M.x0-46&&x<M.x1+46))return null;const y=floor(x);return y!==null&&y<=842&&y<=wet()-20?y:null;}; // твёрдый безопасный пол под этой точкой
 function shore(x){const y=land(x);if(y!==null)return [x,y];const w=G.A.w||1600;for(let d=16;d<w;d+=16){const a=x-d>180?land(x-d):null,b=x+d<w-180?land(x+d):null;if(a!==null&&(b===null||a<=b))return [x-d,a];if(b!==null)return [x+d,b];}return [w/2,560];}
 const HOV=78;
-function fly(o,r,dt){const w=G.A.w||1600,[sx,gy]=shore(cl(o.x,190,w-190)),y=gy-HOV;
+/* полка под предметом (до неё не доехать): где её ближайший край. Потолок над предметом — сквозь него не пролетает */
+const ledge=(x,y)=>[-34,0,34].reduce((m,d)=>{const t=groundY(x+d,y),g=floor(x+d);return t!==null&&g!==null&&t<g-60&&(m===null||t<m)?t:m;},null);
+function edge(x,y){for(let d=16;d<700;d+=16)for(const q of[x-d,x+d])if(q>190&&q<(G.A.w||1600)-190&&ledge(q,y)===null)return q;return x;}
+function roof(x,y){let m=null;for(const s of G.arena.segs)if(s.ny>.3&&x>=s.minx&&x<=s.maxx){const q=s.ay+(s.by-s.ay)*(x-s.ax)/((s.bx-s.ax)||1e-6);if(q<=y+30&&(m===null||q>m))m=q;}return m;}
+function fly(o,r,dt){const w=G.A.w||1600,q=cl(o.x,190,w-190);let [sx,gy]=shore(q),y=gy-HOV;const t=o.y<y-20?ledge(q,o.y):null;if(t!==null){sx=edge(q,o.y);y=t-40;} // над полкой — сначала к её краю, потом вниз
  o.vx*=Math.exp(-3*dt);if(Math.abs(sx-o.x)>10)o.vx+=(Math.sign(sx-o.x)*300-o.vx)*Math.min(1,dt*5);o.x+=o.vx*dt; // к берегу
- if(o.y<y-3){o.vy=Math.min(620,o.vy+1500*dt);o.y=Math.min(y,o.y+o.vy*dt);}else{o.vy=0;o.y+=cl((y-o.y)*6,-700,700)*dt;}return true;}
+ if(o.y<y-3){o.vy=Math.min(620,o.vy+1500*dt);o.y=Math.min(y,o.y+o.vy*dt);}else{o.vy=0;o.y+=cl((y-o.y)*6,-700,700)*dt;}
+ if(o.y<y-3){const c=roof(o.x,o.y);if(c!==null&&o.y<c+36){o.y=Math.min(y,c+36,o.y+600*dt);o.vy=Math.max(0,o.vy);}}return true;}
 const cl=(v,a,b)=>v<a?a:v>b?b:v;
 /* новое касание машин. Раньше ждали сильного удара и корона переходила со второго раза; теперь считается каждое касание, даже лёгкое */
-function bump(D,A,B,dt){const c=!A.dead&&!B.dead&&(A.ctc>.27||touch(A,B)>=0);if(c){if(!(D.tc>0))D.nw=1;D.tc=.12;}else if(D.tc>0)D.tc=Math.max(0,D.tc-dt);else D.nw=0;if(D.nw&&!(D.cd>0)){D.nw=0;return true;}return false;}
+function bump(D,A,B,dt){const c=!A.dead&&!B.dead&&(A.ctc>.27||touch(A,B)>=0);if(c){if(!(D.tc>0))D.nw=1;D.tc=.25;}/* дребезг сцепившихся машин — одно касание, новое — после четверти секунды врозь */else if(D.tc>0)D.tc=Math.max(0,D.tc-dt);else D.nw=0;if(c&&D.nw&&!(D.cd>0)){D.nw=0;return true;}return false;}
 const say=(x,y,s,col,life)=>G.texts.push({x,y,s,col,life:life||1});
 
 /* ---------- подбит — взрыв, и через полторы секунды снова в бою (без остановки игры) ---------- */
@@ -70,7 +75,7 @@ function wreck(c){const x=c.x,y=c.y,hc=c.circles.find(q=>q.t==='head');
  dropWeapon(c);c.dead=true;c.out=OUT;c.ox=x;c.oy=Math.min(y,840);hold(c);}
 /* после взрыва — 5 секунд полной защиты: пилы, шипы, огонь и соперник не ранят. Появляемся у земли, вдали от механизмов и от врага */
 const SAFE=5;
-function rebirth(foe,w,x0){let b=null,m=1e9;for(let x=220;x<=w-220;x+=40){const y=floor(x);if(y===null||y>842||y>wet()-20||!clear(x,y-6)&&n0(x,y))continue;const d=foe.dead?600:Math.abs(foe.x-x),q=(window.FH_danger?FH_danger(x,y):0)*900+Math.max(0,520-d)*1.6+Math.abs(x-x0)*.05;if(q<m){m=q;b=[x,Math.max(y-130,(G.A.yT||120)+120)];}}return b||[x0,560];}
+function rebirth(foe,w,x0){let b=null,m=1e9;for(let x=220;x<=w-220;x+=40){const y=floor(x);if(y===null||y>842||y>wet()-20||!clear(x,y-6)&&n0(x,y))continue;const d=foe.dead?600:Math.abs(foe.x-x),q=(window.FH_danger?FH_danger(x,y):0)*900+Math.max(0,520-d)*1.6+Math.max(0,360-d)*14/* вплотную к врагу — никогда */+[-150,-100,-50,50,100,150].reduce((n,k)=>{const g=land(x+k);return n+(g===null||g-y>30?500:Math.abs(k)<60&&Math.abs(g-y)>14?400:0);},0)/* не на скате и не у самой воды, ямы, люка: скатится */+Math.abs(x-x0)*.05;if(q<m){m=q;b=[x,Math.max(y-130,(G.A.yT||120)+120)];}}return b||[x0,560];}
 const n0=(x,y)=>[-60,0,60].some(d=>{const g=groundY(x+d,y-46);return g===null||g<y-60;});
 {const _u=useGadget;useGadget=function(c){const a=c&&c.cd,r=_u.apply(this,arguments);if(c&&c.sf>0&&c.sf<SAFE-.6&&c.cd>a){c.sf=0;c.inv=Math.min(c.inv,.2);}return r;};} // выстрелил сам — защита кончилась, иначе нечестно
 function outStep(dt){for(const c of G.cars)c.mk=0;for(const c of G.cars)if(c.sf>0){c.sf=Math.max(0,c.sf-dt);if(c.sf>0&&!c.dead)c.inv=Math.max(c.inv||0,c.sf);}
@@ -111,7 +116,7 @@ function take(i,st){const D=G.du,c=G.cars[i];D.o=i;D.cd=.45;D.t=0;say(c.x,c.y-15
 const HOT=15;
 function starsStep(dt){const D=G.du,S=D.s;D.sp-=dt;const fin=G.mtime<HOT||G.ot;
  if(fin){D.gt-=dt;if(D.gt<=0&&!S.some(s=>s.k===3)){D.gt=G.ot?6:4;const [x,gy]=spot(240,G.ot&&!S.length),y=gy-rnd(90,170);S.push({i:++D.id,x,y:clear(x,y)?y:gy-60,vx:0,vy:0,k:3,t:0,f:1});}}
- if(D.sp<=0&&!G.ot){D.sp=1.15;if(S.filter(s=>s.f).length<5){const [x,gy]=spot(200),y=Math.max((G.A.yT||120)+130,gy-(Math.random()<.5?48:rnd(100,220)));if(!clear(x,y))D.sp=.05;else if(!S.some(s=>Math.abs(s.x-x)<90))S.push({i:++D.id,x,y,vx:0,vy:0,k:1,t:0,f:1});}}
+ if(D.sp<=0&&!G.ot){D.sp=1.15;if(S.filter(s=>s.f).length<5){const [x,gy]=spot(200),y=Math.max((G.A.yT||120)+130,gy-(Math.random()<.5?48:rnd(100,220)));if(!clear(x,y))D.sp=.05;else if(roof(x,y)>y-46)D.sp=.05;else if(!S.some(s=>Math.abs(s.x-x)<90))S.push({i:++D.id,x,y,vx:0,vy:0,k:1,t:0,f:1});}}
  for(let i=S.length-1;i>=0;i--){const s=S[i];s.t+=dt;if(!s.f&&!fly(s,20,dt)||s.t>(s.f?13:8)){S.splice(i,1);continue;}if(s.t<(s.f?.25:.45))continue;
   const c=G.cars.find(c=>near(c,s.x,s.y,s.k===3?40:30));if(!c)continue;S.splice(i,1);G.score[c.idx]+=s.k;G.lastAct=G.time;say(s.x,s.y-46,'+'+s.k,s.k===3?'#ffd23f':PCOL[c.idx],.9);burst(s.x,s.y,s.k===3?26:12,'#ffd23f',s.k===3?460:320,6,.55);SFX.pick();}}
 
@@ -155,7 +160,7 @@ function glow(c,x,y,r,col,a){c.save();c.globalCompositeOperation='lighter';c.glo
 const up=(car,k)=>{const [hx,hy]=defToWorld(car,car.d.head[0],car.d.head[1]);return [hx+Math.sin(car.a)*k,hy-Math.cos(car.a)*k];};
 const _md=window.MODEdraw;window.MODEdraw=function(c,t){_md&&_md(c,t);if(!live())return;const D=G.du;
  for(const car of G.cars)if(car.inv>0&&!car.dead&&LONG[G.gm]&&G.time>2){c.save();c.globalAlpha=.35+.25*Math.sin(t*18);c.beginPath();c.arc(car.x,car.y-14,86,0,7);c.lineWidth=4;c.strokeStyle='#bfefff';c.stroke();c.restore();}
- if(D.k==='crown'){const o=D.o>=0?G.cars[D.o]:null;if(o&&!o.dead){const [x,y]=up(o,(o.d.head[2]||13)+15);glow(c,x,y,70,'#ffd23f',.35+.12*Math.sin(t*5));pic(c,MI.crown,x,y,60,o.a);}
+ if(D.k==='crown'){const o=D.o>=0?G.cars[D.o]:null;if(o&&!o.dead){delete SM.p.c;/* у гостя выпавшая корона появится сразу на месте, а не приплывёт от прошлого */const [x,y]=up(o,(o.d.head[2]||13)+15);glow(c,x,y,70,'#ffd23f',.35+.12*Math.sin(t*5));pic(c,MI.crown,x,y,60,o.a);}
   else if(!o){const [x,y]=smooth('c',D.x,D.y);glow(c,x,y,110,'#ffd23f',.5+.15*Math.sin(t*6));pic(c,MI.crown,x,y-6,78,Math.sin(t*3)*.08);const q=Math.sin(t*6)*7;c.save();c.translate(x,y-78+q);c.beginPath();c.moveTo(-15,-12);c.lineTo(15,-12);c.lineTo(0,10);c.closePath();c.fillStyle='#ffd23f';c.fill();c.lineWidth=4;c.strokeStyle=INK;c.stroke();c.restore();}}
  if(D.k==='stars')for(const s of D.s){const [x,y]=smooth('s'+s.i,s.x,s.y),left=(s.f?13:8)-s.t;if(left<2&&Math.floor(t*9)%2)continue;const big=s.k===3,pop=Math.min(1,s.t*5+.2),yy=y+(s.f?Math.sin(t*3+s.i)*6:0);glow(c,x,yy,big?110:58,'#ffd23f',big?.55:.38);pic(c,big&&ok(MI.shoot)?MI.shoot:SI,x,yy,(big?104:54)*pop*(big?1+.06*Math.sin(t*9):1),big?0:Math.sin(t*2+s.i)*.18);if(big)txt(c,'×3',x+38,yy+34,28,'#fff','center',6);}
  if(D.k==='bomb'&&D.o>=0){const o=G.cars[D.o];if(o&&!o.dead){const [x,y0]=up(o,0),y=y0-74,hot=1-Math.min(1,D.f/6),q=1+(.05+.13*hot)*Math.abs(Math.sin(t*(4+hot*12)));glow(c,x,y,90+50*hot,'#ff8a2b',.3+.35*hot);pic(c,MI.bomb,x,y,92*q,Math.sin(t*(3+hot*20))*.07);
