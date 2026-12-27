@@ -49,7 +49,8 @@ function spot(minD,mid){const w=G.A.w||1600;for(let n=0;n<40;n++){const x=mid?w/
 /* КОРОНА И ЗВЁЗДЫ НЕ ПАДАЮТ НА ЗЕМЛЮ (просьба 27.12): висят в воздухе на высоте машины. Над водой, ямой, шипами или люком — сами отплывают к ближайшему твёрдому берегу */
 const lids=()=>window.MECH&&G.A.cap?MECH.M().filter(M=>M.t==='trap'):[];
 const land=x=>{if(lids().some(M=>x>M.x0-46&&x<M.x1+46))return null;const y=floor(x);return y!==null&&y<=842&&y<=wet()-20?y:null;}; // твёрдый безопасный пол под этой точкой
-function shore(x){const y=land(x);if(y!==null)return [x,y];const w=G.A.w||1600;for(let d=16;d<w;d+=16){const a=x-d>180?land(x-d):null,b=x+d<w-180?land(x+d):null;if(a!==null&&(b===null||a<=b))return [x-d,a];if(b!==null)return [x+d,b];}return [w/2,560];}
+const firm=x=>land(x-50)!==null&&land(x+50)!==null?land(x):null; // не над самой кромкой: за короной не надо свешиваться
+function shore(x){const y=firm(x);if(y!==null)return [x,y];const w=G.A.w||1600;for(let d=16;d<w;d+=16){const a=x-d>180?firm(x-d):null,b=x+d<w-180?firm(x+d):null;if(a!==null)return [x-d,a];/* поровну — всегда влево, иначе зависнет посреди ямы */if(b!==null)return [x+d,b];}return [w/2,560];}
 const HOV=78;
 /* полка под предметом (до неё не доехать): где её ближайший край. Потолок над предметом — сквозь него не пролетает */
 const ledge=(x,y)=>[-34,0,34].reduce((m,d)=>{const t=groundY(x+d,y),g=floor(x+d);return t!==null&&g!==null&&t<g-60&&(m===null||t<m)?t:m;},null);
@@ -61,7 +62,7 @@ function fly(o,r,dt){const w=G.A.w||1600,q=cl(o.x,190,w-190);let [sx,gy]=shore(q
  if(o.y<y-3){const c=roof(o.x,o.y);if(c!==null&&o.y<c+36){o.y=Math.min(y,c+36,o.y+600*dt);o.vy=Math.max(0,o.vy);}}return true;}
 const cl=(v,a,b)=>v<a?a:v>b?b:v;
 /* новое касание машин. Раньше ждали сильного удара и корона переходила со второго раза; теперь считается каждое касание, даже лёгкое */
-function bump(D,A,B,dt){const c=!A.dead&&!B.dead&&(A.ctc>.27||touch(A,B)>=0);if(c){if(!(D.tc>0))D.nw=1;D.tc=.25;}/* дребезг сцепившихся машин — одно касание, новое — после четверти секунды врозь */else if(D.tc>0)D.tc=Math.max(0,D.tc-dt);else D.nw=0;if(c&&D.nw&&!(D.cd>0)){D.nw=0;return true;}return false;}
+function bump(D,A,B,dt){const c=!A.dead&&!B.dead&&(A.ctc>.27&&Math.abs(A.x-B.x)<300||touch(A,B)>=0);if(c){if(!(D.tc>0))D.nw=1;D.tc=.25;}/* дребезг сцепившихся машин — одно касание, новое — после четверти секунды врозь */else if(D.tc>0)D.tc=Math.max(0,D.tc-dt);else D.nw=0;if(c&&D.nw&&!(D.cd>0)){D.nw=0;return true;}return false;}
 const say=(x,y,s,col,life)=>G.texts.push({x,y,s,col,life:life||1});
 
 /* ---------- подбит — взрыв, и через полторы секунды снова в бою (без остановки игры) ---------- */
@@ -146,6 +147,7 @@ const _bt=botThink;botThink=function(me,foe){if(!live()||G.gm==='arms')return _b
  else if(G.gm==='crown'){if(D.o===me.idx)tx=flee(me,foe);else if(D.o<0)tx=D.x;}
  else if(G.gm==='bomb'){if(D.o!==me.idx)tx=flee(me,foe);}
  else{let b=1e9;for(const s of D.s){const d=(Math.abs(s.x-me.x)+Math.abs(s.y-me.y)*1.3)/(s.k===3?2.2:1);if(d<b){b=d;tx=s.x;}}if(!foe.dead&&G.score[foe.idx]>0&&Math.abs(foe.x-me.x)<b*.8)tx=foe.x;if(Math.abs(tx-me.x)<60)tx=me.x+(me.vx>=0?1:-1)*220;}
+ if(D.k!=='bomb'&&!me.dead&&ledge(me.x,me.y-20)!==null){const it=D.k==='crown'?(D.o<0?D:null):D.s.find(s=>s.x===tx);if(it&&it.y>me.y+90){const q=edge(me.x,me.y-20);if(q!==me.x)tx=me.x+Math.sign(q-me.x)*500;}} // стоит на полке, а корона под ней — съезжает
  return _bt(me,{x:tx,y:ty,vx:0,vy:0,dead:false});};
 
 /* ---------- камера: пока моя машина взорвана, смотрим на место взрыва ---------- */
