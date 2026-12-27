@@ -12,11 +12,12 @@ const S={
  laser:{im:'w_laser',kind:'top',z:'hood',w:52,foot:[165,282,313],muz:[427,126],lv:1},
  flame:{im:'w_flame',kind:'top',z:'hood',w:60,foot:[30,106,113],muz:[199,48],lv:1},
  shotgun:{im:'w_shotgun',kind:'top',z:'hood',w:58,foot:[70,182,193],muz:[333,72],lv:1},
- cryo:{im:'w_cryo',kind:'top',z:'hood',w:54,foot:[41,145,212],muz:[325,88],lv:1},
  harpoon:{im:'w_harpoon',kind:'top',z:'hood',w:56,foot:[46,156,192],muz:[380,67],lv:1},
  glove:{im:'w_glove',kind:'top',z:'hood',w:50,foot:[36,144,203],muz:[275,88],lv:1},
- rail:{im:'w_rail',kind:'top',z:'hood',w:66,foot:[34,148,193],muz:[372,79],lv:1},
- bubble:{im:'w_bubble',kind:'top',z:'hood',w:54,foot:[63,193,216],muz:[322,118],lv:1},
+ chick:{im:'w_chick',kind:'top',z:'hood',w:58,foot:[14,221,193],muz:[236,78],lv:1},
+ swap:{im:'w_swap',kind:'top',z:'hood',w:58,foot:[13,214,182],muz:[236,74],lv:1},
+ tapok:{im:'w_tapok',kind:'top',z:'deck',w:54,foot:[15,228,202],muz:[70,60]},
+ piano:{im:'w_piano',kind:'top',z:'deck',w:46,foot:[1,184,190],muz:[190,106]},
  boomer:{im:'w_boomer',kind:'top',z:'hood',w:58,foot:[66,201,225],muz:[330,105],lv:1},
  hole:{im:'w_hole',kind:'top',z:'hood',w:58,foot:[62,192,177],muz:[290,66],lv:1},
  icer:{im:'w_icer',kind:'top',z:'hood',w:60,foot:[47,146,215],muz:[330,99],lv:1},
@@ -24,10 +25,8 @@ const S={
  salute:{im:'w_salute',kind:'top',z:'deck',w:36,foot:[8,195,217],muz:[117,8],lv:1},
  rocketl:{im:'w_rocketl',kind:'top',z:'deck',w:44,foot:[30,140,160],muz:[199,78],lv:1},
  tesla:{im:'w_tesla',kind:'top',z:'deck',w:40,foot:[41,166,230],muz:[335,108],lv:1},
- sticky:{im:'w_sticky',kind:'top',z:'deck',w:50,foot:[41,153,210],muz:[326,82],lv:1},
  shieldgen:{im:'w_shieldgen',kind:'top',z:'deck',w:40,foot:[23,236,266],muz:[132,120]},
  mines:{im:'w_mine',kind:'top',z:'rear',w:30,foot:[45,155,113],muz:[100,60]},
- oil:{im:'w_oil',kind:'top',z:'rear',w:38,foot:[40,130,207],muz:[300,190],mir:1},
  flail:{im:'w_flailb',kind:'top',z:'rear',w:26,foot:[23,131,163],muz:[126,50],mir:1},
  booster:{im:'w_booster',kind:'rear',w:44,side:[3,47,92],foot:[60,170,136],muz:[190,76],mir:1},
  ram:{im:'w_ram',kind:'front',w:52,side:[3,38,116],foot:[5,80,132],muz:[123,71]},
@@ -36,7 +35,9 @@ const S={
  hammer:{im:'hammer_base',kind:'top',z:'hood',w:WART.hammer.size[0]*WART.hammer.s,foot:[21,128,229],muz:[75,188],ex:'hammer_arm',lv:1},
  '#turret':{im:'w_turret',kind:'top',z:'deck',w:38,foot:[1,136,147],muz:[199,56],lv:1},
  '#mini':{im:'w_turret',kind:'top',z:'hood',w:44,foot:[1,136,147],muz:[199,56],lv:1},
- '#mirror':{kind:'top',z:'hood',w:26,iw:26,ih:62,foot:[8,18,62],muz:[13,20]}
+ '#mirror':{im:'w_mirror',kind:'top',z:'hood',w:32,foot:[2,148,186],muz:[100,90]},
+ '#guard':{im:'w_guard',kind:'top',z:'deck',w:34,foot:[1,137,156],muz:[148,78]},
+ '#spoil':{im:'w_spoil',kind:'top',z:'rear',w:46,foot:[42,198,130],muz:[20,50]}
 };
 S['#cannon']=Object.assign({},S.cannon);S['#rocket']=Object.assign({},S.booster);S['#saw']=Object.assign({},S.saw);
 /* хлипкие детали: тарелка, флаг, верхушка ёлки. По умолчанию оружие туда не ставим (игрок сам — может).
@@ -156,11 +157,11 @@ function solve(type,k,occ,fix){const P=prof(type),s=S[k],d=P.d,[hx,hy]=d.head;le
   for(const sc of [1,.9,.82])for(let y=P.y0;y<P.ground-6;y+=1.5){const r=sitSide(P,k,y,dir,sc);if(!r)continue;const c0=r.rough*1.6+r.miss*7+r.wh*3+Math.abs(y-pref)*0.45+(1-sc)*60;L.push([c0,r,5]);}}
  if(s.kind==='top'||!bestOf(38)){const z0=s.z||(s.kind==='front'?'hood':'rear'),zn=ZN[type]||{},z=zn[k]||zn[z0]||z0,pen=s.kind==='top'?0:22;const pref=z==='hood'?Math.min(P.xr-28,hx+48):z==='deck'?(P.xl+hx)/2-6:P.xl+18;
   for(const sc of [1,.9,.8])for(let x=P.xl+4;x<P.xr-4;x+=1.5)for(const thin of [false,true]){if(thin&&(NT[type]===z||P.T(x,true)===P.T(x)))continue;const r=sitTop(P,k,x,sc,undefined,thin);if(!r)continue;const b0=r.m.x-((s.foot[0]+s.foot[1])/2)*r.m.s;
-   const c0=(pen+r.rough*2.2+Math.max(0,r.gap-5)*2.6+Math.abs(r.sl)*14+r.miss*9+Math.abs(x-pref)*0.22+((z==='hood')!==(x>hx)?(z==='rear'?40:22):0)+(thin?7:0)+Math.max(0,hy-6-r.m.y)*0.8+Math.max(0,P.xl-b0-6)*0.35+(1-sc)*70)+frail(P,r.m.x,r.m.y);L.push([c0,r,4]);}}
+   const c0=(pen+r.rough*2.2+Math.max(0,r.gap-5)*2.6+Math.abs(r.sl)*14+r.miss*9+Math.abs(x-pref)*0.22+((z==='hood')!==(x>hx)?(z==='rear'?40:22):0)+(thin?7:0)+Math.max(0,hy-6-r.m.y)*0.8+Math.max(0,P.xl-b0-6)*0.35+(1-sc)*70)+frail(P,r.m.x,r.m.y)+(k==='#spoil'&&r.m.x>hx-12?160:0);L.push([c0,r,4]);}}
  bestOf(0);
  // на обычных местах всё время что-то мешает — ищем по всему контуру, вместе с выступами
- if(bc>70){const z0=s.z||(s.kind==='front'?'hood':'rear'),z=(ZN[type]||{})[k]||(ZN[type]||{})[z0]||z0,px=s.kind==='front'?P.xr:s.kind==='rear'?P.xl:z==='hood'?Math.min(P.xr-28,hx+48):z==='deck'?(P.xl+hx)/2-6:P.xl+18;
-  for(const [c0,q] of contour(P).map(q=>[24+Math.abs(q[0]-px)*0.25+Math.max(0,hy-6-q[1])*0.5+(q[2]==='h'?40:q[2]==='t'?0:16)+Math.max(0,q[1]-hy-45)*0.5+frail(P,q[0],q[1]),q]).sort((a,b)=>a[0]-b[0])){if(c0>=bc)break;const m=place(P,k,q);if(m)tryIt({m},c0+overlapCost(P,m,occ,4)+blocked(P,m)+(1-m.s*shape(k).iw/s.w)*50);}}
+ if(bc>(k==='#spoil'?48:70)){const z0=s.z||(s.kind==='front'?'hood':'rear'),z=(ZN[type]||{})[k]||(ZN[type]||{})[z0]||z0,px=s.kind==='front'?P.xr:s.kind==='rear'?P.xl:z==='hood'?Math.min(P.xr-28,hx+48):z==='deck'?(P.xl+hx)/2-6:P.xl+18;
+  for(const [c0,q] of contour(P).map(q=>[24+Math.abs(q[0]-px)*0.25+Math.max(0,hy-6-q[1])*0.5+(q[2]==='h'?40:q[2]==='t'?0:16)+Math.max(0,q[1]-hy-45)*0.5+frail(P,q[0],q[1])+(k==='#spoil'&&q[0]>hx-12?160:0),q]).sort((a,b)=>a[0]-b[0])){if(c0>=bc)break;const m=place(P,k,q);if(m)tryIt({m},c0+overlapCost(P,m,occ,4)+blocked(P,m)+(1-m.s*shape(k).iw/s.w)*50);}}
  if(!best&&L.length)best=L[0][1];
  if(!best)best={m:mk(k,midX(P),P.y0,0,1,true)};
  best.m.cost=bc;return finish(P,best);}
@@ -205,11 +206,12 @@ function get(type,k,occ,okey,fix){const key=type+'|'+k+'|'+(okey||'')+'|'+(fix?f
 // что стоит на машине и где; занятые места не пересекаются
 /* бой на сервере: картинок там нет, поэтому каждый телефон сам считает места своего оружия и отдаёт готовые числа */
 const NUM=['x','y','rot','s','mir','ox','oy'];
-function pack(type,lo){const o={};try{const u=lo&&lo.up||{},g=lo&&lo.g||null,U=u.ug||{},car={type,d:CARS[type],gadget:g,turret:!!U.turret,mirror:!!U.mirror,wpl:safe(u.wpl)};if(!car.d||!car.d.sprite)return o;
+function pack(type,lo){const o={};try{const u=lo&&lo.up||{},g=lo&&lo.g||null,U=u.ug||{},car={type,d:CARS[type],gadget:g,turret:!!U.turret,mirror:!!U.mirror,guard:U.guard|0,spoil:!!U.spoil,wpl:safe(u.wpl)};if(!car.d||!car.d.sprite)return o;
  for(const k of [g,'#cannon','#saw','#rocket','#mini',U.turret?'#turret':0,U.mirror?'#mirror':0]){if(!k||!S[k])continue;const m=mount(car,k),q={mode:m.mode,top:!!m.top};for(const n of NUM)q[n]=Math.round(m[n]*1e4)/1e4;q.box=m.box.map(v=>Math.round(v*10)/10);o[k]=q;}}catch(e){}return o;}
 function unpack(o){const r={};if(o&&typeof o==='object')for(const k in o){const m=o[k];if(!S[k]||!m||!NUM.every(n=>Number.isFinite(m[n]))||!Array.isArray(m.box))continue;const q={k,mode:String(m.mode),top:!!m.top,real:true,br:[],box:m.box.slice(0,4).map(Number)};for(const n of NUM)q[n]=m[n];r[k]=q;}return r;}
+const SEQ=[['#turret','turret'],['#mirror','mirror'],['#spoil','spoil'],['#guard','guard']],parts=car=>SEQ.filter(q=>car[q[1]]).map(q=>q[0]);
 function mount(car,k){if(window.FH_SRV&&G&&G.loadout){const L=G.loadout[car.idx],m=L&&L.mt&&L.mt[k];if(m)return m;}const g=car.gadget&&S[car.gadget]?car.gadget:null,fx=fixOf(car,k);if(k===g||!g&&k==='#turret')return get(car.type,k,null,'',fx);
- const base=g?[mount(car,g)]:[];if(k!=='#turret'&&car.turret)base.push(mount(car,'#turret'));if(k!=='#turret'&&k!=='#mirror'&&car.mirror)base.push(mount(car,'#mirror'));
+ const base=g?[mount(car,g)]:[];for(const [q,f] of SEQ){if(q===k)break;if(car[f])base.push(mount(car,q));} // каждая следующая деталь обходит уже стоящие
  let key='';for(const m of base)key+=m.k+(m.x|0)+','+(m.y|0)+';';return get(car.type,k,base.map(m=>m.box),key,fx);}
 /* кузов качается на подвеске и проседает от повреждений — оружие едет вместе с ним */
 function bodyMap(car,x,y,su){const P=PF[car.type];let ang=0;if(car.dmg>0&&P){const sq=1-0.13*Math.min(1,car.dmg);x*=1+0.04*(1-sq);y=P.by+(y-P.by)*sq;}
@@ -243,7 +245,8 @@ function sawDraw(c,car,m,rot,ext,fast){const W0=WART.saw,s0=m.s,X=ext||0;
  spr(c,m,IMG.saw_mount,X);}
 function item(c,car,k,t){const s=S[k],im=IMG[s.im];const m=mount(car,k);c.save();at(c,car,m);
  plate(c,m);
- if(k==='#mirror')mirrorDraw(c,car);
+ if(k==='#mirror'){spr(c,m,im);mirrorCrack(c,car,m);}
+ else if(k==='#guard'){spr(c,m,im);const N=car.guard>1?2:3,on=(car.gdN||0)>=N-1,[x,y]=loc(m,72,102);circ(c,x,y,3.4,on?'#5dff8a':'#3a4a40',1.4);} // зелёный глазок — следующую ракету собьёт
  else if(k==='saw'||k==='#saw'){if(IMG.saw_disc)sawDraw(c,car,m,k==='saw'?(car.sawRot||0):t*24,k==='saw'?car.sawExt:0,k==='#saw'||car.sawSpin>15);}
  else if(k==='hammer'){spr(c,m,im);const W0=WART.hammer,arm=IMG.hammer_arm;const [jx,jy]=loc(m,W0.joint[0],W0.joint[1]);const s0=m.s;c.translate(jx,jy);c.imageSmoothingEnabled=true;c.rotate(m.rot+(car.hamTh||0));const dr=()=>c.drawImage(arm,-W0.joint[0]*s0,-W0.joint[1]*s0,W0.size[0]*s0,W0.size[1]*s0);
   if(car.hamSwing){c.save();c.globalAlpha=0.35;c.rotate(-0.25);dr();c.restore();}dr();}
@@ -254,25 +257,24 @@ function item(c,car,k,t){const s=S[k],im=IMG[s.im];const m=mount(car,k);c.save()
  // эффекты у дула
  if(k==='booster'||k==='#rocket'){if(k==='#rocket'||car.boostT>0){const [x,y]=loc(m,s.muz[0],s.muz[1]);jetFire(c,x-4,y,-1,0);}}
  else if(k==='jet'&&car.jetT>0){const [x,y]=loc(m,118,225);jetFire(c,x,y,0,1);}
- else if(k==='rail'&&car.railC>0){const [x,y]=loc(m,s.muz[0],s.muz[1]);c.globalCompositeOperation='lighter';circ(c,x,y,8+Math.random()*6,'rgba(120,210,255,.8)',0);}
  else if(k==='tesla'&&Math.random()<0.25){const [x,y]=loc(m,200,30);c.strokeStyle='#bfe9ff';c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(x+rnd(-14,14),y-14);c.stroke();}
  else if((k==='#turret'&&car.turF>0)||(k==='#mini'&&car.mgT>0.04)){const [x,y]=loc(m,s.muz[0],s.muz[1]);circ(c,x+2,y,6,'#fff2a8',0);}
  c.restore();}
-function mirrorDraw(c,car){const n=car.mirrorN||3;c.save();c.translate(-1,0);rrect(c,-4,-30,10,30,3,'#5a6070',2.5);
- c.beginPath();c.moveTo(-12,-58);c.lineTo(12,-62);c.lineTo(14,-28);c.lineTo(-10,-26);c.closePath();const gr=c.createLinearGradient(-12,-60,14,-28);gr.addColorStop(0,'#eaffff');gr.addColorStop(0.5,'#8fd8ff');gr.addColorStop(1,'#3a7fc0');c.fillStyle=gr;c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();
- c.strokeStyle='rgba(30,40,60,.8)';c.lineWidth=1.5;if(n<=2){c.beginPath();c.moveTo(-6,-56);c.lineTo(2,-44);c.lineTo(-2,-34);c.stroke();}if(n<=1){c.beginPath();c.moveTo(10,-58);c.lineTo(4,-46);c.lineTo(11,-32);c.stroke();}c.restore();}
+/* зеркало трескается с каждым отбитым лучом */
+function mirrorCrack(c,car,m){const n=car.mirrorN==null?3:car.mirrorN;if(n>2)return;const L=(...P)=>line(c,P.map(q=>loc(m,q[0],q[1])),'rgba(30,45,70,.9)',1.5);L([70,25],[84,70],[66,110]);L([84,70],[118,84]);if(n<2){L([66,110],[90,150]);L([66,110],[48,90]);L([118,84],[100,130]);}}
 const has=k=>S[k]&&(!S[k].im||IMG[S[k].im]);
 /* слой: under — до кузова, mid — после кузова под шлемом, over — поверх всего */
 function draw(c,car,t,layer){const d=car.d,g=car.gadget;if(!d.sprite)return;
  if(layer==='under'){if(g==='spring'&&IMG.w_spring){const b=belly(car.type),m=bodyMap(car,b.x,b.y,true),mx=clamp(b.g-m[1]-1,5,18),e=car.springT>0?36:mx;c.imageSmoothingEnabled=true;c.drawImage(IMG.w_spring,m[0]-b.w/2,m[1],b.w,e);}
   if(car.pKind==='minigun'&&car.pT>0&&has('#mini')){const up=Math.min(1,(2.5-car.pT)*6);if(up<1){c.save();c.translate(0,(1-up)*22);item(c,car,'#mini',t);c.restore();}}}
  const fr=k=>k==='saw'||k==='hammer'||k==='drill'||k==='ram'||k==='#saw';const L=[];
- if(car.turret)L.push('#turret');if(car.mirror&&G&&!G.demo&&G.cars&&G.cars.includes(car)||car.mirror&&car.shot)L.push('#mirror');
+ for(const q of ['#spoil','#guard','#turret','#mirror'])if(car[SEQ.find(z=>z[0]===q)[1]])L.push(q);
+ if(window.PARTS){if(layer==='mid')PARTS.mid(c,car,t);}
  if(car.pKind==='minigun'&&car.pT>0&&(2.5-car.pT)*6>=1)L.push('#mini');
  if(g&&S[g])L.push(g);const w=car.weapon;if(w==='cannon'&&g!=='cannon')L.push('#cannon');if(w==='rocket'&&g!=='booster')L.push('#rocket');if(w==='saw'&&g!=='saw')L.push('#saw');
  // оружие нигде не проходит сквозь рога и трубы, поэтому рисуется целиком перед кузовом
  if(layer==='under')return;for(const k of L)if(has(k)&&layer===(fr(k)?'over':'mid'))item(c,car,k,t);}
-window.FHW={pack,unpack,S,aim,aimA,get,mount,muz,muzDef,sync,draw,prof,belly,bodyMap,pt,item,has,clear(){MC.clear();RM.clear();},
+window.FHW={parts,pack,unpack,S,aim,aimA,get,mount,muz,muzDef,sync,draw,prof,belly,bodyMap,pt,item,has,clear(){MC.clear();RM.clear();},
  places,safe,rim,near,contour:t=>contour(prof(t))};
 /* кузов качнулся, помялся, картинка догрузилась — зоны удара остаются на нарисованном оружии */
 const ZG={ram:1,drill:1,saw:1,hammer:1,flame:1};

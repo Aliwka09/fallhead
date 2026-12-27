@@ -6,7 +6,7 @@ window.ugCar=function(){return (typeof SEL!=='undefined'&&(SEL.gview||SEL.cars[S
 function cug(){if(!SAVE.cug){SAVE.cug={};if(SAVE.ug&&Object.keys(SAVE.ug).length){const t=ugCar();SAVE.cug[t]=Object.assign({},SAVE.ug);}}return SAVE.cug;}
 ugL=function(k,t){const m=cug()[t||ugCar()];return (m&&m[k])||0;};
 window.ugSet=function(k,v,t){const C=cug(),tt=t||ugCar();(C[tt]=C[tt]||{})[k]=v;};
-{const ADD=['turret','mirror','plates','rod','heater','flares'];const _pl=playerLoadout;playerLoadout=function(type,p){const lo=_pl(type,p);if(lo&&lo.up){const ug=Object.assign({},cug()[type]||{});ADD.forEach(k=>{if(((SAVE.addOff||{})[type]||{})[k])delete ug[k];});lo.up.ug=ug;}return lo;};
+{const ADD=ADDONS;const _pl=playerLoadout;playerLoadout=function(type,p){const lo=_pl(type,p);if(lo&&lo.up){const ug=Object.assign({},cug()[type]||{});ADD.forEach(k=>{if(((SAVE.addOff||{})[type]||{})[k])delete ug[k];});lo.up.ug=ug;}return lo;};
  addOn=function(type,k){return ugL(k,type)>0&&!((SAVE.addOff||{})[type]||{})[k];};
  const _oa=openAddons;openAddons=function(type){SEL.gview=type;_oa(type);};}
 
