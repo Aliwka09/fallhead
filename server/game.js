@@ -607,7 +607,7 @@ const ACTIVE={saw:3.2,hammer:2.2,cannon:1.8,rocketl:2.5,laser:4,mines:2,spring:1
 function frontOf(d){let fx=-1e9,sy=0;d.body.forEach(b=>{fx=Math.max(fx,b[0]+b[2]);sy+=b[1];});return [fx,sy/d.body.length];}
 function equipCar(car,g,up){
  up=up||{};const L=clamp(up.lvl||1,1,5)-1;
- const U=up.ug||{};car.lvl=L+1;car.gadget=g||null;car.drv=up.drv||'h_racer';car.skin=up.skin||'std';car.acc=up.acc||'none';car.spd=1+0.07*L+0.06*(U.motor||0);car.grip=1+0.07*L+0.07*(U.tires||0);car.accU=1+0.1*L+0.08*(U.motor||0);car.res=1-0.08*L;car.nitroU=1+0.12*L+0.15*(U.nitro||0);car.chargeU=1-0.1*(U.charge||0);car.turret=!!U.turret;car.mirror=!!U.mirror;car.turT=2;car.turB=0;
+ const U=up.ug||{};car.lvl=L+1;car.gadget=g||null;car.drv=up.drv||'h_racer';car.skin=up.skin||'std';car.acc=up.acc||'none';car.spd=1+0.02*L+0.02*(U.motor||0);car.grip=1+0.07*L+0.07*(U.tires||0);car.accU=1+0.03*L+0.03*(U.motor||0);car.res=1-0.08*L;car.nitroU=1+0.12*L+0.15*(U.nitro||0);car.chargeU=1-0.1*(U.charge||0);car.turret=!!U.turret;car.mirror=!!U.mirror;car.turT=2;car.turB=0;
  const mm=1+0.06*L;car.m*=mm;car.invM=1/car.m;car.I*=mm;car.invI=1/car.I;
  car.armor=(ACCS[car.acc]&&ACCS[car.acc].img)?1:0;car.armorMax=car.armor;car.cd=rnd(0.5,1);car.cdMax=1;
  const d=car.d,[hx,hy,hr]=d.head;
@@ -846,7 +846,7 @@ function botThink(me,foe){
 
 /* ---------- ФИЗИКА ---------- */
 /* характер езды: v — предельная скорость, a — разгон, n — тяга нитро, nv — прибавка скорости с нитро, w — скорость наклона в воздухе, wg — плавность наклона, b — баланс на задних колёсах. Меньше — тяжелее и спокойнее */
-const FEEL={v:0.46,a:0.7,n:0.54,nv:1.22,w:0.76,wg:0.78,b:0.8,g:0.58,bw:0.95,aw:2.1,aw2:1};
+const FEEL={v:0.41,a:0.62,n:0.54,nv:1.22,w:0.76,wg:0.78,b:0.8,g:0.58,bw:0.95,aw:2.1,aw2:1};
 function closest(px,py,s){const dx=s.bx-s.ax,dy=s.by-s.ay;let t=((px-s.ax)*dx+(py-s.ay)*dy)/(dx*dx+dy*dy);const inside=t>0&&t<1;t=clamp(t,0,1);return [s.ax+dx*t,s.ay+dy*t,inside];}
 
 function surfMu(x,car){const A=G.A;let m=A.surf?A.surf(x):(A.mu||1);if(car&&car.d.iceGrip&&m<1)m=Math.min(1,m/0.6);return m;}
@@ -869,7 +869,7 @@ function staticContact(car,c,wx,wy,nx,ny,pen){
   car.grounded++;if(ny<car.gny){car.gny=ny;car.gnx=nx;}
   if(car.inp){const sp=Math.hypot(car.vx,car.vy);if(sp>250){const df=Math.min(1,(sp-250)/700)*1100*STEP/Math.max(1,car.d.wheels.length);car.vx-=nx*df;car.vy-=ny*df;}} // прижимная сила: колёса держатся за стены и трамплины
   const d=car.inp;
-  if(d!==0){const R=Math.cos(car.a)*tx+Math.sin(car.a)*ty;const rv=d*car.f<0?0.72:1;const target=0.92*FEEL.v*(G.A.slow||1)*d*car.d.speed*car.spd*hpF(car)*(car.nOn?FEEL.nv:1)*(car.frozenT>0?0.35:1)*R*rv;jt=-(vt-target)/kt;mx=Math.min(car.d.mu*car.grip*surfMu(cpx,car)*j*(Math.abs(vt)<550?3.0:2.6)/FEEL.g*(car.frozenT>0?0.25:1),(car.d.acc||1.15)*2950*FEEL.a*rv*(0.5+0.5*Math.min(1,Math.abs(vt)/650))*car.m*STEP*0.5*car.spd*(car.accU||1)*hpF(car))*(1+1.5*(car.stA||0));xm=ny>-0.75?0:d*vt*R<-40?1.6:Math.abs(vt)<320?(d*car.f>0?1.1:0.7):0;}
+  if(d!==0){const R=Math.cos(car.a)*tx+Math.sin(car.a)*ty;const rv=1;const target=0.92*FEEL.v*(G.A.slow||1)*d*(640+car.d.speed*0.6)*car.spd*hpF(car)*(car.nOn?FEEL.nv:1)*(car.frozenT>0?0.35:1)*R*rv;jt=-(vt-target)/kt;mx=Math.min(car.d.mu*car.grip*surfMu(cpx,car)*j*(Math.abs(vt)<550?3.0:2.6)/FEEL.g*(car.frozenT>0?0.25:1),(car.d.acc||1.15)*2950*FEEL.a*rv*(0.45+0.55*Math.min(1,Math.abs(vt)/600))*car.m*STEP*0.5*car.spd*(car.accU||1)*hpF(car))*(1+2*(car.stA||0))*(car.ctc>0?1.35:1);xm=ny>-0.75?0:d*vt*R<-40?1.6:Math.abs(vt)<320?(d*car.f>0?1.1:0.7):0;}
   else{jt=-vt/kt;mx=0.06*j;}
  }else{jt=-vt/kt;mx=0.55*surfMu(cpx,car)*j*(1-0.85*(car.stA||0));}
  const jw=jt;jt=clamp(jt,-mx,mx);
@@ -1357,7 +1357,7 @@ function ko(dead){
   c.circles=c.circles.filter(q=>q.t!=='head');G.heads.push({x:hx,y:hy,vx:c.vx*0.5+rnd(-250,250),vy:-750,a:c.a,w:rnd(-14,14),r:hc.r,col:c.color,st:c.drv,acc:c.acc});
   burst(hx,hy,26,'#ffffff',520,7,0.8);burst(hx,hy,14,c.color,420,8,0.8);}});
  if(dead.length===2){G.banner={t:'НИЧЬЯ!',s:'оба получили по голове',col:'#ffffff'};}
- else{const wi=1-dead[0].idx;G.score[wi]++;const who=pname(wi);let sub=dead[0].cut?'РАСПИЛИЛО!':'ПО ГОЛОВЕ!';
+ else{const wi=1-dead[0].idx;G.score[wi]++;const who=pname(wi);let sub=dead[0].spk?'НА ШИПЫ!':dead[0].cut?'РАСПИЛИЛО!':'ПО ГОЛОВЕ!';
   if(!G.demo&&!(G.mode==='bot'&&wi===1)&&!(G.net&&wi===1)){stat('kos',1);G.kos++;}
   if(!G.demo&&G.mode==='bot'&&wi===0){const c=[2,3,5][G.diff];earn(c);sub+='  +'+c+' 🪙';}
   G.banner={t:who+' +1',s:sub,col:PCOL[wi]};}
@@ -3293,7 +3293,7 @@ const st=document.createElement('style');st.textContent=`
 .tlad{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:8px 0;min-width:min(720px,86vw)}
 .tlad div{border:3px solid #0d0e18;border-radius:10px;padding:6px 2px;background:#2a2f5a;font-size:11px;font-weight:900;display:flex;flex-direction:column;align-items:center;gap:3px;opacity:.6}
 .tlad div canvas{width:64px;height:34px;image-rendering:pixelated}
-.tlad div.done{background:#2f7a3a;opacity:.85}.tlad div.cur{background:linear-gradient(#ffd23f,#e8890f);color:#2a1500;opacity:1;transform:scale(1.08);box-shadow:0 0 16px #ffd23f}.tlad div.boss{border-color:#ff4b4b}
+.tlad div.done{background:#2f7a3a;opacity:.85}.tlad div.cur{background:linear-gradient(#ffd23f,#e8890f);color:#241200;text-shadow:none!important;opacity:1;transform:scale(1.05);box-shadow:0 0 16px #ffd23f}.tlad div.boss{border-color:#ff4b4b}
 .wheel{position:relative;width:200px;height:200px;margin:6px auto}
 .wheel canvas{width:200px;height:200px;transition:transform 3.2s cubic-bezier(.12,.75,.12,1)}
 .wheel::after{content:'▼';position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:28px;color:#ffd23f;text-shadow:2px 2px 0 #0d0e18}
@@ -3992,7 +3992,7 @@ const ND={
  /* звери (27.12) */
  h_caesar:['Цезарь',[1500,'c'],{t:[30,46,118,37],l:[22,50],r:[121,40],keep:98,front:[[[24,8],[29,3],[40,12],[62,29],[50,44],[31,54],[23,42]],[[90,29],[113,7],[121,12],[119,42],[108,41]]]}],
  h_belyash:['Беляш',[1300,'c'],{t:[48,44,112,34],l:[44,48],r:[116,37],keep:96,front:[[[1,17],[17,13],[47,33],[47,50],[22,53],[5,38]],[[112,30],[132,13],[142,17],[131,45],[114,47]],[[42,10],[49,6],[62,14],[70,26],[60,31],[52,30]],[[90,8],[97,6],[104,18],[104,26],[95,20]]]}],
- h_burka:['Бурёнка',[1700,'c'],{t:[50,38,110,32],l:[42,46],r:[112,39],keep:94,front:[[[2,38],[14,31],[40,36],[43,50],[32,56],[30,74],[13,72],[14,52]],[[110,40],[134,30],[142,36],[130,54],[112,54]],[[34,10],[40,4],[45,20],[59,26],[56,37],[40,34]],[[98,24],[108,16],[105,6],[112,6],[116,20],[110,34],[102,34]]]}],
+ h_burka:['Красотуля',[1700,'c'],{t:[50,38,110,32],l:[42,46],r:[112,39],keep:94,front:[[[2,38],[14,31],[40,36],[43,50],[32,56],[30,74],[13,72],[14,52]],[[110,40],[134,30],[142,36],[130,54],[112,54]],[[34,10],[40,4],[45,20],[59,26],[56,37],[40,34]],[[98,24],[108,16],[105,6],[112,6],[116,20],[110,34],[102,34]]]}],
  h_angus:['Ангусёнок',[1900,'c'],{t:[54,38,108,33],l:[46,48],r:[114,39],keep:92,front:[[[2,32],[12,23],[36,26],[48,38],[48,52],[26,54],[10,44]],[[110,34],[126,22],[140,27],[132,46],[114,52]]]}],
  h_milord:['Милорд',[70,'g'],{t:[34,48,112,40],l:[28,54],r:[115,45],keep:90,front:[[[36,8],[40,4],[62,24],[52,38],[40,48],[34,34]],[[90,25],[110,8],[118,10],[117,40],[106,38]]]}],
  h_snow:['Снеговик',[80,'g'],{td:{hm_santa:[0,-4],hm_top:[0,-3]},t:[15,40,110,30],l:[11,48],r:[114,30],keep:84}],
@@ -4909,8 +4909,9 @@ function mineAt(M,j,t){return [M.xs[j]+Math.sin(t*0.6+j*2)*14,G.hz.wl+wave(M.xs[
 function minesHit(car,M,s){if(car.y<G.hz.wl-190)return;const t=G.hz.mt;for(let j=0;j<s.c.length;j++){if(s.c[j]>0)continue;const [x,y]=mineAt(M,j,t);if(Math.abs(car.x-x)>150)continue;const cs=Math.cos(car.a),sn=Math.sin(car.a);
   for(const c of car.circles){const wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs;if(Math.hypot(wx-x,wy-y)<c.r+21){s.c[j]=M.T;const k=car.x<x?-1:1;car.vy=Math.min(car.vy,-760);car.vx+=(Math.abs(800-car.x)>300?Math.sign(800-car.x):k)*330;car.w+=k*1.2;if(c.t==='head'){car.mk=1;hit(car);}
     if(!G.pred){damage(car,0.4,x,y,'dent');burst(x,y,26,'#ff8a2b',520,9,0.7);burst(x,y,14,'#ffe28a',380,6,0.5);burst(x,y,16,'#bfeaff',420,6,0.8);G.rings.push({x,y,r:16,life:0.4});G.shake=Math.max(G.shake,14);SFX.boom();SFX.splash();}break;}}}}
+function spikeBoom(car){const x=car.x,y=car.y;damage(car,.9,x,y+20,'dent');burnCar(car,1);burst(x,y,34,'#ff8a2b',620,11,.8);burst(x,y,22,'#ffe28a',480,7,.6);burst(x,y,14,'#4a4650',360,12,1);G.rings.push({x,y,r:20,life:.45});G.shake=Math.max(G.shake,20);SFX.boom();try{snd('spike',.6);}catch(e){}}
 function spikesHit(car,M){const v=M.d==='l'||M.d==='r',x0=v?(M.d==='r'?M.x:M.x-26):M.x,x1=v?x0+26:M.x+M.w,y0=v?M.y:M.d==='u'?M.y-28:M.y,y1=v?M.y+M.w:y0+28;if(car.x<x0-150||car.x>x1+150||car.y<y0-150||car.y>y1+150)return;const cs=Math.cos(car.a),sn=Math.sin(car.a),nx=M.d==='r'?1:M.d==='l'?-1:0,ny=M.d==='u'?-1:M.d==='d'?1:0;
- for(const c of car.circles){const wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs;if(wx+c.r<x0||wx-c.r>x1||wy+c.r<y0||wy-c.r>y1)continue;if(c.t==='head'){car.mk=1;hit(car);}const u=!(car.mcd>0);kick(car,wx,wy,c,nx,ny,0,0,0,0.2,u?(ny?830:420):0);if(u){ouch(car,0.12,wx-nx*c.r,wy-ny*c.r,'cut');if(!G.pred)SFX.hit(0.7);}break;}}
+ for(const c of car.circles){const wx=car.x+c.lx*cs-c.ly*sn,wy=car.y+c.lx*sn+c.ly*cs;if(wx+c.r<x0||wx-c.r>x1||wy+c.r<y0||wy-c.r>y1)continue;if(ny&&!car.dead&&!(car.inv>0)&&!(MODEhit&&G.gm==='ball')){/* упал на шипы — взрыв, без отскока */if(!G.pred&&G.state==='play'){car.mk=1;car.spk=1;car.pending=true;spikeBoom(car);}car.vx*=.3;car.vy=-60;car.mcd=.15;return;}if(ny&&car.dead){kick(car,wx,wy,c,nx,ny,0,0,0,0,40);return;}if(c.t==='head'){car.mk=1;hit(car);}const u=!(car.mcd>0);kick(car,wx,wy,c,nx,ny,0,0,0,0.2,u?(ny?830:420):0);if(u){ouch(car,0.12,wx-nx*c.r,wy-ny*c.r,'cut');if(!G.pred)SFX.hit(0.7);}break;}}
 
 /* ---------- бот не лезет под механизм ---------- */
 const _bt=botThink;botThink=function(me,foe){let d=_bt(me,foe);

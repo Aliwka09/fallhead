@@ -29,4 +29,12 @@ function trim(menu){for(const k in FADES){FADES[k].width=0;delete FADES[k];}for(
  if(!menu){if(window.FH_menuDrop)FH_menuDrop();if(G.A&&G.A.cap){bgFree();if(ARC.cv){ARC.cv.width=0;ARC.cv=null;ARC.arena=null;}}}}
 /* удвоенный фон старых карт съедал 27 МБ — на телефоне не держим */
 if(Math.min(screen.width,screen.height)<500)window.bgHiOff=true;
+/* ВОЗВРАТ В ИГРУ. Настройки iPhone открываются вертикально: пока игра спит, экран поворачивается, а сообщение о новом размере Safari иногда теряет.
+   Тогда картинка остаётся вытянутой, а кнопки нажимаются мимо. Сверяем размер сами: сразу после возвращения и дальше дважды в секунду */
+function heal(){if(document.hidden)return;const w=innerWidth,h=innerHeight,ae=document.activeElement,typing=ae&&/INPUT|TEXTAREA/.test(ae.tagName);
+ if(w>50&&h>50&&(CW!==w||CH!==h)&&!typing){dispatchEvent(new Event('resize'));}
+ if(!typing&&(window.scrollX||window.scrollY))window.scrollTo(0,0); // после поворота страница бывает сдвинута — нажатия уходят мимо кнопок
+ if(!window.FH_spin&&!document.getElementById('spinC'))for(const id of ['menu','popg','c']){const e=document.getElementById(id);if(e&&e.style.visibility==='hidden')e.style.visibility='';}}
+window.FH_heal=heal;setInterval(heal,500);const back=()=>{[60,250,600,1200].forEach(t=>setTimeout(()=>{heal();window.FH_uiSafe&&FH_uiSafe();},t));};
+addEventListener('pageshow',back);addEventListener('orientationchange',back);document.addEventListener('visibilitychange',()=>{if(!document.hidden)back();});
 })();
