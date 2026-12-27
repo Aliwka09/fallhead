@@ -22,6 +22,10 @@ const _ba=buildArena;buildArena=function(A){const r=_ba(A);if(A.shape!=='soccer'
 
 /* ---------- описание режимов ---------- */
 const MODES=[
+ {k:'crown',n:'КОРОНА',ic:'assets/modes/crown.png',col:'#ffc21f',tag:'Бот · По сети',d:'На поле одна корона. Держи её 20 секунд! Врежешься в короля — корона твоя, попадёшь по голове — он взорвётся.',f:['1–2 минуты','Без остановок','Любая карта'],vs:['bot','net']},
+ {k:'stars',n:'ЗВЕЗДОПАД',ic:'assets/modes/shoot.png',col:'#ff9d2b',tag:'Бот · По сети',d:'Собери больше звёзд за 75 секунд. Удар по голове выбивает из соперника три звезды — подбирай! В конце падают золотые, по 3 очка.',f:['75 секунд','Золотая звезда ×3','Без остановок'],vs:['bot','net']},
+ {k:'bomb',n:'ГОРЯЧАЯ БОМБА',ic:'assets/modes/bomb.png',col:'#e2562a',tag:'Бот · По сети',d:'На одной из машин тикает бомба. Коснись соперника — и бомба у него! У кого взорвалась, тот проиграл раунд.',f:['До 4 побед','Без оружия','Фитиль всё короче'],vs:['bot','net']},
+ {k:'arms',n:'ГОНКА ВООРУЖЕНИЙ',ic:'assets/modes/arms.png',col:'#5f8f3a',tag:'Бот · По сети',d:'У обоих одинаковое оружие. Попал по голове — получил следующее. Последний удар нужно сделать без оружия!',f:['5 ступеней','Оружие каждый матч другое','Честно: всё поровну'],vs:['bot','net']},
  {k:'classic',n:'КЛАССИКА',car:'o_hotrod',ic:'',col:'#ffb21f',tag:'Бот · По сети',d:'Бей соперника по голове. Кто первым возьмёт 3 короны — тот и победил.',f:['3 короны','Все карты','Оружие с неба'],vs:['bot','net']},
  {k:'ball',n:'ФУТБОЛ',ic:'assets/modes/ball.png',col:'#3fcf5a',tag:'Бот · По сети',d:'Машины без оружия, огромный мяч и ворота. Забей 5 голов! Бонусы висят в воздухе — прыгай за ними.',f:['Кнопка ПРЫЖОК','Суперсилы','Сальто-удар','Удар крышей','Стреляй по мячу'],vs:['bot','net']},
  {k:'koth',n:'ЦАРЬ ГОРЫ',ic:'assets/modes/flag.png',col:'#ff5a4a',tag:'Бот · По сети',d:'Займи вершину холма и держи флаг. Каждая секунда — очко. Набери 15 — и ты царь горы!',f:['+1 очко каждую секунду','Удар по голове +3','Сталкивай с холма'],vs:['bot','net']},
@@ -37,7 +41,7 @@ const CHALS=[
  {k:'sky',n:'⚒ Дождь наковален',d:'С неба падает каждые 3 сек'},
  {k:'arms',n:'💥 Оружейный хаос',d:'Бонусы сыплются без остановки'},
  {k:'mix',n:'🎲 Микс',d:'Два случайных испытания'}];
-const MNAME={};MODES.forEach(m=>MNAME[m.k]=m.n);
+const MNAME={};MODES.forEach(m=>MNAME[m.k]=m.n);window.FH_MODES={MODES,MNAME,CHALS};
 const TOUR=[{n:'НОВИЧОК',car:'o_starter',d:0},{n:'ШУСТРИК',car:'g_rally',d:0},{n:'ЖЕЛЕЗЯКА',car:'c_armored',d:1},{n:'ПОДЖИГАТЕЛЬ',car:'o_dragon',d:1},{n:'ЛЕДЫШКА',car:'o_ice',d:1},{n:'КИБОРГ',car:'o_robot',d:2},{n:'ТАРАН',car:'o_dozer',d:2},{n:'БОСС',car:'g_truck',d:2,boss:true}];
 const BUFFS=[{k:'helmet',n:'🪖 Шлем',w:'ШЛЕМ',c:'#9ab4ff'},{k:'nitro',n:'⚡ Турбо-нитро',w:'ТУРБО',c:'#59d7ff'},{k:'weapon',n:'🔫 Оружие на старте',w:'ПУШКА',c:'#ff8a2b'},{k:'coins',n:'🪙 Монеты ×2',w:'×2 🪙',c:'#ffd23f'},{k:'shield',n:'🛡 Щит на старте',w:'ЩИТ',c:'#7ee35a'},{k:'none',n:'😬 Пусто',w:'ПУСТО',c:'#8a8a9a'}];
 const tourCar=o=>CARS[o.car]?o.car:pickR(CAR_ORDER);
@@ -153,7 +157,7 @@ function kothStep(dt){if(G.state!=='play'||G.pred)return;const c=G.A.w/2;const i
  G.kOwner=inZ[0]&&!inZ[1]?0:inZ[1]&&!inZ[0]?1:inZ[0]&&inZ[1]?2:-1;G.kf=G.kf||[0,0];
  if(G.kOwner===0||G.kOwner===1){const i=G.kOwner;G.kf[i]+=dt;G.kf[1-i]=0;G.lastAct=G.time;if(G.kf[i]>=1){G.kf[i]-=1;G.kp[i]++;const car=G.cars[i];G.texts.push({x:car.x,y:car.y-110,s:'+1',col:PCOL[i],life:0.8});SFX.tick&&SFX.tick(G.kp[i]>=G.kT-3);}}
  else{G.kf[0]=Math.max(0,G.kf[0]-dt*2);G.kf[1]=Math.max(0,G.kf[1]-dt*2);}
- G.score=[G.kp[0],G.kp[1]];
+ G.score=[G.kp[0],G.kp[1]];if(G.ot&&G.kp[0]!==G.kp[1]){matchEnd();return;} // овертайм: кто первый взял секунду — тот и победил
  for(let i=0;i<2;i++)if(G.kp[i]>=G.kT){G.score[i]=Math.max(G.score[i],G.score[1-i]+1);matchEnd();return;}}
 function botBall(){const b=G.ball;if(!b||G.state!=='play')return;for(const me of G.cars){if(!me.bot||me.dead||me.grounded===0)continue;const dir=me.idx===1?-1:1,dx=b.x-me.x,rel=-dx*dir,toward=Math.sign(me.vx)===Math.sign(dx)&&Math.abs(me.vx)>250;
   if(rel>=-30&&Math.abs(dx)<240&&toward&&b.y>GYF-140)me.wantJump=true; // не на той стороне — перепрыгиваем мяч
@@ -229,7 +233,7 @@ window.MODEhud=function(c,p,R,x0,y){if(!G||!G.gm)return false;const gm=G.gm;
  return false;};
 window.MODEhudTop=function(c,t){if(!G||G.demo||!G.gm||G.gm==='classic')return;
  if(G.gm==='survival'){rrect(c,636,14,328,78,12,lgrad(c,14,92,[[0,'#ff9a3a'],[1,'#b8400f']]),4);txt(c,'ВОЛНА '+G.wave,800,55,44,'#fff','center',7);}
- let s=MNAME[G.gm];if(G.gm==='ball')s='⚽ ФУТБОЛ · ДО 5 ГОЛОВ';else if(G.gm==='koth')s='🚩 ЦАРЬ ГОРЫ · СЕКУНДА НА ХОЛМЕ = ОЧКО · ДО '+G.kT;else if(G.gm==='time')s='⏱ НА ВРЕМЯ · КТО БОЛЬШЕ';else if(G.gm==='tour')s='🏆 ТУРНИР · БОЙ '+(G.stage+1)+' ИЗ 8';else if(G.gm==='chal')s='⚡ '+(G.chals||[]).map(k=>(CHALS.find(x=>x.k===k)||{n:k}).n).join(' + ');else if(G.gm==='survival')s='💀 ВЫЖИВАНИЕ · РЕКОРД: '+(MS.best.survival||0);
+ let s=MNAME[G.gm];if(G.gm==='ball')s='⚽ ФУТБОЛ · ДО '+G.winScore+' ГОЛОВ';else if(G.gm==='koth')s='🚩 ЦАРЬ ГОРЫ · СЕКУНДА НА ХОЛМЕ = ОЧКО · ДО '+G.kT;else if(G.gm==='time')s='⏱ НА ВРЕМЯ · КТО БОЛЬШЕ';else if(G.gm==='tour')s='🏆 ТУРНИР · БОЙ '+(G.stage+1)+' ИЗ 8';else if(G.gm==='chal')s='⚡ '+(G.chals||[]).map(k=>(CHALS.find(x=>x.k===k)||{n:k}).n).join(' + ');else if(G.gm==='survival')s='💀 ВЫЖИВАНИЕ · РЕКОРД: '+(MS.best.survival||0);
  c.font='900 18px FHInter,system-ui,sans-serif';const w=c.measureText(s).width+34;rrect(c,800-w/2,100,w,30,10,'rgba(13,14,24,.75)',3);txt(c,s,800,116,18,'#ffd23f','center',4);
  if(G.gm==='ball'&&G.state==='play'&&G.time<2.5)txt(c,'Зелёная кнопка (или W / ↑) — ПРЫЖОК! В воздухе держи стрелку — САЛЬТО-УДАР!',800,200,26,'#ffffff','center',6);};
 
@@ -283,7 +287,7 @@ const st=document.createElement('style');st.textContent=`
 const scr=document.createElement('div');scr.id='modes';scr.className='scr full hide';
 scr.innerHTML='<div class="topbar"><button class="pxbtn navy sq" id="moBack">◀</button><div class="pxbtn navy stitle" style="cursor:default">🎮 РЕЖИМЫ</div><div class="sp"></div></div><div class="mwrap"><button class="pxbtn blu2 marrow" id="moPrev" style="left:10px">◀</button><div class="mtrk" id="moTrk"></div><button class="pxbtn blu2 marrow" id="moNext" style="right:10px">▶</button><div class="mdots" id="moDots"></div><div class="chals hide" id="moChal"></div><div class="mfoot2" id="moFoot"></div></div>';
 document.body.appendChild(scr);
-let cur=Math.max(0,MODES.findIndex(m=>m.k===(MS.last||'ball')));
+let cur=Math.max(0,MODES.findIndex(m=>m.k===(MS.last||'crown')));
 function cards(){const T=$('moTrk');T.innerHTML='';MODES.forEach((m,i)=>{const d=document.createElement('div');d.className='mcard';d.style.setProperty('--c',m.col);
  const best=m.k==='survival'?'Рекорд: '+(MS.best.survival||0)+' волн':m.k==='tour'?((MS.tour&&MS.tour.stage)?'Прогресс: этап '+(MS.tour.stage+1)+' из 8':'Кубков: '+(MS.best.tour||0)):'';
  d.innerHTML='<div class="mart">'+(m.car?'':'<img src="'+m.ic+'">')+'</div><h2>'+m.n+'</h2><div class="mtag">'+m.tag+'</div><div class="mdesc">'+m.d+'</div><div class="mfeat">'+m.f.map(x=>'<i>'+x+'</i>').join('')+'</div><div class="mbest">'+best+'</div>';
@@ -308,6 +312,7 @@ function go(m,v){MS.last=m.k;save();SEL.gm=m.k;
  openMaps(v);}
 function diffPick(cb){popg('<div class="ribbon">СЛОЖНОСТЬ БОТА</div><div style="display:flex;gap:10px;margin:14px">'+[['Лёгкий','grn2'],['Средний','yel2'],['Сложный','red2']].map((x,i)=>'<button class="pxbtn '+x[1]+'" data-d="'+i+'" style="padding:12px 20px;font-size:20px">'+x[0]+'</button>').join('')+'</div><button class="pxbtn navy" id="dpBack" style="padding:8px 18px">Назад</button>');
  document.querySelectorAll('#popgIn [data-d]').forEach(b=>b.onclick=()=>{SEL.diff=+b.dataset.d;saveSel();hide('popg');cb();});$('dpBack').onclick=()=>{hide('popg');openModes();};}
+window.FH_modeGo=k=>{const i=MODES.findIndex(m=>m.k===k);if(i>=0){cur=i;lay();}};
 window.openModes=function(){hide('menu');hide('popg');show('modes');cards();try{uiSnd('ui_open',0.4);}catch(e){}};
 $('moBack').onclick=()=>{hide('modes');show('menu');SEL.gm='classic';try{refreshMain();}catch(e){}};
 $('moPrev').onclick=()=>{cur=(cur+MODES.length-1)%MODES.length;lay();try{uiSnd('ui_tab',0.35);}catch(e){}};
