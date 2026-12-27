@@ -9,6 +9,7 @@ const tiles=mk('mtiles');['openGarage','openShop','openQuests','openCal','openCh
 L.appendChild($('logo'));
 const duo=mk('mduo'),mo=$('openModes'),mu=$('openMulti'),pl=$('play1');[mo,mu].forEach(b=>b&&duo.appendChild(b));
 const go=mk('mgo2');go.appendChild($('mapChip'));go.appendChild(pl);bot.innerHTML='';bot.append(tiles,duo,go);
+{const c=$('mapChip');[...c.childNodes].forEach(n=>{if(n.nodeType===3)n.textContent=n.textContent.replace(/БОТ:\s*/,'');});}
 {const d=$('openDaily'),w=document.createTreeWalker(d,4);let q=0,n;const Z=[];while(n=w.nextNode())if(n.textContent.trim()&&n.textContent.trim()!=='!')Z.push(n);Z.forEach(x=>{x.textContent=q++?'':'Подарок';});d.querySelectorAll('br').forEach(b=>b.remove());}
 /* ---- звёздная дорожка ---- */
 const T=[{n:5,c:50,i:'assets/ui/c2.png'},{n:12,box:1,i:'assets/ui/chest.png'},{n:20,c:120,i:'assets/ui/c4.png'}],MAX=20;
@@ -33,18 +34,19 @@ html #menu.m2 #logo{height:min(118u,30*var(--vh))!important;width:auto;max-width
 html #menu.m2 .nyof{width:104u;height:66u;flex:0 0 auto;margin:12u 4u 0 0}
 html #menu.m2 .mbot{padding:0 6u 6u;gap:6u;align-items:flex-end;justify-content:space-between}
 html #menu.m2 .mtiles{display:flex;gap:4u;align-items:flex-end;flex:1 1 auto;min-width:0}
-html #menu.m2 .mtile{flex:1 1 0!important;width:auto!important;min-width:0;max-width:84u!important;height:70u!important;max-height:none!important;min-height:44r;flex-direction:column!important;justify-content:flex-end!important;gap:1u!important;text-align:center!important;font-size:11u!important;letter-spacing:-.2px!important;padding:0 0 1u!important;overflow:visible!important;white-space:normal!important}
+html #menu.m2 .mtile{flex:1 1 0!important;width:auto!important;min-width:0;max-width:84u!important;height:70u!important;max-height:none!important;min-height:44r;flex-direction:column!important;justify-content:flex-end!important;gap:1u!important;text-align:center!important;font-size:min(11.5u,calc(1.42*var(--vw)))!important;letter-spacing:-.2px!important;padding:0 0 1u!important;overflow:visible!important;white-space:normal!important}
 html #menu.m2 .mtile .ti .uii{width:37u!important;height:37u!important;margin-top:-6u}
 html #menu.m2 .mtile .mtx{line-height:1}html #menu.m2 .mtile small{font-size:11.5u!important;position:static}
 html #menu.m2 .mtile.nycap::before{height:20u!important;top:-6u!important;clip-path:none}
 html #menu.m2 .badge{left:auto!important;right:-3u!important;top:-6u!important;width:19u;height:19u;font-size:12u}
-html #menu.m2 .mduo{display:flex;flex-direction:column;gap:5u;flex:0 0 132u}
-html #menu.m2 .mduo .bb{height:44u!important;min-height:44r;width:100%!important;max-width:none!important;flex:0 0 auto!important;flex-direction:row!important;gap:5u!important;font-size:13u!important;padding:0 2u!important;overflow:visible!important}
+html #menu.m2 .mduo,html #menu.m2 .mgo2,html #menu.m2 .mbot .bb{min-width:0!important}
+html #menu.m2 .mduo{display:flex;flex-direction:column;gap:5u;flex:0 0 min(160u,calc(19*var(--vw)))}
+html #menu.m2 .mduo .bb{height:44u!important;min-height:44r;width:100%!important;max-width:none!important;flex:0 0 auto!important;flex-direction:row!important;gap:3u!important;font-size:min(13u,calc(1.7*var(--vw)))!important;padding:0 2u!important;overflow:visible!important}
 html #menu.m2 .mduo .bb .ti .uii{width:25u!important;height:25u!important}html #menu.m2 .mduo .bb.nycap::before{height:12u!important;top:-6u!important;background-size:100% 26u}html #menu.m2 .mduo .bb .ti{margin:0!important}
 html #menu.m2 .bb.mm .nw{display:none}
-html #menu.m2 .mgo2{display:flex;flex-direction:column;gap:4u;flex:0 0 196u;align-items:stretch}
-html #menu.m2 .mgo2 .bb.main{height:70u!important;width:100%!important;max-width:none!important;flex:0 0 auto!important;font-size:29u!important}
-html #menu.m2 .mapchip{position:relative!important;left:auto;bottom:auto!important;transform:none;font-size:11.5u;padding:3u 6u;text-align:center;overflow:hidden}
+html #menu.m2 .mgo2{display:flex;flex-direction:column;gap:4u;flex:0 0 min(196u,calc(22.5*var(--vw)));align-items:stretch}
+html #menu.m2 .mgo2 .bb.main{height:70u!important;width:100%!important;max-width:none!important;flex:0 0 auto!important;font-size:min(29u,calc(3.1*var(--vw)))!important}
+html #menu.m2 .mapchip{position:relative!important;left:auto;bottom:auto!important;transform:none;font-size:min(11.5u,calc(1.4*var(--vw)));padding:3u 4u;text-align:center;overflow:hidden}
 html #menu.m2 .mapchip::before{display:none}
 html #menu.m2 .strk{position:relative;flex:0 0 auto;margin:0 auto 9u;width:min(400u,56*var(--vw));height:62u;z-index:2}
 html #menu.m2 .stbar{position:absolute;left:0;right:0;bottom:0;height:18u;background:#2a2e5ccc;border:2.5u solid #0d0e18;border-radius:6u;box-shadow:inset 0 2u 0 #ffffff22}
