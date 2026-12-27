@@ -67,7 +67,7 @@ let q=0,last=0;function soon(){if(q)return;const wait=Math.max(0,400-(performanc
  q=setTimeout(()=>requestAnimationFrame(()=>{q=0;if(animNow()){soon();return;}last=performance.now();fitAll();}),wait);}
 window.FH_fitText=soon;
 /* картинки окон и значки берём в память заранее, пока игрок смотрит на меню: при первом открытии окно сразу целое, ничего не «допрыгивает» */
-{const U2=['panel','ribbon','b_navy','b_yel','b_blu','b_pur','b_grn','b_red','b_gray','tile','row','bar','tog_on','tog_off','knob_c','i_home','i_wifi','i_check','i_again','i_fight','i_play','i_lock','i_pad','i_bot','i_duo'].map(n=>'assets/ui2/'+n+'.png'),U1=['multi','gift','chest','cup','cal','gear','coin','gem','boom'].map(n=>'assets/ui/'+n+'.png'),keep=window.FH_uiKeep=[];
+{const U2=['panel','ribbon','b_navy','b_yel','b_blu','b_pur','b_grn','b_red','b_gray','tile','row','bar','tog_on','tog_off','knob_c','i_home','i_wifi','i_check','i_again','i_fight','i_play','i_lock','i_pad','i_bot','i_duo'].map(n=>'assets/ui2/'+n+'.png'),U1=['multi','gift','chest','cup','cal','gear','coin','gem','boom','chest_b','gift_b'].map(n=>'assets/ui/'+n+'.png'),keep=window.FH_uiKeep=[];
  const L=U2.concat(U1,['assets/modes/ball.png','assets/modes/flag.png','assets/modes/hourglass.png']);let i=0;const next=()=>{if(i>=L.length)return;const m=document.createElement('img');keep.push(m);m.onload=m.onerror=()=>setTimeout(next,15);m.decoding='async';m.src=L[i++];};setTimeout(next,1200);}
 // окно сразу показываем уже подогнанным: меряем БЕЗ анимации появления (в ней окно уменьшено), потом запускаем её
 window.FH_popAnim=p=>{try{return p.getAnimations().some(a=>(a.animationName==='winIn'||a.animationName==='popIn')&&a.playState==='running');}catch(_){return false;}};
