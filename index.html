@@ -11,10 +11,10 @@
 <meta name="apple-mobile-web-app-title" content="FALL HEAD">
 <link rel="apple-touch-icon" href="web/icon-180.png">
 <link rel="icon" href="web/icon-192.png">
-<script src="assets/js/uiscale.js?v=20261227090705"></script>
-<script src="assets/js/perf.js?v=20261227090705"></script>
+<script src="assets/js/uiscale.js?v=4a45f702"></script>
+<script src="assets/js/perf.js?v=c1dd62e6"></script>
 <meta name="theme-color" content="#0d0e18">
-<link rel="preload" as="image" href="assets/boot/key.jpg">
+<link rel="preload" as="image" href="assets/boot/key.jpg"><!--JSPRE--><link rel="preload" as="script" href="assets/js/uiscale.js?v=4a45f702"><link rel="preload" as="script" href="assets/js/perf.js?v=c1dd62e6"><link rel="preload" as="script" href="assets/js/audio2.js?v=993312a8"><link rel="preload" as="script" href="assets/js/weapons2.js?v=d09844e1"><link rel="preload" as="script" href="assets/js/garage2.js?v=db8f73f4"><link rel="preload" as="script" href="assets/js/devkey.js?v=dbb822ba"><link rel="preload" as="script" href="assets/js/dev.js?v=84a78746"><link rel="preload" as="script" href="assets/js/modes.js?v=3f396642"><link rel="preload" as="script" href="assets/js/ball2.js?v=ca67fc35"><link rel="preload" as="script" href="assets/js/relay.js?v=25925e77"><link rel="preload" as="script" href="assets/js/net.js?v=4d63d40b"><link rel="preload" as="script" href="assets/js/fx3.js?v=087343a3"><link rel="preload" as="script" href="assets/js/ui3.js?v=d854237c"><link rel="preload" as="script" href="assets/js/garage3.js?v=e508a452"><link rel="preload" as="script" href="assets/js/fit.js?v=5374e8e5"><link rel="preload" as="script" href="assets/js/web.js?v=02e77b90"><link rel="preload" as="script" href="assets/js/newyear.js?v=6b8cc5c8"><link rel="preload" as="script" href="assets/js/nycars.js?v=a2ca75b9"><link rel="preload" as="script" href="assets/js/arms.js?v=b06ede59"><link rel="preload" as="script" href="assets/js/fit2.js?v=fbec7b92"><link rel="preload" as="script" href="assets/js/wpnfit.js?v=b315dc89"><link rel="preload" as="script" href="assets/js/wpnplace.js?v=5fbb7aa0"><link rel="preload" as="script" href="assets/js/box.js?v=1d2f1286"><link rel="preload" as="script" href="assets/js/quests.js?v=93f765ee"><link rel="preload" as="script" href="assets/js/stats.js?v=9adde6b5"><link rel="preload" as="script" href="assets/js/direct.js?v=590afcba"><link rel="preload" as="script" href="assets/js/diag.js?v=ecf4b4d6"><link rel="preload" as="script" href="assets/js/menubg.js?v=ab8a7df2"><link rel="preload" as="script" href="assets/js/menu2.js?v=714e9c57"><link rel="preload" as="script" href="assets/js/ui4.js?v=fedac66e"><link rel="preload" as="script" href="assets/js/mech.js?v=fe8de68b"><link rel="preload" as="script" href="assets/js/stars.js?v=cae5b852"><link rel="preload" as="script" href="assets/js/ko.js?v=c1385780"><link rel="preload" as="script" href="assets/js/arenaview.js?v=f4854234"><link rel="preload" as="script" href="assets/js/liquid.js?v=653f2d16"><link rel="preload" as="script" href="assets/js/fallen.js?v=c6bee48f"><link rel="preload" as="script" href="assets/js/predict.js?v=6cd85838"><link rel="preload" as="script" href="assets/js/srv.js?v=951cc122"><link rel="preload" as="script" href="assets/js/account.js?v=1f2cd135"><link rel="preload" as="script" href="assets/js/shots.js?v=c3b5f076"><link rel="preload" as="script" href="assets/js/safe.js?v=d24113bb"><!--/JSPRE-->
 <title>FALL HEAD</title>
 <meta name="description" content="Битвы на машинах вдвоём. Открой ссылку и играй — ничего скачивать не надо.">
 <meta property="og:title" content="FALL HEAD — битвы на машинах">
@@ -409,7 +409,7 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
  <div class="blogo"><canvas id="bootLogo"></canvas></div>
  <div class="bdown">
   <div class="boottip" id="bootTip">Бей соперника по голове, а не по машине!</div>
-  <div class="bootbar"><i id="bootFill"></i><b><span id="bootTxt">Заводим моторы…</span><span id="bootPct">0%</span></b></div>
+  <div class="bootbar"><i id="bootFill"></i><b><span id="bootTxt">Заводим моторы…</span><span id="bootPct">0%</span></b></div><div id="bootKb"></div><button id="bootAgain"></button>
  </div></div>
 <style>
 #boot{position:fixed;inset:0;z-index:99999;background:#0d0e18;transition:opacity .6s;font-family:FHInter,system-ui,sans-serif;overflow:hidden}
@@ -425,6 +425,7 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
 #boot .blogo{position:absolute;z-index:2;left:0;right:0;top:max(4vh,env(safe-area-inset-top));padding-left:max(2.5vw,env(safe-area-inset-left));text-align:left;animation:bootbob 1.8s ease-in-out infinite}
 #bootLogo{height:min(42vh,17vw);width:auto;max-width:80vw;object-fit:contain;filter:drop-shadow(0 6px 0 #0d0e18)}
 @keyframes bootbob{50%{transform:translateY(-5px) scale(1.02)}}
+#bootKb{font:800 13px FHInter,system-ui,sans-serif;color:#cfd6ff;text-shadow:1px 1px 0 #0d0e18;min-height:16px;font-variant-numeric:tabular-nums}#bootAgain{display:none;font:900 16px FHInter,system-ui,sans-serif;color:#2a1600;background:#ffc21f;border:3px solid #0d0e18;border-radius:10px;padding:10px 18px;min-height:46px}
 #boot .bdown{position:absolute;z-index:2;left:0;right:0;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 1vh);padding:0 max(20px,env(safe-area-inset-left),env(safe-area-inset-right));display:flex;flex-direction:column;align-items:center;gap:8px}
 #boot .bootbar{position:relative;width:min(900px,100%);height:clamp(34px,11vh,52px);box-sizing:border-box;border:4px solid #0d0e18;border-radius:14px;background:#1b1f3ee6;box-shadow:0 4px 0 #0d0e18,inset 0 0 0 2px #5b60a8;overflow:hidden}
 #boot .bootbar i{position:absolute;left:0;top:0;bottom:0;width:0%;background:linear-gradient(#ffe873,#ffb52a 55%,#ff8a1a);box-shadow:inset 0 3px 0 #fff8,inset 0 -5px 0 #0003;transition:width .15s linear;overflow:hidden}
@@ -435,23 +436,49 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
 @media (orientation:portrait){#bootLogo{height:auto;width:86vw}#boot .blogo{top:9vh;text-align:center;padding:0}#boot .bootbg{background-position:50% 100%}}
 </style>
 <script>
-(function(){let tot=0,done=0;const t0=Date.now(),MIN=navigator.webdriver?1200:4000,MAX=12000;const _I=window.Image;
- window.Image=function(w,h){const im=new _I(w,h);tot++;let fin=false;const f=()=>{if(!fin){fin=true;done++;}};im.addEventListener('load',f);let tr=0;im.addEventListener('error',e=>{const u=im.getAttribute('src')||'';if(tr<4&&u&&!u.startsWith('data:')){tr++;window.FH_imgRetry=(window.FH_imgRetry||0)+1;e.stopImmediatePropagation();setTimeout(()=>{im.src=u.replace(/[?&]r=\d+$/,'')+(u.replace(/[?&]r=\d+$/,'').includes('?')?'&':'?')+'r='+tr;},500*tr*tr);return;}window.FH_imgBad=(window.FH_imgBad||0)+1;f();});return im;};window.Image.prototype=_I.prototype;
+/* ЗАГРУЗКА ПО-НАСТОЯЩЕМУ. Полоска — скачанные килобайты: код, карты, машины, водители. Всё ложится в память телефона, в следующий раз качается только то, что изменилось.
+ Картинка игры начинает рисоваться, когда её файл уже скачан, — ничего не качается дважды и не забивает интернет раньше кода. */
+window.FH_FILES='89b470d8';
+(function(){let tot=0,done=0;const t0=Date.now(),MIN=navigator.webdriver?300:900,_I=window.Image,D=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
+ const N=window.FH_net={need:0,got:0,all:0,ok:false,fail:0,dom:false,js:0,jsN:0,at:Date.now(),skip:false},rel=u=>{try{const x=new URL(u,location.href);if(x.origin!==location.origin)return'';const b=new URL('.',location.href).pathname;return decodeURIComponent(x.pathname.startsWith(b)?x.pathname.slice(b.length):x.pathname.slice(1));}catch(e){return'';}};
+ let L=null,open=false;const wait={},ready={},go=(im,v)=>D.set.call(im,v),fr={},url=(p,v)=>fr[p]&&!/[?]/.test(v)?v+'?h='+fr[p]:v;
+ const onready=(p)=>{ready[p]=1;const w=wait[p];if(w){delete wait[p];for(const [im,v] of w)go(im,url(p,v));}};
+ window.Image=function(w,h){const im=new _I(w,h);tot++;let fin=false;const f=()=>{if(!fin){fin=true;done++;}};im.addEventListener('load',f);let tr=0;im.addEventListener('error',e=>{const u=im.getAttribute('src')||'';if(tr<4&&u&&!u.startsWith('data:')){tr++;window.FH_imgRetry=(window.FH_imgRetry||0)+1;e.stopImmediatePropagation();setTimeout(()=>{go(im,u.replace(/[?&]r=\d+$/,'')+(u.replace(/[?&]r=\d+$/,'').includes('?')?'&':'?')+'r='+tr);},500*tr*tr);return;}window.FH_imgBad=(window.FH_imgBad||0)+1;f();});
+  Object.defineProperty(im,'src',{configurable:true,get(){return D.get.call(im);},set(v){v=String(v);if(/^(data|blob):/.test(v)){go(im,v);return;}const p=rel(v);if(open||(L&&(!L[p]||ready[p]))){go(im,url(p,v));return;}if(!p.startsWith('assets/')){go(im,v);return;}(wait[p]=wait[p]||[]).push([im,v]);}});return im;};window.Image.prototype=_I.prototype;
+ const all=()=>{open=true;for(const p of Object.keys(wait))onready(p);};
+ const get=async(u,ms,o)=>{for(let k=0;;k++){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms*(k+1));try{const r=await fetch(u,Object.assign({signal:c.signal},o||{}));if(!r.ok)throw new Error(r.status);const b=await r.blob();clearTimeout(t);return [r,b];}catch(e){clearTimeout(t);if(k>=3)throw e;await new Promise(q=>setTimeout(q,400*(k+1)));}}};
+ (async()=>{let C=null,have={};if(!/^https?:$/.test(location.protocol)||!window.fetch){N.ok=true;all();return;}
+  try{const [,b]=await get('assets/files.json?v='+window.FH_FILES,6000);L=JSON.parse(await b.text());}catch(e){N.ok=true;all();return;}
+  try{if(window.caches){C=await caches.open('fh-files');const h=await C.match('__have');if(h)have=await h.json();}}catch(e){C=null;}
+  const P=Object.keys(L),need=P.filter(p=>have[p]!==L[p][1]);for(const p of P)if(have[p]===L[p][1])onready(p);for(const p of Object.keys(wait))if(!L[p])onready(p);
+  for(const p of need)N.need+=L[p][0];N.all=need.length;N.L=1;let nw=0;const keep=()=>{if(C)try{C.put('__have',new Response(JSON.stringify(have),{headers:{'content-type':'application/json'}}));}catch(e){}};
+  const Q=new Set(need),first=['assets/ui','assets/menu','assets/ny','assets/fonts','assets/drivers','assets/modes','assets/wpn','assets/stk','assets/acc','assets/arena'],ord=need.slice().sort((a,b)=>{const f=x=>{const i=first.findIndex(q=>x.startsWith(q));return i<0?9.5:i;};return f(a)-f(b);});let oi=0;
+  const next=()=>{for(const p in wait)if(Q.has(p)){Q.delete(p);return p;}while(oi<ord.length){const p=ord[oi++];if(Q.has(p)){Q.delete(p);return p;}}return null;};
+  const work=async()=>{let p;while(p=next()){try{const [r,b]=await get(p+'?h='+L[p][1],9000);fr[p]=L[p][1];if(C){try{await C.put(p,new Response(b,{headers:{'content-type':r.headers.get('content-type')||'image/webp'}}));have[p]=L[p][1];if(++nw%30===0)keep();}catch(e){}}}catch(e){N.fail++;}
+    N.got+=L[p][0];N.at=Date.now();onready(p);}};
+  await Promise.all([1,2,3,4,5,6,7,8].map(work));keep();N.ok=true;all();})();
+ document.addEventListener('load',e=>{if(e.target&&e.target.tagName==='SCRIPT'){N.js++;N.at=Date.now();}},true);
  const TIPS=['Бей соперника по голове, а не по машине!','Кнопки вперёд/назад в полёте — выравнивают машину','Разгонись по стене — и взлетишь на платформу','Нитро помогает выиграть лобовое столкновение','Бронеплиты спасают от пилы и молота','Следи за небом: оттуда падают наковальни!','Красный прицел на земле — беги оттуда','Турель стреляет по кнопке — береги очередь','Улучшай машины в гараже до 5 звёзд','Забирай ежедневный подарок каждый день'];
  const STG=['Заводим моторы…','Накачиваем шины…','Красим машины…','Строим арены…','Точим пилы…','Заряжаем нитро…','Полируем шлемы…','Готово!'];
  let shownS=0,tipI=Math.floor(Math.random()*TIPS.length),lastTip=0;
  /* пока Safari не определился с размером экрана (сначала он даёт узкую страницу, потом растягивает) — ровный цвет во весь экран; картинку показываем сразу в полном размере */
  {const pic=new _I();let pr=false,ow=0,oh=0,same=0;pic.onload=pic.onerror=()=>{pr=true;};pic.src='assets/boot/key.jpg';const chk=()=>{const b=document.getElementById('boot');if(!b){setTimeout(chk,30);return;}const w=innerWidth,h=innerHeight;if(w===ow&&h===oh&&document.readyState!=='loading'||Date.now()-t0>1200)same++;else same=0;ow=w;oh=h;if((same>=5&&pr)||Date.now()-t0>2500){if(window.FH_uiApply)FH_uiApply();b.classList.add('on');return;}setTimeout(chk,50);};chk();}
- window.__bootTick=function(){const el=document.getElementById('boot');if(!el)return;const now=Date.now()-t0;
-  const real=tot?done/tot:0,ready=(tot>0&&done>=tot)||now>MAX;
-  const target=Math.min(ready?1:real*0.97,Math.min(1,now/MIN));shownS+=(target-shownS)*0.25;if(target>=1&&shownS>0.995)shownS=1;
+ const imgs=()=>tot?done/tot:0,ks=n=>n<1048576?Math.round(n/1024)+' КБ':(n/1048576).toFixed(1).replace('.',',')+' МБ';
+ window.__bootTick=function(){const el=document.getElementById('boot');if(!el)return;const now=Date.now()-t0,jn=Math.max(30,document.querySelectorAll('link[rel=preload][as=script]').length),jp=N.dom?1:Math.min(.97,N.js/jn),fp=N.ok?1:N.L?(N.need?N.got/N.need:1):0;
+  // вес полоски: сколько на самом деле надо скачать. Всё уже в телефоне — остаётся код и расстановка картинок
+  const wf=N.ok&&!N.need?0:Math.max(.25,Math.min(.75,(N.need||4e6)/(N.need+9e5))),real=jp*(1-wf)*.6+imgs()*(N.dom?1:0)*(1-wf)*.4+fp*wf;
+  const ess=N.dom&&tot>0&&done>=tot,ready=(ess&&N.ok)||(N.dom&&N.skip)||(ess&&now>60000)||(N.dom&&now>90000);
+  const target=Math.min(ready?1:real*0.98,Math.min(1,now/MIN));if(target>shownS)shownS+=(target-shownS)*0.35;if(target>=1&&shownS>0.985)shownS=1;
+  {const e=document.getElementById('bootKb');if(e)e.textContent=N.need&&!N.ok?ks(N.got)+' из '+ks(N.need):'';}
+  /* интернет замер: ничего не пришло за 12 секунд — даём кнопку, а не вечное «Заводим моторы» */
+  if(!ready&&Date.now()-N.at>12000){const b=document.getElementById('bootAgain');if(b&&b.style.display!=='block'){b.style.display='block';b.textContent=N.dom&&tot&&done/tot>.6?'Играть, остальное докачаем в игре':'Интернет медленный. Попробовать ещё раз';b.onclick=()=>{if(N.dom&&tot&&done/tot>.6)N.skip=true;else location.reload();};}}
   const pc=Math.round(shownS*100);document.getElementById('bootFill').style.width=pc+'%';document.getElementById('bootPct').textContent=pc+'%';
   document.getElementById('bootTxt').textContent=STG[Math.min(STG.length-1,Math.floor(shownS*(STG.length-1)+(shownS>=1?1:0)))];
   const c1=document.getElementById('bCar'),c2=document.getElementById('bCar2');if(c1){c1.style.left=(8+shownS*84)+'%';c2.style.left=(Math.max(2,shownS*84-12+Math.sin(now/400)*2))+'%';}
   if(now-lastTip>2800){lastTip=now;const tp=document.getElementById('bootTip');tp.style.opacity='0';setTimeout(()=>{tipI=(tipI+1)%TIPS.length;tp.textContent=TIPS[tipI];tp.style.opacity='.9';},350);}
   if(shownS>=1&&ready){setTimeout(()=>{el.style.opacity='0';el.style.pointerEvents='none';setTimeout(()=>el.remove(),650);},500);return;}setTimeout(window.__bootTick,100);};
  document.addEventListener('DOMContentLoaded',()=>{const st=document.getElementById('bStars');for(let i=0;i<22;i++){const d=document.createElement('i');d.style.left=(Math.random()*100)+'%';d.style.animationDuration=(4+Math.random()*5)+'s';d.style.animationDelay=(-Math.random()*8)+'s';const z=3+Math.random()*5;d.style.width=d.style.height=z+'px';if(i%3===0)d.style.background='#9ab4ff';st.appendChild(d);}
-  document.getElementById('bootTip').textContent=TIPS[tipI];window.__bootTick();});})();
+  N.dom=true;N.at=Date.now();});document.getElementById('bootTip').textContent=TIPS[tipI];window.__bootTick();})();
 </script>
 <canvas id="c"></canvas>
 
@@ -2873,12 +2900,12 @@ function openQuests(quiet){if(!quiet)SFX.click();let h='<div class="ribbon"><img
   const tr=qTier(q);if(q.rg)SAVE.gems+=q.rg+tr;else SAVE.coins+=Math.round(q.rc*(1+tr*0.5));SAVE.q[q.stat]=tr+1;save();buySnd();openQuests(true);});}
 $('openQuests').onclick=openQuests;
 const CAL_REW=[[40,'c'],[60,'c'],[2,'g'],[90,'c'],[120,'c'],[4,'g'],[10,'g']];
-function openCal(){SFX.click();const can=SAVE.cal.last!==today(),cur=SAVE.cal.day%7;
+function openCal(){SFX.click();const can=SAVE.cal.last!==today(),cur=SAVE.cal.day%7,got=can?cur:(cur||(SAVE.cal.day?7:0)); // сколько дней этой недели уже забрано
  let h='<div class="ribbon"><img class="uii" src="assets/ui/cal.png">НАГРАДЫ ЗА ВХОД</div><div class="sub">Заходи каждый день — награды растут!</div><div class="cal">';
  const CALIMG=['c1','c2','g1','c3','c4','g2','g4'];
- CAL_REW.forEach(([n,cu],i)=>{const done=i<cur||(i===cur&&!can),now=i===cur&&can;h+='<div class="cday'+(done?' done':'')+(now?' now':'')+(i===6?' big':'')+(cu==='g'?' gem':'')+'"><div class="cdn">ДЕНЬ '+(i+1)+'</div><div class="ci"><div class="cglow"></div><img src="assets/ui/'+CALIMG[i]+'.png">'+(done?'<span class="cok">✔</span>':'')+'</div><div class="cam">'+(cu==='g'?'<img class="uii" src="assets/ui/gem.png">':'<img class="uii" src="assets/ui/coin.png">')+n+'</div></div>';});
+ CAL_REW.forEach(([n,cu],i)=>{const done=i<got,now=i===cur&&can;h+='<div class="cday'+(done?' done':'')+(now?' now':'')+(i===6?' big':'')+(cu==='g'?' gem':'')+'"><div class="cdn">ДЕНЬ '+(i+1)+'</div><div class="ci"><div class="cglow"></div><img src="assets/ui/'+CALIMG[i]+'.png">'+(done?'<span class="cok">✔</span>':'')+'</div><div class="cam">'+(cu==='g'?'<img class="uii" src="assets/ui/gem.png">':'<img class="uii" src="assets/ui/coin.png">')+n+'</div></div>';});
  popg(h+'</div>'+(can?'<button class="pxbtn grn2" style="padding:10px 26px;font-size:20px" id="calGet">Забрать</button> ':'<div class="sub">Следующая награда — завтра</div>')+'<button class="pxbtn red2" style="padding:8px 18px" onclick="closePop()">Закрыть</button>');
- if($('calGet'))$('calGet').onclick=()=>{const [n,cu]=CAL_REW[cur];if(cu==='g')SAVE.gems+=n;else SAVE.coins+=n;SAVE.cal.day++;SAVE.cal.last=today();save();buySnd();toast('+'+n+' '+curIcon(cu));uiSnd&&uiSnd('ui_win',0.5);openCal();};}
+ if($('calGet'))$('calGet').onclick=()=>{if(SAVE.cal.last===today())return;const [n,cu]=CAL_REW[cur];if(cu==='g')SAVE.gems+=n;else SAVE.coins+=n;SAVE.cal.day++;SAVE.cal.last=today();save();buySnd();toast('+'+n+' '+curIcon(cu));uiSnd&&uiSnd('ui_win',0.5);openCal();};}
 $('openCal').onclick=openCal;
 function openGift(title,icon,can,onOpen,waitText){SFX.click();
  popg('<div class="ttl" style="font-size:28px">'+title+'</div><div class="gift'+(can?'':' open')+'" id="giftI">'+icon+'</div><div class="rew" id="giftR">'+(can?'':waitText)+'</div>'+
@@ -3166,26 +3193,26 @@ requestAnimationFrame(frame);
 // для тестов: window.__G
 Object.defineProperty(window,'__G',{get:()=>G});
 </script>
-<script src="assets/js/sfx.js?v=20261227090705"></script>
-<script src="assets/js/audio2.js?v=20261227090705"></script>
-<script src="assets/js/weapons2.js?v=20261227090705"></script>
-<script src="assets/js/garage2.js?v=20261227090705"></script>
-<script src="assets/js/devkey.js?v=20261227090705"></script>
-<script src="assets/js/dev.js?v=20261227090705"></script>
-<script src="assets/js/modes.js?v=20261227090705"></script>
-<script src="assets/js/ball2.js?v=20261227090705"></script>
-<script src="assets/js/relay.js?v=20261227090705"></script>
-<script src="assets/js/net.js?v=20261227090705"></script>
-<script src="assets/js/fx3.js?v=20261227090705"></script>
-<script src="assets/js/ui3.js?v=20261227090705"></script>
-<script src="assets/js/garage3.js?v=20261227090705"></script>
-<script src="assets/js/fit.js?v=20261227090705"></script>
-<script src="assets/js/web.js?v=20261227090705"></script>
-<script src="assets/js/newyear.js?v=20261227090705"></script>
-<script src="assets/js/nycars.js?v=20261227090705"></script><script src="assets/js/arms.js?v=20261227090705"></script>
-<script src="assets/js/fit2.js?v=20261227090705"></script>
-<script src="assets/js/wpnfit.js?v=20261227090705"></script>
-<script src="assets/js/wpnplace.js?v=20261227090705"></script><script src="assets/js/box.js?v=20261227090705"></script><script src="assets/js/quests.js?v=20261227090705"></script><script src="assets/js/stats.js?v=20261227090705"></script><script src="assets/js/direct.js?v=20261227090705"></script><script src="assets/js/diag.js?v=20261227090705"></script><script src="assets/js/menubg.js?v=20261227090705"></script><script src="assets/js/menu2.js?v=20261227090705"></script><script src="assets/js/ui4.js?v=20261227090705"></script><script src="assets/js/mech.js?v=20261227090705"></script><script src="assets/js/stars.js?v=20261227090705"></script><script src="assets/js/ko.js?v=20261227090705"></script><script src="assets/js/arenaview.js?v=20261227090705"></script><script src="assets/js/liquid.js?v=20261227090705"></script><script src="assets/js/fallen.js?v=20261227090705"></script><script src="assets/js/predict.js?v=20261227090705"></script><script src="assets/js/srv.js?v=20261227090705"></script><script src="assets/js/account.js?v=20261227090705"></script><script src="assets/js/shots.js?v=20261227090705"></script>
-<script src="assets/js/safe.js?v=20261227090705"></script>
+<script async src="assets/js/sfx.js?v=9e33b4dc"></script>
+<script src="assets/js/audio2.js?v=993312a8"></script>
+<script src="assets/js/weapons2.js?v=d09844e1"></script>
+<script src="assets/js/garage2.js?v=db8f73f4"></script>
+<script src="assets/js/devkey.js?v=dbb822ba"></script>
+<script src="assets/js/dev.js?v=84a78746"></script>
+<script src="assets/js/modes.js?v=3f396642"></script>
+<script src="assets/js/ball2.js?v=ca67fc35"></script>
+<script src="assets/js/relay.js?v=25925e77"></script>
+<script src="assets/js/net.js?v=4d63d40b"></script>
+<script src="assets/js/fx3.js?v=087343a3"></script>
+<script src="assets/js/ui3.js?v=d854237c"></script>
+<script src="assets/js/garage3.js?v=e508a452"></script>
+<script src="assets/js/fit.js?v=5374e8e5"></script>
+<script src="assets/js/web.js?v=02e77b90"></script>
+<script src="assets/js/newyear.js?v=6b8cc5c8"></script>
+<script src="assets/js/nycars.js?v=a2ca75b9"></script><script src="assets/js/arms.js?v=b06ede59"></script>
+<script src="assets/js/fit2.js?v=fbec7b92"></script>
+<script src="assets/js/wpnfit.js?v=b315dc89"></script>
+<script src="assets/js/wpnplace.js?v=5fbb7aa0"></script><script src="assets/js/box.js?v=1d2f1286"></script><script src="assets/js/quests.js?v=93f765ee"></script><script src="assets/js/stats.js?v=9adde6b5"></script><script src="assets/js/direct.js?v=590afcba"></script><script src="assets/js/diag.js?v=ecf4b4d6"></script><script src="assets/js/menubg.js?v=ab8a7df2"></script><script src="assets/js/menu2.js?v=714e9c57"></script><script src="assets/js/ui4.js?v=fedac66e"></script><script src="assets/js/mech.js?v=fe8de68b"></script><script src="assets/js/stars.js?v=cae5b852"></script><script src="assets/js/ko.js?v=c1385780"></script><script src="assets/js/arenaview.js?v=f4854234"></script><script src="assets/js/liquid.js?v=653f2d16"></script><script src="assets/js/fallen.js?v=c6bee48f"></script><script src="assets/js/predict.js?v=6cd85838"></script><script src="assets/js/srv.js?v=951cc122"></script><script src="assets/js/account.js?v=1f2cd135"></script><script src="assets/js/shots.js?v=c3b5f076"></script>
+<script src="assets/js/safe.js?v=d24113bb"></script>
 </body>
 </html>

@@ -1,0 +1,16 @@
+/assets/*.png
+  ! Content-Type
+  Content-Type: image/webp
+  ! Cache-Control
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/assets/*.jpg
+  ! Content-Type
+  Content-Type: image/webp
+  ! Cache-Control
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/assets/js/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/assets/fonts/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

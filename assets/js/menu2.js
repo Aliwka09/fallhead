@@ -41,9 +41,11 @@ html #menu.m2 .mtile.nycap::before{height:20u!important;top:-6u!important;clip-p
 html #menu.m2 .badge{left:auto!important;right:-3u!important;top:-6u!important;width:19u;height:19u;font-size:12u}
 html #menu.m2 .mduo,html #menu.m2 .mgo2,html #menu.m2 .mbot .bb{min-width:0!important}
 html #menu.m2 .mduo{display:flex;flex-direction:column;gap:5u;flex:0 0 min(160u,calc(19*var(--vw)))}
-html #menu.m2 .mduo .bb{height:44u!important;min-height:44r;width:100%!important;max-width:none!important;flex:0 0 auto!important;flex-direction:row!important;gap:3u!important;font-size:min(13u,calc(1.7*var(--vw)))!important;padding:0 2u!important;overflow:visible!important}
-html #menu.m2 .mduo .bb .ti .uii{width:25u!important;height:25u!important}html #menu.m2 .mduo .bb.nycap::before{height:12u!important;top:-6u!important;background-size:100% 26u}html #menu.m2 .mduo .bb .ti{margin:0!important}
+html #menu.m2 .mduo .bb{height:44u!important;min-height:44r;width:100%!important;max-width:none!important;flex:0 0 auto!important;flex-direction:row!important;gap:3u!important;font-size:min(11.5u,calc(1.45*var(--vw)))!important;padding:0 2u!important;overflow:visible!important}
+html #menu.m2 .mduo .bb .ti .uii{width:min(24u,calc(3*var(--vw)))!important;height:min(24u,calc(3*var(--vw)))!important}html #menu.m2 .mduo .bb.nycap::before{height:12u!important;top:-6u!important;background-size:100% 26u}html #menu.m2 .mduo .bb .ti{margin:0!important}
 html #menu.m2 .bb.mm .nw{display:none}
+html.roomy #menu.m2 .mbot .mduo .bb.side{font-size:min(11.5u,calc(1.45*var(--vw)))!important}html.roomy #menu.m2 .mbot .mduo .bb.side .ti .uii{width:22u!important;height:22u!important}
+html #menu.m2 .nyof .nyos{width:44u!important;left:-14u!important;top:-9u!important;height:auto!important}html #menu.m2 .nyof .nyol{left:26u!important;right:2u!important;font-size:12.5u!important;text-align:center}html #menu.m2 .nyof small{left:26u!important;right:2u!important;text-align:center}
 html #menu.m2 .mgo2{display:flex;flex-direction:column;gap:4u;flex:0 0 min(196u,calc(22.5*var(--vw)));align-items:stretch}
 html #menu.m2 .mgo2 .bb.main{height:70u!important;width:100%!important;max-width:none!important;flex:0 0 auto!important;font-size:min(29u,calc(3.1*var(--vw)))!important}
 html #menu.m2 .mapchip{position:relative!important;left:auto;bottom:auto!important;transform:none;font-size:min(11.5u,calc(1.4*var(--vw)));padding:3u 4u;text-align:center;overflow:hidden}

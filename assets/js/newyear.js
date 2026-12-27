@@ -189,7 +189,7 @@ if(NY){
 /* ---------- НОВОГОДНИЙ НАБОР ---------- */
 const PK=[['drv','h_snow',80],['drv','h_deer',70],['acc','hm_santa',60],['acc','hm_top',50],['skn','s_flake',40]],PSRC={drv:'assets/drivers/',acc:'assets/acc/',skn:'assets/stk/'},PNM={drv:DRIVERS,acc:ACCS,skn:SKINS};
 const needs=()=>PK.filter(([o,k])=>!SAVE[o][k]);
-let PACK=90,OLD=310;const price=()=>{OLD=needs().reduce((a,x)=>a+x[2],0)+10;PACK=Math.max(10,Math.round(OLD*0.029)*10);}; // старым покупателям набора — доплата только за новые вещи
+let PACK=90,OLD=310;const price=()=>{OLD=needs().reduce((a,x)=>a+x[2],0)+10;PACK=Math.max(60,Math.round(OLD*0.081)*10);/* весь набор — 250 кристаллов */}; // старым покупателям набора — доплата только за новые вещи
 const packOn=()=>{price();return NY&&SAVE.nyPack!==2&&needs().length>0&&Date.now()<END;};
 function offerTile(){let b=$('nyOffer');if(!packOn()){if(b)b.remove();return;}if(!b){b=document.createElement('button');b.id='nyOffer';b.className='nyof';b.innerHTML='<img class="nyog" src="'+N+'gift0.png"><img class="nyos" src="'+N+'snowhat.png"><span class="nyob">−'+Math.round(100-PACK/OLD*100)+'%</span><span class="nyol">НАБОР</span><small></small>';b.onclick=openPack;menu.querySelectorAll('.mcol')[1].appendChild(b);}b.querySelector('small').textContent=left();b.querySelector('.nyob').textContent='−'+Math.round(100-PACK/OLD*100)+'%';}
 function openPack(){SFX.click();if(!packOn())return;const T={drv:'водитель',acc:'на голову',skn:'наклейка'};

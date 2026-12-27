@@ -2345,12 +2345,12 @@ function openQuests(quiet){if(!quiet)SFX.click();let h='<div class="ribbon"><img
   const tr=qTier(q);if(q.rg)SAVE.gems+=q.rg+tr;else SAVE.coins+=Math.round(q.rc*(1+tr*0.5));SAVE.q[q.stat]=tr+1;save();buySnd();openQuests(true);});}
 $('openQuests').onclick=openQuests;
 const CAL_REW=[[40,'c'],[60,'c'],[2,'g'],[90,'c'],[120,'c'],[4,'g'],[10,'g']];
-function openCal(){SFX.click();const can=SAVE.cal.last!==today(),cur=SAVE.cal.day%7;
+function openCal(){SFX.click();const can=SAVE.cal.last!==today(),cur=SAVE.cal.day%7,got=can?cur:(cur||(SAVE.cal.day?7:0)); // сколько дней этой недели уже забрано
  let h='<div class="ribbon"><img class="uii" src="assets/ui/cal.png">НАГРАДЫ ЗА ВХОД</div><div class="sub">Заходи каждый день — награды растут!</div><div class="cal">';
  const CALIMG=['c1','c2','g1','c3','c4','g2','g4'];
- CAL_REW.forEach(([n,cu],i)=>{const done=i<cur||(i===cur&&!can),now=i===cur&&can;h+='<div class="cday'+(done?' done':'')+(now?' now':'')+(i===6?' big':'')+(cu==='g'?' gem':'')+'"><div class="cdn">ДЕНЬ '+(i+1)+'</div><div class="ci"><div class="cglow"></div><img src="assets/ui/'+CALIMG[i]+'.png">'+(done?'<span class="cok">✔</span>':'')+'</div><div class="cam">'+(cu==='g'?'<img class="uii" src="assets/ui/gem.png">':'<img class="uii" src="assets/ui/coin.png">')+n+'</div></div>';});
+ CAL_REW.forEach(([n,cu],i)=>{const done=i<got,now=i===cur&&can;h+='<div class="cday'+(done?' done':'')+(now?' now':'')+(i===6?' big':'')+(cu==='g'?' gem':'')+'"><div class="cdn">ДЕНЬ '+(i+1)+'</div><div class="ci"><div class="cglow"></div><img src="assets/ui/'+CALIMG[i]+'.png">'+(done?'<span class="cok">✔</span>':'')+'</div><div class="cam">'+(cu==='g'?'<img class="uii" src="assets/ui/gem.png">':'<img class="uii" src="assets/ui/coin.png">')+n+'</div></div>';});
  popg(h+'</div>'+(can?'<button class="pxbtn grn2" style="padding:10px 26px;font-size:20px" id="calGet">Забрать</button> ':'<div class="sub">Следующая награда — завтра</div>')+'<button class="pxbtn red2" style="padding:8px 18px" onclick="closePop()">Закрыть</button>');
- if($('calGet'))$('calGet').onclick=()=>{const [n,cu]=CAL_REW[cur];if(cu==='g')SAVE.gems+=n;else SAVE.coins+=n;SAVE.cal.day++;SAVE.cal.last=today();save();buySnd();toast('+'+n+' '+curIcon(cu));uiSnd&&uiSnd('ui_win',0.5);openCal();};}
+ if($('calGet'))$('calGet').onclick=()=>{if(SAVE.cal.last===today())return;const [n,cu]=CAL_REW[cur];if(cu==='g')SAVE.gems+=n;else SAVE.coins+=n;SAVE.cal.day++;SAVE.cal.last=today();save();buySnd();toast('+'+n+' '+curIcon(cu));uiSnd&&uiSnd('ui_win',0.5);openCal();};}
 $('openCal').onclick=openCal;
 function openGift(title,icon,can,onOpen,waitText){SFX.click();
  popg('<div class="ttl" style="font-size:28px">'+title+'</div><div class="gift'+(can?'':' open')+'" id="giftI">'+icon+'</div><div class="rew" id="giftR">'+(can?'':waitText)+'</div>'+
@@ -2738,12 +2738,12 @@ void 0;
   if(!n){if(el.classList.contains('tog')||el.closest('.tog'))n='ui_toggle';else if(el.classList.contains('tab')||el.closest('.tabs'))n='ui_tab';else if(/close|back/i.test(el.id+' '+el.className))n='ui_back';}
   if(n){uiSnd(n,n==='ui_play'?0.5:0.4);skip=performance.now()+250;}},true);}
 /* ===== саундтрек меню ===== */
-let MUS=null,musOn=true;const musNew=()=>{MUS=new Audio('assets/music/menu2.m4a');MUS.loop=true;MUS.preload='metadata';MUS.addEventListener('ended',()=>{MUS.currentTime=0;if(musWant()>0)MUS.play().catch(()=>{});});};musNew();
+let MUS=null,musOn=true;const musNew=()=>{MUS=new Audio('assets/music/theme8d.m4a');MUS.loop=true;MUS.preload='metadata';MUS.addEventListener('ended',()=>{MUS.currentTime=0;if(musWant()>0)MUS.play().catch(()=>{});});};musNew();
 // iPhone не даёт менять громкость <audio> (volume всегда 1): из-за этого не работали «Музыка» и «Громкость». Там ведём музыку через WebAudio.
 let mv=0,mg=null;const hwVol=(()=>{try{MUS.volume=0.37;const ok=Math.abs(MUS.volume-0.37)<0.01;MUS.volume=0;return ok;}catch(e){return false;}})();
 function musVol(v){mv=v;if(hwVol){MUS.volume=v;return;}if(!mg&&AC){try{const q=AC.createMediaElementSource(MUS);mg=AC.createGain();q.connect(mg);mg.connect(AC.destination);}catch(e){mg=null;}}if(mg)mg.gain.value=v;}
 const musOk=()=>hwVol||!!mg;FH_mus=()=>({v:mv,hw:hwVol,wa:!!mg,paused:MUS.paused});
-function musWant(){if(typeof SAVE==='undefined'||SAVE.music===false||document.hidden||__appHidden)return 0;const inMenu=!G||G.demo;return inMenu?0.2*(SAVE.vol!=null?SAVE.vol:0.8):0;}
+function musWant(){if(typeof SAVE==='undefined'||SAVE.music===false||document.hidden||__appHidden)return 0;const inMenu=!G||G.demo;/* песня играет во всей игре: в меню слышнее, в бою тише, чтобы не глушить удары */return (inMenu?0.42:paused?0.3:0.17)*(SAVE.vol!=null?SAVE.vol:0.8);}
 setInterval(()=>{const w=musWant();const v=mv+(w-mv)*(w===0?0.5:0.18);musVol(Math.max(0,Math.min(1,Math.abs(w-v)<0.004?w:v)));
  if(w>0&&MUS.paused&&musOn&&musOk())MUS.play().catch(()=>{});if(w===0&&mv<0.005&&!MUS.paused)MUS.pause();},100);
 const musStart=()=>{musOn=true;try{audio();}catch(e){}musVol(mv);if(musWant()>0&&MUS.paused&&musOk())MUS.play().catch(()=>{});};
@@ -4164,7 +4164,7 @@ if(NY){
 /* ---------- НОВОГОДНИЙ НАБОР ---------- */
 const PK=[['drv','h_snow',80],['drv','h_deer',70],['acc','hm_santa',60],['acc','hm_top',50],['skn','s_flake',40]],PSRC={drv:'assets/drivers/',acc:'assets/acc/',skn:'assets/stk/'},PNM={drv:DRIVERS,acc:ACCS,skn:SKINS};
 const needs=()=>PK.filter(([o,k])=>!SAVE[o][k]);
-let PACK=90,OLD=310;const price=()=>{OLD=needs().reduce((a,x)=>a+x[2],0)+10;PACK=Math.max(10,Math.round(OLD*0.029)*10);}; // старым покупателям набора — доплата только за новые вещи
+let PACK=90,OLD=310;const price=()=>{OLD=needs().reduce((a,x)=>a+x[2],0)+10;PACK=Math.max(60,Math.round(OLD*0.081)*10);/* весь набор — 250 кристаллов */}; // старым покупателям набора — доплата только за новые вещи
 const packOn=()=>{price();return NY&&SAVE.nyPack!==2&&needs().length>0&&Date.now()<END;};
 function offerTile(){let b=$('nyOffer');if(!packOn()){if(b)b.remove();return;}if(!b){b=document.createElement('button');b.id='nyOffer';b.className='nyof';b.innerHTML='<img class="nyog" src="'+N+'gift0.png"><img class="nyos" src="'+N+'snowhat.png"><span class="nyob">−'+Math.round(100-PACK/OLD*100)+'%</span><span class="nyol">НАБОР</span><small></small>';b.onclick=openPack;menu.querySelectorAll('.mcol')[1].appendChild(b);}b.querySelector('small').textContent=left();b.querySelector('.nyob').textContent='−'+Math.round(100-PACK/OLD*100)+'%';}
 function openPack(){SFX.click();if(!packOn())return;const T={drv:'водитель',acc:'на голову',skn:'наклейка'};
