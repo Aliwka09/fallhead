@@ -6,14 +6,14 @@ const IW=132,CH=142,HID=['menu','popg','c'];let act=null;
 const hideAll=on=>{for(const id of HID){const e=document.getElementById(id);if(e)e.style.visibility=on?'hidden':'';}document.documentElement.style.background=document.body.style.background=on?'#1b1040':'';};
 window.FH_box=()=>act;
 /* items — карточки, win — номер выигрыша, o — {gold, extra, done} */
-function spin(items,win,o){const cvs=document.createElement('canvas'),X=cvs.getContext('2d',{alpha:false}),q0=items[win];cvs.id='spinC';cvs.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;z-index:9000;display:block;background:#1b1040;touch-action:none';
+function spin(items,win,o){const cvs=document.createElement('canvas'),X=cvs.getContext('2d',{alpha:false}),q0=items[win];cvs.id='spinC';cvs.style.cssText='position:fixed;left:0;top:0;z-index:9000;display:block;background:#1b1040;touch-action:none';
  let R=1,W=0,H=0,bg=null,fg=null,K=1;const im={},card={},pic=u=>{if(!u)return null;if(!im[u]){im[u]=new Image();im[u].src=u;}return im[u];};items.forEach(x=>pic(rewImg(x)));const head=pic('assets/ui/'+(o.gold?'gift':'chest')+'.png');
  const lab=x=>x.t==='c'||x.t==='g'?'+'+x.n:x.t==='w'?GADGETS[x.k].name:rewLabel(x).replace(/^Водитель /,'').replace(/^Наклейка /,'').replace(/[«»]/g,'');
  const txt=(c,s,x,y,f,col,mw)=>{c.font='900 '+f+'px FHInter,system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=f*.28;c.strokeStyle='#0d0e18';c.fillStyle=col||'#fff';c.strokeText(s,x,y,mw);c.fillText(s,x,y,mw);};
  const fit=(c,g,x,y,s)=>{const z=Math.min(s/g.naturalWidth,s/g.naturalHeight),w=g.naturalWidth*z,h=g.naturalHeight*z;c.drawImage(g,x-w/2,y-h/2,w,h);};
  const face=(c,x,cx,cy,s)=>{const g=pic(rewImg(x));if(g&&g.naturalWidth)fit(c,g,cx,cy,s);else if(x.t==='acc'||x.t==='drv'){const t=document.createElement('canvas');t.width=96;t.height=64;drawRewThumb(t,x);c.drawImage(t,cx-s*.62,cy-s*.42,s*1.25,s*.84);}
   else{c.font=Math.round(s*.55)+'px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(x.t==='c'?'🪙':x.t==='g'?'💎':x.t==='w'?GADGETS[x.k].icon:'🏷️',cx,cy);}};
- function size(){W=innerWidth;H=innerHeight;R=Math.min(3,Math.max(2,devicePixelRatio||1));if(W*H*R*R>4e6)R=Math.sqrt(4e6/(W*H));cvs.width=Math.round(W*R);cvs.height=Math.round(H*R);K=Math.max(.8,Math.min(1.5,H/390));for(const k in card){card[k].width=0;delete card[k];}
+ function size(){W=innerWidth;H=innerHeight;cvs.style.width=W+'px';cvs.style.height=H+'px';R=Math.min(3,Math.max(2,devicePixelRatio||1));if(W*H*R*R>4e6)R=Math.sqrt(4e6/(W*H));cvs.width=Math.round(W*R);cvs.height=Math.round(H*R);K=Math.max(.8,Math.min(1.5,H/390));for(const k in card){card[k].width=0;delete card[k];}
   bg=bg||document.createElement('canvas');fg=fg||document.createElement('canvas');const SH=170*K;bg.width=cvs.width;bg.height=cvs.height;fg.width=cvs.width;fg.height=Math.round(SH*R);
   const c=bg.getContext('2d');c.scale(R,R);const g=c.createRadialGradient(W/2,H*.45,20,W/2,H*.45,W*.6);g.addColorStop(0,o.gold?'#7a4a16':'#4a2a92');g.addColorStop(1,o.gold?'#2a1608':'#1b1040');c.fillStyle=g;c.fillRect(0,0,W,H);
   c.save();c.translate(W/2,H*.45);c.fillStyle='rgba(255,255,255,.035)';for(let i=0;i<14;i++){c.rotate(Math.PI/7);c.beginPath();c.moveTo(0,0);c.lineTo(W,-W*.1);c.lineTo(W,W*.1);c.fill();}c.restore();
@@ -34,11 +34,11 @@ function spin(items,win,o){const cvs=document.createElement('canvas'),X=cvs.getC
  const emoT=s=>s;
  function step(now){if(dead)return;if(!cvs.isConnected){end();return;}if(!t0)t0=now;if(st==='spin'){const k=Math.min(1,(now-t0)/5200);px=62+(tg-62)*ez(k);const i=Math.floor(px/IW);if(i!==li){li=i;try{uiSnd('ui_tick',.3);}catch(e){}}if(k>=1){st='win';tE=now;try{uiSnd('ui_reward',.45);}catch(e){}for(let i=0;i<40;i++)CF.push({t:now+400,x:rnd(-1,1)*W*.42,y:rnd(-1,.5)*H*.5,a:rnd(-9,9),c:pickR(['#ffd23f','#ff4b4b','#3d8bff','#7cf29a','#a855ff'])});btn();}}
   draw(now);if(st==='win'&&now-tE>2600){return;}requestAnimationFrame(step);} // приз показан — дальше картинка стоит, телефон отдыхает
- let B=null;function btn(){B=document.createElement('button');B.className='pxbtn grn2';B.textContent='Забрать';B.style.cssText='position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9001;padding:12px 44px;font-size:22px;min-height:52px';setTimeout(()=>{if(!dead){document.body.appendChild(B);B.onclick=end;}},520);}
+ let B=null;function btn(){B=document.createElement('button');B.className='pxbtn grn2';B.textContent='Забрать';B.style.cssText='position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9001;padding:12px 44px;font-size:22px;min-height:52px';setTimeout(()=>{if(!dead){document.documentElement.appendChild(B);B.onclick=end;}},520);}
  function end(){if(dead)return;dead=1;act=null;window.FH_spin=0;hideAll(false);cvs.remove();if(B)B.remove();for(const k in card)card[k].width=0;for(const c of [cvs,bg,fg])if(c)c.width=c.height=0;o.done&&o.done();}
  act={end,get st(){return st;},get x(){return px;}};window.FH_spin=1;
  // сначала готовим все картинки, потом показываем и крутим
- const all=Object.values(im);let go=0;const start=()=>{if(go||dead)return;go=1;size();for(let i=0;i<items.length;i++)mk(i);draw(performance.now());document.body.appendChild(cvs);hideAll(true);requestAnimationFrame(step);};
+ const all=Object.values(im);let go=0;const start=()=>{if(go||dead)return;go=1;size();for(let i=0;i<items.length;i++)mk(i);draw(performance.now());document.documentElement.appendChild(cvs);hideAll(true);requestAnimationFrame(step);};
  Promise.all(all.map(g=>(g.decode?g.decode():Promise.resolve()).catch(()=>{g.bad=!g.naturalWidth;}))).then(start);setTimeout(start,1800);}
 function roll(gold,title,done){const N=18,win=13,items=[];for(let i=0;i<N;i++)items.push(rollItem(gold));const extra=(giveReward(items[win])||'').trim();save();spin(items,win,{gold,title,extra,done});}
 window.FH_roll=roll;
