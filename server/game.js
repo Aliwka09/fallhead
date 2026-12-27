@@ -2743,7 +2743,7 @@ let MUS=null,musOn=true;const musNew=()=>{MUS=new Audio('assets/music/theme8d.m4
 let mv=0,mg=null;const hwVol=(()=>{try{MUS.volume=0.37;const ok=Math.abs(MUS.volume-0.37)<0.01;MUS.volume=0;return ok;}catch(e){return false;}})();
 function musVol(v){mv=v;if(hwVol){MUS.volume=v;return;}if(!mg&&AC){try{const q=AC.createMediaElementSource(MUS);mg=AC.createGain();q.connect(mg);mg.connect(AC.destination);}catch(e){mg=null;}}if(mg)mg.gain.value=v;}
 const musOk=()=>hwVol||!!mg;FH_mus=()=>({v:mv,hw:hwVol,wa:!!mg,paused:MUS.paused});
-function musWant(){if(typeof SAVE==='undefined'||SAVE.music===false||document.hidden||__appHidden)return 0;const inMenu=!G||G.demo;/* песня играет во всей игре: в меню слышнее, в бою тише, чтобы не глушить удары */return (inMenu?0.42:paused?0.3:0.17)*(SAVE.vol!=null?SAVE.vol:0.8);}
+function musWant(){if(typeof SAVE==='undefined'||SAVE.music===false||document.hidden||__appHidden)return 0;const inMenu=!G||G.demo;/* песня только в меню, гараже и магазине; в бою, на паузе и на итогах — тишина (просьба 27.12) */if(!inMenu)return 0;return 0.42*(SAVE.vol!=null?SAVE.vol:0.8);}
 setInterval(()=>{const w=musWant();const v=mv+(w-mv)*(w===0?0.5:0.18);musVol(Math.max(0,Math.min(1,Math.abs(w-v)<0.004?w:v)));
  if(w>0&&MUS.paused&&musOn&&musOk())MUS.play().catch(()=>{});if(w===0&&mv<0.005&&!MUS.paused)MUS.pause();},100);
 const musStart=()=>{musOn=true;try{audio();}catch(e){}musVol(mv);if(musWant()>0&&MUS.paused&&musOk())MUS.play().catch(()=>{});};
