@@ -40,8 +40,11 @@ const near=(car,x,y,r)=>!car.dead&&Math.abs(car.x-x)<230&&Math.abs(car.y-y)<230&
 function touch(A,B){if(A.dead||B.dead||Math.abs(A.x-B.x)>300||Math.abs(A.y-B.y)>300)return -1;let v=-1;
  crc(A,(ax,ay,ar)=>{crc(B,(bx,by,br)=>{const dx=bx-ax,dy=by-ay,r=ar+br+3;if(dx*dx+dy*dy<r*r){const d=Math.hypot(dx,dy)||1;v=Math.max(v,((A.vx-B.vx)*dx+(A.vy-B.vy)*dy)/d,0);}return false;});return false;});return v;}
 const wet=()=>G.A.cap&&G.hz&&G.hz.wl!==undefined?G.hz.wl:3000;
+/* пол под полками: до полки посреди карты доехать нельзя, корона и звёзды на ней — тупик */
+function floor(x){let y=groundY(x,G.A.cap?(G.A.yT||120)+60:-2000);for(let i=0;i<3&&y!==null;i++){const n=groundY(x,y+60);if(n===null||n>842)break;y=n;}return y;}
+const clear=(x,y)=>[-34,0,34].every(d=>{const g=groundY(x+d,y-46);return g===null||g>y+18;});
 /* место на суше, подальше от машин, куда точно можно доехать */
-function spot(minD,mid){const w=G.A.w||1600;for(let n=0;n<40;n++){const x=mid?w/2+(n%2?-1:1)*n*16:rnd(230,w-230),gy=groundY(x,G.A.cap?(G.A.yT||120)+60:-2000);if(gy===null||gy>842||gy>wet()-20)continue;if(minD&&n<30&&G.cars.some(c=>Math.hypot(c.x-x,c.y-gy)<minD))continue;return [x,gy];}return [w/2,560];}
+function spot(minD,mid){const w=G.A.w||1600;for(let n=0;n<40;n++){const x=mid?w/2+(n%2?-1:1)*n*16:rnd(230,w-230),gy=floor(x);if(gy===null||gy>842||gy>wet()-20)continue;if(minD&&n<30&&G.cars.some(c=>Math.hypot(c.x-x,c.y-gy)<minD))continue;return [x,gy];}return [w/2,560];}
 /* полёт, отскок от пола и стен */
 function fly(o,r,dt){o.vy=Math.min(1300,o.vy+1500*dt);o.x+=o.vx*dt;o.y+=o.vy*dt;
  for(const s of segsNear(o.x-r-4,o.x+r+4)){if(o.y+r<s.miny||o.y-r>s.maxy)continue;const [qx,qy]=closest(o.x,o.y,s),dx=o.x-qx,dy=o.y-qy,d=Math.hypot(dx,dy);if(d>=r)continue;const nx=d>1e-3?dx/d:s.nx,ny=d>1e-3?dy/d:s.ny,vn=o.vx*nx+o.vy*ny;if(vn<0){const e=vn<-90?1.5:1;o.vx-=e*vn*nx;o.vy-=e*vn*ny;o.vx*=.93;}o.x=qx+nx*r;o.y=qy+ny*r;}
@@ -66,7 +69,7 @@ function outStep(dt){for(const c of G.cars){if(!(c.out>0))continue;hold(c);if(G.
 const _ko=ko;ko=function(dead){
  if(!live())return _ko(dead);
  if(!LONG[G.gm]){_ko(dead);if(dead.length!==1)return;const wi=1-dead[0].idx;
-  if(G.gm==='bomb'&&G.du.b)G.banner={t:pname(wi)+' +1',s:pname(dead[0].idx)+' ВЗОРВАЛСЯ!',col:PCOL[wi]};
+  if(G.gm==='bomb')G.banner={t:pname(wi)+' +1',s:G.du.b?pname(dead[0].idx)+' ВЗОРВАЛСЯ!':dead[0].spk?'НА ШИПЫ!':dead[0].cut?'РАСПИЛИЛО!':'ПОПАЛ В ЛОВУШКУ!',col:PCOL[wi]};
   if(G.gm==='arms'&&G.score[wi]<G.winScore){const k=G.du.a[G.score[wi]];G.banner.s=k?'ДАЛЬШЕ: '+gName(k).toUpperCase():'ПОСЛЕДНИЙ УДАР — БЕЗ ОРУЖИЯ!';}
   return;}
  const D=G.du;for(const c of dead){if(c.dead)continue;const x=c.x,y=Math.min(c.y,800),wi=1-c.idx;
@@ -78,9 +81,9 @@ const _ko=ko;ko=function(dead){
 };
 
 /* ---------- корона ---------- */
-function crownSpawn(){const D=G.du,[x,gy]=spot(0,true);D.o=-1;D.x=x;D.y=Math.max(G.A.cap?(G.A.yT||120)+150:260,gy-330);D.vx=0;D.vy=0;D.t=0;D.cd=0;}
+function crownSpawn(far){const D=G.du,[x,gy]=far?spot(180):spot(0,true);D.o=-1;D.x=x;D.y=Math.max(G.A.cap?(G.A.yT||120)+150:260,gy-190);D.vx=0;D.vy=0;D.t=0;D.cd=0;}
 function crownStep(dt){const D=G.du;if(D.cd>0)D.cd-=dt;
- if(D.o<0){D.t+=dt;if(!fly(D,26,dt)||D.t>9){burst(D.x,Math.min(D.y,850),14,'#ffd23f',300,6,.5);crownSpawn();return;}
+ if(D.o<0){D.t+=dt;if(!fly(D,26,dt)||D.t>7){burst(D.x,Math.min(D.y,850),14,'#ffd23f',300,6,.5);crownSpawn(1);return;}
   if(!(D.cd>0)){const L=G.cars.filter(c=>near(c,D.x,D.y,34));if(L.length)take(L.length>1?(Math.hypot(L[0].x-D.x,L[0].y-D.y)<Math.hypot(L[1].x-D.x,L[1].y-D.y)?0:1):L[0].idx);}return;}
  const me=G.cars[D.o],foe=G.cars[1-D.o];if(me.dead){D.o=-1;D.x=me.ox||me.x;D.y=(me.oy||me.y)-40;D.vy=-500;D.t=0;return;}
  D.x=me.x;D.y=me.y;G.lastAct=G.time;
@@ -92,8 +95,8 @@ function take(i,st){const D=G.du,c=G.cars[i];D.o=i;D.cd=1;D.t=0;say(c.x,c.y-150,
 /* ---------- звездопад ---------- */
 const HOT=15;
 function starsStep(dt){const D=G.du,S=D.s;D.sp-=dt;const fin=G.mtime<HOT||G.ot;
- if(fin){D.gt-=dt;if(D.gt<=0&&!S.some(s=>s.k===3)){D.gt=G.ot?6:4;const [x,gy]=spot(240,G.ot&&!S.length);S.push({i:++D.id,x,y:gy-rnd(120,230),vx:0,vy:0,k:3,t:0,f:1});}}
- if(D.sp<=0&&!G.ot){D.sp=1.15;if(S.filter(s=>s.f).length<5){const [x,gy]=spot(200),top=(G.A.yT||120)+130;if(!S.some(s=>Math.abs(s.x-x)<90))S.push({i:++D.id,x,y:Math.max(top,gy-(Math.random()<.45?48:rnd(110,250))),vx:0,vy:0,k:1,t:0,f:1});}}
+ if(fin){D.gt-=dt;if(D.gt<=0&&!S.some(s=>s.k===3)){D.gt=G.ot?6:4;const [x,gy]=spot(240,G.ot&&!S.length),y=gy-rnd(90,170);S.push({i:++D.id,x,y:clear(x,y)?y:gy-60,vx:0,vy:0,k:3,t:0,f:1});}}
+ if(D.sp<=0&&!G.ot){D.sp=1.15;if(S.filter(s=>s.f).length<5){const [x,gy]=spot(200),y=Math.max((G.A.yT||120)+130,gy-(Math.random()<.5?48:rnd(100,220)));if(!clear(x,y))D.sp=.05;else if(!S.some(s=>Math.abs(s.x-x)<90))S.push({i:++D.id,x,y,vx:0,vy:0,k:1,t:0,f:1});}}
  for(let i=S.length-1;i>=0;i--){const s=S[i];s.t+=dt;if(!s.f&&!fly(s,20,dt)||s.t>(s.f?13:8)){S.splice(i,1);continue;}if(s.t<(s.f?.25:.45))continue;
   const c=G.cars.find(c=>near(c,s.x,s.y,s.k===3?40:30));if(!c)continue;S.splice(i,1);G.score[c.idx]+=s.k;G.lastAct=G.time;say(s.x,s.y-46,'+'+s.k,s.k===3?'#ffd23f':PCOL[c.idx],.9);burst(s.x,s.y,s.k===3?26:12,'#ffd23f',s.k===3?460:320,6,.55);SFX.pick();}}
 
