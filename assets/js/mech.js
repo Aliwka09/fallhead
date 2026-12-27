@@ -134,7 +134,7 @@ const hash=n=>{let t=Math.imul(n^0x9E37,0x6D2B79F5);t^=t>>>15;t=Math.imul(t,0x2C
 let curL=0,curA=null,MM=[],P=[],KI=[];
 function setRect(k,x0,y0,x1,y1){const S=k.segs,f=(s,ax,ay,bx,by)=>{s.ax=ax;s.ay=ay;s.bx=bx;s.by=by;s.minx=ax<bx?ax:bx;s.maxx=ax>bx?ax:bx;s.miny=ay<by?ay:by;s.maxy=ay>by?ay:by;};f(S[0],x0,y0,x1,y0);f(S[1],x1,y0,x1,y1);f(S[2],x1,y1,x0,y1);f(S[3],x0,y1,x0,y0);}
 /* Корона и Звездопад идут без остановки, поэтому пилы, огонь, топоры и молнии там выходят в 2,6 раза реже, а бьющие без перерыва качаются спокойнее */
-const RARE={saw:1,dsaw:1,flame:1,laser:1,tesla:1,train:1,beam:1,steam:1,drop:1,fist:1,press:1};
+const RARE={saw:1,dsaw:1,flame:1,laser:1,tesla:1,train:1,beam:1,steam:1,drop:1,fist:1,press:1,trap:1};
 const calm=M=>RARE[M.t]&&M.T?Object.assign({},M,{T:M.T*2.6}):M;
 function ensure(A){const L=G&&!G.demo&&(G.gm==='crown'||G.gm==='stars')?1:0;if(curA===A&&curL===L)return;curA=A;curL=L;MM=(A.mech||[]).map(M=>L?calm(M):M);P=MM.map(()=>({x:0,y:0,vx:0,vy:0,e:0,w:0,a:0,on:0}));KI=MM.map(M=>['belt','lift','trap','press','train'].includes(M.t)?{segs:rectSegs(0,0,10,10),vx:0,vy:0,hit:false,crush:M.t==='press',mech:1}:null);
  MM.forEach(M=>{if(M.t==='roll'&&!M.tab)M.tab=rollTab(A,M);if(M.t==='drop'&&!M.gy)M.gy=M.xs.map(x=>floorAt(A,x));if(M.t==='drop'&&!M.cy)M.cy=M.xs.map(x=>ceilAt(A,x));});}

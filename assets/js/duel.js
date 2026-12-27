@@ -46,7 +46,12 @@ const clear=(x,y)=>[-34,0,34].every(d=>{const g=groundY(x+d,y-46);return g===nul
 /* место на суше, подальше от машин, куда точно можно доехать */
 function spot(minD,mid){const w=G.A.w||1600;for(let n=0;n<40;n++){const x=mid?w/2+(n%2?-1:1)*n*16:rnd(230,w-230),gy=floor(x);if(gy===null||gy>842||gy>wet()-20)continue;if(minD&&n<30&&G.cars.some(c=>Math.hypot(c.x-x,c.y-gy)<minD))continue;return [x,gy];}return [w/2,560];}
 /* полёт, отскок от пола и стен */
-function fly(o,r,dt){o.vy=Math.min(1300,o.vy+1500*dt);o.x+=o.vx*dt;o.y+=o.vy*dt;
+/* яма, шипы, люк или вода под предметом: возвращает высоту краёв, над которой он должен висеть. null — внизу обычный пол, можно падать */
+function pit(x){for(const M of window.MECH&&G.A.cap?MECH.M():[])if(M.t==='trap'&&x>M.x0-34&&x<M.x1+34)return M.y;
+ const ok=q=>{const y=floor(q);return y!==null&&y<=842&&y<=wet()-20?y:null;};if(ok(x)!==null)return null;const w=G.A.w||1600;for(let d=16;d<w;d+=16){const a=x-d>60?ok(x-d):null,b=x+d<w-60?ok(x+d):null;if(a!==null||b!==null)return Math.min(a??1e9,b??1e9);}return null;}
+/* корона и звёзды не проваливаются туда, где машину ждёт взрыв: парят над ямой, чуть выше краёв, — можно подхватить на ходу */
+function fly(o,r,dt){const r0=fly0(o,r,dt),h=pit(o.x);if(h===null)return r0;const y=h-r-22;if(o.y>=y){o.y=y;o.vy=0;o.vx*=Math.exp(-5*dt);return o.x>-20&&o.x<(G.A.w||1600)+20;}return r0;}
+function fly0(o,r,dt){o.vy=Math.min(1300,o.vy+1500*dt);o.x+=o.vx*dt;o.y+=o.vy*dt;
  for(const s of segsNear(o.x-r-4,o.x+r+4)){if(o.y+r<s.miny||o.y-r>s.maxy)continue;const [qx,qy]=closest(o.x,o.y,s),dx=o.x-qx,dy=o.y-qy,d=Math.hypot(dx,dy);if(d>=r)continue;const nx=d>1e-3?dx/d:s.nx,ny=d>1e-3?dy/d:s.ny,vn=o.vx*nx+o.vy*ny;if(vn<0){const e=vn<-90?1.5:1;o.vx-=e*vn*nx;o.vy-=e*vn*ny;o.vx*=.93;}o.x=qx+nx*r;o.y=qy+ny*r;}
  return o.y<Math.min(890,wet()+10)&&o.x>-20&&o.x<(G.A.w||1600)+20;}
 const say=(x,y,s,col,life)=>G.texts.push({x,y,s,col,life:life||1});
