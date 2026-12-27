@@ -8,7 +8,7 @@ const SI=new Image();SI.src='assets/hud/star_y.png';
 const ok=i=>i&&i.complete&&i.naturalWidth>0,MY={crown:1,stars:1,bomb:1,arms:1},LONG={crown:1,stars:1};
 const live=k=>G&&!G.demo&&G.du&&(k?G.gm===k:MY[G.gm]);
 /* оружие для гонки: от простого к злому, последняя ступень — без оружия */
-const TIER=[['shotgun','cannon','rocketl'],['glove','saw','drill','ram'],['laser','tesla','harpoon','mines'],['hammer','flail','spring']];
+const TIER=[['shotgun','cannon','rocketl'],['glove','saw','drill','ram'],['laser','tesla','harpoon','mines','chick'],['hammer','flail','piano','tapok']];
 const gName=k=>k&&GADGETS[k]?GADGETS[k].name:'Голыми руками';
 
 /* ---------- старт матча ---------- */

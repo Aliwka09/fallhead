@@ -1,5 +1,5 @@
 /* ===== Гараж: доп. оборудование на каждую машину (вкл/выкл, перестановка) + ручная турель ===== */
-const ADDONS=['turret','mirror','plates','rod','heater','flares'];
+const ADDONS=['guard','hood','spoil','mirror','susp','plates','turret'];
 function addOn(type,k){return ugL(k)>0&&!((SAVE.addOff||{})[type]||{})[k];}
 {const _pl=playerLoadout;playerLoadout=function(type,p){const lo=_pl(type,p);if(lo&&lo.up&&lo.up.ug){ADDONS.forEach(k=>{if(!addOn(type,k))delete lo.up.ug[k];});}return lo;};}
 function openAddons(type){SFX.click();const own=ADDONS.filter(k=>ugL(k)>0);
