@@ -163,7 +163,7 @@ function ceil(c,A,t){const y=S.ceilY(vS),u=vS-S.W,gm=window.AV&&AV.pic('ceil'),o
 // предупреждений нет: вода, лава, пилы и потолок приходят сами
 /* сходящиеся стены: с шипами или лазерные */
 function wall(c,A,t){const f=S.sawX(vS),y0=A.yT-20,y1=A.yB+60;c.save();if(G.arena.hole)c.clip(G.arena.hole);for(const s of [-1,1]){c.save();c.translate(s<0?f:1600-f,0);if(s>0)c.scale(-1,1);
-  if(G.hz.sd==='swall'){const q=window.GEAR&&wIm();const h=250;c.save();const pt=wPat(c,A);c.fillStyle='#14141f';c.fillRect(-1000,y0,940,y1-y0);if(pt){c.fillStyle=pt;c.fillRect(-1000,y0,960,y1-y0);c.fillStyle='rgba(6,5,18,.38)';c.fillRect(-1000,y0,960,y1-y0);c.fillStyle='rgba(4,3,12,.35)';c.fillRect(-150,y0,110,y1-y0);}if(q){const w=h*q.width/q.height;for(let y=y0;y<y1;y+=h-2)c.drawImage(q,-w+6,y,w,h);}c.restore();}
+  if(G.hz.sd==='swall'){const q=window.GEAR&&wIm();const h=250;c.save();const pt=wPat(c,A);c.fillStyle='#14141f';c.fillRect(-1000,y0,940,y1-y0);if(pt){c.fillStyle=pt;c.fillRect(-1000,y0,960,y1-y0);c.fillStyle='rgba(6,5,18,.38)';c.fillRect(-1000,y0,960,y1-y0);}if(q){const w=h*q.width/q.height;for(let y=y0;y<y1;y+=h-2)c.drawImage(q,-w+6,y,w,h);}c.restore();}
   else{c.fillStyle='rgba(120,0,20,.32)';c.fillRect(-1000,y0,1000,y1-y0);c.globalCompositeOperation='lighter';for(const [w,col] of [[46,'rgba(255,40,60,.16)'],[20,'rgba(255,50,70,.5)'],[6,'#fff']]){const k=w*(1+.1*Math.sin(t*38+s));c.fillStyle=col;c.fillRect(-k/2,y0,k,y1-y0);}c.fillStyle='rgba(255,120,130,.5)';for(let i=0;i<9;i++){const y=y0+((i*97+t*160)%(y1-y0));c.fillRect(-160+((i*53)%120),y,2,46);}}
   c.restore();}c.restore();}
 /* за шипами — та же порода, что и вокруг арены, а не чёрная пустота */
