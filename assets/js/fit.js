@@ -16,13 +16,16 @@ window.FH_fitStage=fitStage;
  const a=document.createElement('div');a.className='srow';a.innerHTML='<span class="ico ico-pad"></span><div class="stx"><b>Графика</b><small id="gfxT">Авто — подстраивается под телефон</small></div>'+seg('setGfx',[['auto','Авто'],['0','Высокая'],['2','Средняя'],['4','Низкая']]);
  const b=document.createElement('div');b.className='srow';b.innerHTML='<span class="ico ico-pad"></span><div class="stx"><b>Размер меню</b><small>Кнопки, значки и текст на всех экранах</small></div>'+seg('setUi',[['0.88','Меньше'],['1','Обычный'],['1.12','Крупнее']]);
  const d=document.createElement('div');d.className='srow';d.innerHTML='<span class="ico" style="background-image:url(assets/ui/nitro.png)"></span><div class="stx"><b>Экономия батареи</b><small>30 кадров в бою: телефон греется меньше</small></div>'+seg('setBat',[['0','Выкл'],['1','Вкл']]);
- r0.after(a);a.after(b);a.after(d);
+ const n=document.createElement('div');n.className='srow';n.innerHTML='<span class="ico" style="background-image:url(assets/ui/nitro.png)"></span><div class="stx"><b>Нитро со стрелки</b><small id="nitT"></small></div>'+seg('setNit',[['up','Вверх'],['tap','Дважды'],['btn','Кнопка']]);
+ r0.after(n);n.after(a);a.after(b);a.after(d);
  const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){}};
  function sync(){const q=window.FH_quality;document.querySelectorAll('#setGfx button').forEach(x=>x.classList.toggle('on',x.dataset.v===String(q?q.mode:'auto')));
   const t=document.getElementById('gfxT');if(t&&q)t.textContent=(q.mode==='auto'?'Авто, сейчас: '+q.names[q.lvl]:({0:'Максимум чёткости, все эффекты',2:'Чуть мягче, меньше эффектов',4:'Самая плавная, без лишних эффектов'})[q.lvl]||'')+' · '+cv.width+'×'+cv.height;
   document.querySelectorAll('#setBat button').forEach(x=>x.classList.toggle('on',(x.dataset.v==='1')===!!window.FH_batt));
+  const nm=window.FH_nitroMode?FH_nitroMode():'up';document.querySelectorAll('#setNit button').forEach(x=>x.classList.toggle('on',x.dataset.v===nm));document.getElementById('nitT').textContent={up:'Держишь стрелку — потяни палец чуть вверх',tap:'Нажми стрелку два раза подряд и держи',btn:'Нитро только своей кнопкой'}[nm];
   const u=ls('fh_ui')||'1';document.querySelectorAll('#setUi button').forEach(x=>x.classList.toggle('on',x.dataset.v===u));}
  document.querySelectorAll('#setBat button').forEach(x=>x.onclick=()=>{SFX.click();window.FH_setBatt&&FH_setBatt(x.dataset.v==='1');sync();});
+ document.querySelectorAll('#setNit button').forEach(x=>x.onclick=()=>{SFX.click();FH_nitroMode(x.dataset.v);sync();});
  document.querySelectorAll('#setGfx button').forEach(x=>x.onclick=()=>{SFX.click();window.FH_quality&&FH_quality.set(x.dataset.v);sync();toast('Графика: '+x.textContent+' · '+cv.width+'×'+cv.height);});
  document.querySelectorAll('#setUi button').forEach(x=>x.onclick=()=>{SFX.click();ls('fh_ui',x.dataset.v);window.FH_uiApply&&FH_uiApply();sync();});
  const _os=openSettings;openSettings=function(){_os.apply(this,arguments);sync();};const o2=document.getElementById('openSet2');if(o2)o2.onclick=openSettings;sync();

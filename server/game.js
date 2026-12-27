@@ -8,7 +8,7 @@ export function makeEnv(clock){const no=()=>0,ls={getItem:()=>null,setItem:no,re
 
 export function makeGame(ENV){
  const {window,document,navigator,location,localStorage,sessionStorage,performance,Image,Audio,setTimeout,setInterval,clearTimeout,clearInterval,requestAnimationFrame,cancelAnimationFrame,addEventListener,removeEventListener,HTMLCanvasElement,HTMLImageElement,alert,innerWidth,innerHeight,devicePixelRatio,getComputedStyle,matchMedia,screen,visualViewport,history}=ENV;
- var FH_MOVED,FH_tch,FH_LIFE,FH_raf,FH_clk,__tvc,FH_caseX,FH_spin,_quiet,__wipe,FH_snd,FH_loop,FH_mus,__appHidden,__appPause,__appResume,FH_sndFix,FH_sndMade,W2mul,W2top,W2hh,W2head,W2guard,W2absorb,W2equip,W2ctl,W2thaw,W2use,W2EXT,W2step,FH_boom,W2bot,W2car,W2world,FH_MODES,MODEhit,jumpInput,MODEstep,FH_warmBall,MODEdraw,MODEhud,MODEhudTop,FH_modeGo,openModes,FH_IC,FH_myPowers,FH_ballHit,FH_setBars,FH_goalSize,FH_usePower,FH_pwInput,FH_GI,FH_crowd,carBoom,openPowers,FH_carCanvas,netPre,FH_preCode,FH_hs,netPose,__androidBack,FH_NY,FH_pxText,FH_nyPack,FH_NYCARS,FH_solves,FHW,FH_danger,FH_wave,FH_camL,FH_camMax,MECH,FALLEN,FH_PAINT,PARTS,FH_drops,FH_paint,W2new,W2ent,rlOn;
+ var FH_MOVED,FH_tch,FH_nitroMode,FH_LIFE,FH_raf,FH_clk,__tvc,FH_caseX,FH_spin,_quiet,__wipe,FH_snd,FH_loop,FH_mus,__appHidden,__appPause,__appResume,FH_sndFix,FH_sndMade,W2mul,W2top,W2hh,W2head,W2guard,W2absorb,W2equip,W2ctl,W2thaw,W2use,W2EXT,W2step,FH_boom,W2bot,W2car,W2world,FH_MODES,MODEhit,jumpInput,MODEstep,FH_warmBall,MODEdraw,MODEhud,MODEhudTop,FH_modeGo,openModes,FH_IC,FH_myPowers,FH_ballHit,FH_setBars,FH_goalSize,FH_usePower,FH_pwInput,FH_GI,FH_crowd,carBoom,openPowers,FH_carCanvas,netPre,FH_preCode,FH_hs,netPose,__androidBack,FH_NY,FH_pxText,FH_nyPack,FH_NYCARS,FH_solves,FHW,FH_danger,FH_wave,FH_camL,FH_camMax,MECH,FALLEN,FH_PAINT,PARTS,FH_drops,FH_paint,W2new,W2ent,rlOn;
 
 'use strict';
 /* =========================================================
@@ -776,8 +776,23 @@ const FH_TE='ontouchstart' in window;
 /* Safari держит касание у краёв экрана «на проверку» своих жестов — в бою сразу говорим, что палец наш, и меряем, сколько касание шло до игры */
 if(FH_TE)cv.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault();},{passive:false});
 FH_tch=[];
-function touchSync(e){if(e.type==='touchstart'&&e.timeStamp>0){const n=performance.now(),d=n-e.timeStamp;if(d>=0&&d<5000){FH_tch.push([n,d]);if(FH_tch.length>30)FH_tch.shift();}}for(const k of [...pointers.keys()])if(typeof k==='string')pointers.delete(k);if(editMode)return;
- for(const t of e.touches)if(t.target===cv){const P=ptr(t);pointers.set('t'+t.identifier,btnAt(P.x,P.y));}btnStamp();}
+/* НИТРО БЕЗ ТРЕТЬЕГО ПАЛЬЦА. Большой палец лежит на стрелке:
+   1) съехал со стрелки на любую другую кнопку — стрелка остаётся нажатой, и та кнопка тоже (работает всегда);
+   2) «Вверх»: потянул палец чуть вверх, не отпуская стрелку, — нитро, пока палец выше;
+   3) «Дважды»: быстро нажал стрелку второй раз и держит — нитро. Сама кнопка нитро работает при любой настройке */
+const TF=new Map(),tapAt={};let NMODE='up';try{NMODE=localStorage.getItem('fh_nitro')||'up';}catch(e){}
+FH_nitroMode=v=>{if(v){NMODE=v;try{localStorage.setItem('fh_nitro',v);}catch(e){}}return NMODE;};
+function thumb(e,t,P){const id=btnAt(P.x,P.y),arr=k=>k&&(k[1]==='L'||k[1]==='R');let f=TF.get(t.identifier);
+ if(!f){f={a:null,y:P.y,n:false,d:false};TF.set(t.identifier,f);if(arr(id)){const n=performance.now();f.d=NMODE==='tap'&&n-(tapAt[id]||-1e9)<280;tapAt[id]=n;}}
+ if(arr(id)){if(f.a!==id){f.a=id;f.y=P.y;f.n=false;}}
+ if(!f.a)return id;
+ const b=buttons().find(q=>q.id===f.a);if(!b)return id;const nb=f.a[0]+'B',add=k=>pointers.set('t'+t.identifier+'+',k);
+ if(id&&!arr(id)){if(Math.abs(P.x-b.x)>b.r*5)return id;add(id);return f.a;} // с кнопки нитро или оружия стрелка не отпускается
+ if(f.d)add(nb);
+ if(NMODE==='up'){f.y=Math.max(f.y,P.y);const up=f.y-P.y;if(up>b.r*.8)f.n=true;else if(up<b.r*.45)f.n=false;if(f.n&&Math.abs(P.x-b.x)<b.r*1.9&&up<b.r*4.5){add(nb);return f.a;}}
+ return id;}
+function touchSync(e){if(e.type==='touchstart'&&e.timeStamp>0){const n=performance.now(),d=n-e.timeStamp;if(d>=0&&d<5000){FH_tch.push([n,d]);if(FH_tch.length>30)FH_tch.shift();}}for(const k of [...pointers.keys()])if(typeof k==='string')pointers.delete(k);if(editMode){TF.clear();return;}
+ for(const t of e.touches)if(t.target===cv){const P=ptr(t);pointers.set('t'+t.identifier,thumb(e,t,P));}for(const k of [...TF.keys()])if(![...e.touches].some(t=>t.identifier===k))TF.delete(k);btnStamp();}
 if(FH_TE)['touchstart','touchmove','touchend','touchcancel'].forEach(ev=>addEventListener(ev,touchSync,{passive:true,capture:true}));
 function inputClear(){pointers.clear();for(const k in keys)keys[k]=false;}
 addEventListener('blur',inputClear);addEventListener('pagehide',inputClear);document.addEventListener('visibilitychange',()=>{if(document.hidden)inputClear();});
@@ -2625,16 +2640,14 @@ $('openSet2').onclick=openSettings;$('mapChip').onclick=()=>openMaps('bot');
 $('setDone').onclick=()=>{hide('settings');refreshMain();};
 makeLogo($('logo'));makeLogo($('logo2'));try{makeLogo($('bootLogo'));}catch(e){}
 /* ----- РЕДАКТОР УПРАВЛЕНИЯ ----- */
-function openCtrl(){editMode={layout:SEL.mode==='pvp'?'pvp':'bot',drag:null};hide('menu');hide('settings');show('ctrlbar');setTimeout(edBar,30);setTimeout(edBar,250);
- document.querySelectorAll('#ctrlSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===editMode.layout));}
+function openCtrl(){editMode={layout:'bot',drag:null};nitroBtn();/* игры вдвоём на одном экране больше нет — раскладка одна */hide('menu');hide('settings');show('ctrlbar');setTimeout(edBar,30);setTimeout(edBar,250);}
+const NIT={up:['Нитро: вверх','Держишь стрелку — потяни палец чуть вверх'],tap:['Нитро: дважды','Нажми стрелку два раза подряд и держи'],btn:['Нитро: кнопка','Нитро только своей кнопкой']};
+function nitroBtn(){const b=document.getElementById('cNit');if(b)b.querySelector('span').textContent=NIT[FH_nitroMode()][0];}
+document.getElementById('cNit').onclick=()=>{const K=Object.keys(NIT),k=K[(K.indexOf(FH_nitroMode())+1)%3];FH_nitroMode(k);SFX.click();nitroBtn();edBar();toast(NIT[k][1]);};
 document.getElementById('openCtrl').onclick=openCtrl;
-document.querySelectorAll('#ctrlSeg button').forEach(b=>b.onclick=()=>{editMode.layout=b.dataset.v;document.querySelectorAll('#ctrlSeg button').forEach(x=>x.classList.toggle('on',x===b));edBar();});
 document.getElementById('cSm').onclick=()=>{const L=SAVE.layout[editMode.layout];L.s=clamp(L.s-0.1,0.6,1.6);save();edBar();};
 document.getElementById('cBg').onclick=()=>{const L=SAVE.layout[editMode.layout];L.s=clamp(L.s+0.1,0.6,1.6);save();edBar();};
 document.getElementById('cReset').onclick=()=>{SAVE.layout[editMode.layout]=defLayout()[editMode.layout];save();edBar();};
-// «Шире»: стрелки дальше друг от друга, остальные кнопки (нитро, оружие, прыжок…) остаются — раньше они пропадали
-document.getElementById('cWide').onclick=()=>{const k=editMode.layout,L=defLayout()[k];L.s=SAVE.layout[k].s;const now=buttons();now.forEach(b=>{const q=L.b.find(x=>x.id===b.id);if(q){q.fx=b.x/CW;q.fy=b.y/CH;}});
- const step=(now[0]?now[0].r:34)*0.55/CW;L.b.forEach(q=>{const pl=+q.id[0],right=k==='pvp'&&pl===1,far=right?q.id[1]==='L':q.id[1]==='R';if(far)q.fx+=right?-step:step;else if(k==='pvp'&&q.id[1]!=='L'&&q.id[1]!=='R')q.fx+=right?-step:step;});SAVE.layout[k]=L;save();edBar();};
 document.getElementById('cDone').onclick=()=>{editMode=null;save();hide('ctrlbar');show('menu');refreshMain();};
 
 
