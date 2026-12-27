@@ -25,7 +25,7 @@
  const MUL={'0.88':0.86,'1':1,'1.12':1.2};
  function apply(){const k=calcK();const aw=innerWidth-SAFE.l-SAFE.r,ah=innerHeight-SAFE.t-SAFE.b;window.UK=k;
   const M=window.FH_uiM=MUL[String(SAVE_UI()||1)]||1,u=Math.max(1,Math.min(ah/340,aw/750,1.55))*M,cl=root.classList;window.FH_u=u;
-  root.style.setProperty('--u',(u/k)+'px');root.style.setProperty('--r',(1/k)+'px');cl.toggle('narrow',aw/u<720);cl.toggle('nar3',aw/u<690);cl.toggle('tight',ah/u<318);cl.toggle('roomy',ah/u>420);cl.toggle('phone',ah<480);cl.toggle('uibig',M>1);window.UIW=aw/k;window.UIH=ah/k;
+  root.style.setProperty('--u',(u/k)+'px');root.style.setProperty('--r',(1/k)+'px');cl.toggle('narrow',aw/u<720);cl.toggle('nar3',aw/u<690);cl.toggle('tight',ah/u<318);cl.toggle('roomy',ah/u>420);cl.toggle('phone',ah<480);cl.toggle('uibig',M>1);cl.toggle('uismall',M<1);window.UIW=aw/k;window.UIH=ah/k;
   root.style.setProperty('--uk',k);root.style.setProperty('--sw',aw+'px');root.style.setProperty('--sh',ah+'px');root.style.setProperty('--sl',SAFE.l+'px');root.style.setProperty('--st',SAFE.t+'px');root.style.setProperty('--sr',SAFE.r+'px');root.style.setProperty('--sb',SAFE.b+'px');root.style.setProperty('--fullw',innerWidth+'px');root.style.setProperty('--fullh',innerHeight+'px'); /* реальная видимая высота (Safari: без панелей браузера) */root.classList.toggle('short',ah/k<700);root.style.setProperty('--vw',(aw/k/100)+'px');root.style.setProperty('--vh',(ah/k/100)+'px');}
  apply();document.addEventListener('DOMContentLoaded',apply);addEventListener('resize',apply);addEventListener('orientationchange',()=>setTimeout(()=>{apply();try{resize();}catch(e){}},350));
  if(window.visualViewport)visualViewport.addEventListener('resize',apply);

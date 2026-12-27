@@ -399,6 +399,8 @@ html.uibig.narrow #garage #gUp,html.uibig.narrow #garage #gBuy{padding:0 4u!impo
 html.tight.uibig #garage #gInfo>div[style*="font-size:11px"]{display:none}html.uibig.narrow #garage .ped{width:98u!important}
 html.uibig.narrow .w4h>.ribbon{padding:3u 18u 9u!important;font-size:14u!important}html.uibig.narrow .w4h .pxbtn{padding:0 5u!important;font-size:12.5u!important}
 html.uibig.narrow #shop .topbar .cur{padding:0 3u;font-size:13u;gap:3u}html.uibig.narrow #shop .pager .dots{display:none}html.uibig.narrow #shop .topbar{gap:4u!important}
+html.uismall #shop .cats{width:204u}html.uismall .w4 .w4c.ed:has(.stcars){grid-template-columns:200u minmax(0,1fr)}html.uismall .w4 .stc span{max-width:120u}html.uismall.phone #garage .ped canvas{height:38u!important}
+html #popgIn .wmode span{font-size:max(1em,10.6r)}
 html #resP .ovside>b{width:186px;right:-34px;text-overflow:clip}html #resP .ovside.r>b{right:auto;left:-34px}
 `);document.head.appendChild(s2);}
 })();
