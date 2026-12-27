@@ -36,7 +36,7 @@ addEventListener('resize',()=>{const g=document.getElementById('garage');if(g&&!
  
   if(window.FH_popAnim&&FH_popAnim(p)){setTimeout(soon,120);return;} // окно ещё «выпрыгивает» — размеры ненастоящие
   const F=p._fit; // окно уже подогнано при показе: пока содержимое не вылезло за экран — не трогаем, иначе оно «дёргается»
-  if(F&&F.w===innerWidth&&F.h===innerHeight&&F.z===p.style.zoom&&p.offsetHeight*(F.k||1)<=innerHeight-6)return;
+  if(F&&F.w===innerWidth&&F.h===innerHeight&&F.z===p.style.zoom&&(p.offsetHeight*(F.k||1)<=innerHeight-6||(p.scrollHeight===F.sh&&p.scrollWidth===F.sw)))return; // содержимое то же — не перемеряем: замер заново запускал появление окна, и оно моргало раз в секунду
   const calm=document.documentElement.classList;const c0=calm.contains('calm');calm.add('calm'); // меряем без анимаций: качающиеся картинки дают каждый раз другой размер
   try{p.style.minHeight=p.style.width='';p.style.zoom='';const mh=p.style.maxHeight,ov=p.style.overflow;p.style.maxHeight='none';p.style.overflow='visible';
   const r=p.getBoundingClientRect();const S=window.FH_SAFE||{l:0,r:0,t:0,b:0};const avH=innerHeight-S.t-S.b-10,avW=innerWidth-S.l-S.r-10;
@@ -48,8 +48,8 @@ addEventListener('resize',()=>{const g=document.getElementById('garage');if(g&&!
   if(f<0.999||f>1.001){p.style.zoom=f.toFixed(3);p.style.maxHeight='none';p.style.overflow='visible';}
   // место закрепляем: поздний текст («подключаемся…») и счётчики меняются внутри, само окно не растёт и не прыгает
   {const w=p.offsetWidth,h=p.offsetHeight,cs=getComputedStyle(p),bx=cs.boxSizing==='border-box'?[0,0]:[w-parseFloat(cs.width),h-parseFloat(cs.height)];p.style.width=Math.ceil(w-bx[0])+'px';p.style.minHeight=Math.ceil(h-bx[1])+'px';
-   const r2=p.getBoundingClientRect();p._fit={w:innerWidth,h:innerHeight,z:p.style.zoom,k:r2.height/Math.max(1,p.offsetHeight)};}
-  }finally{if(!c0)calm.remove('calm');}}
+   const r2=p.getBoundingClientRect();p._fit={w:innerWidth,h:innerHeight,z:p.style.zoom,k:r2.height/Math.max(1,p.offsetHeight),sh:p.scrollHeight,sw:p.scrollWidth};}
+  }finally{if(!c0)calm.remove('calm');if(F&&p.getAnimations)try{p.getAnimations({subtree:true}).forEach(x=>{const t=x.effect&&x.effect.getComputedTiming();if(t&&t.iterations!==Infinity)x.finish();});}catch(e){}}}
  window.FH_unfit=p=>{p._fit=null;p.style.minHeight=p.style.width='';};
  function fitAll(){document.querySelectorAll('.pop').forEach(fitOne);}
  let q=0;function soon(){if(q)return;q=requestAnimationFrame(()=>{q=0;fitAll();});}

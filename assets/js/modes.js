@@ -66,7 +66,7 @@ const _nr=newRound;newRound=function(){
  _nr();
  if(!G||G.demo)return;
  if(G.gm==='ball'){const WW=G.A.w;G.ball={x:WW/2,y:GYF-BR-1,vx:0,vy:0,a:0,w:0,r:BR,trail:[]};G.kick=[0,0];}
- if(G.gm==='tour'&&G.cars[0]){const c=G.cars[0],b=G.buff;if(b==='helmet')c.armor=(c.armor||0)+1;if(b==='nitro'){c.nitroU=2.2;c.nitro=1;}if(b==='weapon')giveWeapon(c,pickR(['cannon','rocket','saw']));if(b==='shield')giveWeapon(c,'shield');}
+ if(G.gm==='tour'&&G.cars[0]){const c=G.cars[0],b=G.buff;if(b==='helmet')c.armor=(c.armor||0)+1;if(b==='nitro'){c.nitroU=2.2;c.nitro=1;}if(b==='weapon')giveWeapon(c,pickR(['cannon','saw']));if(b==='shield')giveWeapon(c,'shield');}
  if(G.gm==='survival'&&G.cars[1]){if(G.wave>=8)G.cars[1].nitroU=1.6;if(G.wave>=6)G.cars[1].armor=Math.max(G.cars[1].armor||0,G.wave>=9?2:1);}
  if(G.gm==='tour'&&G.cars[1]&&TOUR[Math.min(7,G.stage)].boss)G.cars[1].armor=2;};
 
@@ -161,9 +161,9 @@ function kothStep(dt){if(G.state!=='play'||G.pred)return;const c=G.A.w/2;const i
  for(let i=0;i<2;i++)if(G.kp[i]>=G.kT){G.score[i]=Math.max(G.score[i],G.score[1-i]+1);matchEnd();return;}}
 function botBall(){const b=G.ball;if(!b||G.state!=='play')return;for(const me of G.cars){if(!me.bot||me.dead||me.grounded===0)continue;const dir=me.idx===1?-1:1,dx=b.x-me.x,rel=-dx*dir,toward=Math.sign(me.vx)===Math.sign(dx)&&Math.abs(me.vx)>250;
   if(rel>=-30&&Math.abs(dx)<240&&toward&&b.y>GYF-140)me.wantJump=true; // не на той стороне — перепрыгиваем мяч
-  else if(Math.abs(dx)<170&&b.y<me.y-80&&b.y>me.y-330&&Math.random()<[0.04,0.08,0.15][G.diff])me.wantJump=true;}} // мяч сверху — прыгаем и бьём
+  else if(Math.abs(dx)<170&&b.y<me.y-80&&b.y>me.y-240&&Math.random()<[0.04,0.08,0.15][G.diff])me.wantJump=true;}} // мяч сверху — прыгаем и бьём
 function jumpStep(dt){for(const car of G.cars){if(car.dead)continue;const want=car.bot?car.wantJump:car.jw;
-  if(want&&(car.grounded>0||car.touch>0)&&!(car.jCd>0)&&G.state==='play'){const ux=Math.sin(car.a),uy=-Math.cos(car.a),up=uy<-0.3?1:0.5;car.vx+=ux*200*up;car.vy=Math.min(car.vy,0)+(uy*830*up-120);car.jCd=0.38;car.jumped=0.5;const [bx,by]=defToWorld(car,0,30);burst(bx,by,12,'#d9f5c9',280,5,0.4);SFX.boing&&SFX.boing();}
+  if(want&&(car.grounded>0||car.touch>0&&car.y>GYF-130)&&!(car.jCd>0)&&G.state==='play'){const ux=Math.sin(car.a),uy=-Math.cos(car.a),up=uy<-0.3?1:0.5;car.vx+=ux*110*up;car.vy=Math.max(-560,Math.min(car.vy,0)*.4+(uy*440*up-70));/* прыжок маленький: закрыть ворота и ударить по мячу, но не улететь */car.jCd=0.55;car.jumped=0.5;const [bx,by]=defToWorld(car,0,30);burst(bx,by,12,'#d9f5c9',280,5,0.4);SFX.boing&&SFX.boing();}
   if(car.jCd>0)car.jCd-=dt;if(car.jumped>0)car.jumped-=dt;car.wantJump=false;if(car.bam>0)car.bam-=dt;}}
 window.jumpInput=function(p){if(!G||G.gm!=='ball')return false;let a=pressed(p+'J');if(p===0){a=a||keys.KeyW||((G.mode==='bot'||G.net)&&keys.ArrowUp);}else a=a||keys.ArrowUp;return !!a;};
 /* кнопка ПРЫЖОК в футболе (для каждого игрока) */

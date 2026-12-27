@@ -60,10 +60,16 @@ function wreck(c){const x=c.x,y=c.y,hc=c.circles.find(q=>q.t==='head');
  burst(x,y,30,'#ff8a2b',720,10,.8);burst(x,y,22,'#ffd23f',560,8,.7);burst(x,y,16,'#3a3a44',420,14,1.2,-60);burst(x,y,14,c.color,520,9,1);G.rings.push({x,y,r:20,life:.45});
  G.shake=Math.max(G.shake,18);G.hitStop=Math.max(G.hitStop||0,.08);SFX.boom();
  dropWeapon(c);c.dead=true;c.out=OUT;c.ox=x;c.oy=Math.min(y,840);hold(c);}
-function outStep(dt){for(const c of G.cars){if(!(c.out>0))continue;hold(c);if(G.pred){c.out=Math.max(.001,c.out-dt);continue;}c.out-=dt;if(c.out>0)continue;
-  const i=c.idx,foe=G.cars[1-i],w=G.A.w||1600,sp=G.A.spawn||[420,w-420],X=foe.dead?sp[i]:Math.abs(sp[0]-foe.x)>Math.abs(sp[1]-foe.x)?sp[0]:sp[1];
-  const d=makeCar(G.carTypes[i],X<w/2?1:-1,X,560,i);equipCar(d,G.loadout[i].g,G.loadout[i].up);d.bot=c.bot;d.inv=1.6;d.out=0;d.actPrev=d.pkPrev=true;d.ev=(c.ev|0)+1;d.decals=[];G.cars[i]=d;
-  G.heads=G.heads.filter(h=>h.own!==i);burst(X,560,22,'#bfefff',420,7,.7);SFX.whoosh&&SFX.whoosh();}}
+/* после взрыва — 5 секунд полной защиты: пилы, шипы, огонь и соперник не ранят. Появляемся у земли, вдали от механизмов и от врага */
+const SAFE=5;
+function rebirth(foe,w,x0){let b=null,m=1e9;for(let x=220;x<=w-220;x+=40){const y=floor(x);if(y===null||y>842||y>wet()-20||!clear(x,y-6)&&n0(x,y))continue;const d=foe.dead?600:Math.abs(foe.x-x),q=(window.FH_danger?FH_danger(x,y):0)*900+Math.max(0,520-d)*1.6+Math.abs(x-x0)*.05;if(q<m){m=q;b=[x,Math.max(y-130,(G.A.yT||120)+120)];}}return b||[x0,560];}
+const n0=(x,y)=>[-60,0,60].some(d=>{const g=groundY(x+d,y-46);return g===null||g<y-60;});
+{const _u=useGadget;useGadget=function(c){const a=c&&c.cd,r=_u.apply(this,arguments);if(c&&c.sf>0&&c.sf<SAFE-.6&&c.cd>a){c.sf=0;c.inv=Math.min(c.inv,.2);}return r;};} // выстрелил сам — защита кончилась, иначе нечестно
+function outStep(dt){for(const c of G.cars)c.mk=0;for(const c of G.cars)if(c.sf>0){c.sf=Math.max(0,c.sf-dt);if(c.sf>0&&!c.dead)c.inv=Math.max(c.inv||0,c.sf);}
+ for(const c of G.cars){if(!(c.out>0))continue;hold(c);if(G.pred){c.out=Math.max(.001,c.out-dt);continue;}c.out-=dt;if(c.out>0)continue;
+  const i=c.idx,foe=G.cars[1-i],w=G.A.w||1600,sp=G.A.spawn||[420,w-420],[X,Y]=rebirth(foe,w,sp[i]);
+  const d=makeCar(G.carTypes[i],X<w/2?1:-1,X,Y,i);equipCar(d,G.loadout[i].g,G.loadout[i].up);d.bot=c.bot;d.inv=d.sf=SAFE;d.out=0;d.actPrev=d.pkPrev=true;d.ev=(c.ev|0)+1;d.decals=[];G.cars[i]=d;
+  G.heads=G.heads.filter(h=>h.own!==i);burst(X,Y,22,'#bfefff',420,7,.7);SFX.whoosh&&SFX.whoosh();}}
 
 /* ---------- нокаут ---------- */
 const _ko=ko;ko=function(dead){
@@ -74,7 +80,7 @@ const _ko=ko;ko=function(dead){
   return;}
  const D=G.du;for(const c of dead){if(c.dead)continue;const x=c.x,y=Math.min(c.y,800),wi=1-c.idx;
   if(D.k==='crown'&&D.o===c.idx){D.o=-1;D.x=x;D.y=y-50;D.vx=rnd(-160,160);D.vy=-620;D.t=0;D.cd=.25;}
-  if(D.k==='stars'){const n=Math.min(3,G.score[c.idx]);G.score[c.idx]-=n;for(let i=0;i<n;i++)D.s.push({i:++D.id,x:x+rnd(-20,20),y:y-40,vx:(i-(n-1)/2)*260+rnd(-60,60),vy:rnd(-760,-560),k:1,t:0,f:0});say(x,y-120,n?'−'+n+' ★':'БАБАХ!','#ffd23f',1.3);}
+  if(D.k==='stars'){const n=Math.min(c.cut||c.spk?1:3,G.score[c.idx])/* погиб от ловушки — теряет одну звезду, от соперника — три */;G.score[c.idx]-=n;for(let i=0;i<n;i++)D.s.push({i:++D.id,x:x+rnd(-20,20),y:y-40,vx:(i-(n-1)/2)*260+rnd(-60,60),vy:rnd(-760,-560),k:1,t:0,f:0});say(x,y-120,n?'−'+n+' ★':'БАБАХ!','#ffd23f',1.3);}
   else say(x,y-120,'БАБАХ!','#ffd23f',1.1);
   wreck(c);
   if(dead.length===1&&!(G.mode==='bot'&&wi===1)&&!(G.net&&wi===1)){stat('kos',1);G.kos++;}}
@@ -106,7 +112,11 @@ function bombStep(dt){const D=G.du;G.crateT=99;for(const c of G.cars)c.mk=0;if(D
  if(D.f<=0){D.f=0;D.b=1;const x=me.x,y=me.y;burst(x,y-30,40,'#ff8a2b',820,11,.9);burst(x,y-30,26,'#fff3b0',620,8,.6);G.rings.push({x,y:y-30,r:20,life:.45});SFX.boom();if(!foe.dead){const dx=foe.x-x,d=Math.abs(dx)||1;if(d<420){foe.vx+=Math.sign(dx)*420*(1-d/420);foe.vy-=260*(1-d/420);}}
   me.dmg=Math.max(me.dmg||0,2.6);me.armor=0;foe.pending=false;me.pending=true;D.o=-1;return;}
  if(!(D.cd>0)&&touch(me,foe)>=30){D.o=1-D.o;D.cd=.9;if(D.f<1.5&&(D.sv=(D.sv||0)+1)<3)D.f=1.5;const dir=Math.sign(foe.x-me.x)||1;me.vx-=dir*150;say(foe.x,foe.y-150,'ЛОВИ!','#ff8a2b',.9);burst((me.x+foe.x)/2,(me.y+foe.y)/2-20,16,'#ffd23f',420,6,.4);G.shake=Math.max(G.shake,7);SFX.kick?SFX.kick(1):SFX.hit(.8);}}
-const _mh=window.MODEhit;window.MODEhit=function(car){if(live('bomb')){if(car.mk)return false;if(!(car.bam>G.time)){car.bam=G.time+.7;say(car.x,car.y-110,'БАМ!','#fff',.6);}return true;}return _mh?_mh(car):false;};
+/* Корона и Звездопад: пила, топор, молния не убивают сразу, а снимают треть жизни и отбрасывают; полторы секунды после этого машину не трогают */
+function soft(car,x,y){if(!live()||!LONG[G.gm])return false;if(car.sf>0||car.dead)return true;const px=x==null?car.x:x;damage(car,.8,px,y==null?car.y:y,'cut');if(car.pending||car.dead)return true;car.sf=1.5;car.inv=Math.max(car.inv||0,1.5);
+ const d=Math.sign(car.x-px)||(car.x<(G.A.w||1600)/2?1:-1);car.vx=d*Math.max(520,Math.abs(car.vx)*.6);car.vy=Math.min(car.vy,-520);burst(px,y==null?car.y:y,20,'#ffe28a',620,5,.5);G.shake=Math.max(G.shake,12);SFX.hit(1);return true;}
+window.FH_soft=soft;
+const _mh=window.MODEhit;window.MODEhit=function(car){if(car.mk&&live()&&LONG[G.gm]){car.mk=0;return soft(car);}if(live('bomb')){if(car.mk)return false;if(!(car.bam>G.time)){car.bam=G.time+.7;say(car.x,car.y-110,'БАМ!','#fff',.6);}return true;}return _mh?_mh(car):false;};
 
 /* ---------- шаг ---------- */
 const _ms=window.MODEstep;window.MODEstep=function(dt){_ms&&_ms(dt);if(!live())return;if(LONG[G.gm])outStep(dt);if(G.pred||G.state!=='play')return;

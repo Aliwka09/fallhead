@@ -40,11 +40,12 @@ function next(){if(!CS||!G)return;if(CS.dn){const n=CS.n,net=CS.net;if(net){CS=n
 function newS(n,net){const r=net&&pal();return {id:Math.random().toString(36).slice(2,10),n,w:[0,0],i:0,pl:playlist(2*n-1),r:[],dn:0,nx:0,rd:[0,0],net,wh:r?r.n:''};}
 /* гость нажал «Дальше» / «Реванш» — отмечаем готовность; обычный матч — как раньше */
 netAgain=function(){if(G&&G.sr&&host()){if(CS&&G.state==='end'){CS.rd[1]=1;if(CS.dn&&!CS.rd[0])snd('ui_open',.4);ready();}return;}return _na.apply(this,arguments);};
-function ready(){if(CS&&(CS.net?CS.rd[0]&&CS.rd[1]:CS.rd[0]))next();}
-function press(){SFX.click();if(!G||!G.sr||G.state!=='end')return;if(guest()){netSend({t:'again'});mine=1;}else{CS.rd[0]=1;if(!CS.net)CS.rd[1]=1;ready();}paint();}
+/* дальше, реванш и выход решает только хозяин комнаты (просьба 27.12) */
+function ready(){if(CS&&CS.rd[0])next();}
+function press(){if(guest())return;SFX.click();if(!G||!G.sr||G.state!=='end')return;{CS.rd[0]=1;if(!CS.net)CS.rd[1]=1;ready();}paint();}
 /* отсчёт до следующего матча ведёт хозяин; пока друг свернул игру или связь рвётся — ждём */
 let mine=0,lt=0;setInterval(()=>{const n=performance.now(),dt=Math.min(1,(n-lt)/1000);lt=n;document.documentElement.classList.toggle('insr',!!(G&&G.sr&&!G.demo));
- if(!G||!G.sr||G.state!=='end')return;if(!guest()&&CS&&G.sr===CS&&!CS.dn&&!document.hidden&&!(CS.net&&(NET.rc||NET.away||!NET.on))){CS.nx=Math.max(0,CS.nx-dt);if(CS.nx<=0){next();return;}}
+ if(!G||!G.sr||G.state!=='end')return;if(!guest()&&CS&&G.sr===CS&&!CS.dn&&!CS.net&&!document.hidden){CS.nx=Math.max(0,CS.nx-dt);if(CS.nx<=0){next();return;}}
  paint();},250);
 
 /* ---------- конец матча ---------- */
@@ -71,8 +72,8 @@ function build(){const I=info,S=I.S,w=I.wi,mode=NM(I.gm),lose=(G.net||G.mode==='
  box.querySelectorAll('canvas[data-f]').forEach(cv=>{const i=+cv.dataset.f,c=G.cars&&G.cars[i];if(c)try{drawHeadUI(cv.getContext('2d'),85,94,54,PCOL[i],false,c.drv,c.acc);}catch(e){}});
  box.querySelector('[data-a=menu]').onclick=()=>{SFX.click();toMenu();};box.querySelector('[data-a=go]').onclick=press;paint();}
 function paint(){if(!info||!G||!G.sr||G.state!=='end'||OV.classList.contains('hide'))return;const S=G.sr,b=box.querySelector('[data-a=go]'),r=box.querySelector('.drd');if(!b)return;const me=guest()?1:0,my=S.rd[me]||(guest()&&mine),fo=S.rd[1-me];
- const t=S.dn?'Реванш':'Дальше · '+Math.ceil(S.nx);if(b.textContent!==t)b.textContent=t;b.classList.toggle('wait',!!my);
- const q=!G.net?'':my&&!fo?'✔ Ты готов. Ждём друга…':fo&&!my?(S.dn?esc(pname(1-me))+' хочет реванш!':'✔ '+esc(pname(1-me))+' уже готов'):'';if(r.textContent!==q)r.textContent=q;}
+ const t=S.dn?'Реванш':G.net?'Дальше':'Дальше · '+Math.ceil(S.nx);if(b.textContent!==t)b.textContent=t;b.classList.toggle('wait',!!my);
+ const q='';if(r.textContent!==q)r.textContent=q;}
 
 /* ---------- выход ---------- */
 {const _tm=toMenu;toMenu=function(){if(CS&&!CS.net)CS=null;info=null;return _tm.apply(this,arguments);};$('toMenu1').onclick=()=>toMenu();$('toMenu2').onclick=()=>toMenu();}
@@ -91,6 +92,23 @@ const tile=(k,cls)=>'<button class="pxbtn '+cls+' wmode" data-k="'+k+'"><img src
   return r;};}
 {const _p=popg;popg=function(h){$('popgIn').classList.remove('dlob');return _p(h);};}
 {const _gw=netGuestWait;netGuestWait=function(){const r=_gw.apply(this,arguments),p=$('popgIn'),e=p&&p.querySelector('.wsub');if(e&&window.NET&&NET.on&&NET.peer&&!p.querySelector('.dgr')&&/выбирает/.test(p.textContent)){const d=document.createElement('div');d.className='wsub dgr';d.innerHTML=recTxt(pal());e.after(d);}return r;};}
+
+/* ---------- друг видит, что выбирает хозяин, но сам не нажимает ---------- */
+const VIEW=['classic','ball','koth','time','chal'];let LOB={};
+const say2=o=>{if(host()&&window.NET&&NET.on){LOB=o;netSend(Object.assign({t:'lob'},o));}};
+{const _nl=netLobby;netLobby=function(){const r=_nl.apply(this,arguments);if(host()&&document.querySelector('#popgIn .wmodes'))say2({});return r;};}
+{const _om=openMaps;openMaps=function(m){const r=_om.apply(this,arguments);if(m==='net')say2({k:SEL.gm,c:SEL.gm==='chal'?SEL.chal:'',m:SEL.arena});return r;};}
+document.addEventListener('click',e=>{if(!host()||!e.target.closest)return;const w=e.target.closest('#popgIn .wmode');if(w&&w.dataset.k==='chal')say2({k:'chal'});if(e.target.closest('#maps')&&mapMode==='net')setTimeout(()=>{if(!$('maps').classList.contains('hide')&&SEL.arena!==LOB.m)say2({k:SEL.gm,c:LOB.c,m:SEL.arena});},30);},true);
+{const _m=netOnMsg;netOnMsg=function(m){if(m&&m.t==='lob'){NET.lastRx=performance.now();if(NET.role==='guest'){LOB=m;look();}return;}if(m&&m.t==='again'&&host())return;/* реванш и «Дальше» — только у хозяина */if(m&&m.t==='lobby')LOB={};return _m.apply(this,arguments);};}
+function look(){const P=$('popgIn'),g=P&&P.querySelector('.dview');if(!g)return;g.querySelectorAll('.wmode').forEach(b=>{const on=b.dataset.k===LOB.k;b.classList.toggle('sel',on);b.classList.toggle('off',!!LOB.k&&!on);});
+ const nm=esc(NET.peer&&NET.peer.name||'Друг'),h=P.querySelector('.dwho');if(h){const c=LOB.c&&FH_MODES.CHALS.find(x=>x.k===LOB.c),t=!LOB.k?nm+' выбирает режим…':'<b>'+NM(LOB.k)+(c?' · '+esc(c.n):'')+'</b> — '+(LOB.m?'карта: <b>'+(LOB.m==='random'?'случайная':esc(aName(LOB.m)))+'</b>':nm+' выбирает карту…');if(h.innerHTML!==t)h.innerHTML=t;}}
+{const _gw=netGuestWait;netGuestWait=function(){const r=_gw.apply(this,arguments),P=$('popgIn'),e=P&&P.querySelector('.wsub');if(!e||!(window.NET&&NET.on)||P.querySelector('.dview')||!/выбирает/.test(P.textContent))return r;
+ P.classList.add('dlob');e.className='wsub dwho';e.textContent='';const d=document.createElement('div');d.className='wmodes dview';d.innerHTML=[...NEWM.map(k=>tile(k,'pur2')),...VIEW.map(k=>tile(k,'navy'))].join('');const q=P.querySelector('.dgr')||e;q.after(d);look();return r;};}
+/* итоги у друга: без кнопок. Если хозяин надолго пропал — через 40 секунд появится выход, чтобы не застрять */
+const wt=document.createElement('div');wt.className='dwait';OV.appendChild(wt);let endAt=0;
+setInterval(()=>{const g=guest()&&G&&G.net&&!G.demo&&!OV.classList.contains('hide');if(!g){endAt=0;if(OV.classList.contains('gwt'))OV.classList.remove('gwt','gwx');return;}if(!endAt){endAt=performance.now();wt.textContent='Ждём: '+(NET.peer&&NET.peer.name||'друг')+' выбирает — дальше или выход';}
+ OV.classList.add('gwt');OV.classList.toggle('gwx',performance.now()-endAt>40000);},100);
+{const st=document.createElement('style');st.textContent='#over .dwait{display:none;position:absolute;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;padding:7px 18px;border-radius:12px;background:#0d0e18e6;color:#fff;font:800 15px FHInter,system-ui,sans-serif;white-space:nowrap}#over.gwt .dwait{display:block}#over.gwt #again,#over.gwt [data-a=go]{display:none!important}#over.gwt:not(.gwx) #toMenu2,#over.gwt:not(.gwx) [data-a=menu]{display:none!important}#popgIn .dview{pointer-events:none}#popgIn .dview .wmode.sel{filter:brightness(1.25);outline:3px solid #ffd23f;outline-offset:1px}#popgIn .dview .wmode.off{opacity:.45}';document.head.appendChild(st);}
 
 /* ---------- окно «Режимы»: вкладка «Соревнование» ---------- */
 const mo=$('modes'),bar=mo.querySelector('.topbar'),tabs=document.createElement('div');tabs.className='dtabs';tabs.innerHTML='<button data-t="0">Соревнование</button><button data-t="1">Все режимы</button>';bar.insertBefore(tabs,bar.querySelector('.sp'));
